@@ -1,0 +1,17 @@
+name: V2 Backtest (Honest)
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -r v2/requirements.txt
+      - run: python v2/backtest/run_sma_rsi.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-results
+          path: v2/backtest/results/
