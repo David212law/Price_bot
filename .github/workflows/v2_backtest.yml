@@ -1,4 +1,4 @@
-name: V2 Backtest (Honest)
+name: V2 Backtest (vectorbt)
 on:
   workflow_dispatch:
 jobs:
@@ -10,8 +10,8 @@ jobs:
         with:
           python-version: '3.10'
       - run: pip install -r v2/requirements.txt
-      - run: python v2/backtest/run_sma_rsi.py
+      - run: python v2/backtest/run_vbt.py
       - uses: actions/upload-artifact@v4
         with:
-          name: backtest-results
+          name: vbt-results
           path: v2/backtest/results/
