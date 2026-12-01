@@ -1,7 +1,6 @@
 """
 V2 Backtest — 100% Tool-Driven.
-- اجرا با vectorbt
-- تحلیل با pandas (groupby)
+استفاده از متدهای مستقیم vectorbt برای آمار (بدون stats()).
 """
 import json
 import os
@@ -36,9 +35,13 @@ def run():
 
     pf = vbt.Portfolio.from_signals(df, entries, exits, init_cash=10000, fees=0.006, freq='1D')
 
-    # ─── ۳. تحلیل با pandas ───
-    # آمار پایه از خود vectorbt
-    stats_df = pf.stats(agg_func=None)
+    # ─── ۳. تحلیل با متدهای مستقیم vectorbt (ابزارمحور) ───
+    # به جای stats_df.loc[...]، مستقیماً متد صدا می‌زنیم
+    total_ret = pf.total_return() * 100
+    sharpe = pf.sharpe_ratio()
+    max_dd = pf.max_drawdown() * 100
+    trades = pf.trades.count()
+    
     bh_ret = (df.iloc[-1] / df.iloc[0] - 1) * 100
 
     # تعریف رژیم (MA50 روی BTC)
@@ -52,7 +55,7 @@ def run():
     
     regime_avg = asset_returns.groupby(regime).mean()
 
-    # ─── ۴. ساخت جدول نهایی ───
+    # ─── ۴. ساخت جدول نهایی (ابزار تحلیل pandas) ───
     results = []
     for sym in df.columns:
         bull = regime_avg.loc['BULL', sym] if 'BULL' in regime_avg.index else 0
@@ -60,14 +63,14 @@ def run():
 
         results.append({
             'Symbol': sym,
-            'Strategy_Ret_%': round(stats_df.loc['Total Return [%]', sym], 2),
-            'B&H_Ret_%': round(bh_ret[sym], 2),
-            'Edge_%': round(stats_df.loc['Total Return [%]', sym] - bh_ret[sym], 2),
-            'Sharpe': round(stats_df.loc['Sharpe Ratio', sym], 2) if not pd.isna(stats_df.loc['Sharpe Ratio', sym]) else 0,
-            'Max_DD_%': round(stats_df.loc['Max Drawdown [%]', sym], 2),
-            'Trades': int(stats_df.loc['Total Trades', sym]),
-            'BULL_Avg_%': round(bull, 3),
-            'BEAR_Avg_%': round(bear, 3)
+            'Strategy_Ret_%': round(float(total_ret[sym]), 2),
+            'B&H_Ret_%': round(float(bh_ret[sym]), 2),
+            'Edge_%': round(float(total_ret[sym] - bh_ret[sym]), 2),
+            'Sharpe': round(float(sharpe[sym]), 2) if not pd.isna(sharpe[sym]) else 0,
+            'Max_DD_%': round(float(max_dd[sym]), 2),
+            'Trades': int(trades[sym]),
+            'BULL_Avg_%': round(float(bull), 3),
+            'BEAR_Avg_%': round(float(bear), 3)
         })
 
     res_df = pd.DataFrame(results)
