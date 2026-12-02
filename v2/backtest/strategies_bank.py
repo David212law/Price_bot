@@ -1,4 +1,4 @@
-"""بانک استراتژی — vectorbt core + adapter برای v1 (اگر موجود بود)."""
+"""بانک استراتژی — vectorbt core + v1 library adapter."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -6,7 +6,7 @@ import pandas as pd
 import vectorbt as vbt
 
 
-# ─── Core strategies (vectorbt indicators) ───
+# ─── Core (vectorbt indicators) ───
 def sma_cross(df, n1, n2):
     fast, slow = vbt.MA.run(df, n1).ma, vbt.MA.run(df, n2).ma
     return fast.vbt.crossed_above(slow), fast.vbt.crossed_below(slow)
@@ -38,47 +38,52 @@ STRATEGIES = {
 }
 
 
-# ─── Adapter: v1 candle strategies → vectorbt ───
+# ─── v1 adapter (fixed: timestamp → index) ───
+START_MS = 1700000000000
+DAY_MS = 86400000
+
+
 def _candles_to_signals(df, fn):
-    """تبدیل تابع candle-based v1 به entries/exits DataFrames."""
-    entries_data, exits_data = {}, {}
+    """v1 candle strategy → vectorbt entries/exits (با fix timestamp)."""
+    entries_df = pd.DataFrame(False, index=df.index, columns=df.columns)
+    exits_df = pd.DataFrame(False, index=df.index, columns=df.columns)
+
     for sym in df.columns:
         prices = df[sym].values
         n = len(prices)
-        candles = [{"t": i, "o": p, "h": p, "l": p, "c": p, "v": 1.0}
-                   for i, p in enumerate(prices)]
-        entries = np.zeros(n, dtype=bool)
-        exits = np.zeros(n, dtype=bool)
+        candles = [
+            {"t": START_MS + i * DAY_MS, "o": p, "h": p, "l": p, "c": p, "v": 1.0}
+            for i, p in enumerate(prices)
+        ]
         try:
             trades = fn(candles) or []
             for t in trades:
-                idx = t.get("t")
-                if idx is not None and 0 <= idx < n:
-                    entries[idx] = True
+                ts = t.get("t")
+                if ts is None:
+                    continue
+                # ✅ FIX: timestamp → index
+                idx = int((ts - START_MS) / DAY_MS)
+                if 0 <= idx < n:
+                    entries_df.iloc[idx, entries_df.columns.get_loc(sym)] = True
                     if idx + 1 < n:
-                        exits[idx + 1] = True
+                        exits_df.iloc[idx + 1, exits_df.columns.get_loc(sym)] = True
         except Exception:
             pass
-        entries_data[sym] = entries
-        exits_data[sym] = exits
-    e_df = pd.DataFrame(entries_data, index=df.index)
-    x_df = pd.DataFrame(exits_data, index=df.index)
-    return e_df, x_df
+    return entries_df, exits_df
 
 
-# تلاش برای بارگذاری v1 library (اگر archve موجود بود)
+# ─── Load v1 library (if available) ───
 V1_PATH = Path(__file__).parent.parent.parent / 'strategies' / 'library'
 V1_LOADED = 0
 if V1_PATH.exists():
     try:
-        # اضافه کردن root به sys.path
         sys.path.insert(0, str(V1_PATH.parent.parent))
         from strategies.library.registry import CANDLE_STRATEGIES
-        for name, fn in list(CANDLE_STRATEGIES.items())[:20]:  # فقط ۲۰ تا
+        for name, fn in list(CANDLE_STRATEGIES.items())[:20]:
             STRATEGIES[f'v1_{name}'] = (lambda df, f=fn: _candles_to_signals(df, f))
             V1_LOADED += 1
         print(f"✅ Loaded {V1_LOADED} strategies from v1 library")
     except Exception as e:
-        print(f"⚠️ v1 library not loaded: {e}")
+        print(f"⚠️ v1 library failed: {e}")
 else:
-    print(f"ℹ️ v1 library not found at {V1_PATH}")
+    print(f"ℹ️ v1 library not found")

@@ -1,30 +1,19 @@
-"""Regime detection: rule-based MA + ruptures (ابزار استاندارد)."""
+"""Regime detection: MA50 deviation (شفاف، ابزارمحور)."""
 import numpy as np
 import pandas as pd
-import ruptures as rpt
 
 
-def detect_regimes(df):
-    """رژیم: BULL (MA صعودی) / BEAR (MA نزولی) / RANGE (بقیه)."""
+def detect_regimes(df, threshold=0.03):
+    """
+    BULL: قیمت بیش از ۳٪ بالای MA50 (روند صعودی قوی)
+    BEAR: قیمت بیش از ۳٪ زیر MA50 (روند نزولی قوی)
+    RANGE: بقیه (نوسان)
+    """
     btc = df['BTCTMN'] if 'BTCTMN' in df.columns else df.iloc[:, 0]
-
-    ma20 = btc.rolling(20).mean()
     ma50 = btc.rolling(50).mean()
+    deviation = (btc - ma50) / ma50
 
     regime = pd.Series('RANGE', index=btc.index)
-    regime[(btc > ma20) & (ma20 > ma50)] = 'BULL'
-    regime[(btc < ma20) & (ma20 < ma50)] = 'BEAR'
-
-    # ruptures: علامت‌گذاری نقاط تغییر بزرگ به عنوان RANGE
-    try:
-        prices = btc.values.reshape(-1, 1)
-        algo = rpt.Pelt(model="rbf").fit(prices)
-        change_points = algo.predict(pen=10)
-        for cp in change_points:
-            if cp < len(regime):
-                regime.iloc[max(0, cp - 2):min(len(regime), cp + 2)] = 'RANGE'
-        print(f"📊 ruptures found {len(change_points)} change points")
-    except Exception as e:
-        print(f"⚠️ ruptures failed: {e}, using rule-based only")
-
+    regime[deviation > threshold] = 'BULL'
+    regime[deviation < -threshold] = 'BEAR'
     return regime
