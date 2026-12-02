@@ -1,8 +1,8 @@
 """
-V2 Backtest — Combo + Trailing Stop (ابزار محور)
-- رژیم: MA100 (برای پایداری بیشتر)
+V2 Backtest — Combo Winner (MACD in BULL + Cash in BEAR).
+- رژیم: MA50
 - سیگنال: MACD
-- خروج: فقط اگر رژیم BEAR شد یا Trailing Stop 10% فعال شد.
+- خروج: وقتی رژیم BEAR شد.
 """
 import json
 import os
@@ -27,10 +27,10 @@ def run():
     df = pd.DataFrame(df_dict).ffill().bfill()
     print(f"✅ Loaded {len(df.columns)} symbols.\n")
 
-    # ─── ۱. رژیم با MA100 ───
+    # ─── ۱. رژیم با MA50 ───
     btc = df['BTCTMN']
     regime = pd.Series(
-        np.where(btc > btc.rolling(100).mean(), 'BULL', 'BEAR'),
+        np.where(btc > btc.rolling(50).mean(), 'BULL', 'BEAR'),
         index=df.index,
     )
     is_bull_arr = (regime == 'BULL').values[:, None]
@@ -45,14 +45,10 @@ def run():
     smart_entries = pd.DataFrame(macd_entries.values & is_bull_arr, index=df.index, columns=df.columns)
     smart_exits = pd.DataFrame(macd_exits.values | is_bear_arr, index=df.index, columns=df.columns)
 
-    # ─── ۴. اجرا با Trailing Stop (ابزار خود vectorbt) ───
-    # sl_trail=True یعنی حد ضرر متحرک (وقتی قیمت بالا رفت، حد ضرر هم بالا می‌رود)
-    # sl_stop=0.10 یعنی اگر ۱۰٪ از سقف افتاد، بفروش.
+    # ─── ۴. اجرا (بدون Trailing Stop) ───
     pf = vbt.Portfolio.from_signals(
         df, smart_entries, smart_exits,
         init_cash=10000, fees=0.006, freq='1D',
-        sl_stop=0.10,       # ۱۰٪ حد ضرر
-        sl_trail=True,      # حد ضرر متحرک (Trailing)
     )
 
     # ─── ۵. آمار ───
@@ -74,7 +70,7 @@ def run():
     print(res_df.to_string(index=False))
 
     print("\n" + "=" * 60)
-    print("📊 COMBO + TRAILING STOP (MA100 Regime)")
+    print("🏆 COMBO WINNER (MACD in BULL + Cash in BEAR)")
     print("=" * 60)
     wins = (res_df['Edge_%'] > 0).sum()
     print(f"Beat B&H        : {wins}/{len(res_df)}")
