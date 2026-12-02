@@ -1,30 +1,13 @@
 """
-V2 Backtest — Multi-Strategy + Regime Analysis.
-- اجرای SMA, MACD, RSI
-- پیدا کردن بهترین استراتژی در هر رژیم (BULL/BEAR)
+V2 Backtest — Smart Combo (MACD + Regime Filter)
+- در BULL: MACD وارد شود.
+- در BEAR: به تتر برود (کلا از بازار خارج شود).
 """
 import json
 import os
 import pandas as pd
 import numpy as np
 import vectorbt as vbt
-
-def get_signals(df):
-    signals = {}
-    # ۱. SMA Cross
-    fast_ma = vbt.MA.run(df, 20).ma
-    slow_ma = vbt.MA.run(df, 50).ma
-    signals['SMA'] = {'entries': fast_ma.vbt.crossed_above(slow_ma), 'exits': fast_ma.vbt.crossed_below(slow_ma)}
-    
-    # ۲. MACD
-    macd = vbt.MACD.run(df, fast_window=12, slow_window=26, signal_window=9)
-    signals['MACD'] = {'entries': macd.macd.vbt.crossed_above(macd.signal), 'exits': macd.macd.vbt.crossed_below(macd.signal)}
-    
-    # ۳. RSI
-    rsi = vbt.RSI.run(df, window=14)
-    signals['RSI'] = {'entries': rsi.rsi.vbt.crossed_below(30), 'exits': rsi.rsi.vbt.crossed_above(70)}
-    
-    return signals
 
 def flatten_series(s):
     if isinstance(s.index, pd.MultiIndex):
@@ -43,54 +26,50 @@ def run():
     df = pd.DataFrame(df_dict).ffill().bfill()
     print(f"✅ Loaded {len(df.columns)} symbols.\n")
 
-    # رژیم
+    # ۱. تعریف رژیم
     btc = df['BTCTMN']
     regime = pd.Series(np.where(btc > btc.rolling(50).mean(), 'BULL', 'BEAR'), index=df.index)
+    is_bull = (regime == 'BULL')
 
-    all_signals = get_signals(df)
-    final_results = []
+    # ۲. سیگنال MACD
+    macd = vbt.MACD.run(df, fast_window=12, slow_window=26, signal_window=9)
+    macd_entries = macd.macd.vbt.crossed_above(macd.signal)
+    macd_exits = macd.macd.vbt.crossed_below(macd.signal)
 
-    for strat_name, sig in all_signals.items():
-        pf = vbt.Portfolio.from_signals(df, sig['entries'], sig['exits'], init_cash=10000, fees=0.006, freq='1D')
-        
-        total_ret = flatten_series(pf.total_return() * 100)
-        trades = flatten_series(pf.trades.count().astype(int))
-        
-        # بازدهی در رژیم‌ها
-        asset_returns = pf.asset_returns() * 100
-        if isinstance(asset_returns.columns, pd.MultiIndex):
-            asset_returns.columns = asset_returns.columns.get_level_values(-1)
-        asset_returns = asset_returns.replace([np.inf, -np.inf], np.nan).fillna(0)
-        regime_avg = asset_returns.groupby(regime).mean()
-        
-        res_df = pd.DataFrame({
-            'Strategy': strat_name,
-            'Symbol': total_ret.index,
-            'Total_Ret_%': total_ret.values.round(2),
-            'Trades': trades.values,
-            'BULL_Avg_%': flatten_series(regime_avg.loc['BULL']).round(3).reindex(total_ret.index).values if 'BULL' in regime_avg.index else 0,
-            'BEAR_Avg_%': flatten_series(regime_avg.loc['BEAR']).round(3).reindex(total_ret.index).values if 'BEAR' in regime_avg.index else 0,
-        })
-        final_results.append(res_df)
+    # ۳. فیلتر کردن سیگنال‌ها با رژیم
+    # فقط وقتی BULL است بخر. وقتی BEAR شد بفروش.
+    smart_entries = macd_entries & is_bull
+    smart_exits = macd_exits | (~is_bull)
 
-    combined = pd.concat(final_results, ignore_index=True)
-    combined.to_csv('v2/backtest/results/regime_analysis.csv', index=False)
+    # ۴. اجرای استراتژی ترکیبی
+    pf = vbt.Portfolio.from_signals(df, smart_entries, smart_exits, init_cash=10000, fees=0.006, freq='1D')
+
+    # ۵. استخراج آمار
+    total_ret = flatten_series(pf.total_return() * 100)
+    sharpe = flatten_series(pf.sharpe_ratio())
+    trades = flatten_series(pf.trades.count().astype(int))
+    bh_ret = flatten_series((df.iloc[-1] / df.iloc[0] - 1) * 100)
+
+    # ۶. ساخت جدول نهایی
+    res_df = pd.DataFrame({
+        'Symbol': total_ret.index,
+        'Combo_Ret_%': total_ret.values.round(2),
+        'B&H_Ret_%': bh_ret.values.round(2),
+        'Edge_%': (total_ret.values - bh_ret.values).round(2),
+        'Sharpe': sharpe.values.round(2),
+        'Trades': trades.values,
+    })
+
+    res_df.to_csv('v2/backtest/results/combo_results.csv', index=False)
+    print(res_df.to_string(index=False))
     
-    # پیدا کردن بهترین استراتژی در هر رژیم (میانگین روی همه نمادها)
     print("\n" + "="*60)
-    print("🏆 BEST STRATEGY PER REGIME (Avg across all symbols)")
+    print("📊 COMBO SUMMARY (MACD in BULL + Cash in BEAR)")
     print("="*60)
-    
-    best_bull = combined.groupby('Strategy')['BULL_Avg_%'].mean().sort_values(ascending=False)
-    best_bear = combined.groupby('Strategy')['BEAR_Avg_%'].mean().sort_values(ascending=False)
-    
-    print(f"\n🟢 BULL Market (بازار صعودی):")
-    print(best_bull.to_string())
-    
-    print(f"\n🔴 BEAR Market (بازار نزولی):")
-    print(best_bear.to_string())
-    
-    print("\n✅ Saved to v2/backtest/results/regime_analysis.csv")
+    wins = (res_df['Edge_%'] > 0).sum()
+    print(f"Beat B&H: {wins}/{len(res_df)}")
+    print(f"Avg Combo Return: {res_df['Combo_Ret_%'].mean():+.2f}%")
+    print(f"Avg B&H Return:   {res_df['B&H_Ret_%'].mean():+.2f}%")
 
 if __name__ == "__main__":
     run()
