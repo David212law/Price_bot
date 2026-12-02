@@ -56,7 +56,12 @@ def test_market(name, df):
     for strat_name, sig_fn in STRATEGIES.items():
         try:
             entries, exits = sig_fn(df)
-        except Exception:
+            n_entries = int(entries.sum().sum())
+            if n_entries == 0:
+                print(f"  ⚠️ {strat_name}: 0 entries")
+                continue
+        except Exception as e:
+            print(f"  ❌ {strat_name}: {e}")
             continue
 
         # Run full strategy (all days)
