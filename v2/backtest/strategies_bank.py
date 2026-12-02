@@ -44,31 +44,58 @@ DAY_MS = 86400000
 
 
 def _candles_to_signals(df, fn):
-    """v1 candle strategy → vectorbt entries/exits (با fix timestamp)."""
+    """v1 candle strategy → vectorbt entries/exits.
+
+    Assumptions (matching v1):
+    - Candles have SPREAD (h != l != c)
+    - Exit = next entry, or 5 days later (whichever sooner)
+    """
     entries_df = pd.DataFrame(False, index=df.index, columns=df.columns)
     exits_df = pd.DataFrame(False, index=df.index, columns=df.columns)
 
+    SPREAD = 0.005  # v1 default
     for sym in df.columns:
         prices = df[sym].values
         n = len(prices)
         candles = [
-            {"t": START_MS + i * DAY_MS, "o": p, "h": p, "l": p, "c": p, "v": 1.0}
+            {"t": START_MS + i * DAY_MS, "o": p,
+             "h": p * (1 + SPREAD), "l": p * (1 - SPREAD),
+             "c": p, "v": 1.0}
             for i, p in enumerate(prices)
         ]
+
         try:
             trades = fn(candles) or []
-            for t in trades:
-                ts = t.get("t")
-                if ts is None:
-                    continue
-                # ✅ FIX: timestamp → index
-                idx = int((ts - START_MS) / DAY_MS)
-                if 0 <= idx < n:
-                    entries_df.iloc[idx, entries_df.columns.get_loc(sym)] = True
-                    if idx + 1 < n:
-                        exits_df.iloc[idx + 1, exits_df.columns.get_loc(sym)] = True
         except Exception:
-            pass
+            continue
+
+        if not trades:
+            continue
+
+        # Extract entry indices from trades
+        entry_indices = []
+        for t in trades:
+            ts = t.get("t")
+            if ts is None:
+                continue
+            idx = int((ts - START_MS) / DAY_MS)
+            if 0 <= idx < n:
+                entry_indices.append(idx)
+
+        entry_indices = sorted(set(entry_indices))
+        if not entry_indices:
+            continue
+
+        col_idx = entries_df.columns.get_loc(sym)
+        for i, entry_idx in enumerate(entry_indices):
+            entries_df.iloc[entry_idx, col_idx] = True
+            # Exit: 5 days later, or next entry (whichever sooner)
+            exit_idx = entry_idx + 5
+            if i + 1 < len(entry_indices) and entry_indices[i + 1] < exit_idx:
+                exit_idx = entry_indices[i + 1]
+            exit_idx = min(exit_idx, n - 1)
+            exits_df.iloc[exit_idx, col_idx] = True
+
     return entries_df, exits_df
 
 
