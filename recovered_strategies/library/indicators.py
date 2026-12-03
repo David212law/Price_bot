@@ -79,35 +79,51 @@ def macd(values, fast=12, slow=26, signal=9):
     return macd_line, aligned
 
 def adx(candles, period=14):
-    if len(candles) < period * 2: return [None] * len(candles)
+    n = len(candles)
+    out = [None] * n
+
+    if n < period * 2 + 1:
+        return out
+
     trs, pdms, mdms = [], [], []
-    for i in range(1, len(candles)):
+
+    for i in range(1, n):
         h, l = candles[i]["h"], candles[i]["l"]
         ph, pl, pc = candles[i-1]["h"], candles[i-1]["l"], candles[i-1]["c"]
+
         trs.append(max(h-l, abs(h-pc), abs(l-pc)))
+
         up, dn = h-ph, pl-l
         pdms.append(up if (up > dn and up > 0) else 0)
         mdms.append(dn if (dn > up and dn > 0) else 0)
-    if len(trs) < period: return [None]*len(candles)
-    atr_v = sum(trs[:period])/period
+
+    atr_v = sum(trs[:period]) / period
     ps, ms = sum(pdms[:period]), sum(mdms[:period])
     dxs = []
+
     for i in range(period, len(trs)):
-        atr_v = (atr_v*(period-1)+trs[i])/period
-        ps = ps - ps/period + pdms[i]
-        ms = ms - ms/period + mdms[i]
-        pdi = 100*ps/(atr_v*period) if atr_v else 0
-        mdi = 100*ms/(atr_v*period) if atr_v else 0
-        dx = 100*abs(pdi-mdi)/(pdi+mdi) if (pdi+mdi) > 0 else 0
+        atr_v = (atr_v * (period - 1) + trs[i]) / period
+        ps = ps - ps / period + pdms[i]
+        ms = ms - ms / period + mdms[i]
+
+        pdi = 100 * ps / (atr_v * period) if atr_v else 0
+        mdi = 100 * ms / (atr_v * period) if atr_v else 0
+        dx = 100 * abs(pdi - mdi) / (pdi + mdi) if (pdi + mdi) > 0 else 0
         dxs.append(dx)
-    if len(dxs) < period: return [None]*len(candles)
-    adx_v = sum(dxs[:period])/period
-    adx_out = [None] * (period + 1)
-    adx_out.append(adx_v)
-    for i in range(period, len(dxs)):
-        adx_v = (adx_v*(period-1)+dxs[i])/period
-        adx_out.append(adx_v)
-    return adx_out[:len(candles)]
+
+    if len(dxs) < period:
+        return out
+
+    adx_v = sum(dxs[:period]) / period
+    out[2 * period] = adx_v
+
+    for j in range(period, len(dxs)):
+        adx_v = (adx_v * (period - 1) + dxs[j]) / period
+        candle_index = period + 1 + j
+        if candle_index < n:
+            out[candle_index] = adx_v
+
+    return out
 
 def supertrend(candles, period=10, mult=3.0):
     atr_v = atr(candles, period)

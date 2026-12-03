@@ -129,7 +129,7 @@ def strat_rsi_divergence(candles, period=14, lookback=10, fee_multiplier=1.0):
     trades, pos = [], None
     fee = 0.0006 * fee_multiplier
     SLIPPAGE = 0.003  # 0.3% Wallex
-    for i in range(period + lookback, len(candles)):
+    for i in range(max(period + lookback, 2 * lookback), len(candles)):
         if rv[i] is None or rv[i-lookback] is None or at[i-1] is None: continue
         if not pos:
             price_low_now = min(c["l"] for c in candles[i-lookback:i+1])
