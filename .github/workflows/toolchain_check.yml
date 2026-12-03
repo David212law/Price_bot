@@ -1,4 +1,4 @@
-name: Toolchain Compatibility Check
+name: Unified Toolchain Installation
 
 on:
   workflow_dispatch:
@@ -7,9 +7,9 @@ permissions:
   contents: read
 
 jobs:
-  compatibility:
+  install-and-check:
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Set up Python
@@ -17,28 +17,57 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install NautilusTrader
+      - name: Install and test all tools
+        shell: bash
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install --pre nautilus_trader
+          check_tool() {
+            label="$1"
+            packages="$2"
+            test_code="$3"
+            venv="/tmp/tool-${label}"
 
-      - name: Install research tools
-        run: |
-          python -m pip install scikit-learn ruptures optuna pyarrow
+            echo "===== $label ====="
+            python -m venv "$venv"
 
-      - name: Verify imports
-        run: |
-          python - <<'PY'
-          import nautilus_trader
-          import sklearn
-          import ruptures
-          import optuna
-          import pyarrow
+            if ! "$venv/bin/python" -m pip install --upgrade pip; then
+              return 1
+            fi
 
-          print("NautilusTrader:", nautilus_trader.__version__)
-          print("scikit-learn:", sklearn.__version__)
-          print("ruptures:", ruptures.__version__)
-          print("Optuna:", optuna.__version__)
-          print("PyArrow:", pyarrow.__version__)
-          print("ALL IMPORTS SUCCESSFUL")
-          PY
+            if ! "$venv/bin/python" -m pip install $packages; then
+              return 1
+            fi
+
+            "$venv/bin/python" -c "$test_code"
+          }
+
+          record() {
+            label="$1"
+            shift
+            if check_tool "$@"; then
+              result="PASS"
+            else
+              result="FAIL"
+            fi
+            echo "| $label | $result |" >> "$GITHUB_STEP_SUMMARY"
+            echo "RESULT: $label = $result"
+          }
+
+          echo "## Tool installation results" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Tool | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          record "NautilusTrader" \
+            "--pre nautilus_trader" \
+            "import nautilus_trader; print(nautilus_trader.__version__)"
+
+          record "VectorBT" \
+            "vectorbt" \
+            "import vectorbt; print(vectorbt.__version__)"
+
+          record "Backtrader" \
+            "backtrader" \
+            "import backtrader; print('Import successful')"
+
+          record "Research tools" \
+            "scikit-learn ruptures optuna pyarrow" \
+            "import sklearn, ruptures, optuna, pyarrow; print('All research imports successful')"
