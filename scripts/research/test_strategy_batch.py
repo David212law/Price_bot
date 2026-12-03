@@ -62,6 +62,7 @@ def load_sample(exchange):
 
 def main():
     all_results = []
+    error_details = []
     totals = Counter()
 
     print("CANDLE STRATEGIES:", len(registry.CANDLE_STRATEGIES))
@@ -92,6 +93,13 @@ def main():
 
                 except Exception as exc:
                     stats["errors"] += 1
+                    error_details.append({
+                        "exchange": exchange,
+                        "strategy": name,
+                        "params": params,
+                        "error_type": type(exc).__name__,
+                        "error": str(exc),
+                    })
                     if stats["errors"] <= 2:
                         print(
                             "ERROR",
@@ -123,6 +131,7 @@ def main():
         "sample_limit": 1000,
         "totals": dict(totals),
         "results": all_results,
+        "error_details": error_details,
     }
 
     (OUT / "summary.json").write_text(
@@ -148,6 +157,19 @@ def main():
     print("EMPTY RESULTS:", totals["empty"])
     print("ERRORS:", totals["errors"])
     print("REPORT:", OUT)
+
+    error_file = OUT / "errors.txt"
+    with error_file.open("w", encoding="utf-8") as f:
+        for i, err in enumerate(error_details, 1):
+            line = (
+                f"{i}. {err['exchange']} | {err['strategy']} | "
+                f"{err['error_type']}: {err['error']} | "
+                f"params={err['params']}"
+            )
+            f.write(line + "\n")
+            print(line)
+
+    print("ERROR DETAILS:", error_file)
 
     if totals["errors"]:
         print("RESULT: ERRORS FOUND - REVIEW REPORT")
