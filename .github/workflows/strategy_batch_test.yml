@@ -1,0 +1,32 @@
+name: Research Strategy Batch Test
+
+on:
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+
+permissions:
+  contents: read
+
+jobs:
+  strategy-batch:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run all candle strategies
+        run: python scripts/research/test_strategy_batch.py
+
+      - name: Upload strategy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-batch-report
+          path: strategy-batch-report/
+          if-no-files-found: warn
