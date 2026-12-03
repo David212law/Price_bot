@@ -1,7 +1,9 @@
 name: Research Engine Compatibility
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
 
 permissions:
   contents: read
