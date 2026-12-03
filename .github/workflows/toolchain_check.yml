@@ -42,8 +42,9 @@ jobs:
 
           record() {
             label="$1"
-            shift
-            if check_tool "$@"; then
+            packages="$2"
+            test_code="$3"
+            if check_tool "$label" "$packages" "$test_code"; then
               result="PASS"
             else
               result="FAIL"
