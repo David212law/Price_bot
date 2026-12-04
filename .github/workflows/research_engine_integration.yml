@@ -1,0 +1,61 @@
+name: Research Engine Integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+    paths:
+      - "scripts/research/vectorbt_integration.py"
+      - ".github/workflows/research_engine_integration.yml"
+      - "recovered_data/**"
+
+permissions:
+  contents: read
+
+jobs:
+  vectorbt-integration:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas vectorbt optuna ruptures backtrader pyarrow
+      - name: Verify independent tools
+        run: |
+          python - <<'PY'
+          import vectorbt, optuna, ruptures, backtrader, pyarrow
+          print("VectorBT:", vectorbt.__version__)
+          print("Optuna:", optuna.__version__)
+          print("Ruptures:", ruptures.__version__)
+          print("Backtrader:", backtrader.__version__)
+          print("PyArrow:", pyarrow.__version__)
+          PY
+      - name: Run real OHLCV VectorBT integration
+        run: python scripts/research/vectorbt_integration.py
+      - name: Upload integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vectorbt-integration-report
+          path: vectorbt-integration-report/
+          if-no-files-found: warn
+
+  nautilus-check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install and verify NautilusTrader
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --pre nautilus_trader
+          python -c "import nautilus_trader; print('NautilusTrader import OK')"
