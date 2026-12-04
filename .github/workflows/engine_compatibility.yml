@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/engine-compatibility-2026-12-03
+  workflow_dispatch:
 
 permissions:
   contents: read
