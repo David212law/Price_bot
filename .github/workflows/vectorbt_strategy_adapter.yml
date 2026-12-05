@@ -1,0 +1,32 @@
+name: VectorBT Strategy Adapter
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+    paths:
+      - 'scripts/research/vectorbt_strategy_adapter.py'
+      - 'research/exports/**'
+
+permissions:
+  contents: read
+
+jobs:
+  vectorbt-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install independent research engine
+        run: python -m pip install --upgrade pip pandas vectorbt
+      - name: Connect strategy exports to VectorBT
+        run: python scripts/research/vectorbt_strategy_adapter.py
+      - name: Upload integration report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vectorbt-strategy-integration
+          path: reports/vectorbt_strategy_integration/
+          if-no-files-found: error
