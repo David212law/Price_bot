@@ -22,6 +22,15 @@ jobs:
           python-version: '3.11'
       - name: Install independent research engine
         run: python -m pip install --upgrade pip pandas vectorbt
+      - name: Download Wallex USDT 4h data
+        run: |
+          python -m pip install requests
+          python scripts/research/download_wallex_usdt_4h.py
+      - name: Generate strategy exports
+        run: |
+          python scripts/research/export_strategy_trades.py
+          python scripts/research/export_wallex_tmn.py
+          python scripts/research/export_wallex_usdt.py
       - name: Connect strategy exports to VectorBT
         run: python scripts/research/vectorbt_strategy_adapter.py
       - name: Upload integration report
