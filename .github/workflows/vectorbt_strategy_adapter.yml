@@ -7,7 +7,10 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - 'scripts/research/vectorbt_strategy_adapter.py'
+      - 'scripts/research/export_*.py'
+      - 'scripts/research/download_wallex_usdt_4h.py'
       - 'research/exports/**'
+      - '.github/workflows/vectorbt_strategy_adapter.yml'
 
 permissions:
   contents: read
