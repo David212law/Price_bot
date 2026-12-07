@@ -42,7 +42,7 @@ def strat_low_vol_carry(candles, atr_p=20, pct_window=100, vol_pct_threshold=0.3
                 pos = {"entry_t": candles[i]["t"], "side": "SHORT", "entry": closes[i], "tp": closes[i] - 3*a[i], "sl": closes[i] + 2*a[i]}
         elif pos is not None:
             if not is_low_vol:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], closes[i], fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], closes[i], fee, pos.get("entry_t")))
                 pos = None; continue
             ex = None
             if pos["side"] == "LONG":
@@ -52,7 +52,7 @@ def strat_low_vol_carry(candles, atr_p=20, pct_window=100, vol_pct_threshold=0.3
                 if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                 elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -95,7 +95,7 @@ def strat_mtf_confirmation(candles, fast=20, slow=50, mtf_mult=6, fee_multiplier
                 if candles[i]["h"] >= pos["sl"]: exit_p = pos["sl"]
                 elif e_fast[i] > e_slow[i] and e_fast[i-1] <= e_slow[i-1]: exit_p = closes[i]
             if exit_p:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], exit_p, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], exit_p, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -151,7 +151,7 @@ def strat_volume_profile(candles, period=50, va_width=0.7, fee_multiplier=1.0):
                 if last["h"] >= pos["sl"]: ex = pos["sl"]
                 elif last["l"] <= pos["tp"]: ex = pos["tp"]
             if ex:
-                trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -183,10 +183,10 @@ def strat_weekly_pivot(candles, week_candles=42, fee_multiplier=1.0):
                     if last["h"] >= pos["sl"]: ex = pos["sl"]
                     elif last["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                    trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                     pos = None
             if j == end - 1 and pos is not None:
-                trades.append(_trade(last, pos["side"], pos["entry"], cur, fee, pos.get("entry_t"))
+                trades.append(_trade(last, pos["side"], pos["entry"], cur, fee, pos.get("entry_t")))
                 pos = None
         i = end
     return StrategyResults(trades, pos)
@@ -219,7 +219,7 @@ def strat_volatility_trend(candles, ema_p=20, atr_p=14, atr_mult=1.5, fee_multip
                 elif last["l"] <= pos["tp"]: ex = pos["tp"]
                 elif closes[i] > e[i] and closes[i-1] <= e[i-1]: ex = closes[i]
             if ex:
-                trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(last, pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
