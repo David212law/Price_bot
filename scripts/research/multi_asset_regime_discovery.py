@@ -201,6 +201,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     diagnostics = []
     promoted = []
+    rolling_oos_selected = []
     series_reports = []
     total_variants = sum(len(registry.expand_param_grid(grid)) for _, (_, grid) in registry.CANDLE_STRATEGIES.items())
     print("SERIES_COUNT", len(series_list), "CANDLE_STRATEGIES", len(registry.CANDLE_STRATEGIES),
@@ -213,6 +214,7 @@ def main():
         ts = base.idx_map(data)
         diag_start = len(diagnostics)
         promoted_start = len(promoted)
+        selected_start = len(rolling_oos_selected)
         print("SERIES_START", series_no, "/", len(series_list), series["key"],
               "bars", len(data), "funding", len(rates), flush=True)
         candidates_by_regime = defaultdict(list)
@@ -292,6 +294,14 @@ def main():
             # Evaluate the exact selected records, not the unannotated source pool.
             # The selector attaches selection_score to these copies.
             for candidate in selected:
+                rolling_oos_selected.append({
+                    "venue": venue, "symbol": series["symbol"], "timeframe": series["timeframe"],
+                    "series_key": series["key"], "regime": regime,
+                    "strategy": candidate["strategy"], "variant": candidate["variant"],
+                    "params": candidate["params"], "selection_score": float(candidate.get("selection_score", 0.0)),
+                    "rolling_1x": candidate["rolling_1x"], "rolling_3x": candidate["rolling_3x"],
+                    "rolling_events": candidate["rolling_events"],
+                })
                 try:
                     raw = base.extract_events(
                         registry.CANDLE_STRATEGIES[candidate["strategy"]][0],
@@ -376,6 +386,7 @@ def main():
             "last_series": series["key"],
             "diagnostic_rows": len(diagnostics),
             "final_holdout_passes": len(promoted),
+            "rolling_oos_selected": len(rolling_oos_selected),
         }, indent=2), encoding="utf-8")
         print("SERIES_DONE", series["key"], "final_holdout_passes", series_promoted,
               "execution_errors", series_errors, flush=True)
@@ -389,7 +400,7 @@ def main():
             writer.writerow({k: json.dumps(v, default=str) if isinstance(v, (dict, list)) else v
                              for k, v in row.items()})
     (OUT / "strategy_ensemble_library.json").write_text(
-        json.dumps({"mode": "RESEARCH_CANDIDATES_ONLY", "final_holdout_promoted": promoted},
+        json.dumps({"mode": "RESEARCH_CANDIDATES_ONLY", "rolling_oos_selected": rolling_oos_selected, "final_holdout_promoted": promoted},
                    indent=2, default=str), encoding="utf-8"
     )
     summary = {
@@ -403,6 +414,7 @@ def main():
         "max_candidates_per_series_regime": MAX_CANDIDATES_PER_SERIES_REGIME,
         "max_trade_overlap": MAX_TRADE_OVERLAP,
         "series": series_reports,
+        "rolling_oos_selected_count": len(rolling_oos_selected),
         "final_holdout_pass_count": len(promoted),
         "limitations": [
             "Close-only Wallex daily and reference daily series are catalogued but not treated as OHLCV.",
