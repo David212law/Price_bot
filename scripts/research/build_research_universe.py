@@ -242,6 +242,7 @@ def main():
         "scanned_json_files": scanned,
         "series_records": len(series),
         "wallex_daily_close_symbols": sum(1 for x in series if x["venue"] == "wallex" and x["kind"] == "daily_close"),
+        "reference_daily_close_symbols": sum(1 for x in series if x["venue"] == "reference" and x["kind"] == "daily_close"),
         "series_by_source_and_kind": {f"{a}:{b}": n for (a, b), n in sorted(by_source_kind.items())},
         "series_by_venue_timeframe_kind": {f"{a}:{b}:{c}": n for (a, b, c), n in sorted(by_venue_tf.items())},
         "candle_strategy_count": len(candle),
