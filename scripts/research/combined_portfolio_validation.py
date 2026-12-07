@@ -482,6 +482,10 @@ def main():
         and final_1x["distinct_venues"] >= 2
         and final_1x["max_asset_profit_share"] <= 0.60
         and final_1x["max_venue_profit_share"] <= 0.75
+        and final_3x["distinct_assets"] >= 3
+        and final_3x["distinct_venues"] >= 2
+        and final_3x["max_asset_profit_share"] <= 0.60
+        and final_3x["max_venue_profit_share"] <= 0.75
     )
     gate = bool(rolling_pass and final_pass)
     summary = {
