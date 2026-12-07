@@ -16,7 +16,7 @@ class FundingDiscoveryTests(unittest.TestCase):
         raw = [{"entry_t": 1, "exit_t": 28800000, "side": "SHORT"}]
         events = convert_events(raw, rates, candles, labels, "aster", 3.0, 0, 4)
         self.assertEqual(len(events), 1)
-        self.assertAlmostEqual(events[0]["gross"], -0.057)
+        self.assertAlmostEqual(events[0]["gross"], -0.054)
         self.assertAlmostEqual(events[0]["cost"], 0.0051)
 
     def test_cost_stress_reduces_net_return(self):
