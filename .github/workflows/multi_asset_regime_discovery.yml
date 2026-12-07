@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: multi-asset-regime-discovery
+  group: multi-asset-regime-discovery-v2
   cancel-in-progress: false
 
 jobs:
@@ -66,6 +66,7 @@ jobs:
       - name: Refresh full Wallex 4h OHLCV universe
         env:
           WALLEX_UNIVERSE_START_TS: "1726617600"
+          WALLEX_FETCH_WORKERS: "3"
         run: python -u scripts/research/refresh_wallex_universe.py
       - name: Build full market-data catalog
         run: python -u scripts/research/build_research_universe.py
