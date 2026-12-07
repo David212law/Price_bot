@@ -3,7 +3,7 @@ from strategies.library.execution_events import StrategyResults
 
 from strategies.library.indicators import ema, sma, atr, macd, adx, supertrend, donchian
 
-def _make_trade(candle, side, entry, exit_p, fee):
+def _make_trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
     return {"t": candle["t"], "ret": gross - (fee * 2), "entry_t": entry_t, "exit_t": candle["t"], "side": side, "entry_price": entry, "exit_price": exit_p}
 
@@ -30,7 +30,7 @@ def strat_ema_cross(candles, fast=20, slow=50, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif ef[i]>es[i]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -57,7 +57,7 @@ def strat_macd(candles, fast=12, slow=26, signal=9, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif ml[i]>sg[i]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -84,7 +84,7 @@ def strat_adx_trend(candles, period=14, threshold=25, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif adx_vals[i] < threshold: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -108,7 +108,7 @@ def strat_supertrend(candles, period=10, mult=3.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif dirs[i]==1: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -131,7 +131,7 @@ def strat_donchian(candles, period=20, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["c"] > up[i-1]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -163,7 +163,7 @@ def strat_ichimoku(candles, tenkan=9, kijun=26, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif ten[i] > kij[i]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -185,7 +185,7 @@ def strat_price_sma(candles, period=50, fee_multiplier=1.0):
             if pos["side"]=="LONG" and candles[i]["c"] < sma_v[i]: ex=candles[i]["c"]
             elif pos["side"]=="SHORT" and candles[i]["c"] > sma_v[i]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -207,7 +207,7 @@ def strat_dual_momentum(candles, fast=20, slow=50, fee_multiplier=1.0):
             if pos["side"]=="LONG" and ef[i] < es[i]: ex=candles[i]["c"]
             elif pos["side"]=="SHORT" and ef[i] > es[i]: ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -229,7 +229,7 @@ def strat_triple_ema(candles, p1=10, p2=20, p3=50, fee_multiplier=1.0):
             if pos["side"]=="LONG" and (e1[i] < e2[i] or candles[i]["c"] < e3[i]): ex=candles[i]["c"]
             elif pos["side"]=="SHORT" and (e1[i] > e2[i] or candles[i]["c"] > e3[i]): ex=candles[i]["c"]
             if ex:
-                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -263,7 +263,7 @@ def strat_parabolic_sar(candles, step=0.02, max_step=0.2, fee_multiplier=1.0):
                 af = min(af + step, max_step)
         new_side = "LONG" if trending_up else "SHORT"
         if pos and pos["side"] != new_side:
-            trades.append(_make_trade(candles[i], pos["side"], pos["entry"], candles[i]["c"], fee, pos.get("entry_t"))))
+            trades.append(_make_trade(candles[i], pos["side"], pos["entry"], candles[i]["c"], fee, pos.get("entry_t"))
             pos = None
         if not pos:
             pos = {"entry_t": candles[i]["t"], "side": new_side, "entry": candles[i]["c"]}
