@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Build an auditable inventory of every research market-data series and strategy variant.
+
+This is an inventory/coverage gate, not a backtest. Raw data is read-only.
+"""
+import csv
+import importlib
+import json
+import re
+import sys
+import types
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(".")
+SEARCH_ROOTS = (
+    ("normalized", ROOT / "recovered_data_normalized"),
+    ("recovered", ROOT / "recovered_data"),
+    ("legacy", ROOT / "data"),
+)
+OUT = ROOT / "regime-discovery-catalog"
+VENUES = ("aster", "hyperliquid", "kucoin", "wallex")
+TIMEFRAME_RE = re.compile(r"(?:^|[_-])(\d+)(m|h|d|w)(?:[_\-.]|$)", re.I)
+
+
+def strategy_registry():
+    lib = ROOT / "recovered_strategies" / "library"
+    pkg = types.ModuleType("strategies")
+    pkg.__path__ = []
+    mod = types.ModuleType("strategies.library")
+    mod.__path__ = [str(lib)]
+    sys.modules["strategies"] = pkg
+    sys.modules["strategies.library"] = mod
+    return importlib.import_module("strategies.library.registry")
+
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return None, repr(exc)
+
+
+def as_records(obj):
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        for key in ("candles", "funding", "rows", "data", "records"):
+            value = obj.get(key)
+            if isinstance(value, list):
+                return value
+    return None
+
+
+def infer_kind(path, obj):
+    records = as_records(obj)
+    if records:
+        sample = next((x for x in records if isinstance(x, dict)), None)
+        if sample:
+            keys = set(sample)
+            if {"o", "h", "l", "c"}.issubset(keys) and ({"t"}.issubset(keys) or "time" in keys):
+                return "ohlcv", records
+            if "rate" in keys and ("t" in keys or "timepoint" in keys):
+                return "funding", records
+    name = path.name.lower()
+    if "funding" in name:
+        return "funding_unparsed", records or []
+    if TIMEFRAME_RE.search(path.stem):
+        return "ohlcv_unparsed", records or []
+    return "aggregate_or_unknown", records or []
+
+
+def timeframe(path):
+    m = TIMEFRAME_RE.search(path.stem)
+    return (m.group(1) + m.group(2).lower()) if m else "unknown"
+
+
+def venue_for(path, root_name):
+    parts = [x.lower() for x in path.parts]
+    for venue in VENUES:
+        if venue in parts:
+            return venue
+    if "wallex" in path.name.lower():
+        return "wallex"
+    return "unknown"
+
+
+def inspect_records(kind, records):
+    ts = []
+    invalid = 0
+    if kind == "ohlcv":
+        seen = set()
+        for row in records:
+            try:
+                t = int(row.get("t", row.get("time")))
+                o, h, l, c = [float(row[k]) for k in ("o", "h", "l", "c")]
+                v = float(row.get("v", 0))
+                if t <= 0 or min(o, h, l, c) <= 0 or v < 0 or h < max(o, l, c) or l > min(o, h, c):
+                    invalid += 1
+                    continue
+                ts.append(t)
+                seen.add(t)
+            except Exception:
+                invalid += 1
+        duplicates = len(ts) - len(set(ts))
+        ordered = sorted(set(ts))
+        gaps = sum(1 for a, b in zip(ordered, ordered[1:]) if b <= a)
+        return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
+                "duplicates": duplicates, "start": ordered[0] if ordered else None,
+                "end": ordered[-1] if ordered else None, "non_increasing_gaps": gaps}
+    if kind == "funding":
+        for row in records:
+            try:
+                t = int(row.get("t", row.get("timepoint", row.get("time"))))
+                rate = float(row["rate"])
+                if t <= 0:
+                    invalid += 1
+                else:
+                    ts.append(t)
+            except Exception:
+                invalid += 1
+        ordered = sorted(set(ts))
+        return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
+                "duplicates": len(ts) - len(set(ts)), "start": ordered[0] if ordered else None,
+                "end": ordered[-1] if ordered else None, "non_increasing_gaps": 0}
+    return {"rows": len(records), "valid_rows": None, "invalid_rows": None,
+            "duplicates": None, "start": None, "end": None, "non_increasing_gaps": None}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    series = []
+    scanned = 0
+    for source, base in SEARCH_ROOTS:
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*.json")):
+            if source == "legacy" and not re.search(r"wallex.*all|crypto_5y", path.name, re.I):
+                continue
+            scanned += 1
+            obj = load_json(path)
+            error = None
+            if isinstance(obj, tuple):
+                obj, error = None, obj[1]
+            kind, records = infer_kind(path, obj) if obj is not None else ("json_error", [])
+            meta = inspect_records(kind, records)
+            rel = str(path)
+            series.append({
+                "source": source, "path": rel, "venue": venue_for(path, source),
+                "symbol_file": path.stem, "timeframe": timeframe(path), "kind": kind,
+                "read_error": error or "", **meta,
+            })
+
+    reg = strategy_registry()
+    candle = getattr(reg, "CANDLE_STRATEGIES", {})
+    funding = getattr(reg, "FUNDING_STRATS", {})
+    variants = []
+    for kind, strategies in (("candle", candle), ("funding", funding)):
+        for name, (_, grid) in strategies.items():
+            try:
+                combos = reg.expand_param_grid(grid)
+            except Exception as exc:
+                variants.append({"kind": kind, "strategy": name, "variants": 0,
+                                 "status": "GRID_ERROR", "error": repr(exc)})
+                continue
+            variants.append({"kind": kind, "strategy": name, "variants": len(combos),
+                             "status": "OK", "error": ""})
+
+    with (OUT / "series.csv").open("w", newline="", encoding="utf-8") as f:
+        fields = list(series[0]) if series else ["source", "path", "venue", "symbol_file", "timeframe", "kind"]
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(series)
+    with (OUT / "strategy_variants.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["kind", "strategy", "variants", "status", "error"])
+        w.writeheader()
+        w.writerows(variants)
+
+    by_source_kind = Counter((x["source"], x["kind"]) for x in series)
+    by_venue_tf = Counter((x["venue"], x["timeframe"], x["kind"]) for x in series)
+    summary = {
+        "scanned_json_files": scanned,
+        "series_records": len(series),
+        "series_by_source_and_kind": {f"{a}:{b}": n for (a, b), n in sorted(by_source_kind.items())},
+        "series_by_venue_timeframe_kind": {f"{a}:{b}:{c}": n for (a, b, c), n in sorted(by_venue_tf.items())},
+        "candle_strategy_count": len(candle),
+        "funding_strategy_count": len(funding),
+        "candle_variant_count": sum(x["variants"] for x in variants if x["kind"] == "candle" and x["status"] == "OK"),
+        "funding_variant_count": sum(x["variants"] for x in variants if x["kind"] == "funding" and x["status"] == "OK"),
+        "strategy_grid_errors": [x for x in variants if x["status"] != "OK"],
+        "unparsed_or_unknown": [x["path"] for x in series if x["kind"] in ("aggregate_or_unknown", "ohlcv_unparsed", "funding_unparsed", "json_error")],
+        "raw_data_modified": False,
+        "note": "Catalog only. Unknown/aggregate files require source-specific parsers before they can be used as candle or funding series.",
+    }
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    if summary["candle_strategy_count"] == 0:
+        raise SystemExit("strategy registry did not load")
+    if summary["strategy_grid_errors"]:
+        raise SystemExit("one or more strategy parameter grids failed to expand")
+
+
+if __name__ == "__main__":
+    main()
