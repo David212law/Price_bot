@@ -105,6 +105,33 @@ class CombinedPortfolioTests(unittest.TestCase):
         self.assertEqual(merged[0]["entry_t"], 100)
         self.assertEqual(merged[0]["exit_t"], 300)
 
+    def test_funding_leverage_is_included_in_gross_exposure_cap(self):
+        rows = [{"t": 100, "c": 100.0}, {"t": 200, "c": 110.0}]
+        event = {
+            "entry_t": 100, "exit_t": 200, "entry_price": 100.0,
+            "exit_price": 110.0, "side": "LONG", "open": False,
+            "leverage": 3.0, "cost": 0.006,
+        }
+        candidates = [
+            {"series_key": "aster:BTC:4h", "venue": "aster", "symbol": "BTCUSDT",
+             "strategy": "FUND_A", "variant": "FUND_A#1", "regime": "TREND_UP",
+             "sleeve": "funding", "leverage": 3.0, "selection_score": 0.02,
+             "events": [event]},
+            {"series_key": "aster:ETH:4h", "venue": "aster", "symbol": "ETHUSDT",
+             "strategy": "FUND_B", "variant": "FUND_B#1", "regime": "TREND_UP",
+             "sleeve": "funding", "leverage": 3.0, "selection_score": 0.01,
+             "events": [event]},
+        ]
+        result = simulate_portfolio(
+            candidates,
+            {"aster:BTC:4h": rows, "aster:ETH:4h": rows},
+            {"aster:BTC:4h": [], "aster:ETH:4h": []},
+            FakeBase(), 1.0, 1000.0,
+        )
+        self.assertEqual(result["trades"], 2)
+        self.assertLessEqual(result["max_gross_exposure"], 0.50)
+        self.assertLessEqual(result["max_concurrent_positions"], 5)
+
     def test_wallex_short_positions_are_never_admitted(self):
         rows = [{"t": 100, "c": 100.0}, {"t": 200, "c": 90.0}]
         candidate = {
