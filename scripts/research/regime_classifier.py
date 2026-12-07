@@ -37,9 +37,15 @@ def classify_regimes(candles):
     ret[1:]=np.diff(np.log(close))
     vol=pd.Series(ret).rolling(20,min_periods=15).std().fillna(0).to_numpy()
     adx_values=_adx_function()(candles,ADX_PERIOD)
+    # Adapt the missing-bar guard to the actual series interval. The old fixed
+    # 6h limit silently classified every daily candle after the first as a gap.
+    deltas=np.diff(times)
+    positive=deltas[deltas>0]
+    interval_ms=int(np.median(positive)) if len(positive) else 4*3600000
+    max_gap_ms=max(90*60*1000,int(interval_ms*1.5))
     labels={}; stable=None; candidate=None; confirmations=0
     for i in range(60,len(candles)):
-        if times[i]-times[i-1]>MAX_GAP_MS:
+        if times[i]-times[i-1]>max_gap_ms:
             labels[int(times[i])]="TRANSITION"
             stable=None; candidate=None; confirmations=0
             continue
