@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/research/test_funding_strategies.py"
       - "scripts/research/refresh_hyperliquid_funding_gaps.py"
+      - "scripts/research/refresh_recent_funding.py"
       - ".github/workflows/funding_strategy_audit.yml"
       - "recovered_strategies/library/funding.py"
       - "recovered_data/*/*funding.json"
@@ -29,9 +30,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile funding data refresh and audit
-        run: python -m pip install ccxt\n          python -m py_compile scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
-      - name: Refresh recent Aster and KuCoin funding observations\n        continue-on-error: true\n        run: python scripts/research/refresh_recent_funding.py\n      - name: Refresh missing and trailing Hyperliquid BTC funding observations
+      - name: Install CCXT and compile funding data refresh
+        run: |
+          python -m pip install ccxt
+          python -m py_compile scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
+      - name: Refresh recent Aster and KuCoin funding observations
+        continue-on-error: true
+        run: python scripts/research/refresh_recent_funding.py
+      - name: Refresh missing and trailing Hyperliquid BTC funding observations
         continue-on-error: true
         run: python scripts/research/refresh_hyperliquid_funding_gaps.py
       - name: Normalize and evaluate funding strategies
@@ -47,5 +53,6 @@ jobs:
             funding-strategy-report/
             recovered_data_normalized/
             funding-data-refresh-report.json
+            recent-funding-refresh-report.json
           if-no-files-found: warn
           retention-days: 30
