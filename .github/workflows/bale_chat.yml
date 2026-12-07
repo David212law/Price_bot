@@ -42,12 +42,26 @@ jobs:
           STATE_FILE = Path(".bale_state.json")
           AI_URL = "https://text.pollinations.ai/openai"
 
-          # دستورالعمل‌های سیستم برای هوش مصنوعی
-          SYSTEM_PROMPT = """You are an autonomous AI coding agent with full read/write access to a GitHub repository.
+          # گرفتن لیست فایل‌های پروژه برای دادن به هوش مصنوعی
+          file_list = subprocess.run(
+              ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
+              capture_output=True, text=True
+          ).stdout
+          
+          # محدود کردن لیست به ۱۰۰ فایل اول برای اینکه context پر نشود
+          files_preview = "\n".join(file_list.split("\n")[:100])
+
+          SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
+
+          Here is the list of files in the repository:
+          ---
+          {files_preview}
+          ---
+
           Your job is to help the user by reading files, writing code, fixing bugs, and improving the project.
 
           You have two special tools you can use by outputting exact text:
-          1. To read a file, output ONLY this tag: [READ: path/to/file.py]
+          1. To read a file, you MUST output ONLY this tag and nothing else: [READ: path/to/file.py]
           2. To write/overwrite a file, output the tag followed by the full code block:
           [WRITE: path/to/file.py]
           ```python
@@ -55,15 +69,14 @@ jobs:
           ```
 
           IMPORTANT RULES:
-          - If you need to see a file's content before modifying it, use [READ: ...] first.
+          - DO NOT say you are going to read a file. YOU MUST actually output [READ: path/to/file.py]
+          - If the user asks to check the whole project, first read the main files (like README.md or main python files) one by one using [READ: ...].
           - If you want to write a file, you MUST provide the ENTIRE file content, not just a snippet.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
 
           def process_ai_response(user_text, ai_text, commit_msg_parts):
-              """پردازش پاسخ هوش مصنوعی برای خواندن یا نوشتن فایل"""
-              # چک کردن دستور READ
               read_match = re.search(r'\[READ:\s*([^\]]+)\]', ai_text)
               if read_match:
                   file_path = read_match.group(1).strip()
@@ -74,7 +87,6 @@ jobs:
                   else:
                       return f"ERROR: File {file_path} not found.", True
 
-              # چک کردن دستور WRITE
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -130,8 +142,8 @@ jobs:
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
-              # حداکثر ۳ بار رفت و برگشت (برای جلوگیری از حلقه بی‌پایان)
-              for iteration in range(3):
+              # حداکثر ۵ بار رفت و برگشت (برای خواندن چند فایل)
+              for iteration in range(5):
                   try:
                       ai_res = requests.post(AI_URL, json={
                           'model': 'openai',
@@ -151,7 +163,6 @@ jobs:
                           final_reply = result_text
                           break
                       else:
-                          # ابزار را به هوش مصنوعی برگردان
                           messages.append({"role": "assistant", "content": ai_text})
                           messages.append({"role": "user", "content": result_text})
 
@@ -159,7 +170,6 @@ jobs:
                       print(f"AI Exception: {e}")
                       break
 
-              # اگر فایلی تغییر کرد، کامیت و پوش کن
               if commit_msg_parts:
                   try:
                       subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
@@ -173,9 +183,7 @@ jobs:
                       final_reply += "\n\n(✅ تغییرات با موفقیت در گیت‌هاب کامیت شدند.)"
                   except Exception as e:
                       print(f"Git error: {e}")
-                      final_reply += f"\n\n(⚠️ خطا در کامیت گیت: {e})"
 
-              # ارسال پاسخ نهایی به بله
               try:
                   requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': final_reply}, timeout=10)
                   print("✅ Sent final reply to Bale.")
