@@ -1,4 +1,4 @@
-name: Bale AI Agent (Full Repo Access)
+name: Bale AI Agent
 
 on:
   workflow_dispatch:
@@ -48,7 +48,6 @@ jobs:
           ).stdout
           files_preview = "\n".join(file_list.split("\n")[:100])
 
-          # ✅ اضافه کردن قانون ممنوعیت خواندن بیش از ۲ فایل
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
 
           Here is the list of files in the repository:
@@ -56,18 +55,12 @@ jobs:
           {files_preview}
           ---
 
-          You have two special tools you can use by outputting exact text:
+          Tools available:
           1. To read a file, output: [READ: path/to/file.py]
-          2. To write a file, output the tag followed by the full code block:
-          [WRITE: path/to/file.py]
-          ```python
-          # full file content here
-          ```
+          2. To write a file, output: [WRITE: path/to/file.py] followed by a code block.
 
-          IMPORTANT RULES (STRICT):
-          - You CANNOT read more than 2 files at a time. If you output more than 2 [READ] tags, the system will only read the first 2.
-          - If the user asks to check the whole project, read the main files 1 or 2 at a time, analyze them, and then ask for the next files.
-          - DO NOT say you are going to read a file. YOU MUST actually output [READ: ...]
+          STRICT RULES:
+          - You CANNOT read more than 1 file at a time! If you need to read multiple files, do it step by step.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
@@ -75,23 +68,13 @@ jobs:
           def process_ai_response(ai_text, commit_msg_parts):
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
-                  # ✅ محدود کردن خواندن به ۲ فایل در هر مرحله
-                  if len(reads) > 2:
-                      reads = reads[:2]
-                      extra_warning = "\n\n(⚠️ هشدار: شما درخواست بیش از ۲ فایل دادید. سیستم فقط ۲ فایل اول را خواند. برای بقیه فایل‌ها در مرحله بعد درخواست دهید.)"
+                  file_path = reads[0].strip() # ✅ فقط فایل اول را می‌خوانیم
+                  p = Path(file_path)
+                  if p.exists() and p.is_file():
+                      content = p.read_text()[:2000]
+                      return f"--- FILE: {file_path} ---\n{content}\n\nNow analyze this file.", True
                   else:
-                      extra_warning = ""
-
-                  combined_content = ""
-                  for file_path in reads:
-                      file_path = file_path.strip()
-                      p = Path(file_path)
-                      if p.exists() and p.is_file():
-                          content = p.read_text()[:1500] # ✅ کاهش حجم هر فایل به ۱۵۰۰ کاراکتر
-                          combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
-                      else:
-                          combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
-                  return f"Here are the requested files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
+                      return f"--- ERROR: File {file_path} not found ---\n", True
 
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
@@ -101,14 +84,12 @@ jobs:
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_text(code_content)
                   commit_msg_parts.append(file_path)
-                  return f"SUCCESS: File {file_path} has been written.", True
-
+                  return f"SUCCESS: File {file_path} written.", True
               return ai_text, False
 
           offset = 0
           if STATE_FILE.exists():
               try:
-                  offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
               except Exception:
                   pass
 
@@ -125,59 +106,43 @@ jobs:
               update_id = update.get('update_id')
               if update_id > last_update_id:
                   last_update_id = update_id
-
               message = update.get('message', {})
               text = message.get('text', '')
               chat_id = message.get('chat', {}).get('id')
-
               if not text or not chat_id:
                   continue
 
               print(f"📩 Received: {text}")
-              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': '⏳ در حال بررسی و انجام کار...'}, timeout=10)
+              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': '⏳ در حال بررسی...'}, timeout=10)
 
               messages = [
                   {"role": "system", "content": SYSTEM_PROMPT},
                   {"role": "user", "content": text}
               ]
-
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
-              api_success = False
               
-              for iteration in range(5):
+              for iteration in range(3): # حداکثر ۳ مرحله خواندن
                   try:
-                      for attempt in range(2): # تلاش کمتر برای جلوگیری از شلوغی
-                          try:
-                              ai_res = requests.post(AI_URL, json={'model': 'openai', 'messages': messages}, timeout=60)
-                              if ai_res.status_code == 200:
-                                  api_success = True
-                                  break
-                              else:
-                                  print(f"Attempt {attempt+1} Error: {ai_res.status_code}")
-                          except Exception as e:
-                              print(f"Network error: {e}")
-                              time.sleep(2)
+                      ai_res = requests.post(AI_URL, json={'model': 'openai', 'messages': messages}, timeout=60)
 
-                      if not api_success:
-                          final_reply = "سرور هوش مصنوعی رایگان شلوغ است یا سهمیه تمام شده. لطفاً چند دقیقه دیگر تلاش کنید."
-                          break
-
-                      ai_text = ai_res.json()['choices'][0]['message']['content']
-                      print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
-
-                      result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
-
-                      if not needs_more:
-                          final_reply = result_text
-                          break
+                      if ai_res.status_code == 200:
+                          ai_text = ai_res.json()['choices'][0]['message']['content']
+                          print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
+                          result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
+                          if not needs_more:
+                              final_reply = result_text
+                              break
+                          else:
+                              messages.append({"role": "assistant", "content": ai_text})
+                              messages.append({"role": "user", "content": result_text})
                       else:
-                          messages.append({"role": "assistant", "content": ai_text})
-                          messages.append({"role": "user", "content": result_text})
-
+                          print(f"API Error: {ai_res.status_code}")
+                          final_reply = "سرور هوش مصنوعی رایگان در حال حاضر شلوغ است (خطای 402 یا 413). لطفاً ۵ دقیقه دیگر دوباره تلاش کنید."
+                          break
                   except Exception as e:
                       print(f"AI Exception: {e}")
-                      final_reply = "خطای غیرمنتظره در پردازش."
+                      final_reply = "خطای شبکه در اتصال به هوش مصنوعی."
                       break
 
               if commit_msg_parts:
@@ -185,11 +150,10 @@ jobs:
                       subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
                       subprocess.run(['git', 'config', 'user.email', 'bot@github.com'], check=True)
                       subprocess.run(['git', 'add', '.'], check=True)
-                      msg = f"AI Agent: Modified {', '.join(commit_msg_parts)}"
-                      subprocess.run(['git', 'commit', '-m', msg], check=True)
+                      subprocess.run(['git', 'commit', '-m', f"AI Agent: Modified {', '.join(commit_msg_parts)}"], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply += "\n\n(✅ تغییرات در گیت‌هاب کامیت شدند.)"
+                      final_reply += "\n\n(✅ تغییرات کامیت شدند.)"
                   except Exception as e:
                       print(f"Git error: {e}")
 
