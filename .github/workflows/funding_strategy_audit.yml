@@ -52,6 +52,8 @@ jobs:
           git add recovered_data_normalized/aster/BTC_funding.json recovered_data_normalized/kucoin/BTC_funding.json recovered_data_normalized/hyperliquid/BTC_funding.json
           if ! git diff --cached --quiet; then
             git commit -m "data(research): refresh normalized BTC funding history [skip ci]"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "Normalized funding data unchanged."
