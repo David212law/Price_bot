@@ -41,32 +41,32 @@ jobs:
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
-          
-          # ✅ آدرس و مدل Groq
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
           AI_MODEL = "openai/gpt-oss-120b"
 
+          # ✅ فیلتر کردن پوشه‌های سنگین (archive و recovered_data)
           file_list = subprocess.run(
-              ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
+              ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./archive/*", "-not", "-path", "./recovered_data/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
           ).stdout
-          files_preview = "\n".join(file_list.split("\n")[:100])
+          # ✅ افزایش لیست به ۳۰۰ فایل
+          files_preview = "\n".join(file_list.split("\n")[:300])
 
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
 
-          Here is the list of files in the repository:
+          Here is a PARTIAL list of files in the repository (some folders like 'archive' are excluded to save space):
           ---
           {files_preview}
           ---
 
           Tools available:
-          1. To read a file, output: [READ: path/to/file.py]
+          1. To read a file, output: [READ: path/to/file.py] (You can read up to 2 files at a time)
           2. To write a file, output: [WRITE: path/to/file.py] followed by a code block.
 
           STRICT RULES:
-          - You CANNOT read more than 1 file at a time! If you need to read multiple files, do it step by step using multiple [READ] tags.
+          - If a file you need is NOT in the list above, you can still try to read it using [READ: path].
           - Prioritize reading source code files (like .py) and documentation (like .md). DO NOT try to read large .json data files.
-          - If the user asks you to fix a bug, first use [READ] to see the file, then use [WRITE] to provide the fixed code. Always explain your changes in Persian.
+          - If the user asks you to fix a bug, first use [READ] to see the file, then use [WRITE] to provide the fixed code.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
@@ -74,13 +74,23 @@ jobs:
           def process_ai_response(ai_text, commit_msg_parts):
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
-                  file_path = reads[0].strip()
-                  p = Path(file_path)
-                  if p.exists() and p.is_file():
-                      content = p.read_text()[:4000] # افزایش حجم به ۴۰۰۰ کاراکتر چون Groq محدودیت ندارد
-                      return f"--- FILE: {file_path} ---\n{content}\n\nNow analyze this file.", True
+                  # ✅ پشتیبانی از خواندن ۲ فایل در یک مرحله
+                  if len(reads) > 2:
+                      reads = reads[:2]
+                      extra_warning = "\n(⚠️ فقط ۲ فایل اول خوانده شد.)"
                   else:
-                      return f"--- ERROR: File {file_path} not found ---\n", True
+                      extra_warning = ""
+
+                  combined_content = ""
+                  for file_path in reads:
+                      file_path = file_path.strip()
+                      p = Path(file_path)
+                      if p.exists() and p.is_file():
+                          content = p.read_text()[:5000] # ✅ ۵۰۰۰ کاراکتر
+                          combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
+                      else:
+                          combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
+                  return f"Here are the files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
 
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
@@ -148,7 +158,7 @@ jobs:
                               messages.append({"role": "user", "content": result_text})
                       else:
                           print(f"API Error: {ai_res.status_code} - {ai_res.text[:200]}")
-                          final_reply = f"خطای سرویس Groq (کد {ai_res.status_code}). لطفاً کلید را بررسی کنید."
+                          final_reply = f"خطای سرویس Groq (کد {ai_res.status_code})."
                           break
                   except Exception as e:
                       print(f"AI Exception: {e}")
