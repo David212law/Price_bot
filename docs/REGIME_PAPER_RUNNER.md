@@ -19,8 +19,7 @@ For Bale notifications, add repository Actions secrets named
 BALE_BOT_TOKEN and BALE_CHAT_ID. The token and chat ID are never committed.
 
 Safety: paper-only, no exchange order API or trading credentials. This is a
-historical OOS trade-return simulation, not live order-book execution. Wallex is
-excluded until known zero-volume, gap and close-mismatch anomalies are normalized.
+historical OOS trade-return simulation, not live order-book execution. Wallex's original daily OHLCV dataset had zero-volume, gap and close-mismatch anomalies. A separate public-API refresh now provides normalized 1h and complete-bucket 4h BTCUSDT candles, and all 335 candle strategies passed the execution smoke test on that dataset. Wallex is still excluded from regime performance ranking because the legacy strategy outputs do not expose position side/lifecycle and Wallex is spot long-only; it must not be evaluated with short-capable strategies until that adapter is corrected.
 
 
 Automation note: push-triggered runs work on this research branch. GitHub only starts scheduled workflows from the repository default branch; because the default/production branch is intentionally untouched, the 4-hour schedule will not become active until this workflow is reviewed and merged into the default branch. Manual dispatch and research-branch push runs remain available meanwhile.
