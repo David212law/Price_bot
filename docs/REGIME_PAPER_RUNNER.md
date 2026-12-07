@@ -29,7 +29,7 @@ Automation note: push-triggered runs work on this research branch. GitHub only s
 ## Evidence gates and interpretation
 
 - TRANSITION bars are excluded from both training rankings and holdout allocations; the runner stays in cash while a regime change is awaiting confirmation.
-- A candidate must have at least 8 closed trades in training and at least 8 closed trades in the holdout, and must remain net-positive after the configured costs. If no candidate qualifies, the correct output is cash/no allocation.
+- A candidate must have at least 8 closed trades in training and at least 20 closed trades in the holdout, and must remain net-positive after a 3x cost-stress scenario. If no candidate qualifies, the correct output is cash/no allocation.
 - Reports include win rate, profit factor, expectancy, cumulative trade-return result, drawdown over the sequence of closed trades, and an unannualized return/volatility ratio. A zero-variance sample is assigned a ratio of zero rather than an artificial infinite score.
 - Important limitation: recovered strategy functions currently expose only exit timestamp and net return, not entry timestamp or the complete position lifecycle. Regime attribution therefore uses the exit candle; it is provisional, not a fully regime-aware trade lifecycle. Metrics are based on closed-trade returns, not mark-to-market portfolio equity, and do not yet model overlapping positions, capital contention, liquidation, or exact funding duration.
 - The 70/30 chronological split is a first screen, not a final robustness proof. Before any live strategy promotion, require rolling walk-forward folds, a larger holdout trade sample, cross-venue validation, and cost stress using verified venue-specific fee/funding data.
