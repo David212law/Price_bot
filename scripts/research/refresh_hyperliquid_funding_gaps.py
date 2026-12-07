@@ -55,6 +55,17 @@ def main():
             failures.append({"start":start,"end":end,"error":str(exc)[:240]})
             print("GAP_FAILED",start,end,repr(exc))
         time.sleep(0.15)
+    tail_start=base[-1]["t"]+INTERVAL_MS if base else int(time.time()*1000)-30*86400000
+    tail_end=int(time.time()*1000)
+    tail_added=[]
+    if tail_start<tail_end:
+        try:
+            tail_added=request_gap(tail_start,tail_end)
+            added.extend(tail_added)
+            print("TAIL_RECOVERED",len(tail_added))
+        except Exception as exc:
+            failures.append({"start":tail_start,"end":tail_end,"error":"tail: "+str(exc)[:220]})
+            print("TAIL_FAILED",repr(exc))
     merged={x["t"]:x for x in base}
     for x in added: merged[x["t"]]=x
     final=sorted(merged.values(),key=lambda x:x["t"])
@@ -65,7 +76,7 @@ def main():
         hours=(b["t"]-a["t"])/3600000
         if hours>1.5: remaining.append(hours)
     report={"raw_file":str(RAW),"normalized_file":str(OUT),
-        "raw_rows":len(base),"recovered_rows":len(added),"normalized_rows":len(final),
+        "raw_rows":len(base),"recovered_rows":len(added),"tail_recovered_rows":len(tail_added),"normalized_rows":len(final),
         "gaps_before":len(gaps),"gaps_after":len(remaining),
         "max_gap_after_hours":max(remaining) if remaining else 0,
         "failures":failures,"raw_preserved":True}
