@@ -53,6 +53,13 @@ jobs:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
         run: python scripts/research/walkforward_portfolio_runner.py
+      - name: Execute latest validated selection in four-venue paper monitor
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: |
+          python -m py_compile scripts/research/live_paper_bot.py
+          python scripts/research/live_paper_bot.py
       - name: Persist paper-only live selection configuration
         if: always()
         continue-on-error: true
@@ -60,7 +67,7 @@ jobs:
           if [ -f research-live-config.json ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add research-live-config.json recovered_data_normalized/aster/BTCUSDT_4h.json recovered_data_normalized/hyperliquid/BTCUSDT_4h.json recovered_data_normalized/kucoin/BTCUSDT_4h.json recovered_data_normalized/wallex/BTCUSDT_1h.json recovered_data_normalized/wallex/BTCUSDT_4h.json
+            git add research-live-config.json runtime-state/live-paper.json recovered_data_normalized/aster/BTCUSDT_4h.json recovered_data_normalized/hyperliquid/BTCUSDT_4h.json recovered_data_normalized/kucoin/BTCUSDT_4h.json recovered_data_normalized/wallex/BTCUSDT_1h.json recovered_data_normalized/wallex/BTCUSDT_4h.json
             if ! git diff --cached --quiet; then
               git commit -m "research(config): publish OOS-validated paper strategy selection [skip ci]"
               git fetch origin "${GITHUB_REF_NAME}"
@@ -75,6 +82,8 @@ jobs:
           name: walk-forward-portfolio-report
           path: |
             portfolio-research-report/
+            live-paper-report/
+            runtime-state/live-paper.json
             research-live-config.json
             recovered_data_normalized/
             market-history-refresh-report.json
