@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "generated_at": "2026-12-07T17:08:11.637293+00:00",
-  "mode": "PAPER_ONLY",
+  "version": 2,
+  "mode": "PAPER_ONLY_EXCLUSIVE",
+  "generated_at": "2026-12-07T17:55:50.376222+00:00",
   "exchanges": {
     "aster": {
       "regimes": {},
