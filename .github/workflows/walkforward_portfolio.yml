@@ -67,7 +67,9 @@ jobs:
           if [ -f research-live-config.json ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add research-live-config.json runtime-state/live-paper.json recovered_data_normalized/aster/BTCUSDT_4h.json recovered_data_normalized/hyperliquid/BTCUSDT_4h.json recovered_data_normalized/kucoin/BTCUSDT_4h.json recovered_data_normalized/wallex/BTCUSDT_1h.json recovered_data_normalized/wallex/BTCUSDT_4h.json
+            git add research-live-config.json
+            if [ -d recovered_data_normalized ]; then git add -A recovered_data_normalized/; fi
+            if [ -f runtime-state/live-paper.json ]; then git add runtime-state/live-paper.json; fi
             if ! git diff --cached --quiet; then
               git commit -m "research(config): publish OOS-validated paper strategy selection [skip ci]"
               git fetch origin "${GITHUB_REF_NAME}"
