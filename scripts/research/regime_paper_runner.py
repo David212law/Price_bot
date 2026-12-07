@@ -196,7 +196,7 @@ def main():
             "note":"Gross-mode strategies have explicit fee applied. Legacy strategies retain their embedded fee; spread/slippage/funding overlays are added."},
         "limitations":["Historical OOS trade-return simulation only; not live exchange paper orders.",
             "No order book, queue, latency or market-impact model.",
-            Regime is assigned to trade exit candle because strategy outputs do not expose full position lifecycle. Two consecutive bars are required to confirm a new regime; pending changes are TRANSITION/cash. Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; this can understate funding for long trades.",
+            "Regime is assigned to trade exit candle because strategy outputs do not expose full position lifecycle. Two consecutive bars confirm a new regime; pending changes are TRANSITION/cash. Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; long-trade funding may be understated.",
             "Wallex excluded until OHLCV quality normalization; only recovered BTC 4h data from Aster/Hyperliquid/KuCoin used."]}
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     rows=[{k:v for k,v in x.items() if k!="params"} for x in alloc]
