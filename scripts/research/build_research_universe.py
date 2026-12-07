@@ -60,7 +60,7 @@ def infer_kind(path, obj):
             keys = set(sample)
             if {"o", "h", "l", "c"}.issubset(keys) and ({"t"}.issubset(keys) or "time" in keys):
                 return "ohlcv", records
-            if "rate" in keys and ("t" in keys or "timepoint" in keys):
+            if ("rate" in keys or "fundingRate" in keys) and ("t" in keys or "timepoint" in keys):
                 return "funding", records
     name = path.name.lower()
     if "funding" in name:
@@ -71,6 +71,11 @@ def infer_kind(path, obj):
 
 
 def timeframe(path):
+    # Folder metadata wins over a misleading filename (Wallex legacy files
+    # include one hourly series stored under a 1h folder with a _4h suffix).
+    for part in reversed(path.parts[:-1]):
+        if re.fullmatch(r"\d+(?:m|h|d|w)", part, re.I):
+            return part.lower()
     m = TIMEFRAME_RE.search(path.stem)
     return (m.group(1) + m.group(2).lower()) if m else "unknown"
 
@@ -93,6 +98,7 @@ def inspect_records(kind, records):
         for row in records:
             try:
                 t = int(row.get("t", row.get("time")))
+                t = t * 1000 if t < 100000000000 else t
                 o, h, l, c = [float(row[k]) for k in ("o", "h", "l", "c")]
                 v = float(row.get("v", 0))
                 if t <= 0 or min(o, h, l, c) <= 0 or v < 0 or h < max(o, l, c) or l > min(o, h, c):
@@ -105,14 +111,19 @@ def inspect_records(kind, records):
         duplicates = len(ts) - len(set(ts))
         ordered = sorted(set(ts))
         gaps = sum(1 for a, b in zip(ordered, ordered[1:]) if b <= a)
+        intervals = [b-a for a, b in zip(ordered, ordered[1:]) if b > a]
+        interval = sorted(intervals)[len(intervals)//2] if intervals else None
         return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
                 "duplicates": duplicates, "start": ordered[0] if ordered else None,
-                "end": ordered[-1] if ordered else None, "non_increasing_gaps": gaps}
+                "end": ordered[-1] if ordered else None, "non_increasing_gaps": gaps,
+                "timestamp_unit": "seconds_or_mixed_normalized_to_ms",
+                "observed_interval_ms": interval}
     if kind == "funding":
         for row in records:
             try:
                 t = int(row.get("t", row.get("timepoint", row.get("time"))))
-                rate = float(row["rate"])
+                t = t * 1000 if t < 100000000000 else t
+                rate = float(row.get("rate", row.get("fundingRate")))
                 if t <= 0:
                     invalid += 1
                 else:
@@ -120,11 +131,16 @@ def inspect_records(kind, records):
             except Exception:
                 invalid += 1
         ordered = sorted(set(ts))
+        intervals = [b-a for a, b in zip(ordered, ordered[1:]) if b > a]
+        interval = sorted(intervals)[len(intervals)//2] if intervals else None
         return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
                 "duplicates": len(ts) - len(set(ts)), "start": ordered[0] if ordered else None,
-                "end": ordered[-1] if ordered else None, "non_increasing_gaps": 0}
+                "end": ordered[-1] if ordered else None, "non_increasing_gaps": 0,
+                "timestamp_unit": "seconds_or_mixed_normalized_to_ms",
+                "observed_interval_ms": interval}
     return {"rows": len(records), "valid_rows": None, "invalid_rows": None,
-            "duplicates": None, "start": None, "end": None, "non_increasing_gaps": None}
+            "duplicates": None, "start": None, "end": None, "non_increasing_gaps": None,
+            "timestamp_unit": None, "observed_interval_ms": None}
 
 
 
@@ -146,7 +162,8 @@ def inspect_daily_close(values):
     flat = sum(1 for a, b in zip(valid, valid[1:]) if a[1] == b[1])
     return {"rows": len(values), "valid_rows": len(valid), "invalid_rows": invalid,
             "duplicates": 0, "start": valid[0][0] if valid else None,
-            "end": valid[-1][0] if valid else None, "flat_close_steps": flat}
+            "end": valid[-1][0] if valid else None, "flat_close_steps": flat,
+            "timestamp_unit": "date", "observed_interval_ms": 86400000}
 
 
 def main():
