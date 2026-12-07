@@ -46,7 +46,7 @@ jobs:
           PAPER_SLIPPAGE_BPS: "3"
           PAPER_FUNDING_BPS_8H: "1"
           MIN_TRAIN_TRADES: "8"
-          MIN_HOLDOUT_TRADES: "8"
+          MIN_HOLDOUT_TRADES: "20"
           TOP_STRATEGIES_PER_REGIME: "3"
         run: python scripts/research/regime_paper_runner.py
       - name: Upload full research and paper report
