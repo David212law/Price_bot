@@ -236,7 +236,7 @@ def selected_oos_events(selected,data,labels,start_i,end_i,venue,rates):
     for regime,item in selected.items():
         raw=extract_events(item["_func"],prefix,item["params"])
         ev=regime_events(raw,prefix,labels,regime,start_i,end_i)
-        out.extend(apply_protection(ev,prefix))
+        out.extend([{**x,"strategy":item["strategy"],"variant":item["variant"]} for x in apply_protection(ev,prefix)])
     out.sort(key=lambda x:(x["entry_i"],x["exit_i"]))
     # Enforce one portfolio position across all regimes. Exit old before any new entry.
     exclusive=[]; last_exit=-1
@@ -293,13 +293,15 @@ def main():
             for d in diags:
                 d.update({"venue":venue,"fold":fold}); diag_rows.append(d)
             ev=selected_oos_events(selected,data,labels,a,b,venue,rates)
-            for e in ev: fold_oos[(e["regime"],e["variant"] if "variant" in e else next((v["variant"] for v in selected.values() if v["regime"]==e["regime"]), ""))].append(e)
+            for e in ev: fold_oos[(e["regime"],e["variant"])].append(e)
             # OOS summary uses a single exclusive portfolio, not parallel sleeves.
-            p1,_=portfolio_metrics(ev,data[a:b],venue,rates,1.0) if False else ({"return":0.0,"max_drawdown":0.0,"sharpe":0.0,"trades":len(ev)},None)
+            local_ev=[{**e,"entry_i":e["entry_i"]-a,"exit_i":e["exit_i"]-a} for e in ev]
+            p1,_=portfolio_metrics(local_ev,data[a:b],venue,rates,1.0)
+            p3,_=portfolio_metrics(local_ev,data[a:b],venue,rates,COST_STRESS)
             m1=metrics(ev,venue,rates,1.0); m3=metrics(ev,venue,rates,COST_STRESS)
             fold_summary.append({"fold":fold,"train_bars":a,"test_bars":b-a,"selected":{r:{"strategy":x["strategy"],"variant":x["variant"]} for r,x in selected.items()},
-                "oos_trades":len(ev),"oos_1x":m1,"oos_3x":m3})
-            print("FOLD",venue,fold,"selected",len(selected),"trades",len(ev),"net",round(m1["return"]*100,2),round(m3["return"]*100,2),flush=True)
+                "oos_trades":len(ev),"oos_1x":m1,"oos_3x":m3,"vectorbt_1x":p1,"vectorbt_3x":p3})
+            print("FOLD",venue,fold,"selected",len(selected),"trades",len(ev),"net",round(p1["return"]*100,2),round(p3["return"]*100,2),flush=True)
         cut=int(len(data)*FINAL_SPLIT); train=data[:cut]
         selected,diags=select_one_per_regime(train,labels,registry,venue,rates)
         for d in diags: d.update({"venue":venue,"fold":"FINAL_TRAIN"}); diag_rows.append(d)
@@ -336,8 +338,9 @@ def main():
         # Only promoted regimes participate in the final single-position portfolio.
         promoted={r:x for r,x in selected.items() if r in config}
         portfolio_events=selected_oos_events(promoted,data,labels,cut,len(data),venue,rates)
-        p1,v1=portfolio_metrics(portfolio_events,data[cut:],venue,rates,1.0)
-        p3,v3=portfolio_metrics(portfolio_events,data[cut:],venue,rates,COST_STRESS)
+        local_final=[{**e,"entry_i":e["entry_i"]-cut,"exit_i":e["exit_i"]-cut} for e in portfolio_events]
+        p1,v1=portfolio_metrics(local_final,data[cut:],venue,rates,1.0)
+        p3,v3=portfolio_metrics(local_final,data[cut:],venue,rates,COST_STRESS)
         gate=(len(portfolio_events)>=MIN_FINAL_TRADES and p1["return"]>0 and p3["return"]>0 and p3["max_drawdown"]<MAX_DD_FINAL)
         if not gate: config={}
         for e in portfolio_events:
