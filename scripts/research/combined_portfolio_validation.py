@@ -147,7 +147,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             continue
         venue = candidate["venue"]
         symbol = candidate["symbol"]
-        candidate_id = f'{key}|{candidate["strategy"]}|{candidate["variant"]}|{candidate["regime"]}'
+        candidate_id = f'{key}|{candidate.get("sleeve", "candle")}|{candidate["strategy"]}|{candidate["variant"]}|{candidate["regime"]}'
         candidate_meta[candidate_id] = {
             "venue": venue, "symbol": symbol, "asset": asset_identity(symbol),
             "series_key": key, "strategy": candidate["strategy"],
