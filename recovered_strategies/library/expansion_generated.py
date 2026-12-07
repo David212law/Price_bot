@@ -111,7 +111,7 @@ def _make_cross(name, a_spec, b_spec, direction, sl_mult, tp_mult):
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif sig == 1: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
@@ -142,7 +142,7 @@ def _make_level(name, p_spec, l_spec, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
@@ -173,7 +173,7 @@ def _make_threshold(name, s_spec, th, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
