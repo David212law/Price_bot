@@ -146,12 +146,20 @@ def run_exchange(exchange,reg):
             name,params,gross,te=cache[x["variant"]]
             vals=[netret(t,1,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"]
             m=metrics(vals)
-            if m and m["trades"]>=MIN_HOLDOUT_TRADES and m["return"]>0:
-                row={"exchange":exchange,"regime":rg,"strategy":name,"variant":x["variant"],"params":params,"fee_mode":"gross" if gross else "legacy_net",**m}
-                holdout.append(row)
+            if m and m["trades"]>=MIN_HOLDOUT_TRADES:
+                stress_by_cost={}
                 for mult in MULTIPLIERS:
                     sm=metrics([netret(t,mult,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"])
-                    if sm: stress.append({"exchange":exchange,"regime":rg,"strategy":name,"cost_multiplier":mult,**sm})
+                    if sm:
+                        stress_by_cost[mult]=sm
+                        stress.append({"exchange":exchange,"regime":rg,"strategy":name,"cost_multiplier":mult,**sm})
+                stress3=stress_by_cost.get(3.0)
+                robust_3x=bool(stress3 and stress3["return"]>0)
+                row={"exchange":exchange,"regime":rg,"strategy":name,"variant":x["variant"],
+                    "params":params,"fee_mode":"gross" if gross else "legacy_net",
+                    "stress_3x_return":stress3["return"] if stress3 else None,
+                    "eligible":bool(m["return"]>0 and robust_3x),**m}
+                holdout.append(row)
     return {"exchange":exchange,"dataset":str(path),"bars":len(data),"train_bars":len(train),"holdout_bars":len(test),
         "regime_counts":{r:list(rtrain.values()).count(r) for r in sorted(set(rtrain.values()))},
         "selected":selected,"holdout":holdout,"stress":stress}
@@ -194,7 +202,7 @@ def main():
         except Exception as e: print(ex,"FAILED",repr(e))
     if not results: raise SystemExit("No exchange passed evaluation")
     alloc=[]
-    positive=[x for r in results for x in r["holdout"] if x["trades"]>=MIN_HOLDOUT_TRADES and x["return"]>0]
+    positive=[x for r in results for x in r["holdout"] if x.get("eligible") is True]
     group_sizes=defaultdict(int)
     for x in positive: group_sizes[(x["exchange"],x["regime"])]+=1
     for x in positive:
