@@ -9,6 +9,8 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - "scripts/research/live_paper_bot.py"
+      - "research-live-config.json"
+      - "recovered_strategies/library/**"
       - ".github/workflows/live_paper_bot.yml"
 
 permissions:
@@ -41,7 +43,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install ccxt pandas vectorbt
       - name: Compile live paper bot
-        run: python -m py_compile scripts/research/live_paper_bot.py
+        run: python -m compileall -q recovered_strategies/library
+          python -m py_compile scripts/research/live_paper_bot.py
       - name: Fetch live markets and run paper strategies
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
