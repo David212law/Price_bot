@@ -202,7 +202,7 @@ def main():
                              "status": "OK", "error": ""})
 
     with (OUT / "series.csv").open("w", newline="", encoding="utf-8") as f:
-        fields = list(series[0]) if series else ["source", "path", "venue", "symbol_file", "timeframe", "kind"]
+        fields = sorted({key for row in series for key in row}) if series else ["source", "path", "venue", "symbol_file", "timeframe", "kind"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(series)
