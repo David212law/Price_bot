@@ -60,6 +60,16 @@ class ExclusiveRegimeTests(unittest.TestCase):
         event["side"]="LONG"
         self.assertAlmostEqual(engine.funding_between(event,rates,"aster"),0.5)
 
+    def test_open_trade_only_pays_entry_cost_until_closed(self):
+        event={
+            "entry_price":100.0,"exit_price":101.0,"side":"LONG",
+            "entry_t":1,"exit_t":2,"open":True,
+        }
+        open_return=engine.trade_return(event,"aster",[],1.0)
+        closed_return=engine.trade_return({**event,"open":False},"aster",[],1.0)
+        self.assertGreater(open_return,closed_return)
+        self.assertAlmostEqual(open_return,0.01-(0.0006+0.00025))
+
     def test_live_hard_stop_precedes_take_profit(self):
         pos={"side":"LONG","stop":98.0,"take":104.0}
         candle=[0,100.0,105.0,97.0,101.0,1.0]
