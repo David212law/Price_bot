@@ -303,7 +303,7 @@ def run():
                 closed=next((x for x in result.get("closed",[])
                     if int(x.get("entry_t") or -1)==int(pos.get("entry_t",-2))),None)
                 same_open=bool(open_signal and int(open_signal.get("entry_t",-1))==int(pos.get("entry_t",-2))
-                    and open_signal.get("side")==pos.get("side"))
+                    and open_signal.get("side")==pos.get("side") and pos.get("regime")==regime)
                 if closed:
                     exit_price=float(closed["exit_price"])
                     pnl=net_pnl(pos,exit_price,exchange)
