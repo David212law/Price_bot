@@ -75,7 +75,10 @@ The combined portfolio must pass both rolling-OOS and untouched final-holdout ga
 The final holdout requires at least 20 closed trades, positive net return at base
 and 3x stressed costs, drawdown below 15%, and 3x profit factor of at least 1.05.
 Rolling OOS requires at least 30 closed trades, positive return at base and 3x
-stress, and drawdown below 20%. A missing candidate set is a valid cash/reject
+stress, drawdown below 20%, and trades across at least three assets and two venues.
+The final holdout must also span at least three assets and two venues, with no
+single asset contributing over 60% or venue over 75% of positive PnL at either
+cost level. A missing candidate set is a valid cash/reject
 outcome, not a workflow failure. A passing historical gate still does not authorize
 live orders; forward paper and live/backtest parity remain mandatory.
 
