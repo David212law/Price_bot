@@ -186,15 +186,19 @@ def main():
             if isinstance(obj, tuple):
                 obj, error = None, obj[1]
             rel = str(path)
-            if source == "legacy" and path.name.lower() in ("wallex_tmn_all.json", "wallex_usdt_all.json") and isinstance(obj, dict):
-                # Wallex legacy files are symbol -> {YYYY-MM-DD: close}; preserve them as
-                # close-only daily series. Never fabricate OHLCV or volume from closes.
+            if source == "legacy" and path.name.lower() in (
+                "wallex_tmn_all.json", "wallex_usdt_all.json", "crypto_5y_usd.json"
+            ) and isinstance(obj, dict):
+                # Aggregate daily sources are symbol -> {YYYY-MM-DD: close}.
+                # Preserve them as close-only series; never fabricate OHLCV/volume.
+                is_wallex = path.name.lower().startswith("wallex_")
                 for symbol, values in obj.items():
                     if not isinstance(values, dict):
                         continue
                     meta = inspect_daily_close(values)
                     series.append({
-                        "source": source, "path": rel, "venue": "wallex",
+                        "source": source, "path": rel,
+                        "venue": "wallex" if is_wallex else "reference",
                         "symbol_file": str(symbol), "timeframe": "1d", "kind": "daily_close",
                         "read_error": "", **meta,
                     })
