@@ -1,9 +1,11 @@
 """Volatility strategies (5)."""
+from strategies.library.execution_events import StrategyResults
+
 from strategies.library.indicators import ema, atr, bollinger, donchian
 
 def _trade(candle, side, entry, exit_p, fee):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
-    return {"t": candle["t"], "ret": gross - (fee * 2)}
+    return {"t": candle["t"], "ret": gross - (fee * 2), "entry_t": entry_t, "exit_t": candle["t"], "side": side, "entry_price": entry, "exit_price": exit_p}
 
 def strat_bb_squeeze(candles, period=20, squeeze_window=50, fee_multiplier=1.0):
     if len(candles) < max(period, squeeze_window) + 10: return []
@@ -25,9 +27,9 @@ def strat_bb_squeeze(candles, period=20, squeeze_window=50, fee_multiplier=1.0):
         cur_w = widths[w_idx] if w_idx < len(widths) else 0
         if not pos and cur_w <= min_w * 1.1:
             if candles[i]["c"] > up[i]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
             elif candles[i]["c"] < lo[i]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -37,9 +39,9 @@ def strat_bb_squeeze(candles, period=20, squeeze_window=50, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_atr_breakout(candles, period=14, mult=1.5, fee_multiplier=1.0):
     if len(candles) < period + 20: return []
@@ -52,9 +54,9 @@ def strat_atr_breakout(candles, period=14, mult=1.5, fee_multiplier=1.0):
         lower = candles[i-1]["l"] - mult * at[i-1]
         if not pos:
             if candles[i]["c"] > upper:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
             elif candles[i]["c"] < lower:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -64,9 +66,9 @@ def strat_atr_breakout(candles, period=14, mult=1.5, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_keltner_squeeze(candles, period=20, mult=2.0, fee_multiplier=1.0):
     if len(candles) < period + 20: return []
@@ -85,9 +87,9 @@ def strat_keltner_squeeze(candles, period=20, mult=2.0, fee_multiplier=1.0):
         width_prev = (upper_prev - lower_prev) / m[i-1] if m[i-1] else 0
         if not pos and width_now < width_prev * 0.7:
             if candles[i]["c"] > upper_now:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":m[i],"tp":candles[i]["c"]+4*at[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":m[i],"tp":candles[i]["c"]+4*at[i]}
             elif candles[i]["c"] < lower_now:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":m[i],"tp":candles[i]["c"]-4*at[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":m[i],"tp":candles[i]["c"]-4*at[i]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -97,9 +99,9 @@ def strat_keltner_squeeze(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_vol_breakout_donchian(candles, period=20, atr_mult=1.0, fee_multiplier=1.0):
     if len(candles) < period + 10: return []
@@ -111,9 +113,9 @@ def strat_vol_breakout_donchian(candles, period=20, atr_mult=1.0, fee_multiplier
         if None in (up[i-1], lo[i-1], at[i-1]): continue
         if not pos:
             if candles[i]["c"] > up[i-1] and (up[i-1] - lo[i-1]) > atr_mult * at[i-1]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":lo[i-1],"tp":up[i-1]+3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":lo[i-1],"tp":up[i-1]+3*at[i-1]}
             elif candles[i]["c"] < lo[i-1] and (up[i-1] - lo[i-1]) > atr_mult * at[i-1]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":up[i-1],"tp":lo[i-1]-3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":up[i-1],"tp":lo[i-1]-3*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -123,9 +125,9 @@ def strat_vol_breakout_donchian(candles, period=20, atr_mult=1.0, fee_multiplier
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_nr_breakout(candles, nr_period=7, entry_period=20, fee_multiplier=1.0):
     if len(candles) < max(nr_period, entry_period) + 10: return []
@@ -143,9 +145,9 @@ def strat_nr_breakout(candles, nr_period=7, entry_period=20, fee_multiplier=1.0)
             # D-429: Fix look-ahead — place order at close of i, fill at OPEN of i+1
             next_open = candles[i+1]["o"]
             if next_open > up[i-1]:
-                pos = {"side":"LONG","entry":next_open,"sl":lo[i-1],"tp":up[i-1]+3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":next_open,"sl":lo[i-1],"tp":up[i-1]+3*at[i-1]}
             elif next_open < lo[i-1]:
-                pos = {"side":"SHORT","entry":next_open,"sl":up[i-1],"tp":lo[i-1]-3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":next_open,"sl":up[i-1],"tp":lo[i-1]-3*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -155,9 +157,9 @@ def strat_nr_breakout(candles, nr_period=7, entry_period=20, fee_multiplier=1.0)
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 VOL_STRATEGIES = {
     "BB_SQUEEZE": (strat_bb_squeeze, {"period":[20], "squeeze_window":[30,50]}),
