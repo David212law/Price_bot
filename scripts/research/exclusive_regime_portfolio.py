@@ -6,6 +6,7 @@ signals; ruptures is deliberately excluded from live regime labels because a
 full-series structural-break fit can leak future information.
 """
 import csv, importlib, inspect, json, math, os, sys, types
+from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -141,10 +142,28 @@ def apply_protection(events,data):
         out.append(final)
     return out
 
+_FUNDING_PREFIX_CACHE = {}
+
+def _funding_prefix_index(rates):
+    key = id(rates)
+    cached = _FUNDING_PREFIX_CACHE.get(key)
+    if cached is not None and cached[0] is rates:
+        return cached[1], cached[2]
+    ordered = sorted(rates, key=lambda x: int(x["t"]))
+    times = [int(x["t"]) for x in ordered]
+    prefix = [0.0]
+    for row in ordered:
+        prefix.append(prefix[-1] + float(row["rate"]))
+    _FUNDING_PREFIX_CACHE[key] = (rates, times, prefix)
+    return times, prefix
+
 def funding_between(event,rates,venue):
-    if venue=="wallex": return 0.0
+    if venue=="wallex" or not rates: return 0.0
     direction=1.0 if event["side"]=="LONG" else -1.0
-    return direction*sum(x["rate"] for x in rates if event["entry_t"]<x["t"]<=event["exit_t"])
+    times,prefix=_funding_prefix_index(rates)
+    lo=bisect_right(times,int(event["entry_t"]))
+    hi=bisect_right(times,int(event["exit_t"]))
+    return direction*(prefix[hi]-prefix[lo])
 
 def trade_return(e,venue,rates,mult=1.0):
     gross=(e["exit_price"]-e["entry_price"])/e["entry_price"]
