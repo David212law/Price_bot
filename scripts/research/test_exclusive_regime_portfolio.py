@@ -61,8 +61,11 @@ class ExclusiveRegimeTests(unittest.TestCase):
             ts=i*14400000
             rows.append([ts,price,price*1.002,price*0.998,price,10.0])
         engine_rows=[{"t":x[0],"o":x[1],"h":x[2],"l":x[3],"c":x[4],"v":x[5]} for x in rows]
-        expected=engine.classify_regimes(engine_rows).get(rows[-1][0],"TRANSITION")
+        labels=engine.classify_regimes(engine_rows)
+        expected=labels.get(rows[-1][0],"TRANSITION")
         self.assertEqual(live.current_regime(rows),expected)
+        self.assertGreater(sum(x=="TREND_UP" for x in labels.values()),0)
+        self.assertGreater(sum(x=="TREND_DOWN" for x in labels.values()),0)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
