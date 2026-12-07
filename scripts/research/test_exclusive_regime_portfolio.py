@@ -53,6 +53,17 @@ class ExclusiveRegimeTests(unittest.TestCase):
         candle=[0,100.0,105.0,97.0,101.0,1.0]
         self.assertEqual(live.protective_exit(pos,candle),(98.0,"PORTFOLIO_STOP"))
 
+    def test_daily_timeframe_is_not_misclassified_as_a_gap(self):
+        rows=[]
+        price=100.0
+        for i in range(180):
+            price*=1.004 if i<100 else 0.996
+            ts=i*86400000
+            rows.append({"t":ts,"o":price,"h":price*1.003,"l":price*0.997,"c":price,"v":100.0})
+        labels=engine.classify_regimes(rows)
+        self.assertGreater(len(labels),80)
+        self.assertGreater(sum(x!="TRANSITION" for x in labels.values()),50)
+
     def test_live_and_backtest_regime_state_machines_match(self):
         rows=[]
         price=100.0
