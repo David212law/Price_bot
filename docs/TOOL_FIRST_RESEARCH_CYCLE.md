@@ -25,6 +25,7 @@ Specialist packages and public exchange APIs perform the research, market-data r
 - Six funding strategies and 72 parameter variants preserve their legacy daily-return dictionary while exposing funding entry/exit events and open-position state. The funding event audit validated 8,530 closed events and 26 open snapshots across Aster, Hyperliquid and KuCoin.
 
 ## Candle portfolio research gates
+- Current live-selection scope is BTC 4h on each venue (Wallex spot BTCUSDT; Aster, Hyperliquid and KuCoin perpetual BTC). Other recovered altcoin markets are preserved but not yet part of the live portfolio universe.
 - Three expanding walk-forward validation windows: 50–65%, 65–80%, and 80–90%; the final 10% is an untouched holdout.
 - Training candidates require at least 8 closed trades, positive net return, profit factor above 1 and drawdown below 40%.
 - Candidate promotion requires at least 20 rolling OOS trades, positive net return and profit factor above 1.05; final holdout requires at least 5 closed trades and positive return under 1x and 3x cost stress.
