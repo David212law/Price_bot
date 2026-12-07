@@ -215,6 +215,7 @@ def select_train(data,regimes,registry,venue,rates):
             cache[key]=(name,params,func,events)
             groups=defaultdict(list)
             for e in events:
+                if venue=="wallex" and e["side"]!="LONG": continue
                 rg=regimes.get(e["entry_t"])
                 if rg and rg not in ("TRANSITION","CRISIS_VOL"):
                     groups[rg].append(e)
@@ -245,6 +246,7 @@ def test_events(data,regimes,selected,venue,rates):
             events,error=extract_events(pick["_func"],data,pick["params"],venue,True)
             if error: continue
             for ev in events:
+                if venue=="wallex" and ev["side"]!="LONG": continue
                 if regimes.get(ev["entry_t"])!=rg: continue
                 out.append({"regime":rg,"key":pick["key"],"strategy":pick["strategy"],
                     "params":pick["params"],"weight":pick["weight"],**ev,
