@@ -30,14 +30,38 @@ def evaluate_candidate_folds(
         ts = {int(row["t"]): i for i, row in enumerate(prefix)}
         by_regime = {}
         for regime in REGIMES:
-            train_events = regime_events(
-                raw, prefix, labels, regime, 0, train_end, ts=ts
+            # Build the trade path once across the whole fold, then split PnL
+            # at the train/OOS boundary. This carries an already-open position
+            # into OOS instead of silently dropping it from rolling evidence.
+            whole_events = regime_events(
+                raw, prefix, labels, regime, 0, test_end, ts=ts
             )
-            oos_events = regime_events(
-                raw, prefix, labels, regime, train_end, test_end, ts=ts
-            )
-            train_events = apply_protection(train_events, prefix)
-            oos_events = apply_protection(oos_events, prefix)
+            whole_events = apply_protection(whole_events, prefix)
+            train_events = []
+            oos_events = []
+            for event in whole_events:
+                if int(event["entry_i"]) < train_end:
+                    train_event = dict(event)
+                    if int(train_event["exit_i"]) >= train_end:
+                        train_event.update({
+                            "exit_i": train_end - 1,
+                            "exit_t": int(prefix[train_end - 1]["t"]),
+                            "exit_price": float(prefix[train_end - 1]["c"]),
+                            "exit_reason": "FOLD_MARK_TO_MARKET",
+                        })
+                    train_events.append(train_event)
+                    if int(event["exit_i"]) > train_end:
+                        carry = dict(event)
+                        carry.update({
+                            "entry_i": train_end,
+                            "entry_t": int(prefix[train_end]["t"]),
+                            "entry_price": float(prefix[train_end]["c"]),
+                            "carry_from_training": True,
+                        })
+                        oos_events.append(carry)
+                else:
+                    if int(event["entry_i"]) < test_end:
+                        oos_events.append(dict(event))
             by_regime[regime] = {
                 "train": metrics(train_events, venue, rates, 1.0),
                 "train_3x": metrics(train_events, venue, rates, 3.0),
