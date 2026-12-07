@@ -42,3 +42,12 @@ All changes and normalized data are on `research/engine-compatibility-2026-12-03
 
 ## Automation boundary
 The 15-minute live schedule is defined in the workflow but GitHub scheduled workflows only run from the default branch. It is not active while the workflow remains only on this research branch. Activating it requires explicit approval to merge/release; Production was left untouched.
+
+## Final BTC 4h walk-forward and paper monitor — 2026-12-07 16:58 UTC
+- Full pipeline succeeded: public candle refresh, ruptures regime detection, all 335 candle strategies, Optuna allocation, VectorBT OOS portfolio simulation, paper monitor and Bale delivery.
+- Normalized BTC 4h rows: Aster 5,246; Hyperliquid 4,864; KuCoin Futures 6,787; Wallex 4,859. Raw source files remain unchanged.
+- Walk-forward windows: 50–65%, 65–80%, 80–90%; untouched final 10% holdout.
+- Final holdout event counts: Aster 25, Hyperliquid 11, KuCoin 11, Wallex 15. No strategy passed all rolling OOS, final holdout and 3x cost gates; portfolio gate false for all four venues.
+- `research-live-config.json` contains no eligible strategies. This is intentional: no live paper positions are opened when the evidence is not robust.
+- The four-venue paper monitor then received fresh 4h data from all venues, reported zero eligible strategies and zero positions, and delivered the report to Bale.
+- A follow-up run with downsampled PELT structural-break detection and unbuffered progress logging is queued/running; it does not relax the performance gates.
