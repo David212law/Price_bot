@@ -252,12 +252,12 @@ def test_events(data,regimes,selected,venue,rates):
                     "net_3x":trade_return(ev,venue,rates,3.0)})
     return out
 
-def portfolio_curve(data,events,venue,mult=1.0):
+def portfolio_curve(data,events,venue,rates,mult=1.0):
     close=pd.Series([x["c"] for x in data],index=pd.to_datetime([x["t"] for x in data],unit="ms",utc=True))
     t_index={x["t"]:i for i,x in enumerate(data)}
     n=len(data); curves=[]; weights_used=0.0; trade_count=0
-    for key in sorted(set(x["key"] for x in events)):
-        subset=[x for x in events if x["key"]==key]
+    for key in sorted(set((x["regime"],x["key"]) for x in events)):
+        subset=[x for x in events if (x["regime"],x["key"])==key]
         weight=max(x["weight"] for x in subset)
         if weight<=0: continue
         entries=np.zeros(n,dtype=bool); exits=np.zeros(n,dtype=bool)
@@ -276,15 +276,12 @@ def portfolio_curve(data,events,venue,mult=1.0):
             size=np.inf,freq="4h",accumulate=False)
         vals=np.asarray(pf.value(),dtype=float).reshape(-1)
         if len(vals)!=n: raise RuntimeError("VectorBT equity series length mismatch")
-        funding_adjust=np.zeros(n)
         if venue!="wallex":
             for ev in subset:
-                a=t_index.get(ev["entry_t"]); b=t_index.get(ev["exit_t"])
-                if a is None or b is None: continue
-                funding_sum=funding_cost(ev,[],venue)
-                # OOS events already contain funding in their net trade result;
-                # apply the actual funding series through net_1x/net_3x below.
-                # This adjustment is intentionally zero here to avoid double charging.
+                b=t_index.get(ev["exit_t"])
+                if b is None: continue
+                cashflow=initial*funding_cost(ev,rates,venue)*mult
+                vals[b:]-=cashflow
         curves.append(vals)
         weights_used+=weight
     if not curves:
@@ -323,8 +320,8 @@ def main():
             events=test_events(test,te_reg,selected,venue,rates)
             for ev in events:
                 rolling_oos[(ev["regime"],ev["key"])].append(ev)
-            curve,ntr,weights=portfolio_curve(test,events,venue,1.0)
-            curve3,_,_=portfolio_curve(test,events,venue,3.0)
+            curve,ntr,weights=portfolio_curve(test,events,venue,rates,1.0)
+            curve3,_,_=portfolio_curve(test,events,venue,rates,3.0)
             fold_reports.append({"fold":fold,"train_bars":len(train),"test_bars":len(test),
                 "selected":{rg:[{"key":x["key"],"weight":x["weight"]} for x in xs] for rg,xs in selected.items()},
                 "oos_trades":len(events),"portfolio_1x":equity_metrics(curve),
@@ -358,8 +355,8 @@ def main():
         # The final holdout portfolio uses only candidates passing rolling and final checks.
         passed_keys={(rg,x["variant"]) for rg,xs in final_config.items() for x in xs}
         passed_events=[x for x in final_events if (x["regime"],x["key"]) in passed_keys]
-        p1,nt,wu=portfolio_curve(test,passed_events,venue,1.0)
-        p3,_,_=portfolio_curve(test,passed_events,venue,3.0)
+        p1,nt,wu=portfolio_curve(test,passed_events,venue,rates,1.0)
+        p3,_,_=portfolio_curve(test,passed_events,venue,rates,3.0)
         live_config["exchanges"][venue]={"regimes":final_config}
         full_report[venue]={"source":str(path),"bars":len(data),"funding_records":len(rates),
             "rolling_folds":fold_reports,"rolling_candidates":len(rolling_oos),
@@ -384,7 +381,7 @@ def main():
         "limitations":["Paper simulation only; no authenticated order placement.",
             "Public-data fee tiers and spread/slippage are conservative assumptions, not account-specific quotes.",
             "The live monitor will accept only strategies passing rolling OOS and untouched final holdout gates.",
-            "VectorBT sleeves are isolated capital buckets; funding is included in eligibility trade metrics, but portfolio equity curves do not yet apply each funding cashflow to intratrade mark-to-market."]}
+            "VectorBT sleeves are isolated capital buckets; funding cashflows are applied at trade exit, so intratrade funding accrual is not marked tick-by-tick."]}
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     (Path("research-live-config.json")).write_text(json.dumps(live_config,indent=2),encoding="utf-8")
     lines=["📊 Price_bot | Walk-forward portfolio validation",payload["generated_at"],"Mode: paper only"]
