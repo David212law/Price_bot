@@ -231,6 +231,7 @@ def main():
                     folds = evaluate_candidate_folds(
                         data, labels, func, params, venue, rates, FOLDS,
                         base.extract_events, base.regime_events, base.apply_protection, base.metrics,
+                        base.FEE[venue] + (base.SPREAD_BPS + base.SLIPPAGE_BPS) / 20000,
                     )
                     for regime in REGIMES:
                         rolling_events = []
@@ -311,6 +312,8 @@ def main():
                                     "entry_t": int(final_data[cut - 1]["t"]),
                                     "entry_price": float(final_data[cut - 1]["c"]),
                                     "carry_from_training": True,
+                                    "cost_override": 0.0 if bool(event.get("open", False)) else
+                                        base.FEE[venue] + (base.SPREAD_BPS + base.SLIPPAGE_BPS) / 20000,
                                 })
                                 final_events.append(carry)
                         elif int(event["entry_i"]) < len(final_data):
