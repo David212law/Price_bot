@@ -13,6 +13,8 @@ on:
       - "scripts/research/test_funding_regime_discovery.py"
       - "scripts/research/combined_portfolio_validation.py"
       - "scripts/research/test_combined_portfolio_validation.py"
+      - "scripts/research/refresh_daily_exchange_data.py"
+      - "scripts/research/test_refresh_daily_exchange_data.py"
       - "scripts/research/candidate_validation.py"
       - "scripts/research/test_candidate_validation.py"
       - "scripts/research/build_research_universe.py"
@@ -50,7 +52,7 @@ jobs:
       - name: Compile strategy and discovery modules
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py scripts/research/combined_portfolio_validation.py scripts/research/test_combined_portfolio_validation.py scripts/research/refresh_wallex_universe.py
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py scripts/research/combined_portfolio_validation.py scripts/research/test_combined_portfolio_validation.py scripts/research/refresh_daily_exchange_data.py scripts/research/test_refresh_daily_exchange_data.py scripts/research/refresh_wallex_universe.py
       - name: Test full universe catalog
         run: PYTHONPATH=scripts/research python scripts/research/test_research_universe.py
       - name: Test regime and position invariants
@@ -63,11 +65,15 @@ jobs:
         run: PYTHONPATH=scripts/research python scripts/research/test_funding_regime_discovery.py
       - name: Test shared-cash multi-asset portfolio invariants
         run: PYTHONPATH=scripts/research python scripts/research/test_combined_portfolio_validation.py
+      - name: Test daily OHLCV refresh normalization
+        run: PYTHONPATH=scripts/research python scripts/research/test_refresh_daily_exchange_data.py
       - name: Refresh full Wallex 4h OHLCV universe
         env:
           WALLEX_UNIVERSE_START_TS: "1726617600"
           WALLEX_FETCH_WORKERS: "3"
         run: python -u scripts/research/refresh_wallex_universe.py
+      - name: Refresh stale Aster and Hyperliquid daily OHLCV
+        run: python -u scripts/research/refresh_daily_exchange_data.py
       - name: Build full market-data catalog
         run: python -u scripts/research/build_research_universe.py
       - name: Discover regime specialists across all OHLCV series
@@ -86,6 +92,7 @@ jobs:
             funding-regime-discovery-report/
             combined-portfolio-report/
             wallex-universe-refresh-report.json
+            exchange-daily-refresh-report.json
             recovered_data_normalized/wallex/universe/
             regime-discovery-catalog/
           if-no-files-found: warn
