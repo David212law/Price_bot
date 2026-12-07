@@ -9,8 +9,8 @@ on:
       - "scripts/research/multi_asset_regime_discovery.py"
       - "scripts/research/refresh_wallex_universe.py"
       - "scripts/research/funding_regime_discovery.py"
-      - "scripts/research/test_funding_regime_discovery.py scripts/research/refresh_wallex_universe.py"
-      - "scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py"
+      - "scripts/research/test_multi_asset_regime_discovery.py"
+      - "scripts/research/test_funding_regime_discovery.py"
       - "scripts/research/candidate_validation.py"
       - "scripts/research/test_candidate_validation.py"
       - "scripts/research/build_research_universe.py"
@@ -48,7 +48,7 @@ jobs:
       - name: Compile strategy and discovery modules
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py scripts/research/refresh_wallex_universe.py
       - name: Test full universe catalog
         run: PYTHONPATH=scripts/research python scripts/research/test_research_universe.py
       - name: Test regime and position invariants
