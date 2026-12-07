@@ -384,10 +384,10 @@ def run():
                 del state["positions"][old_key]
         for variant,result in evaluated.items():
             pkey=keybase+":"+variant
-            active_keys.add(pkey)
             if result.get("error"):
                 statuses[exchange].setdefault("strategy_errors",[]).append(result["error"])
                 continue
+            active_keys.add(pkey)
             open_signal=result.get("open")
             pos=state["positions"].get(pkey)
             if pos:
