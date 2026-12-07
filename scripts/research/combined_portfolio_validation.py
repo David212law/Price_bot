@@ -106,6 +106,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
     entries = defaultdict(list)
     candidate_meta = {}
     mark_data = {}
+    mark_bounds = {}
     earliest = None
     latest = None
 
@@ -139,6 +140,9 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             })
             earliest = entry_t if earliest is None else min(earliest, entry_t)
             latest = exit_t if latest is None else max(latest, exit_t)
+            bounds = mark_bounds.setdefault(key, [entry_t, exit_t])
+            bounds[0] = min(bounds[0], entry_t)
+            bounds[1] = max(bounds[1], exit_t)
 
     if not entries:
         return {
@@ -152,20 +156,8 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
     # Restrict marks to the period represented by the candidate event set. In
     # particular, rolling OOS simulation must never see final-holdout candles.
     timeline = set(entries.keys())
-    for candidate in candidates:
-        key = candidate["series_key"]
+    for key, (lo, hi) in mark_bounds.items():
         data = series_data.get(key, [])
-        if not data:
-            continue
-        event_times = [
-            (int(x.get("entry_t", 0)), int(x.get("exit_t", 0)))
-            for x in candidate.get("events", [])
-            if int(x.get("entry_t", 0)) > 0 and int(x.get("exit_t", 0)) > int(x.get("entry_t", 0))
-        ]
-        if not event_times:
-            continue
-        lo = min(x[0] for x in event_times)
-        hi = max(x[1] for x in event_times)
         rows = [(int(x["t"]), float(x["c"])) for x in data if lo <= int(x["t"]) <= hi]
         if rows:
             mark_data[key] = {"times": [x[0] for x in rows], "closes": [x[1] for x in rows]}
@@ -302,6 +294,7 @@ def main():
     if not selected:
         raise SystemExit("No rolling-OOS-selected candle candidates; portfolio remains in cash")
 
+    registry = base.load_registry()
     series_by_key = {x["key"]: x for x in universe.discover_series()}
     series_data = {}
     rates_by_series = {}
@@ -325,7 +318,6 @@ def main():
         if rolling_events:
             rolling_candidates.append({**candidate, "events": rolling_events})
 
-        registry = base.load_registry()
         func = registry.CANDLE_STRATEGIES[candidate["strategy"]][0]
         labels = base.classify_regimes(data)
         raw = base.extract_events(func, data, candidate["params"])
