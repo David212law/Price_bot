@@ -181,6 +181,8 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             "return": 0.0, "max_drawdown": 0.0, "trades": 0,
             "profit_factor": 0.0, "win_rate": 0.0, "expectancy": 0.0,
             "max_concurrent_positions": 0, "max_gross_exposure": 0.0,
+            "distinct_assets": 0, "distinct_venues": 0,
+            "max_asset_profit_share": 0.0, "max_venue_profit_share": 0.0,
             "open_positions": [], "skipped": {},
         }
 
@@ -201,6 +203,10 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
     active = {}
     closed_pnls = []
     closed_returns = []
+    pnl_by_asset = defaultdict(float)
+    pnl_by_venue = defaultdict(float)
+    trades_by_asset = defaultdict(int)
+    trades_by_venue = defaultdict(int)
     equity_curve = []
     peak = float(initial_capital)
     max_drawdown = 0.0
@@ -227,6 +233,10 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
                 cash += position["notional"] + pnl
                 closed_pnls.append(pnl)
                 closed_returns.append(ret)
+                pnl_by_asset[position["asset"]] += pnl
+                pnl_by_venue[position["venue"]] += pnl
+                trades_by_asset[position["asset"]] += 1
+                trades_by_venue[position["venue"]] += 1
                 del active[asset]
 
         for item in entries.get(timestamp, []):
@@ -294,6 +304,9 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
         })
     wins = sum(x for x in closed_pnls if x > 0)
     losses = abs(sum(x for x in closed_pnls if x < 0))
+    positive_pnl = sum(max(0.0, x) for x in closed_pnls)
+    max_asset_share = max((max(0.0, x) for x in pnl_by_asset.values()), default=0.0) / positive_pnl if positive_pnl > 0 else 0.0
+    max_venue_share = max((max(0.0, x) for x in pnl_by_venue.values()), default=0.0) / positive_pnl if positive_pnl > 0 else 0.0
     return {
         "initial_capital": initial_capital, "final_equity": final_equity,
         "return": final_equity / initial_capital - 1.0,
@@ -303,6 +316,8 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
         "expectancy": sum(closed_returns) / len(closed_returns) if closed_returns else 0.0,
         "max_concurrent_positions": max_concurrent,
         "max_gross_exposure": max_exposure_ratio,
+        "distinct_assets": len(trades_by_asset), "distinct_venues": len(trades_by_venue),
+        "max_asset_profit_share": max_asset_share, "max_venue_profit_share": max_venue_share,
         "open_positions": open_positions,
         "skipped": dict(skipped),
         "equity_curve": equity_curve,
@@ -451,6 +466,8 @@ def main():
         and roll_3x["return"] > 0
         and roll_1x["max_drawdown"] < MAX_ROLLING_DD
         and roll_3x["max_drawdown"] < MAX_ROLLING_DD
+        and roll_1x["distinct_assets"] >= 3
+        and roll_1x["distinct_venues"] >= 2
     )
     final_pass = (
         final_1x["trades"] >= MIN_FINAL_TRADES
@@ -461,6 +478,10 @@ def main():
         and final_3x["profit_factor"] >= MIN_FINAL_PF_3X
         and final_1x["max_gross_exposure"] <= MAX_GROSS_EXPOSURE + 1e-9
         and final_3x["max_gross_exposure"] <= MAX_GROSS_EXPOSURE + 1e-9
+        and final_1x["distinct_assets"] >= 3
+        and final_1x["distinct_venues"] >= 2
+        and final_1x["max_asset_profit_share"] <= 0.60
+        and final_1x["max_venue_profit_share"] <= 0.75
     )
     gate = bool(rolling_pass and final_pass)
     summary = {
