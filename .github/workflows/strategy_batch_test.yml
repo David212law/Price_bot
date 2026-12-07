@@ -4,9 +4,15 @@ on:
   push:
     branches:
       - research/engine-compatibility-2026-12-03
+    paths:
+      - "scripts/research/test_strategy_batch.py"
+      - "scripts/research/refresh_wallex_history.py"
+      - ".github/workflows/strategy_batch_test.yml"
+      - "recovered_strategies/library/**"
+      - "recovered_data/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   strategy-batch:
@@ -31,6 +37,19 @@ jobs:
 
       - name: Run all candle strategies
         run: python scripts/research/test_strategy_batch.py
+
+      - name: Persist normalized Wallex research data
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recovered_data_normalized/wallex/BTCUSDT_1h.json recovered_data_normalized/wallex/BTCUSDT_4h.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(research): refresh normalized Wallex BTC candles [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Normalized Wallex data unchanged."
+          fi
 
       - name: Upload strategy report
         if: always()
