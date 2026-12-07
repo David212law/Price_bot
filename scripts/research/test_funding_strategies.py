@@ -23,8 +23,12 @@ def load_registry():
     return importlib.import_module("strategies.library.registry")
 
 def load_funding(exchange):
-    paths=sorted(p for p in (DATA/exchange).glob("*funding.json")
+    normalized=Path("recovered_data_normalized")/exchange
+    paths=sorted(p for p in normalized.glob("*funding.json")
                  if ("BTC" in p.name.upper() or "XBT" in p.name.upper()))
+    if not paths:
+        paths=sorted(p for p in (DATA/exchange).glob("*funding.json")
+                     if ("BTC" in p.name.upper() or "XBT" in p.name.upper()))
     if not paths:
         raise RuntimeError("BTC/XBT funding file missing")
     path=paths[0]
