@@ -262,7 +262,7 @@ def net_pnl(pos, exit_price, exchange):
     gross=qty*(exit_price-entry)*(1 if side=="LONG" else -1)
     notional=qty*(entry+exit_price)
     fees=notional*FEE[exchange]
-    spread_slip=notional*(SPREAD_BPS+SLIPPAGE_BPS)/10000
+    spread_slip=notional*(SPREAD_BPS+SLIPPAGE_BPS)/20000
     funding=float(pos.get("funding_paid",0.0))
     if exchange!="wallex" and pos.get("funding_unverified"):
         last_ts=float(pos.get("last_funding_ts",pos.get("entry_t",int(time.time()*1000))))/1000
