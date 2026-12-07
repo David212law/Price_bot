@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/research/build_research_universe.py"
       - "scripts/research/test_research_universe.py"
+      - "scripts/research/candidate_validation.py"
+      - "scripts/research/test_candidate_validation.py"
       - "recovered_strategies/library/**"
       - "recovered_data/**"
       - "recovered_data_normalized/**"
@@ -39,11 +41,13 @@ jobs:
       - name: Compile catalog and strategy library
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/build_research_universe.py scripts/research/test_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/live_paper_bot.py scripts/research/test_exclusive_regime_portfolio.py
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/test_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/live_paper_bot.py scripts/research/test_exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/test_candidate_validation.py
       - name: Test universe catalog parser
         run: python scripts/research/test_research_universe.py
       - name: Test shared causal regime and portfolio invariants
         run: python scripts/research/test_exclusive_regime_portfolio.py
+      - name: Test exact-candidate OOS and ensemble diversity
+        run: PYTHONPATH=scripts/research python scripts/research/test_candidate_validation.py
       - name: Build full research universe catalog
         run: python -u scripts/research/build_research_universe.py
       - name: Upload universe catalog
