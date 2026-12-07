@@ -3,7 +3,7 @@
 Uses only the OOS-validated selection file; empty selection means stay in cash.
 No private credentials, no order endpoints, no live trading.
 """
-import json, os, time, urllib.request, urllib.parse, sys, types, importlib, inspect
+import json, os, time, math, urllib.request, urllib.parse, sys, types, importlib, inspect
 from pathlib import Path
 from datetime import datetime, timezone
 import ccxt
@@ -262,7 +262,8 @@ def net_pnl(pos, exit_price, exchange):
     spread_slip=notional*(SPREAD_BPS+SLIPPAGE_BPS)/10000
     funding=float(pos.get("funding_paid",0.0))
     if exchange!="wallex" and pos.get("funding_unverified"):
-        held=max(0,time.time()-pos.get("opened_epoch",time.time()))
+        last_ts=float(pos.get("last_funding_ts",pos.get("entry_t",int(time.time()*1000))))/1000
+        held=max(0,time.time()-last_ts)
         fallback=qty*entry*(FUNDING_BPS_8H/10000)*(held/(8*3600))
         funding+=fallback*(1 if side=="LONG" else -1)
     return gross-fees-spread_slip-funding
