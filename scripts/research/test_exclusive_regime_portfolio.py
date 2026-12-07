@@ -1,0 +1,49 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+path=Path("scripts/research/exclusive_regime_portfolio.py")
+spec=importlib.util.spec_from_file_location("exclusive_engine",path)
+engine=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(engine)
+
+class ExclusiveRegimeTests(unittest.TestCase):
+    def setUp(self):
+        self.data=[{"t":i*14400000,"o":100.0,"h":101.0,"l":99.0,"c":100.0+i,"v":1.0} for i in range(6)]
+
+    def test_regime_change_forces_close_before_transition(self):
+        labels={self.data[i]["t"]:("TREND_UP" if i<3 else "TRANSITION") for i in range(6)}
+        event={"entry_t":self.data[0]["t"],"exit_t":self.data[5]["t"],"side":"LONG","entry_price":100.0,"exit_price":105.0}
+        result=engine.regime_events([event],self.data,labels,"TREND_UP")
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]["exit_i"],2)
+        self.assertEqual(result[0]["exit_price"],self.data[2]["c"])
+
+    def test_hard_stop_precedes_take_profit_if_both_touch(self):
+        data=[dict(x) for x in self.data]
+        data[1]["l"]=97.0
+        data[1]["h"]=105.0
+        event={"entry_i":0,"exit_i":3,"entry_t":0,"exit_t":3*14400000,
+               "entry_price":100.0,"exit_price":103.0,"side":"LONG","regime":"TREND_UP"}
+        result=engine.apply_protection([event],data)
+        self.assertEqual(result[0]["exit_reason"],"PORTFOLIO_STOP")
+        self.assertAlmostEqual(result[0]["exit_price"],98.0)
+
+    def test_only_one_position_can_be_open_at_a_time(self):
+        events=[
+            {"entry_i":1,"exit_i":4,"variant":"A"},
+            {"entry_i":3,"exit_i":5,"variant":"B"},
+            {"entry_i":5,"exit_i":6,"variant":"C"},
+        ]
+        result=engine.single_position_filter(events)
+        self.assertEqual([x["variant"] for x in result],["A","C"])
+
+    def test_same_bar_reentry_is_not_allowed(self):
+        events=[
+            {"entry_i":1,"exit_i":3,"variant":"A"},
+            {"entry_i":3,"exit_i":4,"variant":"B"},
+        ]
+        self.assertEqual(len(engine.single_position_filter(events)),1)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
