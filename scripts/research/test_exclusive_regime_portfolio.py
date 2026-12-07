@@ -6,6 +6,9 @@ path=Path("scripts/research/exclusive_regime_portfolio.py")
 spec=importlib.util.spec_from_file_location("exclusive_engine",path)
 engine=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engine)
+live_spec=importlib.util.spec_from_file_location("live_paper",Path("scripts/research/live_paper_bot.py"))
+live=importlib.util.module_from_spec(live_spec)
+live_spec.loader.exec_module(live)
 
 class ExclusiveRegimeTests(unittest.TestCase):
     def setUp(self):
@@ -44,6 +47,11 @@ class ExclusiveRegimeTests(unittest.TestCase):
             {"entry_i":3,"exit_i":4,"variant":"B"},
         ]
         self.assertEqual(len(engine.single_position_filter(events)),1)
+
+    def test_live_hard_stop_precedes_take_profit(self):
+        pos={"side":"LONG","stop":98.0,"take":104.0}
+        candle=[0,100.0,105.0,97.0,101.0,1.0]
+        self.assertEqual(live.protective_exit(pos,candle),(98.0,"PORTFOLIO_STOP"))
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
