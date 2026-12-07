@@ -431,6 +431,9 @@ def main():
         whole = funding.convert_events(
             raw, rates, data, labels, venue, float(candidate["leverage"]), 0, len(data)
         )
+        # The funding converter emits events for every regime; this candidate
+        # is only authorized for the regime selected during rolling OOS.
+        whole = [event for event in whole if event.get("regime") == candidate["regime"]]
         cut = int(len(data) * 0.90)
         final_events = []
         for event in whole:
