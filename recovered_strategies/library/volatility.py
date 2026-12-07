@@ -3,7 +3,7 @@ from strategies.library.execution_events import StrategyResults
 
 from strategies.library.indicators import ema, atr, bollinger, donchian
 
-def _trade(candle, side, entry, exit_p, fee):
+def _trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
     return {"t": candle["t"], "ret": gross - (fee * 2), "entry_t": entry_t, "exit_t": candle["t"], "side": side, "entry_price": entry, "exit_price": exit_p}
 
@@ -39,7 +39,7 @@ def strat_bb_squeeze(candles, period=20, squeeze_window=50, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -66,7 +66,7 @@ def strat_atr_breakout(candles, period=14, mult=1.5, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -99,7 +99,7 @@ def strat_keltner_squeeze(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -125,7 +125,7 @@ def strat_vol_breakout_donchian(candles, period=20, atr_mult=1.0, fee_multiplier
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -157,7 +157,7 @@ def strat_nr_breakout(candles, nr_period=7, entry_period=20, fee_multiplier=1.0)
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
