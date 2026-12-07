@@ -44,7 +44,7 @@ jobs:
           
           # ✅ آدرس و مدل Groq
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
-          AI_MODEL = "llama3-70b-8192"
+          AI_MODEL = "openai/gpt-oss-120b"
 
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
