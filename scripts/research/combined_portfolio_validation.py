@@ -325,7 +325,33 @@ def main():
     funding_library = json.loads(funding_library_path.read_text(encoding="utf-8")) if funding_library_path.exists() else {}
     funding_selected = funding_library.get("rolling_oos_selected", [])
     if not selected and not funding_selected:
-        raise SystemExit("No rolling-OOS-selected candle or funding candidates; portfolio remains in cash")
+        OUT.mkdir(parents=True, exist_ok=True)
+        empty = {
+            "initial_capital": INITIAL_CAPITAL, "final_equity": INITIAL_CAPITAL,
+            "return": 0.0, "max_drawdown": 0.0, "trades": 0,
+            "profit_factor": 0.0, "win_rate": 0.0, "expectancy": 0.0,
+            "max_concurrent_positions": 0, "max_gross_exposure": 0.0,
+            "open_positions": [], "skipped": {},
+        }
+        summary = {
+            "mode": "SHARED_CASH_MULTI_ASSET_PORTFOLIO_VALIDATION",
+            "candidate_count": 0, "candle_candidate_count": 0, "funding_candidate_count": 0,
+            "rolling_candidate_count": 0, "final_candidate_count": 0,
+            "rolling_oos": {"base_cost": empty, "3x_cost_stress": empty, "gate": False},
+            "final_holdout": {"base_cost": empty, "3x_cost_stress": empty, "gate": False},
+            "portfolio_gate": "REJECT", "paper_activation": "NOT_AUTHORIZED",
+            "reason": "No candidate met the pre-registered rolling-OOS selection criteria; remain in cash.",
+        }
+        (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        (OUT / "equity_curves.json").write_text(json.dumps({
+            "rolling_1x": [], "rolling_3x": [], "final_1x": [], "final_3x": [],
+        }, indent=2), encoding="utf-8")
+        (OUT / "paper_ensemble_candidate.json").write_text(json.dumps({
+            "mode": "PAPER_ONLY_CANDIDATE", "portfolio_gate": False,
+            "activation_authorized": False, "strategies": [],
+        }, indent=2), encoding="utf-8")
+        print(json.dumps({"candidate_count": 0, "portfolio_gate": "REJECT"}, indent=2))
+        return
 
     registry = base.load_registry()
     series_by_key = {x["key"]: x for x in universe.discover_series()}
