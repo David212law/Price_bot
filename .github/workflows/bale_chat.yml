@@ -1,4 +1,4 @@
-name: Bale AI Chat
+name: Bale AI Agent (Full Repo Access)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     - cron: '*/5 * * * *'
 
 concurrency:
-  group: bale-chat
+  group: bale-agent
   cancel-in-progress: true
 
 jobs:
@@ -29,20 +29,63 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run Bale Chat Bot
+      - name: Run Bale AI Agent
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
         run: |
           python3 << 'PY'
-          import os, requests, json, time
+          import os, requests, json, time, re, subprocess
           from pathlib import Path
 
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
-          
-          # ✅ سرویس ۱۰۰٪ رایگان و بدون کلید Pollinations.ai
           AI_URL = "https://text.pollinations.ai/openai"
+
+          # دستورالعمل‌های سیستم برای هوش مصنوعی
+          SYSTEM_PROMPT = """You are an autonomous AI coding agent with full read/write access to a GitHub repository.
+          Your job is to help the user by reading files, writing code, fixing bugs, and improving the project.
+
+          You have two special tools you can use by outputting exact text:
+          1. To read a file, output ONLY this tag: [READ: path/to/file.py]
+          2. To write/overwrite a file, output the tag followed by the full code block:
+          [WRITE: path/to/file.py]
+          ```python
+          # full file content here
+          ```
+
+          IMPORTANT RULES:
+          - If you need to see a file's content before modifying it, use [READ: ...] first.
+          - If you want to write a file, you MUST provide the ENTIRE file content, not just a snippet.
+          - After you are done, reply with a normal Persian message explaining what you did.
+          - Always reply in Persian (Farsi).
+          """
+
+          def process_ai_response(user_text, ai_text, commit_msg_parts):
+              """پردازش پاسخ هوش مصنوعی برای خواندن یا نوشتن فایل"""
+              # چک کردن دستور READ
+              read_match = re.search(r'\[READ:\s*([^\]]+)\]', ai_text)
+              if read_match:
+                  file_path = read_match.group(1).strip()
+                  p = Path(file_path)
+                  if p.exists() and p.is_file():
+                      content = p.read_text()
+                      return f"FILE CONTENT OF {file_path}:\n```\n{content}\n```", True
+                  else:
+                      return f"ERROR: File {file_path} not found.", True
+
+              # چک کردن دستور WRITE
+              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
+              if write_match:
+                  file_path = write_match.group(1).strip()
+                  code_content = write_match.group(2)
+                  p = Path(file_path)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_text(code_content)
+                  commit_msg_parts.append(file_path)
+                  return f"SUCCESS: File {file_path} has been written. Now reply with a Persian message telling the user what you did.", True
+
+              return ai_text, False
 
           offset = 0
           if STATE_FILE.exists():
@@ -77,60 +120,75 @@ jobs:
                   continue
 
               print(f"📩 Received: {text}")
-              ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
+              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': '⏳ در حال بررسی و انجام کار...'}, timeout=10)
 
-              for attempt in range(3):
+              messages = [
+                  {"role": "system", "content": SYSTEM_PROMPT},
+                  {"role": "user", "content": text}
+              ]
+
+              commit_msg_parts = []
+              final_reply = "متأسفم، نتوانستم کار را انجام دهم."
+              
+              # حداکثر ۳ بار رفت و برگشت (برای جلوگیری از حلقه بی‌پایان)
+              for iteration in range(3):
                   try:
-                      ai_res = requests.post(
-                          AI_URL,
-                          headers={'Content-Type': 'application/json'},
-                          json={
-                              'model': 'openai',
-                              'messages': [
-                                  {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
-                                  {'role': 'user', 'content': text}
-                              ]
-                          },
-                          timeout=60
-                      )
-                      print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
-                      
-                      if ai_res.status_code == 200:
-                          try:
-                              data = ai_res.json()
-                              ai_response = data['choices'][0]['message']['content']
-                              print("✅ AI responded successfully.")
-                              break
-                          except Exception as e:
-                              print(f"JSON Error: {e}")
-                              print(f"Raw Response: {ai_res.text[:300]}")
-                      else:
-                          print(f"Error Body: {ai_res.text[:300]}")
-                  except Exception as e:
-                      print(f"Attempt {attempt+1} - Exception: {e}")
-                  
-                  time.sleep(3)
+                      ai_res = requests.post(AI_URL, json={
+                          'model': 'openai',
+                          'messages': messages
+                      }, timeout=60)
 
+                      if ai_res.status_code != 200:
+                          print(f"AI Error: {ai_res.status_code}")
+                          break
+
+                      ai_text = ai_res.json()['choices'][0]['message']['content']
+                      print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
+
+                      result_text, needs_more = process_ai_response(text, ai_text, commit_msg_parts)
+
+                      if not needs_more:
+                          final_reply = result_text
+                          break
+                      else:
+                          # ابزار را به هوش مصنوعی برگردان
+                          messages.append({"role": "assistant", "content": ai_text})
+                          messages.append({"role": "user", "content": result_text})
+
+                  except Exception as e:
+                      print(f"AI Exception: {e}")
+                      break
+
+              # اگر فایلی تغییر کرد، کامیت و پوش کن
+              if commit_msg_parts:
+                  try:
+                      subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
+                      subprocess.run(['git', 'config', 'user.email', 'bot@github.com'], check=True)
+                      subprocess.run(['git', 'add', '.'], check=True)
+                      msg = f"AI Agent: Modified {', '.join(commit_msg_parts)}"
+                      subprocess.run(['git', 'commit', '-m', msg], check=True)
+                      subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
+                      subprocess.run(['git', 'push', 'origin', 'main'], check=True)
+                      print("✅ Committed and pushed changes.")
+                      final_reply += "\n\n(✅ تغییرات با موفقیت در گیت‌هاب کامیت شدند.)"
+                  except Exception as e:
+                      print(f"Git error: {e}")
+                      final_reply += f"\n\n(⚠️ خطا در کامیت گیت: {e})"
+
+              # ارسال پاسخ نهایی به بله
               try:
-                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': ai_response}, timeout=10)
-                  print(f"✅ Sent to Bale.")
+                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': final_reply}, timeout=10)
+                  print("✅ Sent final reply to Bale.")
               except Exception as e:
                   print(f"Bale Send Error: {e}")
 
           if last_update_id > offset:
               STATE_FILE.write_text(json.dumps({"offset": last_update_id + 1}))
-              print(f"State saved.")
           PY
 
-      - name: Commit and Push State
+      - name: Commit State
         run: |
           git config user.name "Bale Bot"
           git config user.email "bot@github.com"
           git add .bale_state.json
-          if git diff --cached --quiet; then
-            echo "No state changes."
-          else
-            git commit -m "Update Bale chat offset [skip ci]"
-            git pull --rebase origin main || true
-            git push origin main || true
-          fi
+          git diff --cached --quiet || (git commit -m "Update Bale state [skip ci]" && git pull --rebase origin main && git push origin main)
