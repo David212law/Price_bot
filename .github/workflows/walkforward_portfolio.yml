@@ -54,7 +54,7 @@ jobs:
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
-        run: python scripts/research/walkforward_portfolio_runner.py
+        run: python -u scripts/research/walkforward_portfolio_runner.py
       - name: Execute latest validated selection in four-venue paper monitor
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
