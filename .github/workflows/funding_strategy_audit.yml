@@ -6,6 +6,7 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - "scripts/research/test_funding_strategies.py"
+      - "scripts/research/refresh_hyperliquid_funding_gaps.py"
       - ".github/workflows/funding_strategy_audit.yml"
       - "recovered_strategies/library/funding.py"
       - "recovered_data/*/*funding.json"
@@ -28,8 +29,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile funding audit
-        run: python -m py_compile scripts/research/test_funding_strategies.py
+      - name: Compile funding data refresh and audit
+        run: python -m py_compile scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
+      - name: Refresh missing Hyperliquid BTC funding observations
+        continue-on-error: true
+        run: python scripts/research/refresh_hyperliquid_funding_gaps.py
       - name: Normalize and evaluate funding strategies
         env:
           MIN_FUNDING_ACTIVE_DAYS: "30"
@@ -39,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: funding-strategy-report
-          path: funding-strategy-report/
+          path: funding-strategy-report/\n                recovered_data_normalized/\n                funding-data-refresh-report.json
           if-no-files-found: warn
           retention-days: 30
