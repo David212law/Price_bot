@@ -203,15 +203,69 @@ def evaluate_selected(registry, rows, candidates):
             out[candidate.get("variant",candidate.get("strategy","unknown"))]={"error":repr(exc)[:180]}
     return out
 
+def fetch_funding_settlements(exchange,symbol,since_ms):
+    if exchange=="wallex": return [],None
+    now_ms=int(time.time()*1000)
+    try:
+        if exchange=="kucoin":
+            query=urllib.parse.urlencode({"symbol":"XBTUSDTM","from":int(since_ms),"to":now_ms})
+            req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/contract/funding-rates?"+query,
+                headers={"User-Agent":"PriceBot-Research/1.0"})
+            with urllib.request.urlopen(req,timeout=20) as r: payload=json.loads(r.read().decode())
+            if payload.get("code")!="200000": raise RuntimeError("KuCoin funding API: "+str(payload.get("msg",payload.get("code"))))
+            rows=[]
+            for x in payload.get("data",[]):
+                try: rows.append({"t":int(x["timepoint"]),"rate":float(x["fundingRate"])})
+                except Exception: continue
+            return rows,None
+        ex=getattr(ccxt,exchange)({"enableRateLimit":True,"timeout":20000,
+            "options":{"defaultType":"swap"}})
+        if not ex.has.get("fetchFundingRateHistory"):
+            raise RuntimeError("CCXT funding history unsupported")
+        rows=ex.fetch_funding_rate_history(symbol,since=int(since_ms),limit=1000)
+        out=[]
+        for x in rows:
+            try:
+                t=int(x.get("timestamp") or x.get("info",{}).get("fundingTime"))
+                rate=float(x.get("fundingRate",x.get("info",{}).get("fundingRate")))
+                if t>=since_ms and math.isfinite(rate): out.append({"t":t,"rate":rate})
+            except Exception: continue
+        return out,None
+    except Exception as exc:
+        return [],repr(exc)[:220]
+
+def update_position_funding(pos):
+    exchange=pos["exchange"]
+    if exchange=="wallex": return None
+    since=int(pos.get("last_funding_ts",pos["entry_t"]))
+    rows,error=fetch_funding_settlements(exchange,pos.get("symbol",""),since)
+    if error:
+        pos["funding_unverified"]=True
+        pos["funding_error"]=error
+        return error
+    last=since
+    for row in sorted(rows,key=lambda x:x["t"]):
+        if row["t"]<=since: continue
+        direction=1.0 if pos["side"]=="LONG" else -1.0
+        pos["funding_paid"]=float(pos.get("funding_paid",0.0))+pos["qty"]*pos["entry"]*row["rate"]*direction
+        last=max(last,row["t"])
+    pos["last_funding_ts"]=last
+    pos["funding_unverified"]=False
+    pos.pop("funding_error",None)
+    return None
+
 def net_pnl(pos, exit_price, exchange):
     side=pos["side"]; entry=pos["entry"]; qty=pos["qty"]
     gross=qty*(exit_price-entry)*(1 if side=="LONG" else -1)
     notional=qty*(entry+exit_price)
     fees=notional*FEE[exchange]
     spread_slip=notional*(SPREAD_BPS+SLIPPAGE_BPS)/10000
-    held=max(0,time.time()-pos["opened_epoch"])
-    funding=qty*entry*(FUNDING_BPS_8H/10000)*(held/(8*3600)) if exchange!="wallex" else 0
-    return gross-fees-spread_slip-(funding if side=="LONG" else -funding)
+    funding=float(pos.get("funding_paid",0.0))
+    if exchange!="wallex" and pos.get("funding_unverified"):
+        held=max(0,time.time()-pos.get("opened_epoch",time.time()))
+        fallback=qty*entry*(FUNDING_BPS_8H/10000)*(held/(8*3600))
+        funding+=fallback*(1 if side=="LONG" else -1)
+    return gross-fees-spread_slip-funding
 
 def report_line(state, statuses, events):
     lines=["🧪 ربات آزمایشی زنده | گزارش بازار","زمان: "+utc_now(),"اتصال بازار:"]
@@ -293,6 +347,10 @@ def run():
         state_changed=True
         active_keys=set()
         price=last[4]
+        for existing in state["positions"].values():
+            if existing.get("exchange")==exchange:
+                funding_error=update_position_funding(existing)
+                if funding_error: statuses[exchange].setdefault("funding_warnings",[]).append(funding_error)
         for variant,result in evaluated.items():
             pkey=keybase+":"+variant
             active_keys.add(pkey)
@@ -343,7 +401,8 @@ def run():
                 state["positions"][pkey]={"exchange":exchange,"symbol":symbol,"strategy":result["strategy"],
                     "variant":variant,"regime":regime,"entry_t":entry_t,"side":side,"entry":entry,
                     "qty":qty,"margin":margin,"stop":stop,"take":take,
-                    "opened_at":utc_now(),"opened_epoch":time.time(),"weight":weight}
+                    "opened_at":utc_now(),"opened_epoch":time.time(),"weight":weight,
+                    "funding_paid":0.0,"last_funding_ts":entry_t,"funding_unverified":False}
                 events.append(f"OPEN {exchange}/{result['strategy']} {side} @ {entry:.6g} weight={weight:.1%}")
         # Close stale sleeves when their strategy is no longer selected in this regime.
         for pkey,pos in list(state["positions"].items()):
