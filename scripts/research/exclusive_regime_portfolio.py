@@ -113,12 +113,16 @@ def regime_events(events,data,labels,regime,start_i=0,end_i=None,ts=None):
         a=ts.get(e["entry_t"]); b=ts.get(e["exit_t"])
         if a is None or b is None or a<start_i or a>=end_i or labels.get(e["entry_t"])!=regime: continue
         b=min(b,end_i-1)
+        regime_closed=False
         for j in range(a+1,b+1):
             if labels.get(int(data[j]["t"]))!=regime:
-                b=j-1; break
+                b=j-1
+                regime_closed=True
+                break
         if b<=a: continue
+        still_open=bool(e.get("open",False)) and not regime_closed and b==end_i-1
         out.append({**e,"exit_t":int(data[b]["t"]),"exit_price":float(data[b]["c"]),
-            "entry_i":a,"exit_i":b,"regime":regime})
+            "entry_i":a,"exit_i":b,"regime":regime,"open":still_open})
     return out
 
 def apply_protection(events,data):
@@ -134,10 +138,10 @@ def apply_protection(events,data):
             hit_stop=(bar["l"]<=stop) if side=="LONG" else (bar["h"]>=stop)
             hit_take=(bar["h"]>=take) if side=="LONG" else (bar["l"]<=take)
             if hit_stop:
-                final.update(exit_i=j,exit_t=int(bar["t"]),exit_price=stop,exit_reason="PORTFOLIO_STOP")
+                final.update(exit_i=j,exit_t=int(bar["t"]),exit_price=stop,exit_reason="PORTFOLIO_STOP",open=False)
                 break
             if hit_take:
-                final.update(exit_i=j,exit_t=int(bar["t"]),exit_price=take,exit_reason="PORTFOLIO_TAKE")
+                final.update(exit_i=j,exit_t=int(bar["t"]),exit_price=take,exit_reason="PORTFOLIO_TAKE",open=False)
                 break
         out.append(final)
     return out
@@ -168,7 +172,14 @@ def funding_between(event,rates,venue):
 def trade_return(e,venue,rates,mult=1.0):
     gross=(e["exit_price"]-e["entry_price"])/e["entry_price"]
     if e["side"]=="SHORT": gross=-gross
-    costs=(2*FEE[venue]+(SPREAD_BPS+SLIPPAGE_BPS)/10000)*mult
+    if "cost_override" in e:
+        base_cost=float(e["cost_override"])
+    elif e.get("open",False):
+        # An open mark-to-market segment has paid its entry cost, not an exit.
+        base_cost=FEE[venue]+(SPREAD_BPS+SLIPPAGE_BPS)/20000
+    else:
+        base_cost=2*FEE[venue]+(SPREAD_BPS+SLIPPAGE_BPS)/10000
+    costs=base_cost*mult
     return gross-costs-funding_between(e,rates,venue)*mult
 
 def metrics(events,venue,rates,mult=1.0):
