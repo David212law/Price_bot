@@ -5,7 +5,8 @@ on:
     branches:
       - research/engine-compatibility-2026-12-03
     paths:
-      - "scripts/research/test_strategy_batch.py"\n      - "scripts/research/test_strategy_events.py"
+      - "scripts/research/test_strategy_batch.py"
+      - "scripts/research/test_strategy_events.py"
       - "scripts/research/refresh_wallex_history.py"
       - ".github/workflows/strategy_batch_test.yml"
       - "recovered_strategies/library/**"
@@ -42,7 +43,10 @@ jobs:
       - name: Run all candle strategies
         run: python scripts/research/test_strategy_batch.py
 
-      - name: Validate full strategy execution-event metadata\n        run: python scripts/research/test_strategy_events.py\n\n      - name: Persist normalized Wallex research data
+      - name: Validate full strategy execution-event metadata
+        run: python scripts/research/test_strategy_events.py
+
+      - name: Persist normalized Wallex research data
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
@@ -63,7 +67,8 @@ jobs:
         with:
           name: strategy-batch-report
           path: |
-            strategy-batch-report/\n            strategy-event-report/
+            strategy-batch-report/
+            strategy-event-report/
             recovered_data_normalized/wallex/
             wallex-history-refresh-report.json
           if-no-files-found: warn
