@@ -1,9 +1,11 @@
 """Mean reversion strategies (8)."""
+from strategies.library.execution_events import StrategyResults
+
 from strategies.library.indicators import ema, sma, atr, rsi, bollinger
 
 def _trade(candle, side, entry, exit_p, fee):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
-    return {"t": candle["t"], "ret": gross - (fee * 2)}
+    return {"t": candle["t"], "ret": gross - (fee * 2), "entry_t": entry_t, "exit_t": candle["t"], "side": side, "entry_price": entry, "exit_price": exit_p}
 
 def strat_bollinger(candles, period=20, mult=2.0, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -17,9 +19,9 @@ def strat_bollinger(candles, period=20, mult=2.0, fee_multiplier=1.0):
         if None in (up[i], lo[i], mid[i], at[i-1]): continue
         if not pos:
             if candles[i]["c"] < lo[i]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":mid[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":mid[i]}
             elif candles[i]["c"] > up[i]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":mid[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":mid[i]}
         else:
             ex = None
             if pos["side"]=="LONG":
@@ -29,9 +31,9 @@ def strat_bollinger(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_rsi_reversal(candles, period=14, low=30, high=70, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -45,9 +47,9 @@ def strat_rsi_reversal(candles, period=14, low=30, high=70, fee_multiplier=1.0):
         if None in (rv[i], rv[i-1], at[i-1]): continue
         if not pos:
             if rv[i-1] < low and rv[i] >= low:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
             elif rv[i-1] > high and rv[i] <= high:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
         else:
             ex = None
             if pos["side"]=="LONG":
@@ -57,9 +59,9 @@ def strat_rsi_reversal(candles, period=14, low=30, high=70, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_zscore(candles, period=20, threshold=2.0, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -76,9 +78,9 @@ def strat_zscore(candles, period=20, threshold=2.0, fee_multiplier=1.0):
         z = (closes[i] - mv[i]) / std
         if not pos:
             if z < -threshold:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":mv[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":mv[i]}
             elif z > threshold:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":mv[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":mv[i]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -88,9 +90,9 @@ def strat_zscore(candles, period=20, threshold=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_keltner_reversion(candles, period=20, mult=2.0, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -106,7 +108,7 @@ def strat_keltner_reversion(candles, period=20, mult=2.0, fee_multiplier=1.0):
         lo = m[i] - mult * at[i]
         if not pos:
             if candles[i]["c"] < lo:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":lo-at[i],"tp":m[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":lo-at[i],"tp":m[i]}
             # SHORT حذف شد — Wallex Spot نمی‌تواند short کند
         elif pos:
             ex = None
@@ -117,9 +119,9 @@ def strat_keltner_reversion(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_rsi_divergence(candles, period=14, lookback=10, fee_multiplier=1.0):
     if len(candles) < period + lookback + 5: return []
@@ -135,11 +137,11 @@ def strat_rsi_divergence(candles, period=14, lookback=10, fee_multiplier=1.0):
             price_low_now = min(c["l"] for c in candles[i-lookback:i+1])
             price_low_prev = min(c["l"] for c in candles[i-2*lookback:i-lookback+1])
             if candles[i]["l"] <= price_low_now and candles[i]["l"] < price_low_prev and rv[i] > rv[i-lookback]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
             price_high_now = max(c["h"] for c in candles[i-lookback:i+1])
             price_high_prev = max(c["h"] for c in candles[i-2*lookback:i-lookback+1])
             if candles[i]["h"] >= price_high_now and candles[i]["h"] > price_high_prev and rv[i] < rv[i-lookback]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -149,9 +151,9 @@ def strat_rsi_divergence(candles, period=14, lookback=10, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_mean_rev_sma(candles, period=50, deviation=0.02, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -165,9 +167,9 @@ def strat_mean_rev_sma(candles, period=50, deviation=0.02, fee_multiplier=1.0):
         if None in (sv[i], at[i-1]): continue
         if not pos:
             if candles[i]["c"] < sv[i] * (1 - deviation):
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":sv[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":sv[i]}
             elif candles[i]["c"] > sv[i] * (1 + deviation):
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":sv[i]}
+                pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":sv[i]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -177,9 +179,9 @@ def strat_mean_rev_sma(candles, period=50, deviation=0.02, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_connors_rsi(candles, rsi_period=3, sma_period=200, fee_multiplier=1.0):
     if len(candles) < sma_period + 10: return []
@@ -194,15 +196,15 @@ def strat_connors_rsi(candles, rsi_period=3, sma_period=200, fee_multiplier=1.0)
         if None in (rv[i], sv[i], at[i-1]): continue
         if not pos:
             if candles[i]["c"] > sv[i] and rv[i] < 10:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
         elif pos:
             ex = None
             if candles[i]["l"]<=pos["sl"]: ex=pos["sl"]
             elif candles[i]["h"]>=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 def strat_rsi_mean(candles, period=14, low=40, high=60, fee_multiplier=1.0):
     if len(candles) < period + 10: return []
@@ -216,15 +218,15 @@ def strat_rsi_mean(candles, period=14, low=40, high=60, fee_multiplier=1.0):
         if None in (rv[i], ef[i]): continue
         if not pos:
             if rv[i-1] < low and rv[i] >= low and candles[i]["c"] > ef[i]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]*0.98,"tp":candles[i]["c"]*1.04}
+                pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]*0.98,"tp":candles[i]["c"]*1.04}
         elif pos:
             ex = None
             if candles[i]["l"]<=pos["sl"]: ex=pos["sl"]
             elif candles[i]["h"]>=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t"))))
                 pos = None
-    return trades
+    return StrategyResults(trades, pos)
 
 MR_STRATEGIES = {
     "BOLLINGER": (strat_bollinger, {"period":[20,30], "mult":[2.0,2.5]}),
