@@ -48,6 +48,18 @@ class ExclusiveRegimeTests(unittest.TestCase):
         ]
         self.assertEqual(len(engine.single_position_filter(events)),1)
 
+    def test_funding_interval_uses_open_closed_timestamp_bounds(self):
+        rates=[
+            {"t":10,"rate":0.1},
+            {"t":20,"rate":0.2},
+            {"t":30,"rate":0.3},
+            {"t":40,"rate":0.4},
+        ]
+        event={"entry_t":10,"exit_t":30,"side":"SHORT"}
+        self.assertAlmostEqual(engine.funding_between(event,rates,"aster"),-0.5)
+        event["side"]="LONG"
+        self.assertAlmostEqual(engine.funding_between(event,rates,"aster"),0.5)
+
     def test_live_hard_stop_precedes_take_profit(self):
         pos={"side":"LONG","stop":98.0,"take":104.0}
         candle=[0,100.0,105.0,97.0,101.0,1.0]
