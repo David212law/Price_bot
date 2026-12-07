@@ -450,14 +450,17 @@ def main():
         and roll_1x["return"] > 0
         and roll_3x["return"] > 0
         and roll_1x["max_drawdown"] < MAX_ROLLING_DD
+        and roll_3x["max_drawdown"] < MAX_ROLLING_DD
     )
     final_pass = (
         final_1x["trades"] >= MIN_FINAL_TRADES
         and final_1x["return"] > 0
         and final_3x["return"] > 0
         and final_1x["max_drawdown"] < MAX_FINAL_DD
+        and final_3x["max_drawdown"] < MAX_FINAL_DD
         and final_3x["profit_factor"] >= MIN_FINAL_PF_3X
         and final_1x["max_gross_exposure"] <= MAX_GROSS_EXPOSURE + 1e-9
+        and final_3x["max_gross_exposure"] <= MAX_GROSS_EXPOSURE + 1e-9
     )
     gate = bool(rolling_pass and final_pass)
     summary = {
