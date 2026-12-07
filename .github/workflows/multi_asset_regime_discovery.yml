@@ -11,6 +11,8 @@ on:
       - "scripts/research/funding_regime_discovery.py"
       - "scripts/research/test_multi_asset_regime_discovery.py"
       - "scripts/research/test_funding_regime_discovery.py"
+      - "scripts/research/combined_portfolio_validation.py"
+      - "scripts/research/test_combined_portfolio_validation.py"
       - "scripts/research/candidate_validation.py"
       - "scripts/research/test_candidate_validation.py"
       - "scripts/research/build_research_universe.py"
@@ -69,10 +71,10 @@ jobs:
         run: python -u scripts/research/build_research_universe.py
       - name: Discover regime specialists across all OHLCV series
         run: python -u scripts/research/multi_asset_regime_discovery.py
-      - name: Validate selected ensemble as a shared-cash portfolio
-        run: python -u scripts/research/combined_portfolio_validation.py
       - name: Discover funding strategies with matched price risk
         run: python -u scripts/research/funding_regime_discovery.py
+      - name: Validate selected candle and funding sleeves as a shared-cash portfolio
+        run: python -u scripts/research/combined_portfolio_validation.py
       - name: Upload discovery reports
         if: always()
         uses: actions/upload-artifact@v4
