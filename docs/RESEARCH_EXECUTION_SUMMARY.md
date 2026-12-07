@@ -51,3 +51,9 @@ The 15-minute live schedule is defined in the workflow but GitHub scheduled work
 - `research-live-config.json` contains no eligible strategies. This is intentional: no live paper positions are opened when the evidence is not robust.
 - The four-venue paper monitor then received fresh 4h data from all venues, reported zero eligible strategies and zero positions, and delivered the report to Bale.
 - A follow-up run with downsampled PELT structural-break detection and unbuffered progress logging is queued/running; it does not relax the performance gates.
+
+## Run references
+- Completed end-to-end BTC 4h walk-forward + paper monitor: https://github.com/David212law/Price_bot/actions/runs/47871505012
+- Optimized follow-up using downsampled PELT: https://github.com/David212law/Price_bot/actions/runs/47872634966
+- Funding event lifecycle validation: https://github.com/David212law/Price_bot/actions/runs/47870942989
+- Four-venue candle strategy event validation: https://github.com/David212law/Price_bot/actions/runs/47866998625
