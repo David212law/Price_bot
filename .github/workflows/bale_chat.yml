@@ -68,7 +68,7 @@ jobs:
           def process_ai_response(ai_text, commit_msg_parts):
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
-                  file_path = reads[0].strip() # ✅ فقط فایل اول را می‌خوانیم
+                  file_path = reads[0].strip()
                   p = Path(file_path)
                   if p.exists() and p.is_file():
                       content = p.read_text()[:2000]
@@ -90,6 +90,7 @@ jobs:
           offset = 0
           if STATE_FILE.exists():
               try:
+                  offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
               except Exception:
                   pass
 
@@ -122,7 +123,7 @@ jobs:
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
-              for iteration in range(3): # حداکثر ۳ مرحله خواندن
+              for iteration in range(3):
                   try:
                       ai_res = requests.post(AI_URL, json={'model': 'openai', 'messages': messages}, timeout=60)
 
