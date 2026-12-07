@@ -271,6 +271,16 @@ def net_pnl(pos, exit_price, exchange):
         funding+=fallback*(1 if side=="LONG" else -1)
     return gross-fees-spread_slip-funding
 
+def protective_exit(pos, candle):
+    """Return the portfolio hard-stop/take fill for this closed candle, stop first."""
+    if pos["side"]=="LONG":
+        if float(candle[3])<=float(pos["stop"]): return float(pos["stop"]),"PORTFOLIO_STOP"
+        if float(candle[2])>=float(pos["take"]): return float(pos["take"]),"PORTFOLIO_TAKE"
+    else:
+        if float(candle[2])>=float(pos["stop"]): return float(pos["stop"]),"PORTFOLIO_STOP"
+        if float(candle[3])<=float(pos["take"]): return float(pos["take"]),"PORTFOLIO_TAKE"
+    return None
+
 def report_line(state, statuses, events):
     lines=["🧪 ربات آزمایشی زنده | گزارش بازار","زمان: "+utc_now(),"اتصال بازار:"]
     for ex,d in statuses.items():
@@ -383,14 +393,15 @@ def run():
                     if int(x.get("entry_t") or -1)==int(pos.get("entry_t",-2))),None)
                 same_open=bool(open_signal and int(open_signal.get("entry_t",-1))==int(pos.get("entry_t",-2))
                     and open_signal.get("side")==pos.get("side") and pos.get("regime")==regime)
-                if closed:
-                    exit_price=float(closed["exit_price"])
+                hard_exit=protective_exit(pos,last)
+                if hard_exit or closed:
+                    exit_price,reason=hard_exit if hard_exit else (float(closed["exit_price"]),"STRATEGY_EXIT")
                     pnl=net_pnl(pos,exit_price,exchange)
                     state["cash"][exchange]+=pos["margin"]+pnl
                     state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":pos["strategy"],
                         "variant":variant,"side":pos["side"],"entry":pos["entry"],"exit":exit_price,
-                        "pnl":round(pnl,6),"reason":"STRATEGY_EXIT","closed_at":utc_now()})
-                    events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (STRATEGY_EXIT)")
+                        "pnl":round(pnl,6),"reason":reason,"closed_at":utc_now()})
+                    events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} ({reason})")
                     del state["positions"][pkey]; pos=None
                 elif not same_open:
                     pnl=net_pnl(pos,price,exchange)
