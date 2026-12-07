@@ -67,7 +67,9 @@ def convert_events(events, rates, candles, labels, venue, leverage, start_i, end
     for raw in events:
         try:
             entry_t = int(raw["entry_t"])
-            exit_t = int(raw.get("exit_t", rates[-1]["t"]))
+            # dict.get evaluates its default eagerly; avoid indexing an empty funding list.
+            fallback_exit_t = rates[-1]["t"] if rates else candles[-1]["t"]
+            exit_t = int(raw["exit_t"] if raw.get("exit_t") is not None else fallback_exit_t)
             side = raw.get("side", "SHORT")
             if side not in ("LONG", "SHORT"):
                 continue
