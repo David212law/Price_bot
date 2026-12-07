@@ -274,7 +274,7 @@ def portfolio_curve(data,events,venue,rates,mult=1.0):
         pf=vbt.Portfolio.from_signals(close,entries,exits,short_entries=short_entries,
             short_exits=short_exits,fees=fee,slippage=slip,init_cash=initial,
             size=np.inf,freq="4h",accumulate=False)
-        vals=np.asarray(pf.value(),dtype=float).reshape(-1)
+        vals=np.asarray(pf.value(),dtype=float).reshape(-1).copy()
         if len(vals)!=n: raise RuntimeError("VectorBT equity series length mismatch")
         if venue!="wallex":
             for ev in subset:
