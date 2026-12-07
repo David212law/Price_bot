@@ -85,8 +85,7 @@ def ccxt_candles(exchange_id):
 def kucoin_candles():
     # Official public KuCoin Futures kline endpoint; 4h granularity is 240 minutes.
     now_ms=int(time.time()*1000)
-    query=urllib.parse.urlencode({"symbol":"XBTUSDTM","granularity":240,
-        "from":now_ms-LIMIT*BAR_MS-2*BAR_MS,"to":now_ms})
+    query=urllib.parse.urlencode({"symbol":"XBTUSDTM","granularity":240,"to":now_ms})
     req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/kline/query?"+query,
         headers={"User-Agent":"PriceBot-Research/1.0"})
     with urllib.request.urlopen(req,timeout=25) as r:
