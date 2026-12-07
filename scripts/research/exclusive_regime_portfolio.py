@@ -19,6 +19,7 @@ NORMAL=Path("recovered_data_normalized")
 RAW=Path("recovered_data")
 OUT=Path("exclusive-regime-report")
 OUT.mkdir(exist_ok=True)
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 VENUES=("aster","hyperliquid","kucoin","wallex")
 FOLDS=((0.50,0.65),(0.65,0.80),(0.80,0.90))
 FINAL_SPLIT=0.90
@@ -74,35 +75,8 @@ def load_funding(venue):
     return [{"t":t,"rate":out[t]} for t in sorted(out)]
 
 def classify_regimes(data):
-    """Causal, closed-bar classifier with two-bar confirmation and cash transitions."""
-    c=np.asarray([x["c"] for x in data],float); t=np.asarray([x["t"] for x in data],dtype=np.int64)
-    ret=np.zeros(len(c)); ret[1:]=np.diff(np.log(c))
-    vol=pd.Series(ret).rolling(20,min_periods=15).std().fillna(0).to_numpy()
-    labels={}; stable=None; candidate=None; confirmations=0
-    for i in range(60,len(data)):
-        if t[i]-t[i-1]>6*3600000:
-            labels[int(t[i])]="TRANSITION"; stable=None; candidate=None; confirmations=0; continue
-        trend=c[i-1]/c[i-8]-1 if c[i-8] else 0
-        ma20=float(np.mean(c[i-20:i])); ma60=float(np.mean(c[i-60:i])); v=float(vol[i-1])
-        if v>=0.035: raw="CRISIS_VOL"
-        elif trend>=0.035 and ma20>ma60: raw="TREND_UP"
-        elif trend<=-0.035 and ma20<ma60: raw="TREND_DOWN"
-        elif v<0.008: raw="RANGE_LOW"
-        else: raw="RANGE_HIGH"
-        if stable is None:
-            if raw==candidate: confirmations+=1
-            else: candidate=raw; confirmations=1
-            if confirmations>=2: stable=raw; candidate=None; confirmations=0
-            labels[int(t[i])]=stable or "TRANSITION"
-        elif raw==stable:
-            candidate=None; confirmations=0; labels[int(t[i])]=stable
-        else:
-            if raw==candidate: confirmations+=1
-            else: candidate=raw; confirmations=1
-            if confirmations>=2:
-                stable=raw; candidate=None; confirmations=0; labels[int(t[i])]=stable
-            else: labels[int(t[i])]="TRANSITION"
-    return labels
+    from regime_classifier import classify_regimes as shared_classifier
+    return shared_classifier(data)
 
 def extract_events(func,data,params):
     p=dict(params)
