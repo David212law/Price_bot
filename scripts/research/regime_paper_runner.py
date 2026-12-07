@@ -13,6 +13,7 @@ SPREAD=float(os.getenv("PAPER_SPREAD_BPS","2"))
 SLIP=float(os.getenv("PAPER_SLIPPAGE_BPS","3"))
 FUND=float(os.getenv("PAPER_FUNDING_BPS_8H","1"))
 MIN_TRADES=int(os.getenv("MIN_TRAIN_TRADES","8"))
+MIN_HOLDOUT_TRADES=int(os.getenv("MIN_HOLDOUT_TRADES","8"))
 TOP_N=int(os.getenv("TOP_STRATEGIES_PER_REGIME","3"))
 MULTIPLIERS=(1.0,1.5,2.0,3.0)
 
@@ -99,9 +100,14 @@ def metrics(vals):
     for r in vals:
         eq*=max(.000001,1+r); peak=max(peak,eq); dd=max(dd,(peak-eq)/peak)
     avg=sum(vals)/len(vals); var=sum((x-avg)**2 for x in vals)/len(vals)
-    # Trade-return observations are irregular; do not annualize as if they were bars.
-    ratio=avg/math.sqrt(var) if var>0 else 0
-    return {"trades":len(vals),"return":eq-1,"max_drawdown":dd,"return_vol_ratio":ratio}
+    wins=[x for x in vals if x>0]; losses=[x for x in vals if x<0]
+    # Trade-return observations are irregular; never annualize them as bar returns.
+    ratio=avg/math.sqrt(var) if var>1e-16 else 0.0
+    gross_profit=sum(wins); gross_loss=abs(sum(losses))
+    return {"trades":len(vals),"return":eq-1,"max_drawdown":dd,
+        "return_vol_ratio":ratio,"win_rate":len(wins)/len(vals),
+        "profit_factor":gross_profit/gross_loss if gross_loss>1e-12 else (999.0 if gross_profit>0 else 0.0),
+        "expectancy":avg}
 
 def run_exchange(exchange,reg):
     path,data=candles_load(exchange); split=int(len(data)*.70)
@@ -119,7 +125,7 @@ def run_exchange(exchange,reg):
             grouped=defaultdict(list)
             for t in tr:
                 rg=rtrain.get(t["t"])
-                if rg: grouped[rg].append(netret(t,1,gross))
+                if rg and rg!="TRANSITION": grouped[rg].append(netret(t,1,gross))
             for rg,vals in grouped.items():
                 m=metrics(vals)
                 if m and m["trades"]>=MIN_TRADES and m["return"]>0 and signature not in seen_signatures[rg]:
@@ -138,13 +144,13 @@ def run_exchange(exchange,reg):
         selected[rg]=chosen
         for x in chosen:
             name,params,gross,te=cache[x["variant"]]
-            vals=[netret(t,1,gross) for t in te if rtest.get(t["t"])==rg]
+            vals=[netret(t,1,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"]
             m=metrics(vals)
-            if m:
+            if m and m["trades"]>=MIN_HOLDOUT_TRADES and m["return"]>0:
                 row={"exchange":exchange,"regime":rg,"strategy":name,"variant":x["variant"],"params":params,"fee_mode":"gross" if gross else "legacy_net",**m}
                 holdout.append(row)
                 for mult in MULTIPLIERS:
-                    sm=metrics([netret(t,mult,gross) for t in te if rtest.get(t["t"])==rg])
+                    sm=metrics([netret(t,mult,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"])
                     if sm: stress.append({"exchange":exchange,"regime":rg,"strategy":name,"cost_multiplier":mult,**sm})
     return {"exchange":exchange,"dataset":str(path),"bars":len(data),"train_bars":len(train),"holdout_bars":len(test),
         "regime_counts":{r:list(rtrain.values()).count(r) for r in sorted(set(rtrain.values()))},
@@ -188,7 +194,7 @@ def main():
         except Exception as e: print(ex,"FAILED",repr(e))
     if not results: raise SystemExit("No exchange passed evaluation")
     alloc=[]
-    positive=[x for r in results for x in r["holdout"] if x["trades"]>=2 and x["return"]>0]
+    positive=[x for r in results for x in r["holdout"] if x["trades"]>=MIN_HOLDOUT_TRADES and x["return"]>0]
     group_sizes=defaultdict(int)
     for x in positive: group_sizes[(x["exchange"],x["regime"])]+=1
     for x in positive:
@@ -202,7 +208,8 @@ def main():
             "note":"Gross-mode strategies have explicit fee applied. Legacy strategies retain their embedded fee; spread/slippage/funding overlays are added."},
         "limitations":["Historical OOS trade-return simulation only; not live exchange paper orders.",
             "No order book, queue, latency or market-impact model.",
-            "Regime is assigned to trade exit candle because strategy outputs do not expose full position lifecycle. Two consecutive bars confirm a new regime; pending changes are TRANSITION/cash. Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; long-trade funding may be understated.",
+            "Regime is assigned to trade exit candle because legacy strategy outputs expose only exit timestamp and return, not entry timestamp or full lifecycle. TRANSITION observations are excluded from both ranking and holdout allocation. Holdout candidates require at least MIN_HOLDOUT_TRADES closed trades. Metrics are trade-exit sequence metrics, not mark-to-market portfolio equity; no position overlap or capital contention model is available.",
+            "Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; long-trade funding may be understated."
             "Wallex excluded until OHLCV quality normalization; only recovered BTC 4h data from Aster/Hyperliquid/KuCoin used."]}
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     rows=[{k:v for k,v in x.items() if k!="params"} for x in alloc]
@@ -223,5 +230,5 @@ def main():
     payload["bale_report_sent"]=bale_send("\n".join(lines))
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     print("REPORT:",OUT/"report.json","PAPER CANDIDATES:",len(alloc))
-    if not alloc: raise SystemExit("No positive OOS candidates; no-trade/cash outcome.")
+    if not alloc: print("NO ELIGIBLE OOS CANDIDATES: remain in cash; do not force allocation.")
 if __name__=="__main__": main()
