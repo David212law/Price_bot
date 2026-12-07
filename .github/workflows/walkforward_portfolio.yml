@@ -11,6 +11,8 @@ on:
       - "scripts/research/walkforward_portfolio_runner.py"
       - "scripts/research/exclusive_regime_portfolio.py"
       - "scripts/research/test_exclusive_regime_portfolio.py"
+      - "scripts/research/live_paper_bot.py"
+      - "docs/EXCLUSIVE_REGIME_PORTFOLIO.md"
       - "scripts/research/refresh_four_exchange_candles.py"
       - "scripts/research/refresh_wallex_history.py"
       - "recovered_strategies/library/**"
