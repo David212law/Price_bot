@@ -277,6 +277,7 @@ def report_line(state, statuses, events):
         else:
             lines.append("✅ "+ex+" | "+d["symbol"]+" | "+str(d["bars"])+" کندل | "+d["last_time"])
             if d.get("regime"): lines.append("رژیم: "+d["regime"]+" | استراتژی واجد شرایط: "+str(d.get("eligible_strategies",0)))
+            if d.get("funding_warnings"): lines.append("هشدار فاندینگ: "+str(d["funding_warnings"][0])[:100])
     lines += ["", "پوزیشن‌های مجازی باز: "+str(len(state["positions"])),
               "معاملات بسته‌شده: "+str(len(state["trades"]))]
     if events:
