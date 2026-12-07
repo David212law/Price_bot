@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      models: read
 
     steps:
       - name: Checkout repository
@@ -33,7 +32,6 @@ jobs:
       - name: Run Bale AI Agent
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PY'
           import os, requests, json, time, re, subprocess
@@ -43,11 +41,10 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           
-          # ✅ استفاده از GitHub Models (پایدارترین گزینه رایگان)
-          AI_URL = "https://models.inference.ai.azure.com/chat/completions"
-          AI_MODEL = "gpt-4o-mini"
+          # ✅ بازگشت به سرویس رایگان و بدون کلید Pollinations
+          AI_URL = "https://text.pollinations.ai/openai"
 
-          # گرفتن لیست فایل‌های پروژه برای دادن به هوش مصنوعی
+          # گرفتن لیست فایل‌های پروژه
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
@@ -79,7 +76,6 @@ jobs:
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
-              # ✅ پشتیبانی از چندین فایل همزمان
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
                   combined_content = ""
@@ -87,13 +83,12 @@ jobs:
                       file_path = file_path.strip()
                       p = Path(file_path)
                       if p.exists() and p.is_file():
-                          content = p.read_text()[:3000] # محدودیت حجم برای جلوگیری از پر شدن context
+                          content = p.read_text()[:3000]
                           combined_content += f"\n--- FILE CONTENT: {file_path} ---\n{content}\n"
                       else:
                           combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
                   return f"Here are the requested files:\n{combined_content}\n\nNow analyze them or perform the next action.", True
 
-              # ✅ پشتیبانی از دستور نوشتن
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -148,28 +143,33 @@ jobs:
 
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
+              api_success = False
               
-              # حداکثر ۶ بار رفت و برگشت
               for iteration in range(6):
                   try:
-                      # تلاش مجدد برای اتصال
+                      # ✅ مدیریت خطاهای شبکه و سهمیه
                       for attempt in range(3):
                           try:
-                              ai_res = requests.post(AI_URL, headers={
-                                  'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
-                                  'Content-Type': 'application/json'
-                              }, json={
-                                  'model': AI_MODEL,
+                              ai_res = requests.post(AI_URL, json={
+                                  'model': 'openai',
                                   'messages': messages
                               }, timeout=60)
-                              break
+                              
+                              if ai_res.status_code == 200:
+                                  api_success = True
+                                  break
+                              elif ai_res.status_code == 402:
+                                  print("Pollinations rate limit (402) reached.")
+                                  break # تلاش مجدد فایده ندارد، سهمیه تمام شده
+                              else:
+                                  print(f"Attempt {attempt+1} Error: {ai_res.status_code}")
                           except Exception as e:
                               print(f"Attempt {attempt+1} network error: {e}")
                               time.sleep(3)
 
-                      if ai_res.status_code != 200:
-                          print(f"AI Error: {ai_res.status_code} - {ai_res.text[:200]}")
-                          break
+                      if not api_success:
+                          final_reply = "متأسفم، سرور هوش مصنوعی رایگان در حال حاضر شلوغ است یا سهمیه روزانه تمام شده. لطفاً چند دقیقه دیگر دوباره تلاش کنید."
+                          break # خروج از حلقه اصلی
 
                       ai_text = ai_res.json()['choices'][0]['message']['content']
                       print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
@@ -185,9 +185,10 @@ jobs:
 
                   except Exception as e:
                       print(f"AI Exception: {e}")
+                      final_reply = "خطای غیرمنتظره در پردازش پاسخ هوش مصنوعی."
                       break
 
-              # اگر فایلی تغییر کرد، کامیت و پوش کن
+              # کامیت کردن تغییرات
               if commit_msg_parts:
                   try:
                       subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
