@@ -382,7 +382,7 @@ def main():
                 f.write(json.dumps(item, default=str) + "\n")
         with (OUT / "rolling_oos_selected.partial.jsonl").open("a", encoding="utf-8") as f:
             for item in rolling_oos_selected[selected_start:]:
-                f.write(json.dumps(item, default=str) + "\\n")
+                f.write(json.dumps(item, default=str) + "\n")
         (OUT / "progress.json").write_text(json.dumps({
             "completed_series": len(series_reports),
             "total_series": len(series_list),
