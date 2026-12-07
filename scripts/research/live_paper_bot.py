@@ -63,8 +63,9 @@ def normalize_ohlcv(rows):
 
 def ccxt_candles(exchange_id):
     cls=getattr(ccxt, exchange_id)
-    ex=cls({"enableRateLimit": True, "timeout": 20000,
-            "options": {"defaultType": "swap"}})
+    market_type = "spot" if exchange_id == "kucoin" else "swap"
+    ex=cls({"enableRateLimit": True, "timeout": 30000,
+            "options": {"defaultType": market_type}})
     markets=ex.load_markets()
     candidates=[]
     for symbol,m in markets.items():
@@ -82,7 +83,7 @@ def ccxt_candles(exchange_id):
 def wallex_candles():
     base="https://api.wallex.ir"
     req=urllib.request.Request(base+"/v1/markets", headers={"User-Agent":"PriceBot-Research/1.0"})
-    with urllib.request.urlopen(req,timeout=25) as r:
+    with urllib.request.urlopen(req,timeout=40) as r:
         markets=json.loads(r.read().decode())
     symbols=markets.get("result",{}).get("symbols",{})
     symbol=next((s for s in ("BTCUSDT","BTCTMN") if s in symbols),None)
@@ -91,7 +92,7 @@ def wallex_candles():
     now=int(time.time())
     query=urllib.parse.urlencode({"symbol":symbol,"resolution":"60","from":now-LIMIT*3600,"to":now})
     req=urllib.request.Request(base+"/v1/udf/history?"+query,headers={"User-Agent":"PriceBot-Research/1.0"})
-    with urllib.request.urlopen(req,timeout=20) as r:
+    with urllib.request.urlopen(req,timeout=40) as r:
         d=json.loads(r.read().decode())
     if d.get("s")!="ok":
         raise RuntimeError("Wallex history status: "+str(d.get("s")))
@@ -105,7 +106,7 @@ def wallex_candles():
 
 def fetch_all():
     data={}
-    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid"),("kucoin","kucoinfutures")):
+    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid"),("kucoin","kucoin")):
         try:
             symbol,rows=ccxt_candles(ccxt_id)
             data[ex]={"symbol":symbol,"rows":rows,"quote":"USDT"}
@@ -115,12 +116,12 @@ def fetch_all():
         symbol,rows=wallex_candles()
         data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
     except Exception as exc:
-        time.sleep(2)
+        time.sleep(5)
         try:
             symbol,rows=wallex_candles()
             data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
         except Exception as retry_exc:
-            data["wallex"]={"error":str(retry_exc)[:240]}
+            data["wallex"]={"error":"first="+str(exc)[:100]+"; retry="+str(retry_exc)[:120]}
     return data
 
 def strategy_signals(rows):
@@ -129,8 +130,8 @@ def strategy_signals(rows):
     close=pd.Series([r[4] for r in rows],dtype="float64")
     if len(close)<80:
         raise RuntimeError("need at least 80 closed candles")
-    fast=vbt.MA.run(close,window=20).ma
-    slow=vbt.MA.run(close,window=50).ma
+    fast=vbt.MA.run(close,window=20,ewm=True).ma
+    slow=vbt.MA.run(close,window=50,ewm=True).ma
     rsi=vbt.RSI.run(close,window=14).rsi
     prior_high=close.shift(1).rolling(20).max()
     prior_low=close.shift(1).rolling(20).min()
@@ -214,12 +215,12 @@ def run():
         last_key=keybase
         if state["last_candle"].get(last_key)==last[0]:
             continue
-        state["last_candle"][last_key]=last[0]
         try:
             signals=strategy_signals(rows)
         except Exception as exc:
             statuses[exchange]["strategy_error"]=str(exc)[:120]
             continue
+        state["last_candle"][last_key]=last[0]
         price=last[4]
         for strategy,signal in signals.items():
             pkey=keybase+":"+strategy
@@ -240,7 +241,7 @@ def run():
                     state["trades"].append(trade); del state["positions"][pkey]
                     events.append(f"CLOSE {exchange}/{strategy} {trade['side']} PnL {pnl:+.4f} ({trade['reason']})")
                     pos=None
-            if not pos and signal and (exchange!="wallex" or signal=="LONG"):
+            if not pos and signal and (exchange not in ("wallex","kucoin") or signal=="LONG"):
                 cash=state["cash"][exchange]
                 margin=cash*RISK_FRACTION
                 if margin>0 and price>0:
