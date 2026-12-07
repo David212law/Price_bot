@@ -173,18 +173,19 @@ def strat_funding_mean_rev(records, lookback=30, z_threshold=2.0, fee_multiplier
     from collections import defaultdict
     from datetime import datetime, timezone
     if not records or len(records) < lookback * 3:
-        return {}
-    daily_sum = defaultdict(float); daily_n = defaultdict(int)
+        return FundingResults({})
+    daily_sum = defaultdict(float); daily_n = defaultdict(int); daily_ts = {}
     for r in records:
         try:
             day = datetime.fromtimestamp(int(r["t"])/1000, tz=timezone.utc).strftime("%Y-%m-%d")
             daily_sum[day] += float(r["rate"]); daily_n[day] += 1
+            daily_ts[day] = min(daily_ts.get(day,int(r["t"])),int(r["t"]))
         except Exception: continue
     daily = {d: daily_sum[d]/daily_n[d] for d in daily_sum if daily_n[d] > 0}
     days = sorted(daily.keys())
-    if len(days) < lookback + 10: return {}
+    if len(days) < lookback + 10: return FundingResults({})
     fee = 0.0006 * fee_multiplier
-    out = {}; pos = 0
+    out = {}; pos = 0; events=[]; entry_t=None; active_side=None; accrued=0.0
     for i in range(lookback, len(days)):
         window = [daily[days[j]] for j in range(i-lookback, i)]
         m = sum(window)/len(window)
@@ -193,16 +194,22 @@ def strat_funding_mean_rev(records, lookback=30, z_threshold=2.0, fee_multiplier
         if sigma == 0: continue
         z = (daily[days[i]] - m) / sigma
         if pos != 0 and abs(z) < 0.5:
-            pos = 0; continue
+            events.append({"entry_t":entry_t,"exit_t":daily_ts[days[i]],
+                "side":active_side,"funding_return":accrued})
+            pos = 0; entry_t=None; active_side=None; accrued=0.0
+            continue
         just_entered = False
         if pos == 0:
-            if z > z_threshold: pos = -1; just_entered = True
-            elif z < -z_threshold: pos = 1; just_entered = True
+            if z > z_threshold: pos = -1; active_side="SHORT"; just_entered = True
+            elif z < -z_threshold: pos = 1; active_side="LONG"; just_entered = True
+            if just_entered: entry_t=daily_ts[days[i]]; accrued=0.0
         if pos != 0:
             daily_ret = -pos * daily[days[i]]
             if just_entered: daily_ret -= fee
             out[days[i]] = daily_ret
-    return out
+            accrued += daily_ret
+    open_pos={"entry_t":entry_t,"side":active_side,"funding_return":accrued} if pos!=0 else None
+    return FundingResults(out,events,open_pos)
 
 FUNDING_STRATEGIES["FUNDING_MEAN_REV"] = (
     strat_funding_mean_rev,
