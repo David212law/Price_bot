@@ -160,24 +160,39 @@ def load_strategy_registry():
     return importlib.import_module("strategies.library.registry")
 
 def current_regime(rows):
-    close=[r[4] for r in rows]
-    if len(close)<80: return "TRANSITION"
-    if int(rows[-1][0])-int(rows[-2][0])>6*3600000: return "TRANSITION"
-    labels=[]
-    for i in range(len(close)-2,len(close)):
-        rets=[close[j]/close[j-1]-1 for j in range(i-20,i) if close[j-1]>0]
-        if len(rets)<19: return "TRANSITION"
-        mu=sum(rets)/len(rets)
-        vol=(sum((x-mu)**2 for x in rets)/max(1,len(rets)-1))**0.5
-        trend=close[i-1]/close[i-8]-1 if close[i-8] else 0
-        ma20=sum(close[i-20:i])/20; ma60=sum(close[i-60:i])/60
-        if vol>=0.035: raw="CRISIS_VOL"
+    # Keep live regime state machine identical to the causal research classifier.
+    if len(rows)<80: return "TRANSITION"
+    close=[float(r[4]) for r in rows]
+    ret=[0.0]*len(close)
+    for i in range(1,len(close)):
+        ret[i]=math.log(close[i]/close[i-1]) if close[i-1]>0 else 0.0
+    vol=pd.Series(ret).rolling(20,min_periods=15).std().fillna(0).tolist()
+    labels={}; stable=None; candidate=None; confirmations=0
+    for i in range(60,len(rows)):
+        if int(rows[i][0])-int(rows[i-1][0])>6*3600000:
+            labels[int(rows[i][0])]="TRANSITION"; stable=None; candidate=None; confirmations=0
+            continue
+        trend=close[i-1]/close[i-8]-1 if close[i-8] else 0.0
+        ma20=sum(close[i-20:i])/20; ma60=sum(close[i-60:i])/60; v=float(vol[i-1])
+        if v>=0.035: raw="CRISIS_VOL"
         elif trend>=0.035 and ma20>ma60: raw="TREND_UP"
         elif trend<=-0.035 and ma20<ma60: raw="TREND_DOWN"
-        elif vol<0.008: raw="RANGE_LOW"
+        elif v<0.008: raw="RANGE_LOW"
         else: raw="RANGE_HIGH"
-        labels.append(raw)
-    return labels[-1] if labels[-1]==labels[-2] else "TRANSITION"
+        if stable is None:
+            if raw==candidate: confirmations+=1
+            else: candidate=raw; confirmations=1
+            if confirmations>=2: stable=raw; candidate=None; confirmations=0
+            labels[int(rows[i][0])]=stable or "TRANSITION"
+        elif raw==stable:
+            candidate=None; confirmations=0; labels[int(rows[i][0])]=stable
+        else:
+            if raw==candidate: confirmations+=1
+            else: candidate=raw; confirmations=1
+            if confirmations>=2:
+                stable=raw; candidate=None; confirmations=0; labels[int(rows[i][0])]=stable
+            else: labels[int(rows[i][0])]="TRANSITION"
+    return labels.get(int(rows[-1][0]),"TRANSITION")
 
 def load_live_config():
     p=Path("research-live-config.json")
