@@ -1,7 +1,7 @@
 import unittest
 
 from combined_portfolio_validation import (
-    asset_identity, merge_carry_segments, simulate_portfolio,
+    asset_identity, merge_carry_segments, simulate_portfolio, _funding_gross, _event_return,
 )
 
 
@@ -74,6 +74,36 @@ class CombinedPortfolioTests(unittest.TestCase):
         self.assertEqual(result["max_concurrent_positions"], 1)
         self.assertEqual(result["skipped"]["same_asset_position_open"], 1)
         self.assertGreater(result["return"], 0)
+
+    def test_funding_sleeve_recomputes_price_and_settlement_pnl(self):
+        event = {
+            "entry_t": 100, "exit_t": 200, "entry_price": 100.0,
+            "exit_price": 110.0, "side": "LONG", "leverage": 2.0,
+            "cost": 0.001,
+        }
+        rates = [{"t": 150, "rate": 0.001}]
+        gross = _funding_gross(event, rates, 200, 110.0)
+        self.assertAlmostEqual(gross, 0.198)
+        position = {"event": event, "rates": rates, "venue": "aster", "sleeve": "funding"}
+        self.assertAlmostEqual(_event_return(position, FakeBase, 3.0), 0.195)
+
+    def test_funding_carry_merge_sums_entry_and_exit_costs(self):
+        first = {
+            "entry_t": 100, "exit_t": 200, "entry_price": 100.0,
+            "exit_price": 105.0, "side": "LONG", "open": True,
+            "gross": 0.1, "cost": 0.002, "leverage": 2.0,
+        }
+        second = {
+            "entry_t": 200, "exit_t": 300, "entry_price": 105.0,
+            "exit_price": 110.0, "side": "LONG", "open": False,
+            "carry_from_training": True, "gross": 0.1, "cost": 0.002,
+            "leverage": 2.0,
+        }
+        merged = merge_carry_segments([first, second])
+        self.assertEqual(len(merged), 1)
+        self.assertAlmostEqual(merged[0]["cost"], 0.004)
+        self.assertEqual(merged[0]["entry_t"], 100)
+        self.assertEqual(merged[0]["exit_t"], 300)
 
     def test_wallex_short_positions_are_never_admitted(self):
         rows = [{"t": 100, "c": 100.0}, {"t": 200, "c": 90.0}]
