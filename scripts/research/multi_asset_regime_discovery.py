@@ -295,10 +295,26 @@ def main():
                         registry.CANDLE_STRATEGIES[candidate["strategy"]][0],
                         final_data, candidate["params"],
                     )
-                    final_events = base.regime_events(
-                        raw, final_data, labels, regime, cut, len(final_data), ts=ts
+                    whole_final = base.regime_events(
+                        raw, final_data, labels, regime, 0, len(final_data), ts=ts
                     )
-                    final_events = base.apply_protection(final_events, final_data)
+                    whole_final = base.apply_protection(whole_final, final_data)
+                    final_events = []
+                    for event in whole_final:
+                        if int(event["entry_i"]) < cut:
+                            # Carry an open position into the final holdout from
+                            # the last training close; do not drop its OOS PnL.
+                            if int(event["exit_i"]) >= cut:
+                                carry = dict(event)
+                                carry.update({
+                                    "entry_i": cut - 1,
+                                    "entry_t": int(final_data[cut - 1]["t"]),
+                                    "entry_price": float(final_data[cut - 1]["c"]),
+                                    "carry_from_training": True,
+                                })
+                                final_events.append(carry)
+                        elif int(event["entry_i"]) < len(final_data):
+                            final_events.append(dict(event))
                     f1 = base.metrics(final_events, venue, rates, 1.0)
                     f3 = base.metrics(final_events, venue, rates, COST_STRESS)
                     reasons = []
