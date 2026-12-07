@@ -50,12 +50,12 @@ def evaluate_candidate_folds(
                             "exit_reason": "FOLD_MARK_TO_MARKET",
                         })
                     train_events.append(train_event)
-                    if int(event["exit_i"]) > train_end:
+                    if int(event["exit_i"]) >= train_end:
                         carry = dict(event)
                         carry.update({
-                            "entry_i": train_end,
-                            "entry_t": int(prefix[train_end]["t"]),
-                            "entry_price": float(prefix[train_end]["c"]),
+                            "entry_i": train_end - 1,
+                            "entry_t": int(prefix[train_end - 1]["t"]),
+                            "entry_price": float(prefix[train_end - 1]["c"]),
                             "carry_from_training": True,
                         })
                         oos_events.append(carry)
