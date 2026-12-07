@@ -253,13 +253,14 @@ def send_bale(message):
 def run():
     state=read_state()
     fetched=fetch_all()
-    statuses={}; events=[]
+    statuses={}; events=[]; state_changed=False
     registry=load_strategy_registry()
     config=load_live_config()
     for exchange,d in fetched.items():
         if d.get("error"):
             statuses[exchange]=d
             state["errors"].append({"time":utc_now(),"exchange":exchange,"error":d["error"]})
+            state_changed=True
             continue
         rows=d["rows"]
         if len(rows)<80:
@@ -289,6 +290,7 @@ def run():
         statuses[exchange]["regime"]=regime
         statuses[exchange]["eligible_strategies"]=len(candidates)
         state["last_candle"][last_key]=last[0]
+        state_changed=True
         active_keys=set()
         price=last[4]
         for variant,result in evaluated.items():
@@ -355,8 +357,9 @@ def run():
             del state["positions"][pkey]
     state["trades"]=state["trades"][-2000:]
     state["errors"]=state["errors"][-500:]
-    state["updated_at"]=utc_now()
-    save_state(state)
+    if state_changed:
+        state["updated_at"]=utc_now()
+        save_state(state)
     payload={"generated_at":utc_now(),"statuses":statuses,"events":events,
         "open_positions":list(state["positions"].values()),"closed_trades":state["trades"][-200:],
         "cash":state["cash"],"mode":"OOS_VALIDATED_STRATEGY_PAPER_ONLY",
