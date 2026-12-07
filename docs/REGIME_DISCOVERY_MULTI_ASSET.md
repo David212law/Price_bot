@@ -64,8 +64,10 @@ A negative result is valid and must be reported honestly. Gates are not weakened
 After candle and funding discovery, the research workflow freezes candidates selected
 from rolling OOS and evaluates them together in a separate shared-cash portfolio
 simulation. It enforces one position per underlying asset across venues/timeframes,
-at most five concurrent positions, at most two per venue, 10% notional per entry,
-50% gross exposure, and 1x leverage. Wallex is long-only. Funding positions include
+at most five concurrent positions, at most two per venue, 10% margin per entry,
+and 50% gross exposure. Candle positions use 1x; funding positions retain their
+strategy-declared leverage, with margin reduced so leveraged gross exposure stays
+inside the same portfolio cap. Wallex is long-only. Funding positions include
 matched price PnL and settlement cashflows; entry/exit cost treatment is split at
 fold and holdout boundaries.
 
