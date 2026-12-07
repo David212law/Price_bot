@@ -66,6 +66,7 @@ jobs:
           STRICT RULES:
           - If a file you need is NOT in the list above, you can still try to read it using [READ: path].
           - Prioritize reading source code files (like .py) and documentation (like .md). DO NOT try to read large .json data files.
+          - CRITICAL: You can only read a maximum of 2 files per message. If you need to read 5 files, you MUST read the first 2, wait for the system to give you their content, and THEN in your next reply, ask for the next 2 files.
           - If the user asks you to fix a bug, first use [READ] to see the file, then use [WRITE] to provide the fixed code.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
