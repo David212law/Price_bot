@@ -31,7 +31,7 @@ def strat_bollinger(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -59,7 +59,7 @@ def strat_rsi_reversal(candles, period=14, low=30, high=70, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -90,7 +90,7 @@ def strat_zscore(candles, period=20, threshold=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -119,7 +119,7 @@ def strat_keltner_reversion(candles, period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -151,7 +151,7 @@ def strat_rsi_divergence(candles, period=14, lookback=10, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -179,7 +179,7 @@ def strat_mean_rev_sma(candles, period=50, deviation=0.02, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -202,7 +202,7 @@ def strat_connors_rsi(candles, rsi_period=3, sma_period=200, fee_multiplier=1.0)
             if candles[i]["l"]<=pos["sl"]: ex=pos["sl"]
             elif candles[i]["h"]>=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -224,7 +224,7 @@ def strat_rsi_mean(candles, period=14, low=40, high=60, fee_multiplier=1.0):
             if candles[i]["l"]<=pos["sl"]: ex=pos["sl"]
             elif candles[i]["h"]>=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t"))
+                trades.append(_trade(candles[i], "LONG", pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return StrategyResults(trades, pos)
 
