@@ -345,6 +345,9 @@ def run():
         candidates=[]
         for item in venue_cfg.get("regimes",{}).get(regime,[]):
             candidates.append({**item,"regime":regime})
+        if len(candidates)>1:
+            statuses[exchange]["selection_error"]="exclusive policy violation: more than one strategy configured for active regime"
+            candidates=[]
         evaluated=evaluate_selected(registry,rows,candidates) if candidates else {}
         statuses[exchange]["regime"]=regime
         statuses[exchange]["eligible_strategies"]=len(candidates)
@@ -356,6 +359,17 @@ def run():
             if existing.get("exchange")==exchange:
                 funding_error=update_position_funding(existing)
                 if funding_error: statuses[exchange].setdefault("funding_warnings",[]).append(funding_error)
+        selected_keys={keybase+":"+x["variant"] for x in candidates}
+        # Close a prior regime/strategy sleeve before evaluating any new entry.
+        for old_key,old_pos in list(state["positions"].items()):
+            if old_pos.get("exchange")==exchange and old_key not in selected_keys:
+                pnl=net_pnl(old_pos,price,exchange)
+                state["cash"][exchange]+=old_pos["margin"]+pnl
+                state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":old_pos["strategy"],
+                    "variant":old_pos.get("variant"),"side":old_pos["side"],"entry":old_pos["entry"],
+                    "exit":price,"pnl":round(pnl,6),"reason":"EXCLUSIVE_REGIME_SWITCH","closed_at":utc_now()})
+                events.append(f"CLOSE {exchange}/{old_pos['strategy']} PnL {pnl:+.4f} (REGIME SWITCH)")
+                del state["positions"][old_key]
         for variant,result in evaluated.items():
             pkey=keybase+":"+variant
             active_keys.add(pkey)
@@ -386,7 +400,7 @@ def run():
                         "pnl":round(pnl,6),"reason":"REGIME_OR_SIGNAL_EXIT","closed_at":utc_now()})
                     events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (SIGNAL/REGIME)")
                     del state["positions"][pkey]; pos=None
-            if not pos and open_signal:
+            if not pos and open_signal and not any(x.get("exchange")==exchange for x in state["positions"].values()):
                 entry_t=int(open_signal.get("entry_t",0))
                 # Never adopt a position opened before this live monitor observed its signal.
                 if entry_t!=last[0]:
