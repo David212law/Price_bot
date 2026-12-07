@@ -11,7 +11,7 @@ This is a live-market-data shadow/paper runner. It fetches public BTC candles fr
 - Bale Bot API for notifications.
 
 ## Initial signal adapters
-The first live adapter runs EMA 20/50 crossover, RSI 14 reversal and 20-bar Donchian breakout on the latest fully closed 1h candle. These are operational baseline strategies, not a claim that they are the statistically best of the 335 recovered strategies. The historical regime runner remains separate; its current input is historical candles and it has not yet been connected to live signal generation. Expand the adapter only after strategy-specific signal/position semantics are validated.
+The first live adapter runs EMA 20/50 crossover (exponential moving averages), RSI 14 reversal and 20-bar Donchian breakout on the latest fully closed 1h candle. KuCoin is monitored through its spot market and is therefore long-only in paper mode; Wallex is also long-only. These are operational baseline strategies, not a claim that they are the statistically best of the 335 recovered strategies. The historical regime runner remains separate; its current input is historical candles and it has not yet been connected to live signal generation. Legacy strategy outputs expose exit timestamps and returns but not full entry/exit lifecycle, so regime attribution is provisional and must not be treated as portfolio-grade evidence. Expand the adapter only after strategy-specific signal/position semantics are validated.
 
 Wallex is treated as spot and therefore opens long-only paper positions. The three derivatives venues can simulate long and short signals. One BTC market is monitored per exchange in this first safe rollout.
 
@@ -34,3 +34,6 @@ The workflow restores and saves runtime-state/ using GitHub Actions cache. Cache
 - It does not yet reconcile actual exchange funding, maker/taker tiers, market impact, partial fills, liquidation or venue-specific contract sizing.
 - GitHub scheduled workflows only run when the workflow exists on the repository default branch. While this file remains on the research branch, pushes to that branch can trigger tests, but the 15-minute schedule will not become active until the workflow is reviewed and merged into the default branch.
 - Do not use the resulting paper PnL as a live-trading recommendation.
+- The historical selection pipeline now excludes TRANSITION regimes from ranking and allocation and requires at least eight holdout trades per candidate. It still uses closed-trade return sequences rather than mark-to-market portfolio equity; overlap, capital contention and exact funding duration remain limitations.
+- KuCoin spot is intentionally long-only because the futures endpoint returned stale candles in connectivity tests. The latest connectivity run must confirm fresh spot candles before the venue is considered healthy.
+- Wallex public UDF history has been confirmed in the official API reference, but GitHub runner connectivity has timed out. Wallex is not considered connected until a fresh, timestamp-validated candle response is received.
