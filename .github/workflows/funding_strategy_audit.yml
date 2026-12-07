@@ -1,0 +1,44 @@
+name: Funding Strategy Data and OOS Audit
+
+on:
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+    paths:
+      - "scripts/research/test_funding_strategies.py"
+      - ".github/workflows/funding_strategy_audit.yml"
+      - "recovered_strategies/library/funding.py"
+      - "recovered_data/*/*funding.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: funding-strategy-audit
+  cancel-in-progress: false
+
+jobs:
+  funding-audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/engine-compatibility-2026-12-03
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile funding audit
+        run: python -m py_compile scripts/research/test_funding_strategies.py
+      - name: Normalize and evaluate funding strategies
+        env:
+          MIN_FUNDING_ACTIVE_DAYS: "30"
+        run: python scripts/research/test_funding_strategies.py
+      - name: Upload funding audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: funding-strategy-report
+          path: funding-strategy-report/
+          if-no-files-found: warn
+          retention-days: 30
