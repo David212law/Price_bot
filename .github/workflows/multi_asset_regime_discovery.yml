@@ -47,7 +47,7 @@ jobs:
           python -m compileall -q recovered_strategies/library
           python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py
       - name: Test full universe catalog
-        run: python scripts/research/test_research_universe.py
+        run: PYTHONPATH=scripts/research python scripts/research/test_research_universe.py
       - name: Test regime and position invariants
         run: python scripts/research/test_exclusive_regime_portfolio.py
       - name: Test exact-candidate OOS validation and ensemble selection
