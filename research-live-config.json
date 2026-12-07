@@ -1,19 +1,23 @@
 {
   "version": 1,
-  "generated_at": "2026-12-07T16:44:19.802796+00:00",
+  "generated_at": "2026-12-07T16:54:02.109346+00:00",
   "mode": "PAPER_ONLY",
   "exchanges": {
     "aster": {
-      "regimes": {}
+      "regimes": {},
+      "portfolio_gate": false
     },
     "hyperliquid": {
-      "regimes": {}
+      "regimes": {},
+      "portfolio_gate": false
     },
     "kucoin": {
-      "regimes": {}
+      "regimes": {},
+      "portfolio_gate": false
     },
     "wallex": {
-      "regimes": {}
+      "regimes": {},
+      "portfolio_gate": false
     }
   }
 }
