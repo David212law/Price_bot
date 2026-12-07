@@ -79,9 +79,11 @@ def convert_events(events, rates, candles, labels, venue, leverage, start_i, end
             regime = labels.get(int(times[a]), "TRANSITION")
             if regime not in REGIMES:
                 continue
+            regime_closed = False
             for j in range(a + 1, b + 1):
                 if labels.get(int(times[j]), "TRANSITION") != regime:
                     b = j - 1
+                    regime_closed = True
                     break
             if b <= a:
                 continue
@@ -94,16 +96,40 @@ def convert_events(events, rates, candles, labels, venue, leverage, start_i, end
                 if entry_t < int(row["t"]) <= int(times[b])
             )
             funding_pnl = -side_sign * funding_sum * leverage
-            cost = (2.0 * FEE[venue] + (SPREAD_BPS + SLIPPAGE_BPS) / 10000.0) * leverage
+            still_open = bool(raw.get("open", False)) and not regime_closed and b == end_i - 1
+            one_side_cost = (FEE[venue] + (SPREAD_BPS + SLIPPAGE_BPS) / 20000.0) * leverage
+            round_trip_cost = (2.0 * FEE[venue] + (SPREAD_BPS + SLIPPAGE_BPS) / 10000.0) * leverage
             out.append({
                 "entry_i": a, "exit_i": b, "entry_t": entry_t, "exit_t": int(times[b]),
                 "side": side, "regime": regime, "gross": price_pnl + funding_pnl,
-                "cost": cost, "strategy_event": raw,
+                "cost": one_side_cost if still_open else round_trip_cost,
+                "open": still_open, "strategy_event": raw,
             })
         except Exception:
             continue
     return out
 
+
+
+def rebase_segment(event, rates, candles, start_i, end_i, leverage, venue, cost_side):
+    """Mark a continuing funding position from a fold boundary."""
+    start_t = int(candles[start_i]["t"])
+    end_t = int(candles[end_i]["t"])
+    entry_price = float(candles[start_i]["c"])
+    exit_price = float(candles[end_i]["c"])
+    side_sign = 1.0 if event["side"] == "LONG" else -1.0
+    price_pnl = side_sign * (exit_price - entry_price) / entry_price * leverage
+    funding_sum = sum(float(x["rate"]) for x in rates if start_t < int(x["t"]) <= end_t)
+    funding_pnl = -side_sign * funding_sum * leverage
+    one_side = (FEE[venue] + (SPREAD_BPS + SLIPPAGE_BPS) / 20000.0) * leverage
+    round_trip = (2.0 * FEE[venue] + (SPREAD_BPS + SLIPPAGE_BPS) / 10000.0) * leverage
+    cost = {"entry": one_side, "exit": one_side, "none": 0.0, "round_trip": round_trip}[cost_side]
+    return {
+        **event, "entry_i": start_i, "exit_i": end_i, "entry_t": start_t,
+        "exit_t": end_t, "entry_price": entry_price, "exit_price": exit_price,
+        "gross": price_pnl + funding_pnl, "cost": cost,
+        "open": cost_side == "none",
+    }
 
 def metrics(events, cost_multiplier=1.0):
     returns = [float(x["gross"]) - float(x["cost"]) * cost_multiplier for x in events]
@@ -140,15 +166,33 @@ def evaluate_candidate(func, params, candles, rates, labels, venue, leverage):
         end_t = int(candles[test_end - 1]["t"])
         prefix_rates = [x for x in rates if int(x["t"]) <= end_t]
         raw_events = run_strategy(func, params, prefix_rates)
+        whole = convert_events(raw_events, prefix_rates, candles, labels, venue,
+                               leverage, 0, test_end)
         train_by_regime = {}
         oos_by_regime = {}
         for regime in REGIMES:
-            train_all = convert_events(raw_events, prefix_rates, candles, labels, venue,
-                                       leverage, 0, train_end)
-            oos_all = convert_events(raw_events, prefix_rates, candles, labels, venue,
-                                     leverage, train_end, test_end)
-            train_by_regime[regime] = [x for x in train_all if x["regime"] == regime]
-            oos_by_regime[regime] = [x for x in oos_all if x["regime"] == regime]
+            train_events = []
+            oos_events = []
+            for event in whole:
+                if event["regime"] != regime:
+                    continue
+                if int(event["entry_i"]) < train_end:
+                    if int(event["exit_i"]) >= train_end:
+                        train_events.append(rebase_segment(
+                            event, prefix_rates, candles, int(event["entry_i"]),
+                            train_end - 1, leverage, venue, "entry",
+                        ))
+                        oos_events.append(rebase_segment(
+                            event, prefix_rates, candles, train_end - 1,
+                            int(event["exit_i"]), leverage, venue,
+                            "none" if event.get("open", False) else "exit",
+                        ))
+                    else:
+                        train_events.append(event)
+                else:
+                    oos_events.append(event)
+            train_by_regime[regime] = train_events
+            oos_by_regime[regime] = oos_events
         output.append({"fold": fold_no, "train": train_by_regime, "oos": oos_by_regime})
     return output
 
@@ -237,10 +281,22 @@ def main():
             for candidate in selected:
                 func = registry.FUNDING_STRATS[candidate["strategy"]][0]
                 raw = run_strategy(func, candidate["params"], final_rates)
-                final_events = convert_events(
-                    raw, final_rates, candles, labels, venue, candidate["leverage"], cut, len(candles)
+                whole_final = convert_events(
+                    raw, final_rates, candles, labels, venue, candidate["leverage"], 0, len(candles)
                 )
-                final_events = [x for x in final_events if x["regime"] == regime]
+                final_events = []
+                for event in whole_final:
+                    if event["regime"] != regime:
+                        continue
+                    if int(event["entry_i"]) < cut:
+                        if int(event["exit_i"]) >= cut:
+                            final_events.append(rebase_segment(
+                                event, final_rates, candles, cut - 1, int(event["exit_i"]),
+                                candidate["leverage"], venue,
+                                "none" if event.get("open", False) else "exit",
+                            ))
+                    else:
+                        final_events.append(event)
                 f1, f3 = metrics(final_events, 1.0), metrics(final_events, COST_STRESS)
                 reasons = []
                 if f1["trades"] < MIN_FINAL_TRADES: reasons.append("INSUFFICIENT_FINAL_HOLDOUT")
