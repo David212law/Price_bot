@@ -10,7 +10,7 @@ REGIMES = ("TREND_UP", "TREND_DOWN", "RANGE_LOW", "RANGE_HIGH")
 
 def evaluate_candidate_folds(
     data, labels, func, params, venue, rates, folds,
-    extract_events, regime_events, apply_protection, metrics,
+    extract_events, regime_events, apply_protection, metrics, one_side_cost=0.0,
 ):
     """Return train and OOS metrics for this exact variant in every fold.
 
@@ -48,6 +48,8 @@ def evaluate_candidate_folds(
                             "exit_t": int(prefix[train_end - 1]["t"]),
                             "exit_price": float(prefix[train_end - 1]["c"]),
                             "exit_reason": "FOLD_MARK_TO_MARKET",
+                            "open": True,
+                            "cost_override": float(one_side_cost),
                         })
                     train_events.append(train_event)
                     if int(event["exit_i"]) >= train_end:
@@ -57,6 +59,7 @@ def evaluate_candidate_folds(
                             "entry_t": int(prefix[train_end - 1]["t"]),
                             "entry_price": float(prefix[train_end - 1]["c"]),
                             "carry_from_training": True,
+                            "cost_override": 0.0 if bool(event.get("open", False)) else float(one_side_cost),
                         })
                         oos_events.append(carry)
                 else:
