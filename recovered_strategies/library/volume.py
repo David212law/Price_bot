@@ -3,7 +3,7 @@ from strategies.library.execution_events import StrategyResults
 
 from strategies.library.indicators import ema, sma, atr
 
-def _trade(candle, side, entry, exit_p, fee):
+def _trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
     return {"t": candle["t"], "ret": gross - (fee * 2), "entry_t": entry_t, "exit_t": candle["t"], "side": side, "entry_price": entry, "exit_price": exit_p}
 
@@ -37,7 +37,7 @@ def strat_obv(candles, period=20, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -66,7 +66,7 @@ def strat_vwap(candles, period=20, deviation=0.01, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -98,7 +98,7 @@ def strat_mfi(candles, period=14, low=20, high=80, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
@@ -127,7 +127,7 @@ def strat_volume_breakout(candles, vol_period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t"))
                 pos = None
     return StrategyResults(trades, pos)
 
