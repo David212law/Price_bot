@@ -7,6 +7,7 @@ written to a separate normalized subdirectory for research.
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -96,11 +97,24 @@ def main():
         "raw_data_modified": False,
         "symbols": {},
     }
-    for i, symbol in enumerate(symbols, 1):
-        path = OUT / (symbol + "_4h.json")
+    workers = max(1, min(8, int(os.getenv("WALLEX_FETCH_WORKERS", "3"))))
+
+    def refresh_one(symbol):
         try:
             rows, quality = fetch_symbol(symbol, start, end)
-            if quality == "no_data" or not rows:
+            return symbol, rows, quality, None
+        except Exception as exc:
+            return symbol, [], None, exc
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(refresh_one, symbol) for symbol in symbols]
+        for i, future in enumerate(as_completed(futures), 1):
+            symbol, rows, quality, error = future.result()
+            path = OUT / (symbol + "_4h.json")
+            if error is not None:
+                report["failed"] += 1
+                report["symbols"][symbol] = {"status": "ERROR", "error": repr(error)[:240]}
+            elif quality == "no_data" or not rows:
                 report["no_data"] += 1
                 report["symbols"][symbol] = {"status": "NO_DATA", "rows": 0}
             else:
@@ -123,14 +137,10 @@ def main():
                     "start": merged[0]["t"], "end": merged[-1]["t"],
                     "zero_volume_rows": sum(1 for x in merged if float(x.get("v", 0)) == 0),
                 }
-        except Exception as exc:
-            report["failed"] += 1
-            report["symbols"][symbol] = {"status": "ERROR", "error": repr(exc)[:240]}
-        if i == 1 or i % 20 == 0 or i == len(symbols):
-            print("WALLEX_UNIVERSE_PROGRESS", i, "/", len(symbols),
-                  "ok", report["refreshed"], "no_data", report["no_data"],
-                  "failed", report["failed"], flush=True)
-        time.sleep(0.12)
+            if i == 1 or i % 20 == 0 or i == len(symbols):
+                print("WALLEX_UNIVERSE_PROGRESS", i, "/", len(symbols),
+                      "ok", report["refreshed"], "no_data", report["no_data"],
+                      "failed", report["failed"], flush=True)
     Path("wallex-universe-refresh-report.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
     )
