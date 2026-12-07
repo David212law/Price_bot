@@ -82,7 +82,7 @@ def ccxt_candles(exchange_id):
 def wallex_candles():
     base="https://api.wallex.ir"
     req=urllib.request.Request(base+"/v1/markets", headers={"User-Agent":"PriceBot-Research/1.0"})
-    with urllib.request.urlopen(req,timeout=20) as r:
+    with urllib.request.urlopen(req,timeout=25) as r:
         markets=json.loads(r.read().decode())
     symbols=markets.get("result",{}).get("symbols",{})
     symbol=next((s for s in ("BTCUSDT","BTCTMN") if s in symbols),None)
@@ -105,9 +105,9 @@ def wallex_candles():
 
 def fetch_all():
     data={}
-    for ex in ("aster","hyperliquid","kucoin"):
+    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid"),("kucoin","kucoinfutures")):
         try:
-            symbol,rows=ccxt_candles(ex)
+            symbol,rows=ccxt_candles(ccxt_id)
             data[ex]={"symbol":symbol,"rows":rows,"quote":"USDT"}
         except Exception as exc:
             data[ex]={"error":str(exc)[:240]}
@@ -115,7 +115,12 @@ def fetch_all():
         symbol,rows=wallex_candles()
         data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
     except Exception as exc:
-        data["wallex"]={"error":str(exc)[:240]}
+        time.sleep(2)
+        try:
+            symbol,rows=wallex_candles()
+            data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
+        except Exception as retry_exc:
+            data["wallex"]={"error":str(retry_exc)[:240]}
     return data
 
 def strategy_signals(rows):
@@ -240,9 +245,7 @@ def run():
                 margin=cash*RISK_FRACTION
                 if margin>0 and price>0:
                     qty=margin/price
-                    fee_open=margin*FEE[exchange]
-                    spread=margin*(SPREAD_BPS+SLIPPAGE_BPS)/10000
-                    required=margin+fee_open+spread
+                    required=margin
                     if cash>=required:
                         state["cash"][exchange]-=required
                         state["positions"][pkey]={"exchange":exchange,"symbol":symbol,"strategy":strategy,
