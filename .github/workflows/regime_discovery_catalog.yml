@@ -7,6 +7,7 @@ on:
       - research/regime-discovery-multiasset-2026-12-07
     paths:
       - "scripts/research/build_research_universe.py"
+      - "scripts/research/test_research_universe.py"
       - "recovered_strategies/library/**"
       - "recovered_data/**"
       - "recovered_data_normalized/**"
@@ -38,7 +39,9 @@ jobs:
       - name: Compile catalog and strategy library
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/build_research_universe.py
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/test_research_universe.py
+      - name: Test universe catalog parser
+        run: python scripts/research/test_research_universe.py
       - name: Build full research universe catalog
         run: python -u scripts/research/build_research_universe.py
       - name: Upload universe catalog
