@@ -168,7 +168,7 @@ def current_regime(rows):
         rets=[close[j]/close[j-1]-1 for j in range(i-20,i) if close[j-1]>0]
         if len(rets)<19: return "TRANSITION"
         mu=sum(rets)/len(rets)
-        vol=(sum((x-mu)**2 for x in rets)/len(rets))**0.5
+        vol=(sum((x-mu)**2 for x in rets)/max(1,len(rets)-1))**0.5
         trend=close[i-1]/close[i-8]-1 if close[i-8] else 0
         ma20=sum(close[i-20:i])/20; ma60=sum(close[i-60:i])/60
         if vol>=0.035: raw="CRISIS_VOL"
