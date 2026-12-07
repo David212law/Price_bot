@@ -1,0 +1,134 @@
+name: Bale AI Chat
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'  # هر ۵ دقیقه اجرا می‌شود
+
+concurrency:
+  group: bale-chat
+  cancel-in-progress: true
+
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      models: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run Bale Chat Bot
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 << 'PY'
+          import os, requests, json
+          from pathlib import Path
+
+          BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
+          BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
+          STATE_FILE = Path(".bale_state.json")
+
+          # ۱. خواندن آخرین وضعیت (Offset) برای اینکه پیام‌های تکراری دوباره پردازش نشوند
+          offset = 0
+          if STATE_FILE.exists():
+              try:
+                  offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
+              except Exception:
+                  pass
+
+          # ۲. دریافت پیام‌های جدید از بله
+          print(f"Checking for new messages (offset={offset})...")
+          r = requests.get(f"{BALE_API}/getUpdates", params={'offset': offset, 'timeout': 5})
+          updates = r.json().get('result', [])
+
+          if not updates:
+              print("No new messages.")
+              exit(0)
+
+          last_update_id = offset
+          messages_processed = 0
+
+          for update in updates:
+              update_id = update.get('update_id')
+              if update_id > last_update_id:
+                  last_update_id = update_id
+
+              message = update.get('message', {})
+              text = message.get('text', '')
+              chat_id = message.get('chat', {}).get('id')
+
+              if not text or not chat_id:
+                  continue
+              
+              # اگر پیام خود ربات باشد، نادیده بگیر (برای جلوگیری از حلقه بی‌پایان)
+              if message.get('from', {}).get('is_bot', False):
+                  continue
+
+              print(f"📩 دریافت شد: {text}")
+              messages_processed += 1
+
+              # ۳. ارسال پیام به هوش مصنوعی (GitHub Models - رایگان)
+              ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
+              try:
+                  ai_res = requests.post(
+                      'https://models.inference.ai.azure.com/chat/completions',
+                      headers={'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}'},
+                      json={
+                          'model': 'gpt-4o-mini',
+                          'messages': [
+                              {'role': 'system', 'content': 'You are an expert Persian coding assistant and a friendly AI. Always reply in fluent Persian. The user is talking to you via the Bale messenger. Keep answers helpful, accurate, and to the point.'},
+                              {'role': 'user', 'content': text}
+                          ]
+                      },
+                      timeout=30
+                  )
+                  if ai_res.status_code == 200:
+                      ai_response = ai_res.json()['choices'][0]['message']['content']
+                  else:
+                      print(f"AI error status: {ai_res.status_code}, {ai_res.text}")
+              except Exception as e:
+                  print(f"AI request failed: {e}")
+
+              # ۴. ارسال پاسخ به بله
+              try:
+                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': ai_response}, timeout=10)
+                  print(f"✅ پاسخ ارسال شد: {ai_response[:50]}...")
+              except Exception as e:
+                  print(f"Failed to send reply: {e}")
+
+          # ۵. ذخیره Offset جدید در فایل، تا در اجرای بعدی از اینجا ادامه دهد
+          if last_update_id > offset:
+              STATE_FILE.write_text(json.dumps({"offset": last_update_id + 1}))
+              print(f"💾 وضعیت ذخیره شد (offset={last_update_id + 1})")
+          
+          print(f"Done. Processed {messages_processed} messages.")
+          PY
+
+      - name: Commit and Push State
+        run: |
+          git config user.name "Bale Bot"
+          git config user.email "bot@github.com"
+          git add .bale_state.json
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "Update Bale chat offset [skip ci]"
+            git pull --rebase origin main || true
+            git push origin main || true
+          fi
