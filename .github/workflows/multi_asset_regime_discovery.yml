@@ -1,0 +1,70 @@
+name: Multi-Asset Regime Strategy Discovery
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/regime-discovery-multiasset-2026-12-07
+    paths:
+      - "scripts/research/multi_asset_regime_discovery.py"
+      - "scripts/research/test_multi_asset_regime_discovery.py"
+      - "scripts/research/candidate_validation.py"
+      - "scripts/research/test_candidate_validation.py"
+      - "scripts/research/build_research_universe.py"
+      - "scripts/research/regime_classifier.py"
+      - "scripts/research/exclusive_regime_portfolio.py"
+      - "recovered_strategies/library/**"
+      - "recovered_data/**"
+      - "recovered_data_normalized/**"
+      - "data/wallex_*_all.json"
+      - "data/crypto_5y_usd.json"
+      - ".github/workflows/multi_asset_regime_discovery.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: multi-asset-regime-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/regime-discovery-multiasset-2026-12-07
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research engines
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas vectorbt ccxt
+      - name: Compile strategy and discovery modules
+        run: |
+          python -m compileall -q recovered_strategies/library
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py
+      - name: Test full universe catalog
+        run: python scripts/research/test_research_universe.py
+      - name: Test regime and position invariants
+        run: python scripts/research/test_exclusive_regime_portfolio.py
+      - name: Test exact-candidate OOS validation and ensemble selection
+        run: PYTHONPATH=scripts/research python scripts/research/test_candidate_validation.py
+      - name: Test multi-asset series normalization
+        run: PYTHONPATH=scripts/research python scripts/research/test_multi_asset_regime_discovery.py
+      - name: Build full market-data catalog
+        run: python -u scripts/research/build_research_universe.py
+      - name: Discover regime specialists across all OHLCV series
+        run: python -u scripts/research/multi_asset_regime_discovery.py
+      - name: Upload discovery reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-asset-regime-discovery
+          path: |
+            multi-asset-discovery-report/
+            regime-discovery-catalog/
+          if-no-files-found: warn
+          retention-days: 30
