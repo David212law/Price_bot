@@ -255,7 +255,8 @@ def test_events(data,regimes,selected,venue,rates):
     return out
 
 def portfolio_curve(data,events,venue,rates,mult=1.0):
-    close=pd.Series([x["c"] for x in data],index=pd.to_datetime([x["t"] for x in data],unit="ms",utc=True))
+    price_values=np.asarray([x["c"] for x in data],dtype=float).copy()
+    index=pd.to_datetime([x["t"] for x in data],unit="ms",utc=True)
     t_index={x["t"]:i for i,x in enumerate(data)}
     n=len(data); curves=[]; weights_used=0.0; trade_count=0
     for key in sorted(set((x["regime"],x["key"]) for x in events)):
@@ -267,12 +268,14 @@ def portfolio_curve(data,events,venue,rates,mult=1.0):
         for ev in subset:
             a=t_index.get(ev["entry_t"]); b=t_index.get(ev["exit_t"])
             if a is None or b is None or b<=a: continue
+            price_values[a]=float(ev["entry_price"]); price_values[b]=float(ev["exit_price"])
             if ev["side"]=="LONG": entries[a]=True; exits[b]=True
             else: short_entries[a]=True; short_exits[b]=True
             trade_count+=1
         if not (entries.any() or short_entries.any()): continue
         fee=FEE[venue]*mult; slip=(SPREAD_BPS+SLIP_BPS)/20000*mult
         initial=10000.0*weight
+        close=pd.Series(price_values,index=index)
         pf=vbt.Portfolio.from_signals(close,entries,exits,short_entries=short_entries,
             short_exits=short_exits,fees=fee,slippage=slip,init_cash=initial,
             size=np.inf,freq="4h",accumulate=False)
