@@ -1,4 +1,6 @@
 """D-508 Phase 2: MR + Momentum + Vol + Volume + Funding (250 strategies)."""
+from strategies.library.execution_events import StrategyResults
+
 from strategies.library.indicators import (
     ema, sma, atr, rsi, bollinger, macd, adx, supertrend, donchian,
     kama, wma, tema, aroon, vortex, trix, kst, psar,
@@ -27,10 +29,10 @@ def _make_mr_osc(name, osc_spec, lo_th, hi_th, mid_th, direction, sl_mult, tp_mu
                 if osc[i] is not None and osc[i-1] is not None:
                     if direction in ("both","long") and osc[i] > lo_th and osc[i-1] <= lo_th:
                         av = at[i-1] or candles[i]["c"]*0.03
-                        pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
+                        pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
                     elif direction in ("both","short") and osc[i] < hi_th and osc[i-1] >= hi_th:
                         av = at[i-1] or candles[i]["c"]*0.03
-                        pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
+                        pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
                 if pos["side"] == "LONG":
@@ -42,9 +44,9 @@ def _make_mr_osc(name, osc_spec, lo_th, hi_th, mid_th, direction, sl_mult, tp_mu
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif osc[i] is not None and osc[i] <= mid_th: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
                     pos = None
-        return trades
+        return StrategyResults(trades, pos)
     strat.__name__ = name
     return strat
 
@@ -59,10 +61,10 @@ def _make_mr_band(name, lo_spec, hi_spec, mid_spec, direction, sl_mult, tp_mult)
                 if bl[i] is not None and mid[i] is not None:
                     if direction in ("both","long") and candles[i]["c"] < bl[i]:
                         av = at[i-1] or candles[i]["c"]*0.03
-                        pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":mid[i]}
+                        pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":mid[i]}
                     elif direction in ("both","short") and bh[i] is not None and candles[i]["c"] > bh[i]:
                         av = at[i-1] or candles[i]["c"]*0.03
-                        pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":mid[i]}
+                        pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":mid[i]}
             else:
                 ex = None
                 if pos["side"] == "LONG":
@@ -74,9 +76,9 @@ def _make_mr_band(name, lo_spec, hi_spec, mid_spec, direction, sl_mult, tp_mult)
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif mid[i] is not None and candles[i]["c"] <= mid[i]: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
                     pos = None
-        return trades
+        return StrategyResults(trades, pos)
     strat.__name__ = name
     return strat
 
@@ -100,9 +102,9 @@ def _make_vol_squeeze(name, bw_spec, bb_hi_spec, bb_lo_spec, mid_spec, direction
                     recent_high = max(c["h"] for c in candles[i-20:i])
                     recent_low = min(c["l"] for c in candles[i-20:i])
                     if direction in ("both","long") and candles[i]["c"] > recent_high:
-                        pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
+                        pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
                     elif direction in ("both","short") and candles[i]["c"] < recent_low:
-                        pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
+                        pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
                 if pos["side"] == "LONG":
@@ -112,9 +114,9 @@ def _make_vol_squeeze(name, bw_spec, bb_hi_spec, bb_lo_spec, mid_spec, direction
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
                     pos = None
-        return trades
+        return StrategyResults(trades, pos)
     strat.__name__ = name
     return strat
 
@@ -135,10 +137,10 @@ def _make_divergence(name, osc_spec, lookback, direction, sl_mult, tp_mult):
                 p_max = max(closes[i-lookback:i]); o_max = max(recent_o)
                 if direction in ("both","long") and p_now <= p_min * 1.001 and osc[i] > o_min * 0.9:
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
+                    pos = {"entry_t": candles[i]["t"], "side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-sl_mult*av,"tp":candles[i]["c"]+tp_mult*av}
                 elif direction in ("both","short") and p_now >= p_max * 0.999 and osc[i] < o_max * 0.9:
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
+                    pos = {"entry_t": candles[i]["t"], "side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+sl_mult*av,"tp":candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
                 if pos["side"] == "LONG":
@@ -148,9 +150,9 @@ def _make_divergence(name, osc_spec, lookback, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
                     pos = None
-        return trades
+        return StrategyResults(trades, pos)
     strat.__name__ = name
     return strat
 
