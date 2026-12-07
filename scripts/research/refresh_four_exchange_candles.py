@@ -4,7 +4,7 @@
 Public market data only. Raw recovered files are never modified. Wallex is
 refreshed separately by refresh_wallex_history.py.
 """
-import ccxt, json, math, time, urllib.parse, urllib.request
+import ccxt, json, math, time, os, urllib.parse, urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -46,9 +46,11 @@ def main():
         existing.extend(read_rows(out_path))
         merged={x["t"]:x for x in existing}
         errors=[]; added=0; symbol=None; exchange_id=cfg["id"]
+        full_refresh=os.getenv("MARKET_FULL_REFRESH","0")=="1" or not out_path.exists()
+        cursor_seed=START if full_refresh or not merged else max(START,max(merged)-2*BAR)
         try:
             if venue=="kucoin":
-                symbol="XBTUSDTM"; cursor=START; last_seen=None
+                symbol="XBTUSDTM"; cursor=cursor_seed; last_seen=None
                 for page in range(40):
                     chunk_end=min(cursor+500*BAR-1,NOW())
                     query=urllib.parse.urlencode({"symbol":symbol,"granularity":240,"from":cursor,"to":chunk_end})
@@ -87,7 +89,7 @@ def main():
                     if not choices: raise RuntimeError("BTC stablecoin perpetual market not found")
                     symbol=sorted(choices)[0]
                 if not ex.has.get("fetchOHLCV"): raise RuntimeError("CCXT OHLCV unsupported")
-                cursor=START; last_seen=None
+                cursor=cursor_seed; last_seen=None
                 for page in range(40):
                     try: batch=ex.fetch_ohlcv(symbol,"4h",since=cursor,limit=500)
                     except Exception as exc:
@@ -116,7 +118,7 @@ def main():
         out_path.parent.mkdir(parents=True,exist_ok=True)
         out_path.write_text(json.dumps(rows,indent=2),encoding="utf-8")
         age=round((NOW()-rows[-1]["t"])/3600000,2) if rows else None
-        report[venue]={"exchange_id":exchange_id,"symbol":symbol,"raw_rows":len(existing),
+        report[venue]={"exchange_id":exchange_id,"symbol":symbol,"raw_rows":len(existing),"refresh_mode":"full" if full_refresh else "incremental_tail",
             "api_new_rows":added,"normalized_rows":len(rows),
             "start":rows[0]["t"] if rows else None,"end":rows[-1]["t"] if rows else None,
             "age_hours":age,"gaps_over_6h":len(gaps),
