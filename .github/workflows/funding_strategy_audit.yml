@@ -6,6 +6,8 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - "scripts/research/test_funding_strategies.py"
+      - "scripts/research/test_funding_events.py"
+      - "recovered_strategies/library/execution_events.py"
       - "scripts/research/refresh_hyperliquid_funding_gaps.py"
       - "scripts/research/refresh_recent_funding.py"
       - ".github/workflows/funding_strategy_audit.yml"
@@ -33,7 +35,8 @@ jobs:
       - name: Install CCXT and compile funding data refresh
         run: |
           python -m pip install ccxt
-          python -m py_compile scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
+          python -m compileall -q recovered_strategies/library
+          python -m py_compile scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py scripts/research/test_funding_events.py
       - name: Refresh recent Aster and KuCoin funding observations
         continue-on-error: true
         run: python scripts/research/refresh_recent_funding.py
@@ -44,6 +47,8 @@ jobs:
         env:
           MIN_FUNDING_ACTIVE_DAYS: "30"
         run: python scripts/research/test_funding_strategies.py
+      - name: Validate funding strategy event metadata
+        run: python scripts/research/test_funding_events.py
       - name: Persist normalized funding data
         continue-on-error: true
         run: |
@@ -66,6 +71,7 @@ jobs:
           name: funding-strategy-report
           path: |
             funding-strategy-report/
+            funding-event-report/
             recovered_data_normalized/
             funding-data-refresh-report.json
             recent-funding-refresh-report.json
