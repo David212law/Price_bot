@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: research-data-persist
+  cancel-in-progress: false
+
 jobs:
   strategy-batch:
     runs-on: ubuntu-22.04
@@ -46,6 +50,8 @@ jobs:
           git add recovered_data_normalized/wallex/BTCUSDT_1h.json recovered_data_normalized/wallex/BTCUSDT_4h.json
           if ! git diff --cached --quiet; then
             git commit -m "data(research): refresh normalized Wallex BTC candles [skip ci]"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "Normalized Wallex data unchanged."
