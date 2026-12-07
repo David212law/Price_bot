@@ -154,6 +154,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             "variant": candidate["variant"], "regime": candidate["regime"],
             "score": float(candidate.get("selection_score", 0.0)),
             "sleeve": candidate.get("sleeve", "candle"),
+            "leverage": max(1.0, float(candidate.get("leverage", 1.0))),
             "rates": rates_by_series.get(key, []),
         }
         for raw in events:
@@ -247,9 +248,10 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             for pos in active.values():
                 unrealized = mark_position(pos, timestamp)
                 equity_now += pos["notional"] * (1.0 + unrealized)
-                exposure += pos["notional"]
+                exposure += pos["notional"] * pos["leverage"] * pos["leverage"]
+            leverage = meta["leverage"]
             max_allowed = max(0.0, equity_now * MAX_GROSS_EXPOSURE - exposure)
-            notional = min(cash, equity_now * POSITION_FRACTION, max_allowed)
+            notional = min(cash, equity_now * POSITION_FRACTION, max_allowed / leverage)
             if notional < initial_capital * 0.001:
                 skipped["insufficient_available_cash_or_exposure"] += 1
                 continue
@@ -260,7 +262,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
                 "strategy": meta["strategy"], "variant": meta["variant"],
                 "regime": meta["regime"], "event": item["event"],
                 "rates": meta["rates"], "notional": notional,
-                "sleeve": meta["sleeve"],
+                "sleeve": meta["sleeve"], "leverage": leverage,
             }
             max_concurrent = max(max_concurrent, len(active))
 
@@ -287,6 +289,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             "asset": pos["asset"], "venue": pos["venue"], "symbol": pos["symbol"],
             "strategy": pos["strategy"], "variant": pos["variant"],
             "regime": pos["regime"], "notional": round(pos["notional"], 6),
+            "leverage": pos["leverage"], "gross_exposure": round(pos["notional"] * pos["leverage"], 6),
             "unrealized_return": mark, "entry_t": event["entry_t"], "exit_t": event["exit_t"],
         })
     wins = sum(x for x in closed_pnls if x > 0)
