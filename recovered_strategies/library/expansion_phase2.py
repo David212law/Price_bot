@@ -44,7 +44,7 @@ def _make_mr_osc(name, osc_spec, lo_th, hi_th, mid_th, direction, sl_mult, tp_mu
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif osc[i] is not None and osc[i] <= mid_th: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
@@ -76,7 +76,7 @@ def _make_mr_band(name, lo_spec, hi_spec, mid_spec, direction, sl_mult, tp_mult)
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif mid[i] is not None and candles[i]["c"] <= mid[i]: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
@@ -114,7 +114,7 @@ def _make_vol_squeeze(name, bw_spec, bb_hi_spec, bb_lo_spec, mid_spec, direction
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
@@ -150,7 +150,7 @@ def _make_divergence(name, osc_spec, lookback, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t"))
                     pos = None
         return StrategyResults(trades, pos)
     strat.__name__ = name
