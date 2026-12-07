@@ -151,13 +151,29 @@ def bale_send(msg):
     token=os.getenv("BALE_BOT_TOKEN","").strip(); chat=os.getenv("BALE_CHAT_ID","").strip()
     if not token or not chat:
         print("[BALE] skipped: add BALE_BOT_TOKEN and BALE_CHAT_ID repository secrets"); return False
-    url="https://tapi.bale.ai/bot"+token+"/sendMessage"
-    req=urllib.request.Request(url,data=json.dumps({"chat_id":chat,"text":msg[:3900]}).encode(),
-        headers={"Content-Type":"application/json"})
+    base="https://tapi.bale.ai/bot"+token+"/"
     try:
-        with urllib.request.urlopen(req,timeout=20) as r: ans=json.loads(r.read().decode())
-        ok=bool(ans.get("ok",True)); print("[BALE] sent" if ok else "[BALE] API rejected"); return ok
-    except Exception as e: print("[BALE] delivery failed:",e); return False
+        # Validate the credential first, so an invalid token is distinguished
+        # from a valid bot with an invalid/unreachable chat ID.
+        with urllib.request.urlopen(base+"getMe",timeout=20) as r:
+            identity=json.loads(r.read().decode())
+        if not identity.get("ok"):
+            print("[BALE] getMe rejected:",identity.get("description","unknown error")); return False
+        req=urllib.request.Request(base+"sendMessage",
+            data=json.dumps({"chat_id":chat,"text":msg[:3900]}).encode(),
+            headers={"Content-Type":"application/json"})
+        with urllib.request.urlopen(req,timeout=20) as r:
+            ans=json.loads(r.read().decode())
+        ok=bool(ans.get("ok",False))
+        print("[BALE] sent to bot",identity.get("result",{}).get("username","(no username)") if ok else "[BALE] sendMessage rejected: "+str(ans.get("description","unknown error")))
+        return ok
+    except urllib.error.HTTPError as e:
+        try: detail=e.read().decode("utf-8","replace")[:500]
+        except Exception: detail="no response body"
+        print("[BALE] HTTP",e.code,"verify token/path and chat permissions:",detail)
+        return False
+    except Exception as e:
+        print("[BALE] delivery failed:",repr(e)); return False
 
 def main():
     reg=registry_load(); results=[]
