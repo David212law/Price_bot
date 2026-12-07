@@ -130,17 +130,12 @@ def wallex_candles():
 
 def fetch_all():
     data={}
-    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid")):
+    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid"),("kucoin","kucoinfutures")):
         try:
             symbol,rows=ccxt_candles(ccxt_id)
             data[ex]={"symbol":symbol,"rows":rows,"quote":"USDT"}
         except Exception as exc:
             data[ex]={"error":str(exc)[:240]}
-    try:
-        symbol,rows=kucoin_candles()
-        data["kucoin"]={"symbol":symbol,"rows":rows,"quote":"USDT"}
-    except Exception as exc:
-        data["kucoin"]={"error":str(exc)[:240]}
     try:
         symbol,rows=wallex_candles()
         data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
