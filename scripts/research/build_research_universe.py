@@ -95,9 +95,11 @@ def inspect_records(kind, records):
     invalid = 0
     if kind == "ohlcv":
         seen = set()
+        units = set()
         for row in records:
             try:
                 t = int(row.get("t", row.get("time")))
+                units.add("seconds" if t < 100000000000 else "milliseconds")
                 t = t * 1000 if t < 100000000000 else t
                 o, h, l, c = [float(row[k]) for k in ("o", "h", "l", "c")]
                 v = float(row.get("v", 0))
@@ -116,12 +118,14 @@ def inspect_records(kind, records):
         return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
                 "duplicates": duplicates, "start": ordered[0] if ordered else None,
                 "end": ordered[-1] if ordered else None, "non_increasing_gaps": gaps,
-                "timestamp_unit": "seconds_or_mixed_normalized_to_ms",
+                "timestamp_unit": next(iter(units)) if len(units) == 1 else ("mixed" if units else None),
                 "observed_interval_ms": interval}
     if kind == "funding":
+        units = set()
         for row in records:
             try:
                 t = int(row.get("t", row.get("timepoint", row.get("time"))))
+                units.add("seconds" if t < 100000000000 else "milliseconds")
                 t = t * 1000 if t < 100000000000 else t
                 rate = float(row.get("rate", row.get("fundingRate")))
                 if t <= 0:
@@ -136,7 +140,7 @@ def inspect_records(kind, records):
         return {"rows": len(records), "valid_rows": len(ts), "invalid_rows": invalid,
                 "duplicates": len(ts) - len(set(ts)), "start": ordered[0] if ordered else None,
                 "end": ordered[-1] if ordered else None, "non_increasing_gaps": 0,
-                "timestamp_unit": "seconds_or_mixed_normalized_to_ms",
+                "timestamp_unit": next(iter(units)) if len(units) == 1 else ("mixed" if units else None),
                 "observed_interval_ms": interval}
     return {"rows": len(records), "valid_rows": None, "invalid_rows": None,
             "duplicates": None, "start": None, "end": None, "non_increasing_gaps": None,
