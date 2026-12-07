@@ -43,6 +43,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: funding-strategy-report
-          path: funding-strategy-report/\n                recovered_data_normalized/\n                funding-data-refresh-report.json
+          path: |
+            funding-strategy-report/
+            recovered_data_normalized/
+            funding-data-refresh-report.json
           if-no-files-found: warn
           retention-days: 30
