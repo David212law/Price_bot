@@ -78,18 +78,18 @@ jobs:
               print(f"📩 Received: {text}")
 
               ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
-              
-              # تلاش مجدد برای اتصال به هوش مصنوعی
+
+              # --- ✅ اصلاح کلیدی: استفاده از endpoint جدید و نام مدل صحیح ---
               for attempt in range(3):
                   try:
                       ai_res = requests.post(
-                          'https://models.inference.ai.azure.com/chat/completions',
+                          'https://models.github.ai/inference/chat/completions',
                           headers={
                               'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
                               'Content-Type': 'application/json'
                           },
                           json={
-                              'model': 'gpt-4o-mini',
+                              'model': 'openai/gpt-4o-mini',  # فرمت جدید publisher/model
                               'messages': [
                                   {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
                                   {'role': 'user', 'content': text}
@@ -100,12 +100,12 @@ jobs:
                       print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
                       if ai_res.status_code == 200:
                           ai_response = ai_res.json()['choices'][0]['message']['content']
-                          break # اگر موفق شد، از حلقه خارج شو
+                          break
                       else:
-                          print(f"AI Error Body: {ai_res.text[:300]}")
+                          print(f"AI Error Body: {ai_res.text[:500]}")
                   except Exception as e:
                       print(f"Attempt {attempt+1} - AI Request Exception: {e}")
-                      time.sleep(3) # ۳ ثانیه صبر کن و دوباره تلاش کن
+                      time.sleep(3)
 
               try:
                   send_res = requests.post(
