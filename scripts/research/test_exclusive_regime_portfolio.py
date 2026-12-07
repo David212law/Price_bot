@@ -53,5 +53,16 @@ class ExclusiveRegimeTests(unittest.TestCase):
         candle=[0,100.0,105.0,97.0,101.0,1.0]
         self.assertEqual(live.protective_exit(pos,candle),(98.0,"PORTFOLIO_STOP"))
 
+    def test_live_and_backtest_regime_state_machines_match(self):
+        rows=[]
+        price=100.0
+        for i in range(140):
+            price*=1.001 if i<100 else 0.999
+            ts=i*14400000
+            rows.append([ts,price,price*1.002,price*0.998,price,10.0])
+        engine_rows=[{"t":x[0],"o":x[1],"h":x[2],"l":x[3],"c":x[4],"v":x[5]} for x in rows]
+        expected=engine.classify_regimes(engine_rows).get(rows[-1][0],"TRANSITION")
+        self.assertEqual(live.current_regime(rows),expected)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
