@@ -59,22 +59,28 @@ def main():
                 if range_end<range_start: continue
                 try:
                     added_here=[]
-                    if venue=="kucoin" and kind=="historical_gap":
+                    if venue=="kucoin":
                         # Official public Futures funding-history endpoint; CCXT's
                         # range call can omit older holes in the same time window.
-                        query=urllib.parse.urlencode({"symbol":"XBTUSDTM","from":range_start,"to":range_end})
-                        req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/contract/funding-rates?"+query,
-                            headers={"User-Agent":"PriceBot-Research/1.0"})
-                        with urllib.request.urlopen(req,timeout=25) as response:
-                            payload=json.loads(response.read().decode())
-                        if payload.get("code")!="200000":
-                            raise RuntimeError("KuCoin funding API: "+str(payload.get("msg",payload.get("code"))))
-                        for x in payload.get("data",[]):
-                            try:
-                                t=int(x.get("timepoint")); rate=float(x.get("fundingRate"))
-                                if range_start<=t<=range_end and math.isfinite(rate) and abs(rate)<=0.02:
-                                    added_here.append({"t":t,"rate":rate})
-                            except Exception: continue
+                        # Query bounded windows to stay below the public endpoint's
+                        # practical response cap and fill both gaps and the trailing tail.
+                        cursor=range_start
+                        while cursor<=range_end:
+                            chunk_end=min(cursor+20*86400000-1,range_end)
+                            query=urllib.parse.urlencode({"symbol":"XBTUSDTM","from":cursor,"to":chunk_end})
+                            req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/contract/funding-rates?"+query,
+                                headers={"User-Agent":"PriceBot-Research/1.0"})
+                            with urllib.request.urlopen(req,timeout=25) as response:
+                                payload=json.loads(response.read().decode())
+                            if payload.get("code")!="200000":
+                                raise RuntimeError("KuCoin funding API: "+str(payload.get("msg",payload.get("code"))))
+                            for x in payload.get("data",[]):
+                                try:
+                                    t=int(x.get("timepoint")); rate=float(x.get("fundingRate"))
+                                    if cursor<=t<=chunk_end and math.isfinite(rate) and abs(rate)<=0.02:
+                                        added_here.append({"t":t,"rate":rate})
+                                except Exception: continue
+                            cursor=chunk_end+1
                     else:
                         rates=ex.fetch_funding_rate_history(symbol,since=range_start,limit=1000)
                         for x in rates:
