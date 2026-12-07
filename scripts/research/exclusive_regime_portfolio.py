@@ -266,15 +266,25 @@ def portfolio_metrics(events,data,venue,rates,mult=1.0):
         accumulate=False,freq="4h")
     values=np.asarray(pf.value(),dtype=float).reshape(-1).copy()
     assets=np.asarray(pf.assets(),dtype=float).reshape(-1)
-    t_to_i={int(x["t"]):i for i,x in enumerate(data)}
-    for e in events:
-        if venue=="wallex": continue
-        direction=1.0 if e["side"]=="LONG" else -1.0
+    if venue!="wallex" and rates and events:
+        times=np.asarray([int(x["t"]) for x in data],dtype=np.int64)
+        funding_flow=np.zeros(n,dtype=float)
+        ordered=sorted(events,key=lambda x:x["entry_t"])
+        event_i=0
         for fr in rates:
-            if e["entry_t"]<fr["t"]<=e["exit_t"]:
-                i=min(range(n),key=lambda j:abs(int(data[j]["t"])-fr["t"]))
-                cashflow=abs(assets[i])*float(data[i]["c"])*fr["rate"]*direction*mult
-                values[i:]-=cashflow
+            ft=int(fr["t"])
+            while event_i<len(ordered) and ft>int(ordered[event_i]["exit_t"]):
+                event_i+=1
+            if event_i>=len(ordered): break
+            e=ordered[event_i]
+            if not (int(e["entry_t"])<ft<=int(e["exit_t"])): continue
+            apply_i=int(np.searchsorted(times,ft,side="left"))
+            if apply_i>=n: apply_i=n-1
+            qty_i=max(0,apply_i-1)
+            direction=1.0 if e["side"]=="LONG" else -1.0
+            cashflow=abs(assets[qty_i])*float(data[qty_i]["c"])*float(fr["rate"])*direction*mult
+            funding_flow[apply_i]+=cashflow
+        values-=np.cumsum(funding_flow)
     if values[0]<=0: return {"return":0.0,"max_drawdown":1.0,"sharpe":0.0,"trades":len(events)},values
     r=values[1:]/np.maximum(values[:-1],1e-12)-1
     peak=np.maximum.accumulate(values); dd=float(np.max((peak-values)/np.maximum(peak,1e-12)))
