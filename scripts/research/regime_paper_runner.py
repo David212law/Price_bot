@@ -86,7 +86,12 @@ def get_trades(func,data,params):
             if isinstance(t,dict):
                 try:
                     ts=int(t["t"]); ret=float(t["ret"])
-                    if math.isfinite(ret) and ret>-.95: out.append({"t":ts,"ret":ret})
+                    entry_ts=int(t.get("entry_t") or ts)
+                    side=t.get("side")
+                    if math.isfinite(ret) and ret>-.95:
+                        out.append({"t":ts,"exit_t":ts,"entry_t":entry_ts,"ret":ret,
+                            "side":side,"entry_price":t.get("entry_price"),
+                            "exit_price":t.get("exit_price")})
                 except (KeyError,TypeError,ValueError,OverflowError): pass
     return out,gross
 
@@ -124,7 +129,7 @@ def run_exchange(exchange,reg):
             signature=tuple((x["t"],round(x["ret"],8)) for x in tr)
             grouped=defaultdict(list)
             for t in tr:
-                rg=rtrain.get(t["t"])
+                rg=rtrain.get(t["entry_t"])
                 if rg and rg!="TRANSITION": grouped[rg].append(netret(t,1,gross))
             for rg,vals in grouped.items():
                 m=metrics(vals)
@@ -144,12 +149,12 @@ def run_exchange(exchange,reg):
         selected[rg]=chosen
         for x in chosen:
             name,params,gross,te=cache[x["variant"]]
-            vals=[netret(t,1,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"]
+            vals=[netret(t,1,gross) for t in te if rtest.get(t["entry_t"])==rg and rg!="TRANSITION"]
             m=metrics(vals)
             if m and m["trades"]>=MIN_HOLDOUT_TRADES:
                 stress_by_cost={}
                 for mult in MULTIPLIERS:
-                    sm=metrics([netret(t,mult,gross) for t in te if rtest.get(t["t"])==rg and rg!="TRANSITION"])
+                    sm=metrics([netret(t,mult,gross) for t in te if rtest.get(t["entry_t"])==rg and rg!="TRANSITION"])
                     if sm:
                         stress_by_cost[mult]=sm
                         stress.append({"exchange":exchange,"regime":rg,"strategy":name,"cost_multiplier":mult,**sm})
