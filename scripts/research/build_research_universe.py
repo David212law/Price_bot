@@ -127,6 +127,28 @@ def inspect_records(kind, records):
             "duplicates": None, "start": None, "end": None, "non_increasing_gaps": None}
 
 
+
+def inspect_daily_close(values):
+    valid = []
+    invalid = 0
+    for day, value in values.items():
+        try:
+            from datetime import date
+            date.fromisoformat(str(day))
+            price = float(value)
+            if price <= 0:
+                invalid += 1
+            else:
+                valid.append((str(day), price))
+        except Exception:
+            invalid += 1
+    valid.sort()
+    flat = sum(1 for a, b in zip(valid, valid[1:]) if a[1] == b[1])
+    return {"rows": len(values), "valid_rows": len(valid), "invalid_rows": invalid,
+            "duplicates": 0, "start": valid[0][0] if valid else None,
+            "end": valid[-1][0] if valid else None, "flat_close_steps": flat}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     series = []
@@ -142,9 +164,22 @@ def main():
             error = None
             if isinstance(obj, tuple):
                 obj, error = None, obj[1]
+            rel = str(path)
+            if source == "legacy" and path.name.lower() in ("wallex_tmn_all.json", "wallex_usdt_all.json") and isinstance(obj, dict):
+                # Wallex legacy files are symbol -> {YYYY-MM-DD: close}; preserve them as
+                # close-only daily series. Never fabricate OHLCV or volume from closes.
+                for symbol, values in obj.items():
+                    if not isinstance(values, dict):
+                        continue
+                    meta = inspect_daily_close(values)
+                    series.append({
+                        "source": source, "path": rel, "venue": "wallex",
+                        "symbol_file": str(symbol), "timeframe": "1d", "kind": "daily_close",
+                        "read_error": "", **meta,
+                    })
+                continue
             kind, records = infer_kind(path, obj) if obj is not None else ("json_error", [])
             meta = inspect_records(kind, records)
-            rel = str(path)
             series.append({
                 "source": source, "path": rel, "venue": venue_for(path, source),
                 "symbol_file": path.stem, "timeframe": timeframe(path), "kind": kind,
@@ -181,6 +216,7 @@ def main():
     summary = {
         "scanned_json_files": scanned,
         "series_records": len(series),
+        "wallex_daily_close_symbols": sum(1 for x in series if x["venue"] == "wallex" and x["kind"] == "daily_close"),
         "series_by_source_and_kind": {f"{a}:{b}": n for (a, b), n in sorted(by_source_kind.items())},
         "series_by_venue_timeframe_kind": {f"{a}:{b}:{c}": n for (a, b, c), n in sorted(by_venue_tf.items())},
         "candle_strategy_count": len(candle),
