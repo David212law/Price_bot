@@ -88,11 +88,12 @@ def classify_regimes(data, structural=False):
         if int(data[gi]["t"])-int(data[gi-1]["t"])>6*3600000:
             for gj in range(max(60,gi-1),min(len(data),gi+3)): trans.add(gj)
     if structural and len(c)>300:
-        signal=np.column_stack([ret[1:],vol[1:]])
+        signal=np.column_stack([ret[1:],vol[1:]])[::4]
         try:
-            bkps=rpt.Pelt(model="rbf",min_size=30,jump=5).fit(signal).predict(pen=8)
+            bkps=rpt.Pelt(model="l2",min_size=20,jump=5).fit(signal).predict(pen=8)
             for b in bkps[:-1]:
-                for j in range(max(60,b-2),min(len(c),b+3)): trans.add(j)
+                center=min(len(c)-1,int(b)*4+1)
+                for j in range(max(60,center-2),min(len(c),center+3)): trans.add(j)
         except Exception as exc:
             print("RUPTURES_FALLBACK",repr(exc)[:160])
     labels={}; stable=None; candidate=None; confirmations=0
@@ -321,7 +322,9 @@ def main():
             train=data[:a]; test=data[a:b]
             tr_reg=classify_regimes(train,structural=True)
             te_reg=classify_regimes(test,structural=False)
+            print("FOLD_START",venue,fold,"train",len(train),"test",len(test),flush=True)
             selected,cache=select_train(train,tr_reg,registry,venue,rates)
+            print("FOLD_SELECTED",venue,fold,{k:len(v) for k,v in selected.items()},flush=True)
             # Add the function handle only after the JSON-safe ranking has completed.
             for picks in selected.values():
                 for x in picks: x["_func"]=cache[x["key"]][2]
@@ -337,7 +340,9 @@ def main():
         # Final untouched 10% holdout; choose only from first 90%.
         cut=int(len(data)*FINAL_SPLIT); train=data[:cut]; test=data[cut:]
         tr_reg=classify_regimes(train,structural=True); te_reg=classify_regimes(test,structural=False)
+        print("FINAL_TRAIN_START",venue,"train",len(train),"holdout",len(test),flush=True)
         selected,cache=select_train(train,tr_reg,registry,venue,rates)
+        print("FINAL_TRAIN_SELECTED",venue,{k:len(v) for k,v in selected.items()},flush=True)
         for picks in selected.values():
             for x in picks: x["_func"]=cache[x["key"]][2]
         final_events=test_events(test,te_reg,selected,venue,rates)
