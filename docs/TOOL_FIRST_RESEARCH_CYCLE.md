@@ -42,6 +42,7 @@ Funding event metadata is now available, but funding strategies are not included
 - Reads fully closed 4h candles from Aster, Hyperliquid, KuCoin Futures and Wallex.
 - Wallex cannot open shorts. Regime changes close strategy sleeves; TRANSITION receives no new entries.
 - Virtual capital, open positions, closed trades and cash are persisted in `runtime-state/live-paper.json` on the research branch.
+- Derivative paper positions reconcile public funding settlements from Aster, Hyperliquid and KuCoin Futures; if settlement history is unavailable beyond the expected interval, the report flags the issue and applies the documented conservative fallback proxy.
 - Reports are sent to Bale. No real order placement or exchange trading credentials are used.
 
 ## Automation boundary
