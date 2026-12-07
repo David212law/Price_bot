@@ -373,12 +373,14 @@ def run():
         # Close a prior regime/strategy sleeve before evaluating any new entry.
         for old_key,old_pos in list(state["positions"].items()):
             if old_pos.get("exchange")==exchange and old_key not in selected_keys:
-                pnl=net_pnl(old_pos,price,exchange)
+                hard_exit=protective_exit(old_pos,last)
+                exit_price,reason=hard_exit if hard_exit else (price,"EXCLUSIVE_REGIME_SWITCH")
+                pnl=net_pnl(old_pos,exit_price,exchange)
                 state["cash"][exchange]+=old_pos["margin"]+pnl
                 state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":old_pos["strategy"],
                     "variant":old_pos.get("variant"),"side":old_pos["side"],"entry":old_pos["entry"],
-                    "exit":price,"pnl":round(pnl,6),"reason":"EXCLUSIVE_REGIME_SWITCH","closed_at":utc_now()})
-                events.append(f"CLOSE {exchange}/{old_pos['strategy']} PnL {pnl:+.4f} (REGIME SWITCH)")
+                    "exit":exit_price,"pnl":round(pnl,6),"reason":reason,"closed_at":utc_now()})
+                events.append(f"CLOSE {exchange}/{old_pos['strategy']} PnL {pnl:+.4f} ({reason})")
                 del state["positions"][old_key]
         for variant,result in evaluated.items():
             pkey=keybase+":"+variant
@@ -438,12 +440,14 @@ def run():
         # Close stale sleeves when their strategy is no longer selected in this regime.
         for pkey,pos in list(state["positions"].items()):
             if pos["exchange"]!=exchange or pkey in active_keys: continue
-            pnl=net_pnl(pos,price,exchange)
+            hard_exit=protective_exit(pos,last)
+            exit_price,reason=hard_exit if hard_exit else (price,"REGIME_TRANSITION_OR_DESELECTION")
+            pnl=net_pnl(pos,exit_price,exchange)
             state["cash"][exchange]+=pos["margin"]+pnl
             state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":pos["strategy"],
-                "variant":pos.get("variant"),"side":pos["side"],"entry":pos["entry"],"exit":price,
-                "pnl":round(pnl,6),"reason":"REGIME_TRANSITION_OR_DESELECTION","closed_at":utc_now()})
-            events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (REGIME/DESELECT)")
+                "variant":pos.get("variant"),"side":pos["side"],"entry":pos["entry"],"exit":exit_price,
+                "pnl":round(pnl,6),"reason":reason,"closed_at":utc_now()})
+            events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} ({reason})")
             del state["positions"][pkey]
     state["trades"]=state["trades"][-2000:]
     state["errors"]=state["errors"][-500:]
