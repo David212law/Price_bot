@@ -99,13 +99,14 @@ def metrics(vals):
     for r in vals:
         eq*=max(.000001,1+r); peak=max(peak,eq); dd=max(dd,(peak-eq)/peak)
     avg=sum(vals)/len(vals); var=sum((x-avg)**2 for x in vals)/len(vals)
-    sr=avg/math.sqrt(var)*math.sqrt(6*365) if var>0 else 0
-    return {"trades":len(vals),"return":eq-1,"max_drawdown":dd,"sharpe_proxy":sr}
+    # Trade-return observations are irregular; do not annualize as if they were bars.
+    ratio=avg/math.sqrt(var) if var>0 else 0
+    return {"trades":len(vals),"return":eq-1,"max_drawdown":dd,"return_vol_ratio":ratio}
 
 def run_exchange(exchange,reg):
     path,data=candles_load(exchange); split=int(len(data)*.70)
     train,test=data[:split],data[split:]; rtrain,rtest=regimes(train),regimes(test)
-    rankings=defaultdict(list); cache={}
+    rankings=defaultdict(list); cache={}; seen_signatures=defaultdict(set)
     for name,(func,grid) in reg.CANDLE_STRATEGIES.items():
         try: combos=reg.expand_param_grid(grid)
         except Exception: continue
@@ -114,18 +115,20 @@ def run_exchange(exchange,reg):
             tr,gross=get_trades(func,train,params)
             te,_=get_trades(func,test,params)
             cache[key]=(name,params,gross,te)
+            signature=tuple((x["t"],round(x["ret"],8)) for x in tr)
             grouped=defaultdict(list)
             for t in tr:
                 rg=rtrain.get(t["t"])
                 if rg: grouped[rg].append(netret(t,1,gross))
             for rg,vals in grouped.items():
                 m=metrics(vals)
-                if m and m["trades"]>=MIN_TRADES and m["return"]>0:
+                if m and m["trades"]>=MIN_TRADES and m["return"]>0 and signature not in seen_signatures[rg]:
+                    seen_signatures[rg].add(signature)
                     rankings[rg].append({"exchange":exchange,"strategy":name,"variant":key,
                         "family":name.split("_")[0].upper(),"params":params,"fee_mode":"gross" if gross else "legacy_net",**m})
     selected={}; holdout=[]; stress=[]
     for rg,items in rankings.items():
-        items.sort(key=lambda x:(x["sharpe_proxy"],x["return"]),reverse=True)
+        items.sort(key=lambda x:(x["return_vol_ratio"],x["return"]),reverse=True)
         chosen=[]; families=set()
         for x in items:
             if x["family"] in families: continue
@@ -185,10 +188,13 @@ def main():
         except Exception as e: print(ex,"FAILED",repr(e))
     if not results: raise SystemExit("No exchange passed evaluation")
     alloc=[]
-    for r in results:
-        for x in r["holdout"]:
-            if x["trades"]>=2 and x["return"]>0:
-                alloc.append({k:v for k,v in x.items() if k!="params"}|{"paper_weight":min(.5,1.0/max(1,len(r["holdout"]))),"paper_status":"HISTORICAL_OOS_PAPER_ONLY"})
+    positive=[x for r in results for x in r["holdout"] if x["trades"]>=2 and x["return"]>0]
+    group_sizes=defaultdict(int)
+    for x in positive: group_sizes[(x["exchange"],x["regime"])]+=1
+    for x in positive:
+        n=group_sizes[(x["exchange"],x["regime"])]
+        alloc.append({k:v for k,v in x.items() if k not in ("params","return_vol_ratio")}|
+            {"paper_weight":1.0/n,"paper_status":"HISTORICAL_OOS_PAPER_ONLY"})
     payload={"generated_at":datetime.now(timezone.utc).isoformat(),"mode":"HISTORICAL_OUT_OF_SAMPLE_PAPER_ONLY",
         "exchanges":results,"paper_allocations":alloc,
         "cost_model":{"taker_fee_per_side":FEE,"spread_bps_round_trip":SPREAD,"slippage_bps_round_trip":SLIP,
