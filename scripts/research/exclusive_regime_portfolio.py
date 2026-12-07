@@ -230,6 +230,14 @@ def select_one_per_regime(data,labels,registry,venue,rates):
                     break
     return selected,diagnostics
 
+def single_position_filter(events):
+    ordered=sorted(events,key=lambda x:(x["entry_i"],x["exit_i"]))
+    accepted=[]; last_exit=-1
+    for event in ordered:
+        if event["entry_i"]<=last_exit: continue
+        accepted.append(event); last_exit=event["exit_i"]
+    return accepted
+
 def selected_oos_events(selected,data,labels,start_i,end_i,venue,rates):
     out=[]
     prefix=data[:end_i]
@@ -237,13 +245,8 @@ def selected_oos_events(selected,data,labels,start_i,end_i,venue,rates):
         raw=extract_events(item["_func"],prefix,item["params"])
         ev=regime_events(raw,prefix,labels,regime,start_i,end_i)
         out.extend([{**x,"strategy":item["strategy"],"variant":item["variant"]} for x in apply_protection(ev,prefix)])
-    out.sort(key=lambda x:(x["entry_i"],x["exit_i"]))
     # Enforce one portfolio position across all regimes. Exit old before any new entry.
-    exclusive=[]; last_exit=-1
-    for e in out:
-        if e["entry_i"]<=last_exit: continue
-        exclusive.append(e); last_exit=e["exit_i"]
-    return exclusive
+    return single_position_filter(out)
 
 def portfolio_metrics(events,data,venue,rates,mult=1.0):
     n=len(data)
