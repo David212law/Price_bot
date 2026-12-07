@@ -84,6 +84,9 @@ def classify_regimes(data, structural=False):
     ret=np.zeros(len(c)); ret[1:]=np.diff(np.log(c))
     vol=pd.Series(ret).rolling(20,min_periods=15).std().fillna(0).to_numpy()
     trans=set()
+    for gi in range(1,len(data)):
+        if int(data[gi]["t"])-int(data[gi-1]["t"])>6*3600000:
+            for gj in range(max(60,gi-1),min(len(data),gi+3)): trans.add(gj)
     if structural and len(c)>300:
         signal=np.column_stack([ret[1:],vol[1:]])
         try:
