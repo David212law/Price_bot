@@ -1,17 +1,7 @@
-name: Regime Research and Paper Simulation
+name: Legacy Regime Research (manual only)
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 */4 * * *"
-  push:
-    branches:
-      - research/engine-compatibility-2026-12-03
-    paths:
-      - "scripts/research/regime_paper_runner.py"
-      - ".github/workflows/regime_paper_runner.yml"
-      - "recovered_strategies/library/**"
-      - "recovered_data/**"
 
 permissions:
   contents: read
