@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Live public-market paper monitor for Aster, Hyperliquid, KuCoin and Wallex.
 Uses only the OOS-validated selection file; empty selection means stay in cash.
+Funding settlements are fetched from public exchange history before closing derivative sleeves.
 No private credentials, no order endpoints, no live trading.
 """
 import json, os, time, math, urllib.request, urllib.parse, sys, types, importlib, inspect
