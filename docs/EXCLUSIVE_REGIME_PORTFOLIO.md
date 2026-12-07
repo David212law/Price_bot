@@ -3,8 +3,8 @@
 This research workflow replaces parallel per-regime strategy sleeves with an exclusive router.
 
 ## Invariants
-- A venue has one active regime label at each closed 4h bar.
-- TRANSITION and CRISIS_VOL are cash states; no new entry is allowed.
+- A venue has one active regime label at each closed 4h bar. The shared causal classifier uses 20-bar momentum, the recovered Wilder-style ADX(14) indicator, 20/60-bar moving-average direction, and rolling volatility. Live and backtest call the same classifier module.
+- Trend labels require ADX >= 20, a 20-bar return of at least +/-1.5%, and aligned 20/60-bar averages. TRANSITION and CRISIS_VOL are cash states; no new entry is allowed.
 - Exactly one strategy variant is selected for each eligible regime.
 - A venue may hold at most one paper position at a time.
 - A position is closed at the last bar before a regime transition; the next regime may only enter after the prior position is closed.
