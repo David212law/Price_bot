@@ -7,8 +7,9 @@ on:
       - research/regime-discovery-multiasset-2026-12-07
     paths:
       - "scripts/research/multi_asset_regime_discovery.py"
+      - "scripts/research/refresh_wallex_universe.py"
       - "scripts/research/funding_regime_discovery.py"
-      - "scripts/research/test_funding_regime_discovery.py"
+      - "scripts/research/test_funding_regime_discovery.py scripts/research/refresh_wallex_universe.py"
       - "scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py"
       - "scripts/research/candidate_validation.py"
       - "scripts/research/test_candidate_validation.py"
@@ -58,6 +59,10 @@ jobs:
         run: PYTHONPATH=scripts/research python scripts/research/test_multi_asset_regime_discovery.py
       - name: Test funding strategy accounting
         run: PYTHONPATH=scripts/research python scripts/research/test_funding_regime_discovery.py
+      - name: Refresh full Wallex 4h OHLCV universe
+        env:
+          WALLEX_UNIVERSE_START_TS: "1726617600"
+        run: python -u scripts/research/refresh_wallex_universe.py
       - name: Build full market-data catalog
         run: python -u scripts/research/build_research_universe.py
       - name: Discover regime specialists across all OHLCV series
@@ -72,6 +77,8 @@ jobs:
           path: |
             multi-asset-discovery-report/
             funding-regime-discovery-report/
+            wallex-universe-refresh-report.json
+            recovered_data_normalized/wallex/universe/
             regime-discovery-catalog/
           if-no-files-found: warn
           retention-days: 30
