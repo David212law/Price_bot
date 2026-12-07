@@ -57,3 +57,26 @@ The rebuild is not complete merely because a workflow is green. It is complete o
 7. artifacts and reproducible configuration are published on this research branch.
 
 A negative result is valid and must be reported honestly. Gates are not weakened to force activation. Profitability is not guaranteed by regime specialization or ensemble construction.
+
+
+## Shared-cash portfolio gate
+
+After candle and funding discovery, the research workflow freezes candidates selected
+from rolling OOS and evaluates them together in a separate shared-cash portfolio
+simulation. It enforces one position per underlying asset across venues/timeframes,
+at most five concurrent positions, at most two per venue, 10% notional per entry,
+50% gross exposure, and 1x leverage. Wallex is long-only. Funding positions include
+matched price PnL and settlement cashflows; entry/exit cost treatment is split at
+fold and holdout boundaries.
+
+The combined portfolio must pass both rolling-OOS and untouched final-holdout gates.
+The final holdout requires at least 20 closed trades, positive net return at base
+and 3x stressed costs, drawdown below 15%, and 3x profit factor of at least 1.05.
+Rolling OOS requires at least 30 closed trades, positive return at base and 3x
+stress, and drawdown below 20%. A missing candidate set is a valid cash/reject
+outcome, not a workflow failure. A passing historical gate still does not authorize
+live orders; forward paper and live/backtest parity remain mandatory.
+
+The generated `paper_ensemble_candidate.json` is a research artifact only:
+`activation_authorized` remains false. It is not connected to the existing live
+paper bot or any Bale agent workflow.
