@@ -289,10 +289,9 @@ def main():
                 max_trade_overlap=MAX_TRADE_OVERLAP,
                 min_trades=MIN_ROLLING_TRADES, min_return=0.0, min_profit_factor=1.05,
             )
-            selected_keys = {(x["strategy"], x["variant"]) for x in selected}
-            for candidate in pool:
-                if (candidate["strategy"], candidate["variant"]) not in selected_keys:
-                    continue
+            # Evaluate the exact selected records, not the unannotated source pool.
+            # The selector attaches selection_score to these copies.
+            for candidate in selected:
                 try:
                     raw = base.extract_events(
                         registry.CANDLE_STRATEGIES[candidate["strategy"]][0],
@@ -336,7 +335,7 @@ def main():
                             "strategy": candidate["strategy"], "variant": candidate["variant"],
                             "params": candidate["params"], "rolling_1x": candidate["rolling_1x"],
                             "rolling_3x": candidate["rolling_3x"], "final_1x": f1, "final_3x": f3,
-                            "selection_score": candidate["selection_score"],
+                            "selection_score": float(candidate.get("selection_score", 0.0)),
                         })
                     for d in reversed(diagnostics):
                         if (d.get("series_key") == series["key"] and d.get("regime") == regime
