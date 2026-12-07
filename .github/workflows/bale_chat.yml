@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      models: read
 
     steps:
       - name: Checkout repository
@@ -33,7 +32,6 @@ jobs:
       - name: Run Bale Chat Bot
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PY'
           import os, requests, json, time
@@ -43,9 +41,8 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           
-          # ✅ آدرس رسمی و صحیح API گیت‌هاب
-          AI_URL = "https://models.inference.ai.azure.com/chat/completions"
-          AI_MODEL = "gpt-4o-mini"
+          # ✅ سرویس ۱۰۰٪ رایگان و بدون کلید Pollinations.ai
+          AI_URL = "https://text.pollinations.ai/openai"
 
           offset = 0
           if STATE_FILE.exists():
@@ -86,12 +83,9 @@ jobs:
                   try:
                       ai_res = requests.post(
                           AI_URL,
-                          headers={
-                              'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
-                              'Content-Type': 'application/json'
-                          },
+                          headers={'Content-Type': 'application/json'},
                           json={
-                              'model': AI_MODEL,
+                              'model': 'openai',
                               'messages': [
                                   {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
                                   {'role': 'user', 'content': text}
@@ -101,7 +95,6 @@ jobs:
                       )
                       print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
                       
-                      # اگر وضعیت ۲۰۰ بود، تلاش می‌کنیم JSON را بخوانیم
                       if ai_res.status_code == 200:
                           try:
                               data = ai_res.json()
