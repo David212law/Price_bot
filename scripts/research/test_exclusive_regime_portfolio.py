@@ -66,6 +66,13 @@ class ExclusiveRegimeTests(unittest.TestCase):
         self.assertEqual(live.current_regime(rows),expected)
         self.assertGreater(sum(x=="TREND_UP" for x in labels.values()),0)
         self.assertGreater(sum(x=="TREND_DOWN" for x in labels.values()),0)
+        changed=[dict(x) for x in engine_rows]
+        changed[-1]["c"]*=1.25
+        changed[-1]["h"]*=1.25
+        changed[-1]["l"]*=1.25
+        later=engine.classify_regimes(changed)
+        for ts in [x["t"] for x in engine_rows[:-1] if x["t"] in labels]:
+            self.assertEqual(labels[ts],later[ts])
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
