@@ -83,26 +83,25 @@ def ccxt_candles(exchange_id):
     return symbol, rows
 
 def kucoin_candles():
-    # KuCoin's documented spot REST format is different from CCXT's generic
-    # candle shape and returns newest-first rows. Request an explicit time range.
-    now=int(time.time())
-    query=urllib.parse.urlencode({"symbol":"BTC-USDT","type":"4hour",
-        "startAt":now-LIMIT*4*3600-4*3600,"endAt":now})
-    req=urllib.request.Request("https://api.kucoin.com/api/v1/market/candles?"+query,
+    # Official public KuCoin Futures kline endpoint; 4h granularity is 240 minutes.
+    now_ms=int(time.time()*1000)
+    query=urllib.parse.urlencode({"symbol":"XBTUSDTM","granularity":240,
+        "from":now_ms-LIMIT*BAR_MS-2*BAR_MS,"to":now_ms})
+    req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/kline/query?"+query,
         headers={"User-Agent":"PriceBot-Research/1.0"})
     with urllib.request.urlopen(req,timeout=25) as r:
         payload=json.loads(r.read().decode())
     if payload.get("code")!="200000":
-        raise RuntimeError("KuCoin candle API: "+str(payload.get("msg",payload.get("code"))))
+        raise RuntimeError("KuCoin Futures kline API: "+str(payload.get("msg",payload.get("code"))))
     rows=[]
-    # KuCoin row: [time, open, close, high, low, volume, turnover].
-    for row in reversed(payload.get("data",[])):
+    # Futures row: [time_ms, open, high, low, close, volume, turnover].
+    for row in payload.get("data",[]):
         try:
-            rows.append([int(row[0])*1000,float(row[1]),float(row[3]),
-                         float(row[4]),float(row[2]),float(row[5])])
+            rows.append([int(row[0]),float(row[1]),float(row[2]),float(row[3]),
+                         float(row[4]),float(row[5])])
         except (IndexError,TypeError,ValueError):
             continue
-    return "BTC-USDT",normalize_ohlcv(rows)
+    return "XBTUSDTM",normalize_ohlcv(rows)
 
 def wallex_candles():
     base="https://api.wallex.ir"
@@ -130,12 +129,17 @@ def wallex_candles():
 
 def fetch_all():
     data={}
-    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid"),("kucoin","kucoinfutures")):
+    for ex,ccxt_id in (("aster","aster"),("hyperliquid","hyperliquid")):
         try:
             symbol,rows=ccxt_candles(ccxt_id)
             data[ex]={"symbol":symbol,"rows":rows,"quote":"USDT"}
         except Exception as exc:
             data[ex]={"error":str(exc)[:240]}
+    try:
+        symbol,rows=kucoin_candles()
+        data["kucoin"]={"symbol":symbol,"rows":rows,"quote":"USDT"}
+    except Exception as exc:
+        data["kucoin"]={"error":str(exc)[:240]}
     try:
         symbol,rows=wallex_candles()
         data["wallex"]={"symbol":symbol,"rows":rows,"quote":"TMN" if symbol.endswith("TMN") else "USDT"}
