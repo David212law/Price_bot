@@ -9,6 +9,8 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - "scripts/research/walkforward_portfolio_runner.py"
+      - "scripts/research/exclusive_regime_portfolio.py"
+      - "scripts/research/test_exclusive_regime_portfolio.py"
       - "scripts/research/refresh_four_exchange_candles.py"
       - "scripts/research/refresh_wallex_history.py"
       - "recovered_strategies/library/**"
@@ -41,7 +43,9 @@ jobs:
       - name: Compile strategy adapter and portfolio runner
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/walkforward_portfolio_runner.py
+          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/walkforward_portfolio_runner.py scripts/research/exclusive_regime_portfolio.py scripts/research/live_paper_bot.py
+      - name: Test exclusive regime and position invariants
+        run: python scripts/research/test_exclusive_regime_portfolio.py
       - name: Refresh normalized Aster, Hyperliquid and KuCoin BTC 4h history
         continue-on-error: true
         run: python scripts/research/refresh_four_exchange_candles.py
@@ -56,11 +60,11 @@ jobs:
       - name: Refresh Hyperliquid funding gaps and trailing settlements
         continue-on-error: true
         run: python scripts/research/refresh_hyperliquid_funding_gaps.py
-      - name: Run walk-forward selection, Optuna allocation and VectorBT portfolios
+      - name: Run exclusive regime walk-forward selection and VectorBT portfolio
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
-        run: python -u scripts/research/walkforward_portfolio_runner.py
+        run: python -u scripts/research/exclusive_regime_portfolio.py
       - name: Execute latest validated selection in four-venue paper monitor
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
@@ -92,6 +96,7 @@ jobs:
           name: walk-forward-portfolio-report
           path: |
             portfolio-research-report/
+            exclusive-regime-report/
             live-paper-report/
             runtime-state/live-paper.json
             research-live-config.json
