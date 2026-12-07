@@ -91,6 +91,7 @@ class CandidateValidationTests(unittest.TestCase):
             candidates, max_candidates=3, max_trade_overlap=0.50,
         )
         self.assertEqual({x["strategy"] for x in selected}, {"A", "C"})
+        self.assertTrue(all("selection_score" in x for x in selected))
 
 
 if __name__ == "__main__":
