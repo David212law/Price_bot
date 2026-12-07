@@ -218,7 +218,7 @@ def main():
             "No order book, queue, latency or market-impact model.",
             "Regime is assigned to trade exit candle because legacy strategy outputs expose only exit timestamp and return, not entry timestamp or full lifecycle. TRANSITION observations are excluded from both ranking and holdout allocation. Holdout candidates require at least MIN_HOLDOUT_TRADES closed trades. Metrics are trade-exit sequence metrics, not mark-to-market portfolio equity; no position overlap or capital contention model is available.",
             "Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; long-trade funding may be understated."
-            "Wallex excluded until OHLCV quality normalization; only recovered BTC 4h data from Aster/Hyperliquid/KuCoin used."]}
+            "Wallex 1h/4h history is now normalized and candle-smoke-tested, but it remains excluded from regime performance ranking because legacy strategy outputs do not expose position side/lifecycle and Wallex is spot long-only; Aster/Hyperliquid/KuCoin are the current regime-selection venues."]}
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     rows=[{k:v for k,v in x.items() if k!="params"} for x in alloc]
     if rows:
