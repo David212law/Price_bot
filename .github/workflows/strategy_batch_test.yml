@@ -20,6 +20,15 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Compile Wallex refresh and strategy batch
+        run: python -m py_compile scripts/research/refresh_wallex_history.py scripts/research/test_strategy_batch.py
+
+      - name: Refresh Wallex BTC hourly history and derive clean 4h candles
+        continue-on-error: true
+        env:
+          WALLEX_START_TS: "1726617600"
+        run: python scripts/research/refresh_wallex_history.py
+
       - name: Run all candle strategies
         run: python scripts/research/test_strategy_batch.py
 
@@ -28,5 +37,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: strategy-batch-report
-          path: strategy-batch-report/
+          path: |
+            strategy-batch-report/
+            recovered_data_normalized/wallex/
+            wallex-history-refresh-report.json
           if-no-files-found: warn
