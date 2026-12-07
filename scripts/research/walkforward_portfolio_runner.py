@@ -362,12 +362,21 @@ def main():
         passed_events=[x for x in final_events if (x["regime"],x["key"]) in passed_keys]
         p1,nt,wu=portfolio_curve(test,passed_events,venue,rates,1.0)
         p3,_,_=portfolio_curve(test,passed_events,venue,rates,3.0)
-        live_config["exchanges"][venue]={"regimes":final_config}
+        portfolio_1x=equity_metrics(p1); portfolio_3x=equity_metrics(p3)
+        portfolio_gate=(nt>=MIN_FINAL_TRADES and portfolio_1x["return"]>0
+            and portfolio_3x["return"]>0 and portfolio_3x["max_drawdown"]<0.25)
+        if not portfolio_gate:
+            final_config={}
+            passed_events=[]
+            p1,_,_=portfolio_curve(test,passed_events,venue,rates,1.0)
+            p3,_,_=portfolio_curve(test,passed_events,venue,rates,3.0)
+            portfolio_1x=equity_metrics(p1); portfolio_3x=equity_metrics(p3)
+        live_config["exchanges"][venue]={"regimes":final_config,"portfolio_gate":portfolio_gate}
         full_report[venue]={"source":str(path),"bars":len(data),"funding_records":len(rates),
             "rolling_folds":fold_reports,"rolling_candidates":len(rolling_oos),
             "final_holdout_trades":len(final_events),"eligible_regimes":len(final_config),
             "eligible_strategy_count":sum(len(v) for v in final_config.values()),
-            "final_portfolio_1x":equity_metrics(p1),"final_portfolio_3x":equity_metrics(p3),
+            "final_portfolio_1x":portfolio_1x,"final_portfolio_3x":portfolio_3x,"portfolio_gate":portfolio_gate,
             "live_config":final_config}
         print("RESULT",venue,"eligible",sum(len(v) for v in final_config.values()),
             "final OOS trades",len(final_events),"portfolio",equity_metrics(p1),equity_metrics(p3))
