@@ -4,7 +4,7 @@
 Public market data only. Raw recovered files are never modified. Wallex is
 refreshed separately by refresh_wallex_history.py.
 """
-import ccxt, json, math, time
+import ccxt, json, math, time, urllib.parse, urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -47,39 +47,68 @@ def main():
         merged={x["t"]:x for x in existing}
         errors=[]; added=0; symbol=None; exchange_id=cfg["id"]
         try:
-            ex=getattr(ccxt,exchange_id)({"enableRateLimit":True,"timeout":30000,
-                "options":{"defaultType":"swap"}})
-            markets=ex.load_markets()
-            symbol=next((s for s in cfg["symbols"] if s in markets),None)
-            if symbol is None:
-                choices=[s for s,m in markets.items() if m.get("base") in ("BTC","XBT")
-                    and m.get("quote") in ("USDT","USDC") and (m.get("swap") or m.get("contract"))]
-                if not choices: raise RuntimeError("BTC stablecoin perpetual market not found")
-                symbol=sorted(choices)[0]
-            if not ex.has.get("fetchOHLCV"): raise RuntimeError("CCXT OHLCV unsupported")
-            cursor=START; last_seen=None
-            for page in range(40):
-                try:
-                    batch=ex.fetch_ohlcv(symbol,"4h",since=cursor,limit=500)
-                except Exception as exc:
-                    errors.append("page "+str(page+1)+": "+repr(exc)[:220]); break
-                if not batch: break
-                fresh=0; valid_ts=[]
-                for x in batch:
-                    try:
-                        t=int(x[0]); o,h,l,cl,v=[float(z) for z in x[1:6]]
-                        if t+BAR>NOW(): continue
-                        if min(o,h,l,cl)<=0 or v<0 or h<max(o,l,cl) or l>min(o,h,cl): continue
-                        if t not in merged: fresh+=1
-                        merged[t]={"t":t,"o":o,"h":h,"l":l,"c":cl,"v":v}
-                        valid_ts.append(t)
-                    except Exception: continue
-                added+=fresh
-                latest=max(valid_ts) if valid_ts else None
-                if latest is None or latest<=cursor or latest==last_seen: break
-                last_seen=latest; cursor=latest+BAR
-                if cursor>=NOW(): break
-                time.sleep(ex.rateLimit/1000 if getattr(ex,"rateLimit",0) else 0.2)
+            if venue=="kucoin":
+                symbol="XBTUSDTM"; cursor=START; last_seen=None
+                for page in range(40):
+                    chunk_end=min(cursor+500*BAR-1,NOW())
+                    query=urllib.parse.urlencode({"symbol":symbol,"granularity":240,"from":cursor,"to":chunk_end})
+                    req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/kline/query?"+query,
+                        headers={"User-Agent":"PriceBot-Research/1.0"})
+                    with urllib.request.urlopen(req,timeout=30) as response:
+                        payload=json.loads(response.read().decode())
+                    if payload.get("code")!="200000":
+                        raise RuntimeError("KuCoin Futures kline API: "+str(payload.get("msg",payload.get("code"))))
+                    batch=payload.get("data",[])
+                    if not batch: break
+                    valid_ts=[]; fresh=0
+                    for x in batch:
+                        try:
+                            t=int(x[0]); o,h,l,cl,v=[float(z) for z in x[1:6]]
+                            if t+BAR>NOW() or min(o,h,l,cl)<=0 or v<0: continue
+                            if h<max(o,l,cl) or l>min(o,h,cl): continue
+                            if t not in merged: fresh+=1
+                            merged[t]={"t":t,"o":o,"h":h,"l":l,"c":cl,"v":v}
+                            valid_ts.append(t)
+                        except Exception: continue
+                    added+=fresh
+                    latest=max(valid_ts) if valid_ts else None
+                    if latest is None or latest<=cursor or latest==last_seen: break
+                    last_seen=latest; cursor=latest+BAR
+                    if cursor>=NOW(): break
+                    time.sleep(0.25)
+            else:
+                ex=getattr(ccxt,exchange_id)({"enableRateLimit":True,"timeout":30000,
+                    "options":{"defaultType":"swap"}})
+                markets=ex.load_markets()
+                symbol=next((s for s in cfg["symbols"] if s in markets),None)
+                if symbol is None:
+                    choices=[s for s,m in markets.items() if m.get("base") in ("BTC","XBT")
+                        and m.get("quote") in ("USDT","USDC") and (m.get("swap") or m.get("contract"))]
+                    if not choices: raise RuntimeError("BTC stablecoin perpetual market not found")
+                    symbol=sorted(choices)[0]
+                if not ex.has.get("fetchOHLCV"): raise RuntimeError("CCXT OHLCV unsupported")
+                cursor=START; last_seen=None
+                for page in range(40):
+                    try: batch=ex.fetch_ohlcv(symbol,"4h",since=cursor,limit=500)
+                    except Exception as exc:
+                        errors.append("page "+str(page+1)+": "+repr(exc)[:220]); break
+                    if not batch: break
+                    fresh=0; valid_ts=[]
+                    for x in batch:
+                        try:
+                            t=int(x[0]); o,h,l,cl,v=[float(z) for z in x[1:6]]
+                            if t+BAR>NOW() or min(o,h,l,cl)<=0 or v<0: continue
+                            if h<max(o,l,cl) or l>min(o,h,cl): continue
+                            if t not in merged: fresh+=1
+                            merged[t]={"t":t,"o":o,"h":h,"l":l,"c":cl,"v":v}
+                            valid_ts.append(t)
+                        except Exception: continue
+                    added+=fresh
+                    latest=max(valid_ts) if valid_ts else None
+                    if latest is None or latest<=cursor or latest==last_seen: break
+                    last_seen=latest; cursor=latest+BAR
+                    if cursor>=NOW(): break
+                    time.sleep(ex.rateLimit/1000 if getattr(ex,"rateLimit",0) else 0.2)
         except Exception as exc:
             errors.append("connect: "+repr(exc)[:300])
         rows=[merged[k] for k in sorted(merged) if k+BAR<=NOW()]
