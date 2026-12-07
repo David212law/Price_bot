@@ -1,0 +1,66 @@
+name: Live Four-Exchange Paper Bot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+    paths:
+      - "scripts/research/live_paper_bot.py"
+      - ".github/workflows/live_paper_bot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-four-exchange-paper
+  cancel-in-progress: false
+
+jobs:
+  live-paper:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/engine-compatibility-2026-12-03
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore persistent paper state
+        uses: actions/cache/restore@v4
+        with:
+          path: runtime-state/
+          key: ${{ runner.os }}-live-paper-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-live-paper-
+      - name: Install exchange and strategy tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ccxt pandas vectorbt
+      - name: Compile live paper bot
+        run: python -m py_compile scripts/research/live_paper_bot.py
+      - name: Fetch live markets and run paper strategies
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          PAPER_SPREAD_BPS: "2"
+          PAPER_SLIPPAGE_BPS: "3"
+          PAPER_FUNDING_BPS_8H: "1"
+        run: python scripts/research/live_paper_bot.py
+      - name: Persist paper state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: runtime-state/
+          key: ${{ runner.os }}-live-paper-${{ github.run_id }}
+      - name: Upload live paper report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-four-exchange-paper-report
+          path: live-paper-report/
+          if-no-files-found: warn
+          retention-days: 30
