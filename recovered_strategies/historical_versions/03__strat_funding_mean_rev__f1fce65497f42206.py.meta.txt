@@ -1,0 +1,6 @@
+Function: strat_funding_mean_rev
+AST SHA256 prefix: f1fce65497f42206
+Historical source paths:
+  strategies/library/funding.py
+Original file bytes: 7827
+Recovered from Git history; original file content preserved.

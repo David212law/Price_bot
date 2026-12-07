@@ -1,0 +1,1029 @@
+{
+  "created_utc": "2026-12-04T18:23:47.077635+00:00",
+  "source": "https://api.wallex.ir/v1/udf/history",
+  "source_resolution": "60 minutes",
+  "target_resolution": "4 hours, aggregated from four complete hourly candles",
+  "symbols_requested": 186,
+  "symbols": {
+    "CGPTUSDT": {
+      "hourly_rows": 572,
+      "valid_4h_rows": 138,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "GRAMUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "EIGENUSDT": {
+      "hourly_rows": 617,
+      "valid_4h_rows": 150,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MOGUSDT": {
+      "hourly_rows": 624,
+      "valid_4h_rows": 151,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ZORAUSDT": {
+      "hourly_rows": 470,
+      "valid_4h_rows": 114,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MAJORUSDT": {
+      "hourly_rows": 607,
+      "valid_4h_rows": 147,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BANKUSDT": {
+      "hourly_rows": 658,
+      "valid_4h_rows": 160,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BNBUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "XTZUSDT": {
+      "hourly_rows": 496,
+      "valid_4h_rows": 120,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ETCUSDT": {
+      "hourly_rows": 548,
+      "valid_4h_rows": 132,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "XMRUSDT": {
+      "hourly_rows": 631,
+      "valid_4h_rows": 152,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DEXEUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MNTUSDT": {
+      "hourly_rows": 561,
+      "valid_4h_rows": 135,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ALICEUSDT": {
+      "hourly_rows": 540,
+      "valid_4h_rows": 131,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AEROUSDT": {
+      "hourly_rows": 628,
+      "valid_4h_rows": 153,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "UNGONUSDT": {
+      "hourly_rows": 688,
+      "valid_4h_rows": 169,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BATUSDT": {
+      "hourly_rows": 648,
+      "valid_4h_rows": 157,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DOGEUSDT": {
+      "hourly_rows": 695,
+      "valid_4h_rows": 172,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TRXUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MORPHOUSDT": {
+      "hourly_rows": 513,
+      "valid_4h_rows": 122,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SNXUSDT": {
+      "hourly_rows": 499,
+      "valid_4h_rows": 120,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ELONUSDT": {
+      "hourly_rows": 599,
+      "valid_4h_rows": 144,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "HMSTRUSDT": {
+      "hourly_rows": 685,
+      "valid_4h_rows": 167,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "OSMOUSDT": {
+      "hourly_rows": 518,
+      "valid_4h_rows": 126,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "XLMUSDT": {
+      "hourly_rows": 632,
+      "valid_4h_rows": 152,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "POLUSDT": {
+      "hourly_rows": 633,
+      "valid_4h_rows": 154,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DASHUSDT": {
+      "hourly_rows": 694,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SAHARAUSDT": {
+      "hourly_rows": 613,
+      "valid_4h_rows": 149,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "APEUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ATHUSDT": {
+      "hourly_rows": 440,
+      "valid_4h_rows": 107,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DOGSUSDT": {
+      "hourly_rows": 425,
+      "valid_4h_rows": 101,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "VIRTUALUSDT": {
+      "hourly_rows": 551,
+      "valid_4h_rows": 132,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "LTCUSDT": {
+      "hourly_rows": 695,
+      "valid_4h_rows": 172,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "RENDERUSDT": {
+      "hourly_rows": 653,
+      "valid_4h_rows": 159,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TRBUSDT": {
+      "hourly_rows": 563,
+      "valid_4h_rows": 135,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MANAUSDT": {
+      "hourly_rows": 585,
+      "valid_4h_rows": 143,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "WUSDT": {
+      "hourly_rows": 518,
+      "valid_4h_rows": 125,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ONDOUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "2ZUSDT": {
+      "hourly_rows": 495,
+      "valid_4h_rows": 119,
+      "first_4h": 1794038400,
+      "last_4h": 1796385600
+    },
+    "USDCUSDT": {
+      "hourly_rows": 673,
+      "valid_4h_rows": 165,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "FORMUSDT": {
+      "hourly_rows": 520,
+      "valid_4h_rows": 126,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ENAUSDT": {
+      "hourly_rows": 692,
+      "valid_4h_rows": 172,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ENJUSDT": {
+      "hourly_rows": 503,
+      "valid_4h_rows": 120,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ATOMUSDT": {
+      "hourly_rows": 641,
+      "valid_4h_rows": 155,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "1BBABYDOGEUSDT": {
+      "hourly_rows": 480,
+      "valid_4h_rows": 117,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "NMRUSDT": {
+      "hourly_rows": 571,
+      "valid_4h_rows": 138,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "HBARUSDT": {
+      "hourly_rows": 634,
+      "valid_4h_rows": 152,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ZECUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "HYPEUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "GALAUSDT": {
+      "hourly_rows": 670,
+      "valid_4h_rows": 162,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "EDUUSDT": {
+      "hourly_rows": 433,
+      "valid_4h_rows": 106,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ALGOUSDT": {
+      "hourly_rows": 561,
+      "valid_4h_rows": 135,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "METUSDT": {
+      "hourly_rows": 632,
+      "valid_4h_rows": 153,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "JSTUSDT": {
+      "hourly_rows": 615,
+      "valid_4h_rows": 148,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "FLRUSDT": {
+      "hourly_rows": 477,
+      "valid_4h_rows": 116,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "QNTUSDT": {
+      "hourly_rows": 673,
+      "valid_4h_rows": 165,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TUSDT": {
+      "hourly_rows": 485,
+      "valid_4h_rows": 118,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TAOUSDT": {
+      "hourly_rows": 692,
+      "valid_4h_rows": 170,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SLVONUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "STRKUSDT": {
+      "hourly_rows": 687,
+      "valid_4h_rows": 167,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "FILUSDT": {
+      "hourly_rows": 692,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PUMPUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SOLUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "COOKIEUSDT": {
+      "hourly_rows": 669,
+      "valid_4h_rows": 163,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PENGUUSDT": {
+      "hourly_rows": 678,
+      "valid_4h_rows": 166,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ORCAUSDT": {
+      "hourly_rows": 608,
+      "valid_4h_rows": 148,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "XRPUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CRVUSDT": {
+      "hourly_rows": 674,
+      "valid_4h_rows": 163,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DOTUSDT": {
+      "hourly_rows": 693,
+      "valid_4h_rows": 170,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ONEUSDT": {
+      "hourly_rows": 686,
+      "valid_4h_rows": 168,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PROVEUSDT": {
+      "hourly_rows": 450,
+      "valid_4h_rows": 110,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "APTUSDT": {
+      "hourly_rows": 655,
+      "valid_4h_rows": 158,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SEIUSDT": {
+      "hourly_rows": 667,
+      "valid_4h_rows": 162,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BIOUSDT": {
+      "hourly_rows": 506,
+      "valid_4h_rows": 122,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "RAYUSDT": {
+      "hourly_rows": 586,
+      "valid_4h_rows": 139,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "API3USDT": {
+      "hourly_rows": 534,
+      "valid_4h_rows": 130,
+      "first_4h": 1794038400,
+      "last_4h": 1796385600
+    },
+    "BONKUSDT": {
+      "hourly_rows": 691,
+      "valid_4h_rows": 169,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "HOTUSDT": {
+      "hourly_rows": 657,
+      "valid_4h_rows": 160,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MMTUSDT": {
+      "hourly_rows": 647,
+      "valid_4h_rows": 160,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ADAUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ETHFIUSDT": {
+      "hourly_rows": 674,
+      "valid_4h_rows": 164,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "YFIUSDT": {
+      "hourly_rows": 445,
+      "valid_4h_rows": 107,
+      "first_4h": 1794326400,
+      "last_4h": 1796385600
+    },
+    "ETHUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SOONUSDT": {
+      "hourly_rows": 668,
+      "valid_4h_rows": 162,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PAXGUSDT": {
+      "hourly_rows": 690,
+      "valid_4h_rows": 169,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SANDUSDT": {
+      "hourly_rows": 664,
+      "valid_4h_rows": 159,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "LINKUSDT": {
+      "hourly_rows": 689,
+      "valid_4h_rows": 169,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CELRUSDT": {
+      "hourly_rows": 594,
+      "valid_4h_rows": 144,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "FLOKIUSDT": {
+      "hourly_rows": 684,
+      "valid_4h_rows": 168,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "XAUTUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "NOTUSDT": {
+      "hourly_rows": 680,
+      "valid_4h_rows": 166,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SAFEUSDT": {
+      "hourly_rows": 436,
+      "valid_4h_rows": 106,
+      "first_4h": 1793995200,
+      "last_4h": 1796385600
+    },
+    "EGLDUSDT": {
+      "hourly_rows": 432,
+      "valid_4h_rows": 104,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "IMXUSDT": {
+      "hourly_rows": 487,
+      "valid_4h_rows": 116,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CVXUSDT": {
+      "hourly_rows": 418,
+      "valid_4h_rows": 101,
+      "first_4h": 1793980800,
+      "last_4h": 1796385600
+    },
+    "ARBUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "GRTUSDT": {
+      "hourly_rows": 616,
+      "valid_4h_rows": 150,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SKYUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SUIUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AVNTUSDT": {
+      "hourly_rows": 593,
+      "valid_4h_rows": 143,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CATUSDT": {
+      "hourly_rows": 411,
+      "valid_4h_rows": 100,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ZENUSDT": {
+      "hourly_rows": 563,
+      "valid_4h_rows": 137,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "NEARUSDT": {
+      "hourly_rows": 688,
+      "valid_4h_rows": 167,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "COPXONUSDT": {
+      "hourly_rows": 689,
+      "valid_4h_rows": 170,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BCHUSDT": {
+      "hourly_rows": 693,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "POLSUSDT": {
+      "hourly_rows": 502,
+      "valid_4h_rows": 120,
+      "first_4h": 1794225600,
+      "last_4h": 1796385600
+    },
+    "KAITOUSDT": {
+      "hourly_rows": 556,
+      "valid_4h_rows": 135,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AAVEUSDT": {
+      "hourly_rows": 691,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BICOUSDT": {
+      "hourly_rows": 646,
+      "valid_4h_rows": 157,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ICPUSDT": {
+      "hourly_rows": 692,
+      "valid_4h_rows": 172,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "WIFUSDT": {
+      "hourly_rows": 455,
+      "valid_4h_rows": 109,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TURBOUSDT": {
+      "hourly_rows": 481,
+      "valid_4h_rows": 116,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CAKEUSDT": {
+      "hourly_rows": 691,
+      "valid_4h_rows": 169,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AVAXUSDT": {
+      "hourly_rows": 694,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "USOONUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PEPEUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "JUPUSDT": {
+      "hourly_rows": 648,
+      "valid_4h_rows": 158,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "MAGICUSDT": {
+      "hourly_rows": 648,
+      "valid_4h_rows": 156,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SHIBUSDT": {
+      "hourly_rows": 683,
+      "valid_4h_rows": 166,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TIAUSDT": {
+      "hourly_rows": 611,
+      "valid_4h_rows": 149,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "PEOPLEUSDT": {
+      "hourly_rows": 523,
+      "valid_4h_rows": 126,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "UNIUSDT": {
+      "hourly_rows": 693,
+      "valid_4h_rows": 171,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "TNSRUSDT": {
+      "hourly_rows": 555,
+      "valid_4h_rows": 136,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "BTCUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "FETUSDT": {
+      "hourly_rows": 629,
+      "valid_4h_rows": 151,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "SUPERUSDT": {
+      "hourly_rows": 438,
+      "valid_4h_rows": 106,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "WLDUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "ASTERUSDT": {
+      "hourly_rows": 696,
+      "valid_4h_rows": 173,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "DYDXUSDT": {
+      "hourly_rows": 664,
+      "valid_4h_rows": 162,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AXSUSDT": {
+      "hourly_rows": 456,
+      "valid_4h_rows": 110,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "USDSUSDT": {
+      "hourly_rows": 623,
+      "valid_4h_rows": 150,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "CHZUSDT": {
+      "hourly_rows": 648,
+      "valid_4h_rows": 157,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "KASUSDT": {
+      "hourly_rows": 581,
+      "valid_4h_rows": 139,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "NEIROUSDT": {
+      "hourly_rows": 591,
+      "valid_4h_rows": 142,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    },
+    "AIOZUSDT": {
+      "hourly_rows": 468,
+      "valid_4h_rows": 112,
+      "first_4h": 1793908800,
+      "last_4h": 1796385600
+    }
+  },
+  "errors": [
+    {
+      "symbol": "SUSHIUSDT",
+      "error": "RuntimeError('Only 31 valid 4h candles')"
+    },
+    {
+      "symbol": "ZRXUSDT",
+      "error": "RuntimeError('Only 59 valid 4h candles')"
+    },
+    {
+      "symbol": "KAIAUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "COINXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "UMAUSDT",
+      "error": "RuntimeError('Only 47 valid 4h candles')"
+    },
+    {
+      "symbol": "RUNEUSDT",
+      "error": "RuntimeError('Only 97 valid 4h candles')"
+    },
+    {
+      "symbol": "SKLUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "CATIUSDT",
+      "error": "RuntimeError('Only 39 valid 4h candles')"
+    },
+    {
+      "symbol": "PPLTONUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "FLOWUSDT",
+      "error": "RuntimeError('Only 55 valid 4h candles')"
+    },
+    {
+      "symbol": "AEVOUSDT",
+      "error": "RuntimeError('Only 90 valid 4h candles')"
+    },
+    {
+      "symbol": "AMZNXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "MOVEUSDT",
+      "error": "RuntimeError('Only 52 valid 4h candles')"
+    },
+    {
+      "symbol": "METAXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "SYRUPUSDT",
+      "error": "RuntimeError('Only 80 valid 4h candles')"
+    },
+    {
+      "symbol": "LAYERUSDT",
+      "error": "RuntimeError('Only 97 valid 4h candles')"
+    },
+    {
+      "symbol": "LRCUSDT",
+      "error": "RuntimeError('Only 97 valid 4h candles')"
+    },
+    {
+      "symbol": "PYTHUSDT",
+      "error": "RuntimeError('Only 76 valid 4h candles')"
+    },
+    {
+      "symbol": "GIGGLEUSDT",
+      "error": "RuntimeError('Only 47 valid 4h candles')"
+    },
+    {
+      "symbol": "1INCHUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "IOUSDT",
+      "error": "RuntimeError('Only 95 valid 4h candles')"
+    },
+    {
+      "symbol": "NEXOUSDT",
+      "error": "RuntimeError('Only 47 valid 4h candles')"
+    },
+    {
+      "symbol": "MEMEFIUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "AUSDT",
+      "error": "RuntimeError('Only 90 valid 4h candles')"
+    },
+    {
+      "symbol": "GMTUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "MDTUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "LINEAUSDT",
+      "error": "RuntimeError('Only 62 valid 4h candles')"
+    },
+    {
+      "symbol": "BANDUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "TSLAXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "XUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "MEMEUSDT",
+      "error": "RuntimeError('Only 64 valid 4h candles')"
+    },
+    {
+      "symbol": "KMNOUSDT",
+      "error": "RuntimeError('Only 84 valid 4h candles')"
+    },
+    {
+      "symbol": "CVCUSDT",
+      "error": "RuntimeError('Only 67 valid 4h candles')"
+    },
+    {
+      "symbol": "AIXBTUSDT",
+      "error": "RuntimeError('Only 78 valid 4h candles')"
+    },
+    {
+      "symbol": "WBTCUSDT",
+      "error": "RuntimeError('Only 36 valid 4h candles')"
+    },
+    {
+      "symbol": "AAPLXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "AGLDUSDT",
+      "error": "RuntimeError('Only 55 valid 4h candles')"
+    },
+    {
+      "symbol": "JASMYUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "LPTUSDT",
+      "error": "RuntimeError('Only 66 valid 4h candles')"
+    },
+    {
+      "symbol": "NVDAXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "MASKUSDT",
+      "error": "RuntimeError('Only 51 valid 4h candles')"
+    },
+    {
+      "symbol": "KITEUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "BOMEUSDT",
+      "error": "RuntimeError('Only 57 valid 4h candles')"
+    },
+    {
+      "symbol": "SLPUSDT",
+      "error": "RuntimeError('Only 16 valid 4h candles')"
+    },
+    {
+      "symbol": "BTTCUSDT",
+      "error": "RuntimeError('Only 82 valid 4h candles')"
+    },
+    {
+      "symbol": "TONUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "HOODXUSDT",
+      "error": "RuntimeError('API status: no_data')"
+    },
+    {
+      "symbol": "ZILUSDT",
+      "error": "RuntimeError('Only 61 valid 4h candles')"
+    },
+    {
+      "symbol": "TOSHIUSDT",
+      "error": "RuntimeError('Only 51 valid 4h candles')"
+    },
+    {
+      "symbol": "XPLUSDT",
+      "error": "RuntimeError('Only 75 valid 4h candles')"
+    }
+  ],
+  "symbols_downloaded": 136,
+  "total_4h_candles": 20359
+}

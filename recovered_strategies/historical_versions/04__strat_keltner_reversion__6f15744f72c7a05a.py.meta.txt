@@ -1,0 +1,6 @@
+Function: strat_keltner_reversion
+AST SHA256 prefix: 6f15744f72c7a05a
+Historical source paths:
+  strategies/library/mean_reversion.py
+Original file bytes: 10624
+Recovered from Git history; original file content preserved.

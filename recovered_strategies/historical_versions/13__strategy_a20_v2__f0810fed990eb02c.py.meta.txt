@@ -1,0 +1,6 @@
+Function: strategy_a20
+AST SHA256 prefix: f0810fed990eb02c
+Historical source paths:
+  strategies/core_engine.py
+Original file bytes: 9331
+Recovered from Git history; original file content preserved.

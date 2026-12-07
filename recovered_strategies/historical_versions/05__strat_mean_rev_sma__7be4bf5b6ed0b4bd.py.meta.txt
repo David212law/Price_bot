@@ -1,0 +1,6 @@
+Function: strat_mean_rev_sma
+AST SHA256 prefix: 7be4bf5b6ed0b4bd
+Historical source paths:
+  strategies/library/mean_reversion.py
+Original file bytes: 10624
+Recovered from Git history; original file content preserved.

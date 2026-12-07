@@ -1,0 +1,6 @@
+Function: strat_nr_breakout
+AST SHA256 prefix: 7630e4de7fce17b1
+Historical source paths:
+  strategies/library/volatility.py
+Original file bytes: 7921
+Recovered from Git history; original file content preserved.

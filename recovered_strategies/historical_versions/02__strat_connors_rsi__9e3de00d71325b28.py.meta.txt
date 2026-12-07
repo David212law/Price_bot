@@ -1,0 +1,6 @@
+Function: strat_connors_rsi
+AST SHA256 prefix: 9e3de00d71325b28
+Historical source paths:
+  strategies/library/mean_reversion.py
+Original file bytes: 10624
+Recovered from Git history; original file content preserved.

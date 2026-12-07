@@ -1,0 +1,6 @@
+Function: strat_pairs_trading
+AST SHA256 prefix: 1aa76f65efe0c438
+Historical source paths:
+  strategies/library/exotic.py
+Original file bytes: 7396
+Recovered from Git history; original file content preserved.

@@ -1,0 +1,55 @@
+name: Research Engine Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'research/engine_benchmark/**'
+      - 'scripts/research/engine_benchmark/**'
+      - '.github/workflows/engine_benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  freqtrade:
+    name: Freqtrade validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate source data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("research/engine_benchmark/freqtrade/user_data/data/aster/BTC_USDT-4h.json")
+          rows = json.loads(p.read_text())
+          assert len(rows) == 5000
+          assert all(len(r) == 6 for r in rows)
+          print("Freqtrade input validated:", len(rows))
+          PY
+
+      - name: Validate strategy syntax
+        run: |
+          python -m py_compile \
+            research/engine_benchmark/freqtrade/user_data/strategies/EmaCrossBenchmark.py
+
+  nautilus:
+    name: NautilusTrader catalog validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install NautilusTrader
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install nautilus_trader
+
+      - name: Build and verify catalog
+        run: |
+          python scripts/research/engine_benchmark/build_nautilus_catalog.py

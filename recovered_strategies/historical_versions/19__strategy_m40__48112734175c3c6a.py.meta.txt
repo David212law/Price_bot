@@ -1,0 +1,6 @@
+Function: strategy_m40
+AST SHA256 prefix: 48112734175c3c6a
+Historical source paths:
+  strategies/core_engine.py
+Original file bytes: 9331
+Recovered from Git history; original file content preserved.

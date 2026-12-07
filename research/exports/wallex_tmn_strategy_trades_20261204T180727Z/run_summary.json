@@ -1,0 +1,178 @@
+{
+  "created_utc": "20261204T180727Z",
+  "exchange": "wallex",
+  "market": "TMN",
+  "timeframe": "4h",
+  "strategy_count": 335,
+  "funding_strategy_count_excluded": 6,
+  "symbol_count": 11,
+  "method": "Each symbol independently; last 1000 valid OHLCV candles",
+  "symbols": {
+    "ADATMN": {
+      "file": "ADATMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 82,
+      "unique_valid_rows": 4299,
+      "used_candles": 1000,
+      "first_timestamp": 1778371200,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 12145,
+        "empty": 47
+      }
+    },
+    "AVAXTMN": {
+      "file": "AVAXTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 58,
+      "unique_valid_rows": 4323,
+      "used_candles": 1000,
+      "first_timestamp": 1778342400,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 12263,
+        "empty": 46
+      }
+    },
+    "BNBTMN": {
+      "file": "BNBTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 71,
+      "unique_valid_rows": 4310,
+      "used_candles": 1000,
+      "first_timestamp": 1778371200,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 10647,
+        "empty": 53
+      }
+    },
+    "BTCTMN": {
+      "file": "BTCTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 0,
+      "unique_valid_rows": 4381,
+      "used_candles": 1000,
+      "first_timestamp": 1778400000,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 6421,
+        "empty": 49
+      }
+    },
+    "DOGETMN": {
+      "file": "DOGETMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 92,
+      "unique_valid_rows": 4289,
+      "used_candles": 1000,
+      "first_timestamp": 1778328000,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 11232,
+        "empty": 47
+      }
+    },
+    "DOTTMN": {
+      "file": "DOTTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 54,
+      "unique_valid_rows": 4327,
+      "used_candles": 1000,
+      "first_timestamp": 1778356800,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 12127,
+        "empty": 49
+      }
+    },
+    "ETHTMN": {
+      "file": "ETHTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 77,
+      "unique_valid_rows": 4304,
+      "used_candles": 1000,
+      "first_timestamp": 1778328000,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 10798,
+        "empty": 49
+      }
+    },
+    "LINKTMN": {
+      "file": "LINKTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 64,
+      "unique_valid_rows": 4317,
+      "used_candles": 1000,
+      "first_timestamp": 1778385600,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 11595,
+        "empty": 50
+      }
+    },
+    "SOLTMN": {
+      "file": "SOLTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 67,
+      "unique_valid_rows": 4314,
+      "used_candles": 1000,
+      "first_timestamp": 1778356800,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 10873,
+        "empty": 48
+      }
+    },
+    "TRXTMN": {
+      "file": "TRXTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 81,
+      "unique_valid_rows": 4300,
+      "used_candles": 1000,
+      "first_timestamp": 1778313600,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 9661,
+        "empty": 56
+      }
+    },
+    "XRPTMN": {
+      "file": "XRPTMN_4h.json",
+      "source_rows": 4381,
+      "rejected_rows": 85,
+      "unique_valid_rows": 4296,
+      "used_candles": 1000,
+      "first_timestamp": 1778313600,
+      "last_timestamp": 1792785600,
+      "results": {
+        "runs": 457,
+        "records": 11267,
+        "empty": 44
+      }
+    }
+  },
+  "totals": {
+    "runs": 5027,
+    "records": 119029,
+    "empty": 538
+  },
+  "record_statuses": {
+    "return_only": 119029
+  },
+  "schema_counts": {
+    "ret,t": 119029
+  },
+  "errors_count": 0
+}

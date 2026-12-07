@@ -1,0 +1,6 @@
+Function: strat_rsi_reversal
+AST SHA256 prefix: 00734e510d0d3356
+Historical source paths:
+  strategies/library/mean_reversion.py
+Original file bytes: 10624
+Recovered from Git history; original file content preserved.

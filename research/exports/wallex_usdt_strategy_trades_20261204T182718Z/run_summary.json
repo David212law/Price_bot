@@ -1,0 +1,1657 @@
+{
+  "created_utc": "20261204T182718Z",
+  "exchange": "wallex",
+  "market": "USDT",
+  "timeframe": "4h",
+  "strategy_count": 335,
+  "funding_strategies_excluded": 6,
+  "symbols_found": 136,
+  "symbols_tested": 136,
+  "symbols": {
+    "1BBABYDOGEUSDT": {
+      "rejected": 0,
+      "valid": 117,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 117,
+      "results": {
+        "runs": 457,
+        "empty": 232,
+        "records": 575
+      }
+    },
+    "2ZUSDT": {
+      "rejected": 0,
+      "valid": 119,
+      "first_t": 1794038400,
+      "last_t": 1796385600,
+      "candles_used": 119,
+      "results": {
+        "runs": 457,
+        "empty": 159,
+        "records": 845
+      }
+    },
+    "AAVEUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "records": 2159,
+        "empty": 103
+      }
+    },
+    "ADAUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1885,
+        "empty": 125
+      }
+    },
+    "AEROUSDT": {
+      "rejected": 0,
+      "valid": 153,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 153,
+      "results": {
+        "runs": 457,
+        "empty": 127,
+        "records": 1467
+      }
+    },
+    "AIOZUSDT": {
+      "rejected": 0,
+      "valid": 112,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 112,
+      "results": {
+        "runs": 457,
+        "empty": 209,
+        "records": 774
+      }
+    },
+    "ALGOUSDT": {
+      "rejected": 0,
+      "valid": 135,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 135,
+      "results": {
+        "runs": 457,
+        "empty": 90,
+        "records": 1636
+      }
+    },
+    "ALICEUSDT": {
+      "rejected": 0,
+      "valid": 131,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 131,
+      "results": {
+        "runs": 457,
+        "empty": 117,
+        "records": 1417
+      }
+    },
+    "APEUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "empty": 112,
+        "records": 1908
+      }
+    },
+    "API3USDT": {
+      "rejected": 0,
+      "valid": 130,
+      "first_t": 1794038400,
+      "last_t": 1796385600,
+      "candles_used": 130,
+      "results": {
+        "runs": 457,
+        "records": 831,
+        "empty": 137
+      }
+    },
+    "APTUSDT": {
+      "rejected": 0,
+      "valid": 158,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 158,
+      "results": {
+        "runs": 457,
+        "empty": 147,
+        "records": 1327
+      }
+    },
+    "ARBUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1702,
+        "empty": 125
+      }
+    },
+    "ASTERUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "empty": 127,
+        "records": 1767
+      }
+    },
+    "ATHUSDT": {
+      "rejected": 0,
+      "valid": 107,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 107,
+      "results": {
+        "runs": 457,
+        "empty": 246,
+        "records": 775
+      }
+    },
+    "ATOMUSDT": {
+      "rejected": 0,
+      "valid": 155,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 155,
+      "results": {
+        "runs": 457,
+        "empty": 119,
+        "records": 1489
+      }
+    },
+    "AVAXUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "empty": 114,
+        "records": 2017
+      }
+    },
+    "AVNTUSDT": {
+      "rejected": 0,
+      "valid": 143,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 143,
+      "results": {
+        "runs": 457,
+        "empty": 139,
+        "records": 826
+      }
+    },
+    "AXSUSDT": {
+      "rejected": 0,
+      "valid": 110,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 110,
+      "results": {
+        "runs": 457,
+        "empty": 276,
+        "records": 392
+      }
+    },
+    "BANKUSDT": {
+      "rejected": 0,
+      "valid": 160,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 160,
+      "results": {
+        "runs": 457,
+        "empty": 136,
+        "records": 1805
+      }
+    },
+    "BATUSDT": {
+      "rejected": 0,
+      "valid": 157,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 157,
+      "results": {
+        "runs": 457,
+        "empty": 135,
+        "records": 1862
+      }
+    },
+    "BCHUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "records": 2056,
+        "empty": 98
+      }
+    },
+    "BICOUSDT": {
+      "rejected": 0,
+      "valid": 157,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 157,
+      "results": {
+        "runs": 457,
+        "records": 1784,
+        "empty": 104
+      }
+    },
+    "BIOUSDT": {
+      "rejected": 0,
+      "valid": 122,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 122,
+      "results": {
+        "runs": 457,
+        "records": 629,
+        "empty": 232
+      }
+    },
+    "BNBUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1809,
+        "empty": 102
+      }
+    },
+    "BONKUSDT": {
+      "rejected": 0,
+      "valid": 169,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 169,
+      "results": {
+        "runs": 457,
+        "records": 2225,
+        "empty": 97
+      }
+    },
+    "BTCUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "empty": 119,
+        "records": 1720
+      }
+    },
+    "CAKEUSDT": {
+      "rejected": 0,
+      "valid": 169,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 169,
+      "results": {
+        "runs": 457,
+        "records": 2137,
+        "empty": 91
+      }
+    },
+    "CATUSDT": {
+      "rejected": 0,
+      "valid": 100,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 100,
+      "results": {
+        "runs": 457,
+        "empty": 256,
+        "records": 563
+      }
+    },
+    "CELRUSDT": {
+      "rejected": 0,
+      "valid": 144,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 144,
+      "results": {
+        "runs": 457,
+        "empty": 117,
+        "records": 1661
+      }
+    },
+    "CGPTUSDT": {
+      "rejected": 0,
+      "valid": 138,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 138,
+      "results": {
+        "runs": 457,
+        "empty": 153,
+        "records": 1254
+      }
+    },
+    "CHZUSDT": {
+      "rejected": 0,
+      "valid": 157,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 157,
+      "results": {
+        "runs": 457,
+        "empty": 131,
+        "records": 1375
+      }
+    },
+    "COOKIEUSDT": {
+      "rejected": 0,
+      "valid": 163,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 163,
+      "results": {
+        "runs": 457,
+        "records": 2695,
+        "empty": 95
+      }
+    },
+    "COPXONUSDT": {
+      "rejected": 0,
+      "valid": 170,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 170,
+      "results": {
+        "runs": 457,
+        "records": 1804,
+        "empty": 123
+      }
+    },
+    "CRVUSDT": {
+      "rejected": 0,
+      "valid": 163,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 163,
+      "results": {
+        "runs": 457,
+        "empty": 148,
+        "records": 1607
+      }
+    },
+    "CVXUSDT": {
+      "rejected": 0,
+      "valid": 101,
+      "first_t": 1793980800,
+      "last_t": 1796385600,
+      "candles_used": 101,
+      "results": {
+        "runs": 457,
+        "empty": 376,
+        "records": 246
+      }
+    },
+    "DASHUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "records": 2054,
+        "empty": 89
+      }
+    },
+    "DEXEUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2343,
+        "empty": 112
+      }
+    },
+    "DOGEUSDT": {
+      "rejected": 0,
+      "valid": 172,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 172,
+      "results": {
+        "runs": 457,
+        "records": 1603,
+        "empty": 141
+      }
+    },
+    "DOGSUSDT": {
+      "rejected": 0,
+      "valid": 101,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 101,
+      "results": {
+        "runs": 457,
+        "records": 1075,
+        "empty": 138
+      }
+    },
+    "DOTUSDT": {
+      "rejected": 0,
+      "valid": 170,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 170,
+      "results": {
+        "runs": 457,
+        "records": 2205,
+        "empty": 92
+      }
+    },
+    "DYDXUSDT": {
+      "rejected": 0,
+      "valid": 162,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 162,
+      "results": {
+        "runs": 457,
+        "empty": 119,
+        "records": 1752
+      }
+    },
+    "EDUUSDT": {
+      "rejected": 0,
+      "valid": 106,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 106,
+      "results": {
+        "runs": 457,
+        "empty": 320,
+        "records": 287
+      }
+    },
+    "EGLDUSDT": {
+      "rejected": 0,
+      "valid": 104,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 104,
+      "results": {
+        "runs": 457,
+        "empty": 238,
+        "records": 734
+      }
+    },
+    "EIGENUSDT": {
+      "rejected": 0,
+      "valid": 150,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 150,
+      "results": {
+        "runs": 457,
+        "empty": 139,
+        "records": 1354
+      }
+    },
+    "ELONUSDT": {
+      "rejected": 0,
+      "valid": 144,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 144,
+      "results": {
+        "runs": 457,
+        "empty": 246,
+        "records": 581
+      }
+    },
+    "ENAUSDT": {
+      "rejected": 0,
+      "valid": 172,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 172,
+      "results": {
+        "runs": 457,
+        "records": 2314,
+        "empty": 99
+      }
+    },
+    "ENJUSDT": {
+      "rejected": 0,
+      "valid": 120,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 120,
+      "results": {
+        "runs": 457,
+        "empty": 131,
+        "records": 1243
+      }
+    },
+    "ETCUSDT": {
+      "rejected": 0,
+      "valid": 132,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 132,
+      "results": {
+        "runs": 457,
+        "empty": 135,
+        "records": 1091
+      }
+    },
+    "ETHFIUSDT": {
+      "rejected": 0,
+      "valid": 164,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 164,
+      "results": {
+        "runs": 457,
+        "records": 2204,
+        "empty": 92
+      }
+    },
+    "ETHUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "empty": 137,
+        "records": 1826
+      }
+    },
+    "FETUSDT": {
+      "rejected": 0,
+      "valid": 151,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 151,
+      "results": {
+        "runs": 457,
+        "records": 1977,
+        "empty": 100
+      }
+    },
+    "FILUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "empty": 117,
+        "records": 2064
+      }
+    },
+    "FLOKIUSDT": {
+      "rejected": 0,
+      "valid": 168,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 168,
+      "results": {
+        "runs": 457,
+        "empty": 113,
+        "records": 1785
+      }
+    },
+    "FLRUSDT": {
+      "rejected": 0,
+      "valid": 116,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 116,
+      "results": {
+        "runs": 457,
+        "empty": 142,
+        "records": 1028
+      }
+    },
+    "FORMUSDT": {
+      "rejected": 0,
+      "valid": 126,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 126,
+      "results": {
+        "runs": 457,
+        "empty": 147,
+        "records": 1184
+      }
+    },
+    "GALAUSDT": {
+      "rejected": 0,
+      "valid": 162,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 162,
+      "results": {
+        "runs": 457,
+        "records": 2017,
+        "empty": 91
+      }
+    },
+    "GRAMUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1708,
+        "empty": 122
+      }
+    },
+    "GRTUSDT": {
+      "rejected": 0,
+      "valid": 150,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 150,
+      "results": {
+        "runs": 457,
+        "records": 1864,
+        "empty": 88
+      }
+    },
+    "HBARUSDT": {
+      "rejected": 0,
+      "valid": 152,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 152,
+      "results": {
+        "runs": 457,
+        "empty": 106,
+        "records": 1913
+      }
+    },
+    "HMSTRUSDT": {
+      "rejected": 0,
+      "valid": 167,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 167,
+      "results": {
+        "runs": 457,
+        "empty": 125,
+        "records": 1690
+      }
+    },
+    "HOTUSDT": {
+      "rejected": 0,
+      "valid": 160,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 160,
+      "results": {
+        "runs": 457,
+        "empty": 138,
+        "records": 1186
+      }
+    },
+    "HYPEUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2242,
+        "empty": 87
+      }
+    },
+    "ICPUSDT": {
+      "rejected": 0,
+      "valid": 172,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 172,
+      "results": {
+        "runs": 457,
+        "records": 2118,
+        "empty": 129
+      }
+    },
+    "IMXUSDT": {
+      "rejected": 0,
+      "valid": 116,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 116,
+      "results": {
+        "runs": 457,
+        "empty": 187,
+        "records": 828
+      }
+    },
+    "JSTUSDT": {
+      "rejected": 0,
+      "valid": 148,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 148,
+      "results": {
+        "runs": 457,
+        "records": 2031,
+        "empty": 71
+      }
+    },
+    "JUPUSDT": {
+      "rejected": 0,
+      "valid": 158,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 158,
+      "results": {
+        "runs": 457,
+        "records": 1900,
+        "empty": 85
+      }
+    },
+    "KAITOUSDT": {
+      "rejected": 0,
+      "valid": 135,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 135,
+      "results": {
+        "runs": 457,
+        "empty": 212,
+        "records": 698
+      }
+    },
+    "KASUSDT": {
+      "rejected": 0,
+      "valid": 139,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 139,
+      "results": {
+        "runs": 457,
+        "empty": 121,
+        "records": 1485
+      }
+    },
+    "LINKUSDT": {
+      "rejected": 0,
+      "valid": 169,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 169,
+      "results": {
+        "runs": 457,
+        "records": 1967,
+        "empty": 105
+      }
+    },
+    "LTCUSDT": {
+      "rejected": 0,
+      "valid": 172,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 172,
+      "results": {
+        "runs": 457,
+        "records": 1874,
+        "empty": 101
+      }
+    },
+    "MAGICUSDT": {
+      "rejected": 0,
+      "valid": 156,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 156,
+      "results": {
+        "runs": 457,
+        "empty": 109,
+        "records": 1506
+      }
+    },
+    "MAJORUSDT": {
+      "rejected": 0,
+      "valid": 147,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 147,
+      "results": {
+        "runs": 457,
+        "empty": 135,
+        "records": 1413
+      }
+    },
+    "MANAUSDT": {
+      "rejected": 0,
+      "valid": 143,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 143,
+      "results": {
+        "runs": 457,
+        "empty": 177,
+        "records": 976
+      }
+    },
+    "METUSDT": {
+      "rejected": 0,
+      "valid": 153,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 153,
+      "results": {
+        "runs": 457,
+        "empty": 137,
+        "records": 1791
+      }
+    },
+    "MMTUSDT": {
+      "rejected": 0,
+      "valid": 160,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 160,
+      "results": {
+        "runs": 457,
+        "records": 2088,
+        "empty": 110
+      }
+    },
+    "MNTUSDT": {
+      "rejected": 0,
+      "valid": 135,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 135,
+      "results": {
+        "runs": 457,
+        "empty": 204,
+        "records": 860
+      }
+    },
+    "MOGUSDT": {
+      "rejected": 0,
+      "valid": 151,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 151,
+      "results": {
+        "runs": 457,
+        "records": 1700,
+        "empty": 88
+      }
+    },
+    "MORPHOUSDT": {
+      "rejected": 0,
+      "valid": 122,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 122,
+      "results": {
+        "runs": 457,
+        "empty": 159,
+        "records": 904
+      }
+    },
+    "NEARUSDT": {
+      "rejected": 0,
+      "valid": 167,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 167,
+      "results": {
+        "runs": 457,
+        "records": 2185,
+        "empty": 87
+      }
+    },
+    "NEIROUSDT": {
+      "rejected": 0,
+      "valid": 142,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 142,
+      "results": {
+        "runs": 457,
+        "empty": 184,
+        "records": 1064
+      }
+    },
+    "NMRUSDT": {
+      "rejected": 0,
+      "valid": 138,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 138,
+      "results": {
+        "runs": 457,
+        "empty": 205,
+        "records": 981
+      }
+    },
+    "NOTUSDT": {
+      "rejected": 0,
+      "valid": 166,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 166,
+      "results": {
+        "runs": 457,
+        "empty": 113,
+        "records": 2265
+      }
+    },
+    "ONDOUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2096,
+        "empty": 116
+      }
+    },
+    "ONEUSDT": {
+      "rejected": 0,
+      "valid": 168,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 168,
+      "results": {
+        "runs": 457,
+        "empty": 133,
+        "records": 1921
+      }
+    },
+    "ORCAUSDT": {
+      "rejected": 0,
+      "valid": 148,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 148,
+      "results": {
+        "runs": 457,
+        "records": 1796,
+        "empty": 100
+      }
+    },
+    "OSMOUSDT": {
+      "rejected": 0,
+      "valid": 126,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 126,
+      "results": {
+        "runs": 457,
+        "empty": 258,
+        "records": 824
+      }
+    },
+    "PAXGUSDT": {
+      "rejected": 0,
+      "valid": 169,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 169,
+      "results": {
+        "runs": 457,
+        "records": 1903,
+        "empty": 102
+      }
+    },
+    "PENGUUSDT": {
+      "rejected": 0,
+      "valid": 166,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 166,
+      "results": {
+        "runs": 457,
+        "empty": 98,
+        "records": 1972
+      }
+    },
+    "PEOPLEUSDT": {
+      "rejected": 0,
+      "valid": 126,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 126,
+      "results": {
+        "runs": 457,
+        "records": 1082,
+        "empty": 140
+      }
+    },
+    "PEPEUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1753,
+        "empty": 133
+      }
+    },
+    "POLSUSDT": {
+      "rejected": 0,
+      "valid": 120,
+      "first_t": 1794225600,
+      "last_t": 1796385600,
+      "candles_used": 120,
+      "results": {
+        "runs": 457,
+        "empty": 191,
+        "records": 699
+      }
+    },
+    "POLUSDT": {
+      "rejected": 0,
+      "valid": 154,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 154,
+      "results": {
+        "runs": 457,
+        "empty": 143,
+        "records": 1667
+      }
+    },
+    "PROVEUSDT": {
+      "rejected": 0,
+      "valid": 110,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 110,
+      "results": {
+        "runs": 457,
+        "empty": 236,
+        "records": 652
+      }
+    },
+    "PUMPUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1995,
+        "empty": 109
+      }
+    },
+    "QNTUSDT": {
+      "rejected": 0,
+      "valid": 165,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 165,
+      "results": {
+        "runs": 457,
+        "records": 2209,
+        "empty": 95
+      }
+    },
+    "RAYUSDT": {
+      "rejected": 0,
+      "valid": 139,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 139,
+      "results": {
+        "runs": 457,
+        "empty": 109,
+        "records": 1472
+      }
+    },
+    "RENDERUSDT": {
+      "rejected": 0,
+      "valid": 159,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 159,
+      "results": {
+        "runs": 457,
+        "records": 2043,
+        "empty": 103
+      }
+    },
+    "SAFEUSDT": {
+      "rejected": 0,
+      "valid": 106,
+      "first_t": 1793995200,
+      "last_t": 1796385600,
+      "candles_used": 106,
+      "results": {
+        "runs": 457,
+        "empty": 239,
+        "records": 392
+      }
+    },
+    "SAHARAUSDT": {
+      "rejected": 0,
+      "valid": 149,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 149,
+      "results": {
+        "runs": 457,
+        "records": 1665,
+        "empty": 87
+      }
+    },
+    "SANDUSDT": {
+      "rejected": 0,
+      "valid": 159,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 159,
+      "results": {
+        "runs": 457,
+        "records": 1672,
+        "empty": 104
+      }
+    },
+    "SEIUSDT": {
+      "rejected": 0,
+      "valid": 162,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 162,
+      "results": {
+        "runs": 457,
+        "records": 2177,
+        "empty": 84
+      }
+    },
+    "SHIBUSDT": {
+      "rejected": 0,
+      "valid": 166,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 166,
+      "results": {
+        "runs": 457,
+        "records": 2184,
+        "empty": 106
+      }
+    },
+    "SKYUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2302,
+        "empty": 101
+      }
+    },
+    "SLVONUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1792,
+        "empty": 134
+      }
+    },
+    "SNXUSDT": {
+      "rejected": 0,
+      "valid": 120,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 120,
+      "results": {
+        "runs": 457,
+        "empty": 214,
+        "records": 723
+      }
+    },
+    "SOLUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1777,
+        "empty": 119
+      }
+    },
+    "SOONUSDT": {
+      "rejected": 0,
+      "valid": 162,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 162,
+      "results": {
+        "runs": 457,
+        "records": 2316,
+        "empty": 86
+      }
+    },
+    "STRKUSDT": {
+      "rejected": 0,
+      "valid": 167,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 167,
+      "results": {
+        "runs": 457,
+        "records": 2627,
+        "empty": 87
+      }
+    },
+    "SUIUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2019,
+        "empty": 118
+      }
+    },
+    "SUPERUSDT": {
+      "rejected": 0,
+      "valid": 106,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 106,
+      "results": {
+        "runs": 457,
+        "empty": 305,
+        "records": 348
+      }
+    },
+    "SUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2175,
+        "empty": 118
+      }
+    },
+    "TAOUSDT": {
+      "rejected": 0,
+      "valid": 170,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 170,
+      "results": {
+        "runs": 457,
+        "empty": 104,
+        "records": 2351
+      }
+    },
+    "TIAUSDT": {
+      "rejected": 0,
+      "valid": 149,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 149,
+      "results": {
+        "runs": 457,
+        "records": 1698,
+        "empty": 99
+      }
+    },
+    "TNSRUSDT": {
+      "rejected": 0,
+      "valid": 136,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 136,
+      "results": {
+        "runs": 457,
+        "empty": 192,
+        "records": 907
+      }
+    },
+    "TRBUSDT": {
+      "rejected": 0,
+      "valid": 135,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 135,
+      "results": {
+        "runs": 457,
+        "records": 1656,
+        "empty": 93
+      }
+    },
+    "TRXUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "empty": 159,
+        "records": 1678
+      }
+    },
+    "TURBOUSDT": {
+      "rejected": 0,
+      "valid": 116,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 116,
+      "results": {
+        "runs": 457,
+        "empty": 170,
+        "records": 975
+      }
+    },
+    "TUSDT": {
+      "rejected": 0,
+      "valid": 118,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 118,
+      "results": {
+        "runs": 457,
+        "empty": 162,
+        "records": 749
+      }
+    },
+    "UNGONUSDT": {
+      "rejected": 0,
+      "valid": 169,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 169,
+      "results": {
+        "runs": 457,
+        "records": 2336,
+        "empty": 90
+      }
+    },
+    "UNIUSDT": {
+      "rejected": 0,
+      "valid": 171,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 171,
+      "results": {
+        "runs": 457,
+        "records": 2087,
+        "empty": 109
+      }
+    },
+    "USDCUSDT": {
+      "rejected": 0,
+      "valid": 165,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 165,
+      "results": {
+        "runs": 457,
+        "records": 1517,
+        "empty": 202
+      }
+    },
+    "USDSUSDT": {
+      "rejected": 0,
+      "valid": 150,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 150,
+      "results": {
+        "runs": 457,
+        "records": 1412,
+        "empty": 138
+      }
+    },
+    "USOONUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1467,
+        "empty": 149
+      }
+    },
+    "VIRTUALUSDT": {
+      "rejected": 0,
+      "valid": 132,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 132,
+      "results": {
+        "runs": 457,
+        "empty": 176,
+        "records": 1327
+      }
+    },
+    "WIFUSDT": {
+      "rejected": 0,
+      "valid": 109,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 109,
+      "results": {
+        "runs": 457,
+        "empty": 169,
+        "records": 888
+      }
+    },
+    "WLDUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2056,
+        "empty": 112
+      }
+    },
+    "WUSDT": {
+      "rejected": 0,
+      "valid": 125,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 125,
+      "results": {
+        "runs": 457,
+        "records": 1051,
+        "empty": 133
+      }
+    },
+    "XAUTUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1612,
+        "empty": 112
+      }
+    },
+    "XLMUSDT": {
+      "rejected": 0,
+      "valid": 152,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 152,
+      "results": {
+        "runs": 457,
+        "empty": 136,
+        "records": 1846
+      }
+    },
+    "XMRUSDT": {
+      "rejected": 0,
+      "valid": 152,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 152,
+      "results": {
+        "runs": 457,
+        "records": 1623,
+        "empty": 102
+      }
+    },
+    "XRPUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 1707,
+        "empty": 113
+      }
+    },
+    "XTZUSDT": {
+      "rejected": 0,
+      "valid": 120,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 120,
+      "results": {
+        "runs": 457,
+        "empty": 150,
+        "records": 861
+      }
+    },
+    "YFIUSDT": {
+      "rejected": 0,
+      "valid": 107,
+      "first_t": 1794326400,
+      "last_t": 1796385600,
+      "candles_used": 107,
+      "results": {
+        "runs": 457,
+        "empty": 293,
+        "records": 447
+      }
+    },
+    "ZECUSDT": {
+      "rejected": 0,
+      "valid": 173,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 173,
+      "results": {
+        "runs": 457,
+        "records": 2147,
+        "empty": 94
+      }
+    },
+    "ZENUSDT": {
+      "rejected": 0,
+      "valid": 137,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 137,
+      "results": {
+        "runs": 457,
+        "empty": 170,
+        "records": 1016
+      }
+    },
+    "ZORAUSDT": {
+      "rejected": 0,
+      "valid": 114,
+      "first_t": 1793908800,
+      "last_t": 1796385600,
+      "candles_used": 114,
+      "results": {
+        "runs": 457,
+        "empty": 159,
+        "records": 1018
+      }
+    }
+  },
+  "totals": {
+    "runs": 62152,
+    "empty": 19094,
+    "records": 209667
+  },
+  "record_statuses": {
+    "return_only": 209667
+  },
+  "schemas": {
+    "ret,t": 209667
+  },
+  "errors_count": 0,
+  "caveat": "Variable history lengths; results are not directly comparable to 1000-candle tests."
+}
