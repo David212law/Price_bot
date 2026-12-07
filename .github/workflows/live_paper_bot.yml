@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: live-four-exchange-paper
+  group: research-data-persist
   cancel-in-progress: false
 
 jobs:
