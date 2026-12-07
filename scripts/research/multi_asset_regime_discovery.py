@@ -211,6 +211,8 @@ def main():
         venue, rates = series["venue"], funding_for_series(series)
         labels = base.classify_regimes(data)
         ts = base.idx_map(data)
+        diag_start = len(diagnostics)
+        promoted_start = len(promoted)
         print("SERIES_START", series_no, "/", len(series_list), series["key"],
               "bars", len(data), "funding", len(rates), flush=True)
         candidates_by_regime = defaultdict(list)
@@ -361,6 +363,21 @@ def main():
             "execution_errors": series_errors, "final_holdout_passes": series_promoted,
             "data_quality": series["quality"],
         })
+        # Persist per-series checkpoints so a long full-universe run remains auditable
+        # and recoverable even if a hosted runner reaches its time limit.
+        with (OUT / "candidate_diagnostics.partial.jsonl").open("a", encoding="utf-8") as f:
+            for item in diagnostics[diag_start:]:
+                f.write(json.dumps(item, default=str) + "\n")
+        with (OUT / "promoted_candidates.partial.jsonl").open("a", encoding="utf-8") as f:
+            for item in promoted[promoted_start:]:
+                f.write(json.dumps(item, default=str) + "\n")
+        (OUT / "progress.json").write_text(json.dumps({
+            "completed_series": len(series_reports),
+            "total_series": len(series_list),
+            "last_series": series["key"],
+            "diagnostic_rows": len(diagnostics),
+            "final_holdout_passes": len(promoted),
+        }, indent=2), encoding="utf-8")
         print("SERIES_DONE", series["key"], "final_holdout_passes", series_promoted,
               "execution_errors", series_errors, flush=True)
 
