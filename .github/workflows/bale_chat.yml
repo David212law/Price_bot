@@ -40,17 +40,15 @@ jobs:
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
-          
-          # ✅ بازگشت به سرویس رایگان و بدون کلید Pollinations
           AI_URL = "https://text.pollinations.ai/openai"
 
-          # گرفتن لیست فایل‌های پروژه
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
           ).stdout
           files_preview = "\n".join(file_list.split("\n")[:100])
 
+          # ✅ اضافه کردن قانون ممنوعیت خواندن بیش از ۲ فایل
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
 
           Here is the list of files in the repository:
@@ -59,18 +57,17 @@ jobs:
           ---
 
           You have two special tools you can use by outputting exact text:
-          1. To read a file, you MUST output ONLY this tag: [READ: path/to/file.py]
-          2. To write/overwrite a file, output the tag followed by the full code block:
+          1. To read a file, output: [READ: path/to/file.py]
+          2. To write a file, output the tag followed by the full code block:
           [WRITE: path/to/file.py]
           ```python
           # full file content here
           ```
 
-          IMPORTANT RULES:
-          - DO NOT say you are going to read a file. YOU MUST actually output [READ: path/to/file.py]
-          - You can request multiple files at once like this: [READ: file1.py][READ: file2.py]
-          - If the user asks to check the whole project, first read the main files one by one using [READ: ...].
-          - If you want to write a file, you MUST provide the ENTIRE file content, not just a snippet.
+          IMPORTANT RULES (STRICT):
+          - You CANNOT read more than 2 files at a time. If you output more than 2 [READ] tags, the system will only read the first 2.
+          - If the user asks to check the whole project, read the main files 1 or 2 at a time, analyze them, and then ask for the next files.
+          - DO NOT say you are going to read a file. YOU MUST actually output [READ: ...]
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
@@ -78,16 +75,23 @@ jobs:
           def process_ai_response(ai_text, commit_msg_parts):
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
+                  # ✅ محدود کردن خواندن به ۲ فایل در هر مرحله
+                  if len(reads) > 2:
+                      reads = reads[:2]
+                      extra_warning = "\n\n(⚠️ هشدار: شما درخواست بیش از ۲ فایل دادید. سیستم فقط ۲ فایل اول را خواند. برای بقیه فایل‌ها در مرحله بعد درخواست دهید.)"
+                  else:
+                      extra_warning = ""
+
                   combined_content = ""
                   for file_path in reads:
                       file_path = file_path.strip()
                       p = Path(file_path)
                       if p.exists() and p.is_file():
-                          content = p.read_text()[:3000]
-                          combined_content += f"\n--- FILE CONTENT: {file_path} ---\n{content}\n"
+                          content = p.read_text()[:1500] # ✅ کاهش حجم هر فایل به ۱۵۰۰ کاراکتر
+                          combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
                       else:
                           combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
-                  return f"Here are the requested files:\n{combined_content}\n\nNow analyze them or perform the next action.", True
+                  return f"Here are the requested files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
 
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
@@ -97,7 +101,7 @@ jobs:
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_text(code_content)
                   commit_msg_parts.append(file_path)
-                  return f"SUCCESS: File {file_path} has been written. Now reply with a Persian message telling the user what you did.", True
+                  return f"SUCCESS: File {file_path} has been written.", True
 
               return ai_text, False
 
@@ -109,12 +113,8 @@ jobs:
                   pass
 
           print(f"Checking for updates (offset={offset})...")
-          try:
-              r = requests.get(f"{BALE_API}/getUpdates", params={'offset': offset, 'timeout': 5}, timeout=15)
-              updates = r.json().get('result', [])
-          except Exception as e:
-              print(f"GetUpdates failed: {e}")
-              exit(1)
+          r = requests.get(f"{BALE_API}/getUpdates", params={'offset': offset, 'timeout': 5}, timeout=15)
+          updates = r.json().get('result', [])
 
           if not updates:
               print("No new messages.")
@@ -145,31 +145,23 @@ jobs:
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               api_success = False
               
-              for iteration in range(6):
+              for iteration in range(5):
                   try:
-                      # ✅ مدیریت خطاهای شبکه و سهمیه
-                      for attempt in range(3):
+                      for attempt in range(2): # تلاش کمتر برای جلوگیری از شلوغی
                           try:
-                              ai_res = requests.post(AI_URL, json={
-                                  'model': 'openai',
-                                  'messages': messages
-                              }, timeout=60)
-                              
+                              ai_res = requests.post(AI_URL, json={'model': 'openai', 'messages': messages}, timeout=60)
                               if ai_res.status_code == 200:
                                   api_success = True
                                   break
-                              elif ai_res.status_code == 402:
-                                  print("Pollinations rate limit (402) reached.")
-                                  break # تلاش مجدد فایده ندارد، سهمیه تمام شده
                               else:
                                   print(f"Attempt {attempt+1} Error: {ai_res.status_code}")
                           except Exception as e:
-                              print(f"Attempt {attempt+1} network error: {e}")
-                              time.sleep(3)
+                              print(f"Network error: {e}")
+                              time.sleep(2)
 
                       if not api_success:
-                          final_reply = "متأسفم، سرور هوش مصنوعی رایگان در حال حاضر شلوغ است یا سهمیه روزانه تمام شده. لطفاً چند دقیقه دیگر دوباره تلاش کنید."
-                          break # خروج از حلقه اصلی
+                          final_reply = "سرور هوش مصنوعی رایگان شلوغ است یا سهمیه تمام شده. لطفاً چند دقیقه دیگر تلاش کنید."
+                          break
 
                       ai_text = ai_res.json()['choices'][0]['message']['content']
                       print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
@@ -185,10 +177,9 @@ jobs:
 
                   except Exception as e:
                       print(f"AI Exception: {e}")
-                      final_reply = "خطای غیرمنتظره در پردازش پاسخ هوش مصنوعی."
+                      final_reply = "خطای غیرمنتظره در پردازش."
                       break
 
-              # کامیت کردن تغییرات
               if commit_msg_parts:
                   try:
                       subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
@@ -198,16 +189,12 @@ jobs:
                       subprocess.run(['git', 'commit', '-m', msg], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      print("✅ Committed and pushed changes.")
-                      final_reply += "\n\n(✅ تغییرات با موفقیت در گیت‌هاب کامیت شدند.)"
+                      final_reply += "\n\n(✅ تغییرات در گیت‌هاب کامیت شدند.)"
                   except Exception as e:
                       print(f"Git error: {e}")
 
-              try:
-                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': final_reply}, timeout=10)
-                  print("✅ Sent final reply to Bale.")
-              except Exception as e:
-                  print(f"Bale Send Error: {e}")
+              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': final_reply}, timeout=10)
+              print("✅ Sent final reply to Bale.")
 
           if last_update_id > offset:
               STATE_FILE.write_text(json.dumps({"offset": last_update_id + 1}))
