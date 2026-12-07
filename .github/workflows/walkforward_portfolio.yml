@@ -2,6 +2,8 @@ name: Walk-Forward Portfolio Selection
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
   push:
     branches:
       - research/engine-compatibility-2026-12-03
