@@ -9,7 +9,6 @@ on:
       - research/engine-compatibility-2026-12-03
     paths:
       - "scripts/research/walkforward_portfolio_runner.py"
-      - "scripts/research/live_paper_bot.py"
       - "scripts/research/refresh_four_exchange_candles.py"
       - "scripts/research/refresh_wallex_history.py"
       - "recovered_strategies/library/**"
