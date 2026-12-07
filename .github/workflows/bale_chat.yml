@@ -65,6 +65,7 @@ jobs:
 
           STRICT RULES:
           - You CANNOT read more than 1 file at a time! If you need to read multiple files, do it step by step.
+          - Prioritize reading source code files (like .py) and documentation (like .md). DO NOT try to read large .json data files.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
@@ -127,7 +128,7 @@ jobs:
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
-              for iteration in range(3):
+              for iteration in range(8):
                   try:
                       ai_res = requests.post(AI_URL, headers={
                           'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
