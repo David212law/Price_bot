@@ -62,7 +62,21 @@ def resample_4h(rows):
 
 def main():
     import os
-    start=int(os.getenv("WALLEX_START_TS",START_DEFAULT))
+    hourly_path=OUT/"BTCUSDT_1h.json"
+    existing=[]
+    if hourly_path.exists():
+        try:
+            existing=json.loads(hourly_path.read_text())
+        except Exception:
+            existing=[]
+    full_refresh=os.getenv("WALLEX_FULL_REFRESH","0")=="1"
+    if full_refresh or not existing:
+        start=int(os.getenv("WALLEX_START_TS",START_DEFAULT))
+    else:
+        latest=max(int(x["t"]) for x in existing if isinstance(x,dict) and x.get("t"))
+        # Re-fetch the last six hours to catch late corrections and append only
+        # newly closed hourly bars; retain the complete normalized history.
+        start=max(START_DEFAULT,int((latest-6*3600000)/1000))
     end=int(os.getenv("WALLEX_END_TS",time.time()))
     if end<=start: raise SystemExit("invalid Wallex time range")
     chunks=[]; errors=[]; cursor=start
@@ -71,24 +85,29 @@ def main():
         try:
             got=fetch_chunk(cursor,nxt)
             chunks.extend(got)
-            print("WALLEX_CHUNK",cursor,nxt,"rows",len(got))
+            print("WALLEX_CHUNK",cursor,nxt,"rows",len(got),flush=True)
         except Exception as exc:
             errors.append({"from":cursor,"to":nxt,"error":str(exc)[:240]})
-            print("WALLEX_CHUNK_FAILED",cursor,nxt,repr(exc))
+            print("WALLEX_CHUNK_FAILED",cursor,nxt,repr(exc),flush=True)
         cursor=nxt
         time.sleep(0.2)
     raw_count=len(chunks)
-    dedup={x["t"]:x for x in chunks}
-    hourly=sorted(dedup.values(),key=lambda x:x["t"])
+    merged={int(x["t"]):x for x in existing if isinstance(x,dict) and x.get("t")}
+    before=len(merged)
+    for x in chunks: merged[int(x["t"])]=x
+    hourly=sorted(merged.values(),key=lambda x:x["t"])
     hourly_gaps=[(b["t"]-a["t"])/3600000 for a,b in zip(hourly,hourly[1:]) if b["t"]-a["t"]>5400000]
     four,incomplete=resample_4h(hourly)
     four_gaps=[(b["t"]-a["t"])/14400000 for a,b in zip(four,four[1:]) if b["t"]-a["t"]>21600000]
     OUT.mkdir(parents=True,exist_ok=True)
-    (OUT/"BTCUSDT_1h.json").write_text(json.dumps(hourly,indent=2),encoding="utf-8")
+    hourly_path.write_text(json.dumps(hourly,indent=2),encoding="utf-8")
     (OUT/"BTCUSDT_4h.json").write_text(json.dumps(four,indent=2),encoding="utf-8")
     report={"symbol":SYMBOL,"resolution":"1h","source":"Wallex public UDF history",
-        "start":hourly[0]["t"] if hourly else None,"end":hourly[-1]["t"] if hourly else None,
-        "rows_received":raw_count,"hourly_rows":len(hourly),"duplicates":raw_count-len(hourly),
+        "refresh_mode":"full" if full_refresh or not existing else "incremental_tail",
+        "requested_start":start,"requested_end":end,
+        "rows_received":raw_count,"new_rows":max(0,len(merged)-before),
+        "hourly_rows":len(hourly),"duplicates_in_response":raw_count-len({x["t"] for x in chunks}),
+        "hourly_start":hourly[0]["t"] if hourly else None,"hourly_end":hourly[-1]["t"] if hourly else None,
         "hourly_gaps_over_90m":len(hourly_gaps),"max_hourly_gap_hours":max(hourly_gaps) if hourly_gaps else 0,
         "four_hour_rows":len(four),"incomplete_4h_buckets":incomplete,
         "four_hour_gaps_over_6h":len(four_gaps),"max_4h_gap_units":max(four_gaps) if four_gaps else 0,
