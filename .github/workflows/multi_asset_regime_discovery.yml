@@ -48,7 +48,7 @@ jobs:
       - name: Compile strategy and discovery modules
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py scripts/research/refresh_wallex_universe.py
+          python -m py_compile scripts/research/build_research_universe.py scripts/research/regime_classifier.py scripts/research/exclusive_regime_portfolio.py scripts/research/candidate_validation.py scripts/research/multi_asset_regime_discovery.py scripts/research/test_multi_asset_regime_discovery.py scripts/research/funding_regime_discovery.py scripts/research/test_funding_regime_discovery.py scripts/research/combined_portfolio_validation.py scripts/research/test_combined_portfolio_validation.py scripts/research/refresh_wallex_universe.py
       - name: Test full universe catalog
         run: PYTHONPATH=scripts/research python scripts/research/test_research_universe.py
       - name: Test regime and position invariants
@@ -59,6 +59,8 @@ jobs:
         run: PYTHONPATH=scripts/research python scripts/research/test_multi_asset_regime_discovery.py
       - name: Test funding strategy accounting
         run: PYTHONPATH=scripts/research python scripts/research/test_funding_regime_discovery.py
+      - name: Test shared-cash multi-asset portfolio invariants
+        run: PYTHONPATH=scripts/research python scripts/research/test_combined_portfolio_validation.py
       - name: Refresh full Wallex 4h OHLCV universe
         env:
           WALLEX_UNIVERSE_START_TS: "1726617600"
@@ -67,6 +69,8 @@ jobs:
         run: python -u scripts/research/build_research_universe.py
       - name: Discover regime specialists across all OHLCV series
         run: python -u scripts/research/multi_asset_regime_discovery.py
+      - name: Validate selected ensemble as a shared-cash portfolio
+        run: python -u scripts/research/combined_portfolio_validation.py
       - name: Discover funding strategies with matched price risk
         run: python -u scripts/research/funding_regime_discovery.py
       - name: Upload discovery reports
@@ -77,6 +81,7 @@ jobs:
           path: |
             multi-asset-discovery-report/
             funding-regime-discovery-report/
+            combined-portfolio-report/
             wallex-universe-refresh-report.json
             recovered_data_normalized/wallex/universe/
             regime-discovery-catalog/
