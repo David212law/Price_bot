@@ -248,7 +248,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             for pos in active.values():
                 unrealized = mark_position(pos, timestamp)
                 equity_now += pos["notional"] * (1.0 + unrealized)
-                exposure += pos["notional"] * pos["leverage"] * pos["leverage"]
+                exposure += pos["notional"] * pos["leverage"]
             leverage = meta["leverage"]
             max_allowed = max(0.0, equity_now * MAX_GROSS_EXPOSURE - exposure)
             notional = min(cash, equity_now * POSITION_FRACTION, max_allowed / leverage)
@@ -271,7 +271,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
         for pos in active.values():
             unrealized = mark_position(pos, timestamp)
             equity += pos["notional"] * (1.0 + unrealized)
-            exposure += pos["notional"]
+            exposure += pos["notional"] * pos["leverage"]
         if equity > 0:
             max_exposure_ratio = max(max_exposure_ratio, exposure / equity)
         peak = max(peak, equity)
