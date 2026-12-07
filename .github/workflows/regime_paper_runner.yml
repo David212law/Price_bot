@@ -1,0 +1,56 @@
+name: Regime Research and Paper Simulation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
+  push:
+    branches:
+      - research/engine-compatibility-2026-12-03
+    paths:
+      - "scripts/research/regime_paper_runner.py"
+      - ".github/workflows/regime_paper_runner.yml"
+      - "recovered_strategies/library/**"
+      - "recovered_data/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regime-paper-research
+  cancel-in-progress: false
+
+jobs:
+  regime-paper:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/engine-compatibility-2026-12-03
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas vectorbt optuna ruptures backtrader pyarrow
+      - name: Run regime-aware strategy selection and paper simulation
+        env:
+          BALE_BOT_TOKEN: \${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: \${{ secrets.BALE_CHAT_ID }}
+          PAPER_TAKER_FEE: "0.0006"
+          PAPER_SPREAD_BPS: "2"
+          PAPER_SLIPPAGE_BPS: "3"
+          PAPER_FUNDING_BPS_8H: "1"
+          MIN_TRAIN_TRADES: "8"
+          TOP_STRATEGIES_PER_REGIME: "3"
+        run: python scripts/research/regime_paper_runner.py
+      - name: Upload full research and paper report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regime-paper-report
+          path: regime-paper-report/
+          if-no-files-found: warn
+          retention-days: 30
