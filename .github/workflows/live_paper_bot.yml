@@ -4,14 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
-  push:
-    branches:
-      - research/engine-compatibility-2026-12-03
-    paths:
-      - "scripts/research/live_paper_bot.py"
-      - "research-live-config.json"
-      - "recovered_strategies/library/**"
-      - ".github/workflows/live_paper_bot.yml"
 
 permissions:
   contents: write
