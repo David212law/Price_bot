@@ -43,8 +43,8 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           
-          # ✅ آدرس صحیح GitHub Models
-          AI_URL = "https://models.github.ai/inference/chat/completions"
+          # ✅ آدرس رسمی و صحیح API گیت‌هاب
+          AI_URL = "https://models.inference.ai.azure.com/chat/completions"
           AI_MODEL = "gpt-4o-mini"
 
           offset = 0
@@ -80,10 +80,8 @@ jobs:
                   continue
 
               print(f"📩 Received: {text}")
-
               ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
 
-              # ✅ استفاده از GITHUB_TOKEN داخلی برای احراز هویت
               for attempt in range(3):
                   try:
                       ai_res = requests.post(
@@ -103,11 +101,16 @@ jobs:
                       )
                       print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
                       
+                      # اگر وضعیت ۲۰۰ بود، تلاش می‌کنیم JSON را بخوانیم
                       if ai_res.status_code == 200:
-                          ai_data = ai_res.json()
-                          ai_response = ai_data['choices'][0]['message']['content']
-                          print("✅ AI responded successfully.")
-                          break
+                          try:
+                              data = ai_res.json()
+                              ai_response = data['choices'][0]['message']['content']
+                              print("✅ AI responded successfully.")
+                              break
+                          except Exception as e:
+                              print(f"JSON Error: {e}")
+                              print(f"Raw Response: {ai_res.text[:300]}")
                       else:
                           print(f"Error Body: {ai_res.text[:300]}")
                   except Exception as e:
