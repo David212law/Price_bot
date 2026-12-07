@@ -129,10 +129,11 @@ def extract_events(func,data,params):
 def idx_map(data):
     return {int(x["t"]):i for i,x in enumerate(data)}
 
-def regime_events(events,data,labels,regime,start_i=0,end_i=None):
+def regime_events(events,data,labels,regime,start_i=0,end_i=None,ts=None):
     """Keep entries in one regime; close at the last bar before any regime change."""
     end_i=len(data) if end_i is None else min(end_i,len(data))
-    ts=idx_map(data); out=[]
+    ts=idx_map(data) if ts is None else ts
+    out=[]
     for e in events:
         a=ts.get(e["entry_t"]); b=ts.get(e["exit_t"])
         if a is None or b is None or a<start_i or a>=end_i or labels.get(e["entry_t"])!=regime: continue
@@ -189,8 +190,11 @@ def metrics(events,venue,rates,mult=1.0):
         "win_rate":sum(x>0 for x in vals)/len(vals),"expectancy":float(np.mean(vals))}
 
 def select_one_per_regime(data,labels,registry,venue,rates):
-    ranked=defaultdict(list); diagnostics=[]
-    for name,(func,grid) in registry.CANDLE_STRATEGIES.items():
+    ranked=defaultdict(list); diagnostics=[]; ts=idx_map(data)
+    strategy_total=len(registry.CANDLE_STRATEGIES)
+    for strategy_i,(name,(func,grid)) in enumerate(registry.CANDLE_STRATEGIES.items(),1):
+        if strategy_i==1 or strategy_i%25==0 or strategy_i==strategy_total:
+            print("SELECT_PROGRESS",venue,strategy_i,"/",strategy_total,flush=True)
         try: combos=registry.expand_param_grid(grid)
         except Exception as exc:
             diagnostics.append({"strategy":name,"status":"GRID_ERROR","reason":repr(exc)}); continue
@@ -200,7 +204,7 @@ def select_one_per_regime(data,labels,registry,venue,rates):
             except Exception as exc:
                 diagnostics.append({"strategy":name,"variant":variant,"params":params,"status":"EXECUTION_ERROR","reason":repr(exc)[:180]}); continue
             for regime in ("TREND_UP","TREND_DOWN","RANGE_LOW","RANGE_HIGH"):
-                ev=regime_events(raw_events,data,labels,regime)
+                ev=regime_events(raw_events,data,labels,regime,ts=ts)
                 ev=apply_protection(ev,data)
                 m1=metrics(ev,venue,rates,1.0); m3=metrics(ev,venue,rates,COST_STRESS)
                 reasons=[]
@@ -240,10 +244,10 @@ def single_position_filter(events):
 
 def selected_oos_events(selected,data,labels,start_i,end_i,venue,rates):
     out=[]
-    prefix=data[:end_i]
+    prefix=data[:end_i]; ts=idx_map(prefix)
     for regime,item in selected.items():
         raw=extract_events(item["_func"],prefix,item["params"])
-        ev=regime_events(raw,prefix,labels,regime,start_i,end_i)
+        ev=regime_events(raw,prefix,labels,regime,start_i,end_i,ts=ts)
         out.extend([{**x,"strategy":item["strategy"],"variant":item["variant"]} for x in apply_protection(ev,prefix)])
     # Enforce one portfolio position across all regimes. Exit old before any new entry.
     return single_position_filter(out)
