@@ -161,6 +161,7 @@ def load_strategy_registry():
 def current_regime(rows):
     close=[r[4] for r in rows]
     if len(close)<80: return "TRANSITION"
+    if int(rows[-1][0])-int(rows[-2][0])>6*3600000: return "TRANSITION"
     labels=[]
     for i in range(len(close)-2,len(close)):
         rets=[close[j]/close[j-1]-1 for j in range(i-20,i) if close[j-1]>0]
