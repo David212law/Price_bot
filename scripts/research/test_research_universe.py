@@ -16,6 +16,20 @@ class ResearchUniverseCatalogTests(unittest.TestCase):
         self.assertEqual(kind, "ohlcv")
         self.assertEqual(parsed, rows)
 
+    def test_detects_kucoin_funding_schema(self):
+        rows = [{"timepoint": 1729713600, "fundingRate": 0.0001}]
+        kind, parsed = MOD.infer_kind(Path("XBTUSDTM_funding.json"), rows)
+        self.assertEqual(kind, "funding")
+        stats = MOD.inspect_records(kind, parsed)
+        self.assertEqual(stats["timestamp_unit"], "seconds")
+        self.assertEqual(stats["start"], 1729713600000)
+
+    def test_timeframe_folder_overrides_misleading_filename(self):
+        self.assertEqual(
+            MOD.timeframe(Path("recovered_data/wallex/TMN/1h/USDTTMN_4h.json")),
+            "1h",
+        )
+
     def test_detects_funding_records(self):
         rows = [{"t": 1, "rate": 0.0001}]
         kind, parsed = MOD.infer_kind(Path("BTC_funding.json"), rows)
