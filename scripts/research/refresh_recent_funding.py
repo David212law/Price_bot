@@ -3,7 +3,7 @@
 
 Writes normalized copies only; recovered_data raw files are never modified.
 """
-import ccxt, json, math, time
+import ccxt, json, math, time, urllib.parse, urllib.request
 from pathlib import Path
 
 CONFIG={
@@ -58,15 +58,32 @@ def main():
             for range_start,range_end,kind in ranges:
                 if range_end<range_start: continue
                 try:
-                    rates=ex.fetch_funding_rate_history(symbol,since=range_start,limit=1000)
                     added_here=[]
-                    for x in rates:
-                        try:
-                            t=int(x.get("timestamp") or x.get("info",{}).get("fundingTime"))
-                            rate=float(x.get("fundingRate",x.get("info",{}).get("fundingRate")))
-                            if range_start<=t<=range_end and math.isfinite(rate) and abs(rate)<=0.02:
-                                added_here.append({"t":t,"rate":rate})
-                        except Exception: continue
+                    if venue=="kucoin" and kind=="historical_gap":
+                        # Official public Futures funding-history endpoint; CCXT's
+                        # range call can omit older holes in the same time window.
+                        query=urllib.parse.urlencode({"symbol":"XBTUSDTM","from":range_start,"to":range_end})
+                        req=urllib.request.Request("https://api-futures.kucoin.com/api/v1/contract/funding-rates?"+query,
+                            headers={"User-Agent":"PriceBot-Research/1.0"})
+                        with urllib.request.urlopen(req,timeout=25) as response:
+                            payload=json.loads(response.read().decode())
+                        if payload.get("code")!="200000":
+                            raise RuntimeError("KuCoin funding API: "+str(payload.get("msg",payload.get("code"))))
+                        for x in payload.get("data",[]):
+                            try:
+                                t=int(x.get("timepoint")); rate=float(x.get("fundingRate"))
+                                if range_start<=t<=range_end and math.isfinite(rate) and abs(rate)<=0.02:
+                                    added_here.append({"t":t,"rate":rate})
+                            except Exception: continue
+                    else:
+                        rates=ex.fetch_funding_rate_history(symbol,since=range_start,limit=1000)
+                        for x in rates:
+                            try:
+                                t=int(x.get("timestamp") or x.get("info",{}).get("fundingTime"))
+                                rate=float(x.get("fundingRate",x.get("info",{}).get("fundingRate")))
+                                if range_start<=t<=range_end and math.isfinite(rate) and abs(rate)<=0.02:
+                                    added_here.append({"t":t,"rate":rate})
+                            except Exception: continue
                     added.extend(added_here)
                     print(venue,kind,"range",range_start,range_end,"rows",len(added_here))
                 except Exception as exc:
