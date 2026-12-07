@@ -499,10 +499,13 @@ def main():
         "risk_limits": summary["risk_limits"],
         "strategies": [
             {k: candidate[k] for k in (
-                "venue", "symbol", "timeframe", "series_key", "regime",
-                "strategy", "variant", "params", "selection_score"
+                "sleeve", "venue", "symbol", "timeframe", "series_key", "regime",
+                "strategy", "variant", "params", "selection_score", "leverage"
             ) if k in candidate}
-            for candidate in selected
+            for candidate in (
+                [{**x, "sleeve": "candle"} for x in selected]
+                + [{**x, "sleeve": "funding"} for x in funding_selected]
+            )
         ] if gate else [],
     }
     (OUT / "paper_ensemble_candidate.json").write_text(
