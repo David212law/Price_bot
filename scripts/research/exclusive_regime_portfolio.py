@@ -357,6 +357,10 @@ def main():
             "ROLLING",rolling_p1,rolling_p3,"FINAL",p1,p3,"gate",gate,flush=True)
     (OUT/"report.json").write_text(json.dumps({"generated_at":live["generated_at"],"mode":live["mode"],
         "rules":{"one_regime_at_a_time":True,"one_strategy_per_regime":True,"one_position_per_venue":True,
+        "regime_classifier":{"method":"recovered Wilder ADX","adx_period":14,"adx_threshold":20.0,
+            "momentum_lookback_bars":20,"momentum_threshold":0.015,"moving_averages":[20,60],
+            "crisis_volatility_threshold":0.035,"range_low_volatility_threshold":0.008,
+            "confirmation_bars":2,"causal_closed_candle_only":True},
         "regime_change":"close on last bar before transition; no new entry during TRANSITION/CRISIS_VOL",
         "warmup":"strategy sees all prior candles up to test end; only entries inside test window are scored",
         "hard_stop_pct":HARD_STOP,"hard_take_pct":HARD_TAKE,"notional_fraction":RISK_NOTIONAL,
