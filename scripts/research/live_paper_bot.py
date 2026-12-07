@@ -22,8 +22,8 @@ SPREAD_BPS = float(os.getenv("PAPER_SPREAD_BPS", "2"))
 SLIPPAGE_BPS = float(os.getenv("PAPER_SLIPPAGE_BPS", "3"))
 FUNDING_BPS_8H = float(os.getenv("PAPER_FUNDING_BPS_8H", "1"))
 RISK_FRACTION = 0.10
-STOP_PCT = 0.025
-TAKE_PCT = 0.05
+STOP_PCT = 0.02
+TAKE_PCT = 0.04
 MAX_STALE_SECONDS = 8 * 3600
 
 def utc_now():
@@ -414,8 +414,9 @@ def run():
                 margin=min(state["cash"][exchange],equity*weight)
                 if margin<=0 or entry<=0: continue
                 qty=margin/entry
-                stop=float(open_signal.get("sl") or (entry*(0.975 if side=="LONG" else 1.025)))
-                take=float(open_signal.get("tp") or (entry*(1.05 if side=="LONG" else 0.95)))
+                # Match the portfolio-level protective limits used by the backtest.
+                stop=float(entry*(1-STOP_PCT if side=="LONG" else 1+STOP_PCT))
+                take=float(entry*(1+TAKE_PCT if side=="LONG" else 1-TAKE_PCT))
                 state["cash"][exchange]-=margin
                 state["positions"][pkey]={"exchange":exchange,"symbol":symbol,"strategy":result["strategy"],
                     "variant":variant,"regime":regime,"entry_t":entry_t,"side":side,"entry":entry,
