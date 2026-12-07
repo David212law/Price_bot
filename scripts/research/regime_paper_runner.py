@@ -212,7 +212,7 @@ def main():
         for x in r["holdout"][:8]:
             lines.append("OOS "+x["regime"]+" "+x["strategy"]+" n="+str(x["trades"])+" ret="+format(x["return"],".2%")+" DD="+format(x["max_drawdown"],".2%"))
     lines += ["","Paper candidates: "+str(len(alloc)),
-        "Costs: fee "+format(FEE*100,".3f")+"%/side; spread "+str(SPREAD)+"bps; slippage "+str(SLIP)+"bps; funding "+str(FUND)+"bps/8h",
+        "Costs: fee "+format(FEE*100,".3f")+"%/side; spread "+str(SPREAD)+"bps; slippage "+str(SLIP)+"bps; funding "+str(FUND)+"bps per trade (one 8h proxy)",
         "Stress: 1x / 1.5x / 2x / 3x","Historical simulation only. Full report in GitHub Actions artifact."]
     payload["bale_report_sent"]=bale_send("\n".join(lines))
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
