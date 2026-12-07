@@ -21,6 +21,11 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Debug - Check Files
+        run: |
+          echo "=== Checking if research folder exists ==="
+          ls -la research/strategy_bank/ || echo "Folder not found!"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -44,38 +49,48 @@ jobs:
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
           AI_MODEL = "openai/gpt-oss-120b"
 
-          # ✅ فیلتر کردن پوشه‌های سنگین (archive و recovered_data)
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./archive/*", "-not", "-path", "./recovered_data/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
           ).stdout
-          # ✅ افزایش لیست به ۳۰۰ فایل
           files_preview = "\n".join(file_list.split("\n")[:300])
 
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
 
-          Here is a PARTIAL list of files in the repository (some folders like 'archive' are excluded to save space):
+          Here is a PARTIAL list of files in the repository:
           ---
           {files_preview}
           ---
 
           Tools available:
-          1. To read a file, output: [READ: path/to/file.py] (You can read up to 2 files at a time)
+          1. To read a file, output: [READ: path/to/file.py] (You can read max 2 files per message)
           2. To write a file, output: [WRITE: path/to/file.py] followed by a code block.
+          3. To list directory contents, output: [LIST: path/to/directory]
 
           STRICT RULES:
-          - If a file you need is NOT in the list above, you can still try to read it using [READ: path].
-          - Prioritize reading source code files (like .py) and documentation (like .md). DO NOT try to read large .json data files.
-          - CRITICAL: You can only read a maximum of 2 files per message. If you need to read 5 files, you MUST read the first 2, wait for the system to give you their content, and THEN in your next reply, ask for the next 2 files.
-          - If the user asks you to fix a bug, first use [READ] to see the file, then use [WRITE] to provide the fixed code.
-          - After you are done, reply with a normal Persian message explaining what you did.
+          - You CANNOT read more than 2 files at a time.
+          - If a file you need is NOT in the list above, use [LIST: path/to/folder] to see the files in that folder, then read them.
+          - Prioritize source code (.py) and documentation (.md). DO NOT try to read large .json data files.
           - Always reply in Persian (Farsi).
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
-              reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
+              # پاکسازی کاراکترهای اضافی مثل بک‌تیک و فاصله
+              clean_text = ai_text.replace('`', '')
+
+              # ابزار جدید: لیست کردن فایل‌های یک پوشه
+              list_match = re.search(r'\[LIST:\s*([^\]]+)\]', clean_text)
+              if list_match:
+                  dir_path = list_match.group(1).strip()
+                  try:
+                      files = os.listdir(dir_path)
+                      return f"Directory contents of {dir_path}:\n{files}\n\nNow read the relevant files.", True
+                  except Exception as e:
+                      return f"Error listing {dir_path}: {e}", True
+
+              # خواندن فایل‌ها
+              reads = re.findall(r'\[READ:\s*([^\]]+)\]', clean_text)
               if reads:
-                  # ✅ پشتیبانی از خواندن ۲ فایل در یک مرحله
                   if len(reads) > 2:
                       reads = reads[:2]
                       extra_warning = "\n(⚠️ فقط ۲ فایل اول خوانده شد.)"
@@ -84,16 +99,18 @@ jobs:
 
                   combined_content = ""
                   for file_path in reads:
-                      file_path = file_path.strip()
+                      file_path = file_path.strip().strip('"').strip("'")
                       p = Path(file_path)
                       if p.exists() and p.is_file():
-                          content = p.read_text()[:5000] # ✅ ۵۰۰۰ کاراکتر
+                          content = p.read_text()[:5000]
                           combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
                       else:
-                          combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
+                          print(f"DEBUG: File not found at {p.absolute()}")
+                          combined_content += f"\n--- ERROR: File {file_path} not found. Use [LIST: directory] to see files. ---\n"
                   return f"Here are the files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
 
-              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
+              # نوشتن فایل
+              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', clean_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
                   code_content = write_match.group(2)
@@ -149,7 +166,7 @@ jobs:
 
                       if ai_res.status_code == 200:
                           ai_text = ai_res.json()['choices'][0]['message']['content']
-                          print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
+                          print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:300]}...\n")
                           result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
                           if not needs_more:
                               final_reply = result_text
