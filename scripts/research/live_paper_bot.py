@@ -217,13 +217,17 @@ def report_line(state, statuses, events):
     lines=["🧪 ربات آزمایشی زنده | گزارش بازار","زمان: "+utc_now(),"اتصال بازار:"]
     for ex,d in statuses.items():
         if d.get("error"): lines.append("❌ "+ex+": "+d["error"][:90])
-        else: lines.append("✅ "+ex+" | "+d["symbol"]+" | "+str(d["bars"])+" کندل | "+d["last_time"])
+        else:
+            lines.append("✅ "+ex+" | "+d["symbol"]+" | "+str(d["bars"])+" کندل | "+d["last_time"])
+            if d.get("regime"): lines.append("رژیم: "+d["regime"]+" | استراتژی واجد شرایط: "+str(d.get("eligible_strategies",0)))
     lines += ["", "پوزیشن‌های مجازی باز: "+str(len(state["positions"])),
               "معاملات بسته‌شده: "+str(len(state["trades"]))]
     if events:
         lines += ["", "رویدادهای این نوبت:"] + ["• "+x for x in events[:12]]
     else:
-        lines += ["", "در کندل بسته‌شده جدید، سیگنال یا معامله تازه‌ای ثبت نشد."]
+        lines += ["", "در این نوبت معامله جدیدی ثبت نشد."]
+    if not any(d.get("eligible_strategies",0)>0 for d in statuses.values()):
+        lines += ["", "هیچ استراتژی از آزمون OOS عبور نکرده است؛ سرمایه در حالت نقد می‌ماند."]
     lines += ["", "هشدار: داده زنده؛ معاملات فقط شبیه‌سازی هستند. هیچ سفارش واقعی ارسال نمی‌شود."]
     return "\n".join(lines)[:3900]
 
