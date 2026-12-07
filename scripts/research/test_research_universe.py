@@ -36,6 +36,16 @@ class ResearchUniverseCatalogTests(unittest.TestCase):
     def test_detects_daily_timeframe(self):
         self.assertEqual(MOD.timeframe(Path("BTCUSDT_1d.json")), "1d")
 
+    def test_wallex_daily_close_is_catalogued_without_fake_ohlcv(self):
+        stats = MOD.inspect_daily_close({
+            "2026-01-01": 100.0,
+            "2026-01-02": 100.0,
+            "bad-date": -1.0,
+        })
+        self.assertEqual(stats["valid_rows"], 2)
+        self.assertEqual(stats["invalid_rows"], 1)
+        self.assertEqual(stats["flat_close_steps"], 1)
+
     def test_unknown_aggregate_is_not_mislabeled_as_candles(self):
         kind, _ = MOD.infer_kind(Path("wallex_tmn_all.json"), {"BTC": [1, 2, 3]})
         self.assertEqual(kind, "aggregate_or_unknown")
