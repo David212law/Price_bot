@@ -21,3 +21,6 @@ BALE_BOT_TOKEN and BALE_CHAT_ID. The token and chat ID are never committed.
 Safety: paper-only, no exchange order API or trading credentials. This is a
 historical OOS trade-return simulation, not live order-book execution. Wallex is
 excluded until known zero-volume, gap and close-mismatch anomalies are normalized.
+
+
+Automation note: push-triggered runs work on this research branch. GitHub only starts scheduled workflows from the repository default branch; because the default/production branch is intentionally untouched, the 4-hour schedule will not become active until this workflow is reviewed and merged into the default branch. Manual dispatch and research-branch push runs remain available meanwhile.
