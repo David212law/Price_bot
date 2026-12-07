@@ -216,6 +216,8 @@ def main():
           "VARIANTS", variants_total, flush=True)
 
     for s_no, series in enumerate(series_list, 1):
+        diag_start = len(diagnostics)
+        promoted_start = len(promoted)
         candles = series["data"]
         rates = universe.funding_for_series(series)
         if len(rates) < 80:
@@ -325,6 +327,19 @@ def main():
                         break
         tested_series.append({"series_key": series["key"], "funding_rows": len(rates),
                               "execution_errors": errors, "final_holdout_passes": series_passes})
+        with (OUT / "candidate_diagnostics.partial.jsonl").open("a", encoding="utf-8") as f:
+            for item in diagnostics[diag_start:]:
+                f.write(json.dumps(item, default=str) + "\n")
+        with (OUT / "promoted_candidates.partial.jsonl").open("a", encoding="utf-8") as f:
+            for item in promoted[promoted_start:]:
+                f.write(json.dumps(item, default=str) + "\n")
+        (OUT / "progress.json").write_text(json.dumps({
+            "completed_series": len(tested_series),
+            "total_series": len(series_list),
+            "last_series": series["key"],
+            "diagnostic_rows": len(diagnostics),
+            "final_holdout_passes": len(promoted),
+        }, indent=2), encoding="utf-8")
         print("FUNDING_SERIES_DONE", series["key"], "passes", series_passes,
               "errors", errors, flush=True)
 
