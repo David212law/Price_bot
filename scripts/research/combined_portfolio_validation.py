@@ -251,7 +251,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
                 exposure += pos["notional"] * pos["leverage"]
             leverage = meta["leverage"]
             max_allowed = max(0.0, equity_now * MAX_GROSS_EXPOSURE - exposure)
-            notional = min(cash, equity_now * POSITION_FRACTION, max_allowed / leverage)
+            notional = min(cash, equity_now * POSITION_FRACTION, max_allowed / leverage * 0.99)
             if notional < initial_capital * 0.001:
                 skipped["insufficient_available_cash_or_exposure"] += 1
                 continue
