@@ -2,7 +2,7 @@
 """Live public-market paper monitor for Aster, Hyperliquid, KuCoin and Wallex.
 No private credentials, no order endpoints, no live trading.
 """
-import json, os, time, urllib.request, urllib.parse
+import json, os, time, urllib.request, urllib.parse, sys, types, importlib, inspect
 from pathlib import Path
 from datetime import datetime, timezone
 import ccxt
@@ -12,8 +12,9 @@ import vectorbt as vbt
 STATE_PATH = Path(os.getenv("PAPER_STATE_PATH", "runtime-state/live-paper.json"))
 REPORT_DIR = Path("live-paper-report")
 REPORT_DIR.mkdir(exist_ok=True)
-TIMEFRAME = "1h"
-LIMIT = 240
+TIMEFRAME = "4h"
+BAR_MS = 4 * 3600000
+LIMIT = 500
 FEE = {"aster": 0.0006, "hyperliquid": 0.0006, "kucoin": 0.0006, "wallex": 0.0026}
 SPREAD_BPS = float(os.getenv("PAPER_SPREAD_BPS", "2"))
 SLIPPAGE_BPS = float(os.getenv("PAPER_SLIPPAGE_BPS", "3"))
@@ -21,7 +22,7 @@ FUNDING_BPS_8H = float(os.getenv("PAPER_FUNDING_BPS_8H", "1"))
 RISK_FRACTION = 0.10
 STOP_PCT = 0.025
 TAKE_PCT = 0.05
-MAX_STALE_SECONDS = 3 * 3600
+MAX_STALE_SECONDS = 8 * 3600
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
@@ -84,8 +85,8 @@ def kucoin_candles():
     # KuCoin's documented spot REST format is different from CCXT's generic
     # candle shape and returns newest-first rows. Request an explicit time range.
     now=int(time.time())
-    query=urllib.parse.urlencode({"symbol":"BTC-USDT","type":"1hour",
-        "startAt":now-LIMIT*3600-3600,"endAt":now})
+    query=urllib.parse.urlencode({"symbol":"BTC-USDT","type":"4hour",
+        "startAt":now-LIMIT*4*3600-4*3600,"endAt":now})
     req=urllib.request.Request("https://api.kucoin.com/api/v1/market/candles?"+query,
         headers={"User-Agent":"PriceBot-Research/1.0"})
     with urllib.request.urlopen(req,timeout=25) as r:
@@ -112,7 +113,7 @@ def wallex_candles():
     if not symbol:
         raise RuntimeError("Wallex BTCUSDT/BTCTMN market unavailable")
     now=int(time.time())
-    query=urllib.parse.urlencode({"symbol":symbol,"resolution":"60","from":now-LIMIT*3600,"to":now})
+    query=urllib.parse.urlencode({"symbol":symbol,"resolution":"240","from":now-LIMIT*4*3600,"to":now})
     req=urllib.request.Request(base+"/v1/udf/history?"+query,headers={"User-Agent":"PriceBot-Research/1.0"})
     with urllib.request.urlopen(req,timeout=40) as r:
         d=json.loads(r.read().decode())
@@ -151,23 +152,56 @@ def fetch_all():
             data["wallex"]={"error":"first="+str(exc)[:100]+"; retry="+str(retry_exc)[:120]}
     return data
 
-def strategy_signals(rows):
-    # VectorBT performs the indicator calculations; this small adapter converts
-    # their latest closed-bar states into paper-trading events.
-    close=pd.Series([r[4] for r in rows],dtype="float64")
-    if len(close)<80:
-        raise RuntimeError("need at least 80 closed candles")
-    fast=vbt.MA.run(close,window=20,ewm=True).ma
-    slow=vbt.MA.run(close,window=50,ewm=True).ma
-    rsi=vbt.RSI.run(close,window=14).rsi
-    prior_high=close.shift(1).rolling(20).max()
-    prior_low=close.shift(1).rolling(20).min()
-    i=len(close)-1
-    signals={}
-    signals["EMA_CROSS"]="LONG" if fast.iloc[i]>slow.iloc[i] and fast.iloc[i-1]<=slow.iloc[i-1] else ("SHORT" if fast.iloc[i]<slow.iloc[i] and fast.iloc[i-1]>=slow.iloc[i-1] else None)
-    signals["RSI_REVERSAL"]="LONG" if rsi.iloc[i]>30 and rsi.iloc[i-1]<=30 else ("SHORT" if rsi.iloc[i]<70 and rsi.iloc[i-1]>=70 else None)
-    signals["DONCHIAN_20"]="LONG" if close.iloc[i]>prior_high.iloc[i] else ("SHORT" if close.iloc[i]<prior_low.iloc[i] else None)
-    return signals
+def load_strategy_registry():
+    lib_path=Path("recovered_strategies/library")
+    pkg=types.ModuleType("strategies"); pkg.__path__=[]
+    lib=types.ModuleType("strategies.library"); lib.__path__=[str(lib_path)]
+    sys.modules["strategies"]=pkg; sys.modules["strategies.library"]=lib
+    return importlib.import_module("strategies.library.registry")
+
+def current_regime(rows):
+    close=[r[4] for r in rows]
+    if len(close)<80: return "TRANSITION"
+    labels=[]
+    for i in range(len(close)-2,len(close)):
+        rets=[close[j]/close[j-1]-1 for j in range(i-20,i) if close[j-1]>0]
+        if len(rets)<19: return "TRANSITION"
+        mu=sum(rets)/len(rets)
+        vol=(sum((x-mu)**2 for x in rets)/len(rets))**0.5
+        trend=close[i-1]/close[i-8]-1 if close[i-8] else 0
+        ma20=sum(close[i-20:i])/20; ma60=sum(close[i-60:i])/60
+        if vol>=0.035: raw="CRISIS_VOL"
+        elif trend>=0.035 and ma20>ma60: raw="TREND_UP"
+        elif trend<=-0.035 and ma20<ma60: raw="TREND_DOWN"
+        elif vol<0.008: raw="RANGE_LOW"
+        else: raw="RANGE_HIGH"
+        labels.append(raw)
+    return labels[-1] if labels[-1]==labels[-2] else "TRANSITION"
+
+def load_live_config():
+    p=Path("research-live-config.json")
+    if not p.exists(): return {"exchanges":{}}
+    try:
+        cfg=json.loads(p.read_text())
+        return cfg if isinstance(cfg.get("exchanges"),dict) else {"exchanges":{}}
+    except Exception as exc:
+        print("[CONFIG] invalid live config; refusing strategy execution:",repr(exc))
+        return {"exchanges":{}}
+
+def evaluate_selected(registry, rows, candidates):
+    candles=[{"t":r[0],"o":r[1],"h":r[2],"l":r[3],"c":r[4],"v":r[5]} for r in rows]
+    out={}
+    for candidate in candidates:
+        try:
+            func,grid,kind=registry.get_strategy(candidate["strategy"])
+            params=dict(candidate.get("params",{}))
+            result=func(candles,**params)
+            out[candidate["variant"]]={"open":getattr(result,"open_position",None),
+                "closed":list(result),"weight":float(candidate.get("weight",0.0)),
+                "strategy":candidate["strategy"],"regime":candidate.get("regime")}
+        except Exception as exc:
+            out[candidate.get("variant",candidate.get("strategy","unknown"))]={"error":repr(exc)[:180]}
+    return out
 
 def net_pnl(pos, exit_price, exchange):
     side=pos["side"]; entry=pos["entry"]; qty=pos["qty"]
@@ -177,7 +211,7 @@ def net_pnl(pos, exit_price, exchange):
     spread_slip=notional*(SPREAD_BPS+SLIPPAGE_BPS)/10000
     held=max(0,time.time()-pos["opened_epoch"])
     funding=qty*entry*(FUNDING_BPS_8H/10000)*(held/(8*3600)) if exchange!="wallex" else 0
-    return gross-fees-spread_slip-funding
+    return gross-fees-spread_slip-(funding if side=="LONG" else -funding)
 
 def report_line(state, statuses, events):
     lines=["🧪 ربات آزمایشی زنده | گزارش بازار","زمان: "+utc_now(),"اتصال بازار:"]
@@ -216,6 +250,8 @@ def run():
     state=read_state()
     fetched=fetch_all()
     statuses={}; events=[]
+    registry=load_strategy_registry()
+    config=load_live_config()
     for exchange,d in fetched.items():
         if d.get("error"):
             statuses[exchange]=d
@@ -225,68 +261,103 @@ def run():
         if len(rows)<80:
             statuses[exchange]={"error":"insufficient valid candles: "+str(len(rows))}
             continue
-        # Exclude the currently forming candle to avoid look-ahead/repainting.
         now_ms=int(time.time()*1000)
-        rows=[r for r in rows if r[0]+3600000<=now_ms]
+        rows=[r for r in rows if r[0]+BAR_MS<=now_ms]
         if len(rows)<80:
-            statuses[exchange]={"error":"not enough closed candles"}
+            statuses[exchange]={"error":"not enough closed 4h candles"}
             continue
-        last=rows[-1]
-        age=(now_ms-last[0])/1000
+        last=rows[-1]; age=(now_ms-last[0])/1000
         if age>MAX_STALE_SECONDS:
             statuses[exchange]={"error":"stale candle data age_seconds="+str(int(age))}
             continue
-        statuses[exchange]={"symbol":d["symbol"],"bars":len(rows),
-                             "last_time":datetime.fromtimestamp(last[0]/1000,timezone.utc).isoformat()}
         symbol=d["symbol"]; keybase=exchange+":"+symbol
+        statuses[exchange]={"symbol":symbol,"bars":len(rows),
+            "last_time":datetime.fromtimestamp(last[0]/1000,timezone.utc).isoformat()}
         last_key=keybase
         if state["last_candle"].get(last_key)==last[0]:
             continue
-        try:
-            signals=strategy_signals(rows)
-        except Exception as exc:
-            statuses[exchange]["strategy_error"]=str(exc)[:120]
-            continue
+        regime=current_regime(rows)
+        venue_cfg=config.get("exchanges",{}).get(exchange,{})
+        candidates=[]
+        for item in venue_cfg.get("regimes",{}).get(regime,[]):
+            candidates.append({**item,"regime":regime})
+        evaluated=evaluate_selected(registry,rows,candidates) if candidates else {}
+        statuses[exchange]["regime"]=regime
+        statuses[exchange]["eligible_strategies"]=len(candidates)
         state["last_candle"][last_key]=last[0]
+        active_keys=set()
         price=last[4]
-        for strategy,signal in signals.items():
-            pkey=keybase+":"+strategy
+        for variant,result in evaluated.items():
+            pkey=keybase+":"+variant
+            active_keys.add(pkey)
+            if result.get("error"):
+                statuses[exchange].setdefault("strategy_errors",[]).append(result["error"])
+                continue
+            open_signal=result.get("open")
             pos=state["positions"].get(pkey)
-            # Spot-only Wallex cannot open short positions.
             if pos:
-                stop=(price<=pos["stop"] if pos["side"]=="LONG" else price>=pos["stop"])
-                take=(price>=pos["take"] if pos["side"]=="LONG" else price<=pos["take"])
-                reverse=signal and signal!=pos["side"]
-                if stop or take or reverse:
-                    exit_price=pos["stop"] if stop else (pos["take"] if take else price)
+                closed=next((x for x in result.get("closed",[])
+                    if int(x.get("entry_t") or -1)==int(pos.get("entry_t",-2))),None)
+                same_open=bool(open_signal and int(open_signal.get("entry_t",-1))==int(pos.get("entry_t",-2))
+                    and open_signal.get("side")==pos.get("side"))
+                if closed:
+                    exit_price=float(closed["exit_price"])
                     pnl=net_pnl(pos,exit_price,exchange)
                     state["cash"][exchange]+=pos["margin"]+pnl
-                    trade={"exchange":exchange,"symbol":symbol,"strategy":strategy,
-                           "side":pos["side"],"entry":pos["entry"],"exit":exit_price,
-                           "pnl":round(pnl,6),"reason":"STOP" if stop else ("TAKE" if take else "REVERSE"),
-                           "closed_at":utc_now()}
-                    state["trades"].append(trade); del state["positions"][pkey]
-                    events.append(f"CLOSE {exchange}/{strategy} {trade['side']} PnL {pnl:+.4f} ({trade['reason']})")
-                    pos=None
-            if not pos and signal and (exchange not in ("wallex","kucoin") or signal=="LONG"):
-                cash=state["cash"][exchange]
-                margin=cash*RISK_FRACTION
-                if margin>0 and price>0:
-                    qty=margin/price
-                    required=margin
-                    if cash>=required:
-                        state["cash"][exchange]-=required
-                        state["positions"][pkey]={"exchange":exchange,"symbol":symbol,"strategy":strategy,
-                            "side":signal,"entry":price,"qty":qty,"margin":margin,
-                            "stop":price*(1-STOP_PCT if signal=="LONG" else 1+STOP_PCT),
-                            "take":price*(1+TAKE_PCT if signal=="LONG" else 1-TAKE_PCT),
-                            "opened_at":utc_now(),"opened_epoch":time.time()}
-                        events.append(f"OPEN {exchange}/{strategy} {signal} @ {price:.6g}")
+                    state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":pos["strategy"],
+                        "variant":variant,"side":pos["side"],"entry":pos["entry"],"exit":exit_price,
+                        "pnl":round(pnl,6),"reason":"STRATEGY_EXIT","closed_at":utc_now()})
+                    events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (STRATEGY_EXIT)")
+                    del state["positions"][pkey]; pos=None
+                elif not same_open:
+                    pnl=net_pnl(pos,price,exchange)
+                    state["cash"][exchange]+=pos["margin"]+pnl
+                    state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":pos["strategy"],
+                        "variant":variant,"side":pos["side"],"entry":pos["entry"],"exit":price,
+                        "pnl":round(pnl,6),"reason":"REGIME_OR_SIGNAL_EXIT","closed_at":utc_now()})
+                    events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (SIGNAL/REGIME)")
+                    del state["positions"][pkey]; pos=None
+            if not pos and open_signal:
+                entry_t=int(open_signal.get("entry_t",0))
+                # Never adopt a position opened before this live monitor observed its signal.
+                if entry_t!=last[0]:
+                    continue
+                side=open_signal.get("side")
+                if exchange=="wallex" and side!="LONG": continue
+                weight=float(result.get("weight",0.0))
+                if side not in ("LONG","SHORT") or weight<=0: continue
+                entry=float(open_signal.get("entry",price))
+                equity=state["cash"][exchange]+sum(x["margin"] for x in state["positions"].values() if x["exchange"]==exchange)
+                margin=min(state["cash"][exchange],equity*weight)
+                if margin<=0 or entry<=0: continue
+                qty=margin/entry
+                stop=float(open_signal.get("sl") or (entry*(0.975 if side=="LONG" else 1.025)))
+                take=float(open_signal.get("tp") or (entry*(1.05 if side=="LONG" else 0.95)))
+                state["cash"][exchange]-=margin
+                state["positions"][pkey]={"exchange":exchange,"symbol":symbol,"strategy":result["strategy"],
+                    "variant":variant,"regime":regime,"entry_t":entry_t,"side":side,"entry":entry,
+                    "qty":qty,"margin":margin,"stop":stop,"take":take,
+                    "opened_at":utc_now(),"opened_epoch":time.time(),"weight":weight}
+                events.append(f"OPEN {exchange}/{result['strategy']} {side} @ {entry:.6g} weight={weight:.1%}")
+        # Close stale sleeves when their strategy is no longer selected in this regime.
+        for pkey,pos in list(state["positions"].items()):
+            if pos["exchange"]!=exchange or pkey in active_keys: continue
+            pnl=net_pnl(pos,price,exchange)
+            state["cash"][exchange]+=pos["margin"]+pnl
+            state["trades"].append({"exchange":exchange,"symbol":symbol,"strategy":pos["strategy"],
+                "variant":pos.get("variant"),"side":pos["side"],"entry":pos["entry"],"exit":price,
+                "pnl":round(pnl,6),"reason":"REGIME_TRANSITION_OR_DESELECTION","closed_at":utc_now()})
+            events.append(f"CLOSE {exchange}/{pos['strategy']} PnL {pnl:+.4f} (REGIME/DESELECT)")
+            del state["positions"][pkey]
+    state["trades"]=state["trades"][-2000:]
+    state["errors"]=state["errors"][-500:]
     state["updated_at"]=utc_now()
     save_state(state)
     payload={"generated_at":utc_now(),"statuses":statuses,"events":events,
-             "open_positions":list(state["positions"].values()),"closed_trades":state["trades"][-200:],
-             "cash":state["cash"],"mode":"LIVE_MARKET_DATA_PAPER_ONLY"}
+        "open_positions":list(state["positions"].values()),"closed_trades":state["trades"][-200:],
+        "cash":state["cash"],"mode":"OOS_VALIDATED_STRATEGY_PAPER_ONLY",
+        "config_generated_at":config.get("generated_at"),
+        "eligible_strategy_count":sum(len(v) for x in config.get("exchanges",{}).values() for v in x.get("regimes",{}).values())}
     (REPORT_DIR/"report.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2))
     (REPORT_DIR/"report.txt").write_text(report_line(state,statuses,events))
     print(report_line(state,statuses,events))
