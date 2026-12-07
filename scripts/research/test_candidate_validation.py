@@ -33,6 +33,40 @@ class CandidateValidationTests(unittest.TestCase):
         self.assertEqual(len(result), 3)
         self.assertEqual(calls, [65, 80, 90])
 
+    def test_open_position_is_carried_into_oos_at_boundary_mark(self):
+        data = [{"t": i, "c": 100.0 + i} for i in range(100)]
+        labels = {}
+
+        def extract(func, prefix, params):
+            return [{"raw": True}]
+
+        def regime_events(events, prefix, labels, regime, start, end, ts=None):
+            if regime != "TREND_UP":
+                return []
+            return [{
+                "entry_i": 10, "exit_i": 60, "entry_t": 10, "exit_t": 60,
+                "entry_price": 110.0, "exit_price": 160.0, "side": "LONG",
+                "regime": "TREND_UP",
+            }]
+
+        def protection(events, prefix):
+            return events
+
+        def metrics(events, venue, rates, multiplier):
+            return {"trades": len(events), "return": 0.1, "max_drawdown": 0.0,
+                    "profit_factor": 2.0, "win_rate": 1.0, "expectancy": 0.1}
+
+        result = evaluate_candidate_folds(
+            data, labels, object(), {}, "aster", [], ((0.5, 0.65),),
+            extract, regime_events, protection, metrics,
+        )
+        oos = result[0]["regimes"]["TREND_UP"]["oos_events"]
+        self.assertEqual(len(oos), 1)
+        self.assertTrue(oos[0]["carry_from_training"])
+        self.assertEqual(oos[0]["entry_i"], 49)
+        self.assertEqual(oos[0]["entry_t"], 49)
+        self.assertEqual(oos[0]["entry_price"], 149.0)
+
     def test_ensemble_keeps_complementary_candidates_not_duplicate_trades(self):
         base_metrics = {
             "trades": 12, "return": 0.10, "max_drawdown": 0.08,
