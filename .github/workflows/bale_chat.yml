@@ -79,7 +79,6 @@ jobs:
 
               ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
 
-              # --- ✅ اصلاح کلیدی: استفاده از endpoint جدید و نام مدل صحیح ---
               for attempt in range(3):
                   try:
                       ai_res = requests.post(
@@ -89,23 +88,36 @@ jobs:
                               'Content-Type': 'application/json'
                           },
                           json={
-                              'model': 'openai/gpt-4o-mini',  # فرمت جدید publisher/model
+                              'model': 'openai/gpt-4o-mini',
                               'messages': [
                                   {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
                                   {'role': 'user', 'content': text}
-                              ]
+                              ],
+                              'stream': False,  # ✅ اضافه شد: دریافت پاسخ یکجا
+                              'max_tokens': 2000 # ✅ اضافه شد: جلوگیری از قطع شدن
                           },
-                          timeout=30
+                          timeout=60 # زمان بیشتر برای پاسخ‌های طولانی
                       )
                       print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
+                      
+                      # ✅ چاپ متن خام برای دیباگ
+                      raw_text = ai_res.text
+                      print(f"Raw AI Response (first 300 chars): {raw_text[:300]}")
+                      
                       if ai_res.status_code == 200:
-                          ai_response = ai_res.json()['choices'][0]['message']['content']
-                          break
+                          try:
+                              ai_data = ai_res.json()
+                              ai_response = ai_data['choices'][0]['message']['content']
+                              break # موفقیت
+                          except json.JSONDecodeError as e:
+                              print(f"JSON decode failed: {e}")
                       else:
-                          print(f"AI Error Body: {ai_res.text[:500]}")
+                          print(f"AI Error Body: {raw_text[:500]}")
+                          
                   except Exception as e:
                       print(f"Attempt {attempt+1} - AI Request Exception: {e}")
-                      time.sleep(3)
+                  
+                  time.sleep(3)
 
               try:
                   send_res = requests.post(
