@@ -1,5 +1,6 @@
 """Funding rate strategies (5 variants of M31)."""
 import math
+from strategies.library.execution_events import FundingResults
 
 def _daily_returns(funding_records, entry_thr, exit_thr, cooldown_h=1, leverage=3):
     """Simulate M31 with given threshold. Returns list of daily returns."""
@@ -9,6 +10,7 @@ def _daily_returns(funding_records, entry_thr, exit_thr, cooldown_h=1, leverage=
     in_pos = False
     last_exit = 0
     daily = defaultdict(float)
+    events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         hist.append(r["rate"])
         if len(hist) > 12: hist.pop(0)
@@ -16,14 +18,16 @@ def _daily_returns(funding_records, entry_thr, exit_thr, cooldown_h=1, leverage=
         day = datetime.fromtimestamp(r["t"]/1000, tz=timezone.utc).strftime("%Y-%m-%d")
         if in_pos:
             daily[day] += r["rate"] * leverage
+            accrued += r["rate"] * leverage
             if avg < exit_thr:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos = False; last_exit = r["t"]; entry_t=None; accrued=0.0
         else:
             hours_since = (r["t"] - last_exit) / 3600000
             if avg > entry_thr and r["rate"] > 0 and hours_since >= cooldown_h:
-                in_pos = True
-    return dict(daily)
+                in_pos = True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 def m31_sma(funding_records, period=12, entry_thr=0.00001, exit_thr=0.000005, leverage=3):
     """M31 with SMA(period) entry/exit. Baseline variant."""
@@ -33,45 +37,48 @@ def m31_sma(funding_records, period=12, entry_thr=0.00001, exit_thr=0.000005, le
     in_pos = False
     last_exit = 0
     daily = defaultdict(float)
+    events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         hist.append(r["rate"])
         if len(hist) > period: hist.pop(0)
         avg = sum(hist) / len(hist)
         day = datetime.fromtimestamp(r["t"]/1000, tz=timezone.utc).strftime("%Y-%m-%d")
         if in_pos:
-            daily[day] += r["rate"] * leverage
+            daily[day] += r["rate"] * leverage; accrued += r["rate"] * leverage
             if avg < exit_thr:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos=False; last_exit=r["t"]; entry_t=None; accrued=0.0
         else:
-            hours_since = (r["t"] - last_exit) / 3600000
-            if avg > entry_thr and r["rate"] > 0 and hours_since >= 1:
-                in_pos = True
-    return dict(daily)
+            hours_since=(r["t"]-last_exit)/3600000
+            if avg>entry_thr and r["rate"]>0 and hours_since>=1:
+                in_pos=True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 def m31_ema(funding_records, period=12, entry_thr=0.00001, exit_thr=0.000005, leverage=3):
     """M31 with EMA entry/exit."""
     from datetime import datetime, timezone
     from collections import defaultdict
-    if not funding_records: return {}
+    if not funding_records: return FundingResults({})
     k = 2.0 / (period + 1)
     ema_v = funding_records[0]["rate"]
     in_pos = False
     last_exit = 0
-    daily = defaultdict(float)
+    daily = defaultdict(float); events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         ema_v = r["rate"] * k + ema_v * (1 - k)
         day = datetime.fromtimestamp(r["t"]/1000, tz=timezone.utc).strftime("%Y-%m-%d")
         if in_pos:
-            daily[day] += r["rate"] * leverage
+            daily[day] += r["rate"] * leverage; accrued += r["rate"] * leverage
             if ema_v < exit_thr:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos=False; last_exit=r["t"]; entry_t=None; accrued=0.0
         else:
-            hours_since = (r["t"] - last_exit) / 3600000
-            if ema_v > entry_thr and r["rate"] > 0 and hours_since >= 1:
-                in_pos = True
-    return dict(daily)
+            hours_since=(r["t"]-last_exit)/3600000
+            if ema_v>entry_thr and r["rate"]>0 and hours_since>=1:
+                in_pos=True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 def m31_threshold(funding_records, entry_thr=0.00003, exit_thr=0.000005, leverage=3):
     """M31 with direct threshold (no smoothing)."""
@@ -79,19 +86,20 @@ def m31_threshold(funding_records, entry_thr=0.00003, exit_thr=0.000005, leverag
     from collections import defaultdict
     in_pos = False
     last_exit = 0
-    daily = defaultdict(float)
+    daily = defaultdict(float); events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         day = datetime.fromtimestamp(r["t"]/1000, tz=timezone.utc).strftime("%Y-%m-%d")
         if in_pos:
-            daily[day] += r["rate"] * leverage
+            daily[day] += r["rate"] * leverage; accrued += r["rate"] * leverage
             if r["rate"] < exit_thr:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos=False; last_exit=r["t"]; entry_t=None; accrued=0.0
         else:
-            hours_since = (r["t"] - last_exit) / 3600000
-            if r["rate"] > entry_thr and hours_since >= 1:
-                in_pos = True
-    return dict(daily)
+            hours_since=(r["t"]-last_exit)/3600000
+            if r["rate"]>entry_thr and hours_since>=1:
+                in_pos=True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 def m31_quantile(funding_records, window=50, quantile=0.7, leverage=3):
     """M31 with quantile-based threshold (dynamic)."""
@@ -100,7 +108,7 @@ def m31_quantile(funding_records, window=50, quantile=0.7, leverage=3):
     hist = []
     in_pos = False
     last_exit = 0
-    daily = defaultdict(float)
+    daily = defaultdict(float); events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         hist.append(r["rate"])
         if len(hist) > window: hist.pop(0)
@@ -110,15 +118,16 @@ def m31_quantile(funding_records, window=50, quantile=0.7, leverage=3):
         sorted_h = sorted(hist)
         thr = sorted_h[int(len(sorted_h) * quantile)]
         if in_pos:
-            daily[day] += r["rate"] * leverage
+            daily[day] += r["rate"] * leverage; accrued += r["rate"] * leverage
             if r["rate"] < 0:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos=False; last_exit=r["t"]; entry_t=None; accrued=0.0
         else:
-            hours_since = (r["t"] - last_exit) / 3600000
-            if r["rate"] > thr and r["rate"] > 0 and hours_since >= 1:
-                in_pos = True
-    return dict(daily)
+            hours_since=(r["t"]-last_exit)/3600000
+            if r["rate"]>thr and r["rate"]>0 and hours_since>=1:
+                in_pos=True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 def m31_momentum(funding_records, lookback=6, leverage=3):
     """M31 that enters when funding is trending up (recent > older)."""
@@ -127,7 +136,7 @@ def m31_momentum(funding_records, lookback=6, leverage=3):
     hist = []
     in_pos = False
     last_exit = 0
-    daily = defaultdict(float)
+    daily = defaultdict(float); events=[]; entry_t=None; accrued=0.0
     for r in funding_records:
         hist.append(r["rate"])
         if len(hist) > lookback * 2: hist.pop(0)
@@ -137,15 +146,16 @@ def m31_momentum(funding_records, lookback=6, leverage=3):
         recent_avg = sum(hist[-lookback:]) / lookback
         older_avg = sum(hist[:lookback]) / lookback
         if in_pos:
-            daily[day] += r["rate"] * leverage
+            daily[day] += r["rate"] * leverage; accrued += r["rate"] * leverage
             if r["rate"] < 0:
-                in_pos = False
-                last_exit = r["t"]
+                events.append({"entry_t":entry_t,"exit_t":int(r["t"]),"side":"SHORT","funding_return":accrued,"leverage":leverage})
+                in_pos=False; last_exit=r["t"]; entry_t=None; accrued=0.0
         else:
-            hours_since = (r["t"] - last_exit) / 3600000
-            if recent_avg > older_avg and r["rate"] > 0 and hours_since >= 1:
-                in_pos = True
-    return dict(daily)
+            hours_since=(r["t"]-last_exit)/3600000
+            if recent_avg>older_avg and r["rate"]>0 and hours_since>=1:
+                in_pos=True; entry_t=int(r["t"]); accrued=0.0
+    open_pos={"entry_t":entry_t,"side":"SHORT","funding_return":accrued,"leverage":leverage} if in_pos else None
+    return FundingResults(dict(daily),events,open_pos)
 
 FUNDING_STRATEGIES = {
     "M31_SMA": (m31_sma, {"period":[12,24], "entry_thr":[0.00001], "exit_thr":[0.000005]}),
