@@ -10,6 +10,7 @@ on:
     paths:
       - "scripts/research/walkforward_portfolio_runner.py"
       - "scripts/research/exclusive_regime_portfolio.py"
+      - "scripts/research/regime_classifier.py"
       - "scripts/research/test_exclusive_regime_portfolio.py"
       - "scripts/research/live_paper_bot.py"
       - "docs/EXCLUSIVE_REGIME_PORTFOLIO.md"
@@ -45,7 +46,7 @@ jobs:
       - name: Compile strategy adapter and portfolio runner
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/walkforward_portfolio_runner.py scripts/research/exclusive_regime_portfolio.py scripts/research/live_paper_bot.py
+          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/walkforward_portfolio_runner.py scripts/research/exclusive_regime_portfolio.py scripts/research/regime_classifier.py scripts/research/live_paper_bot.py
       - name: Test exclusive regime and position invariants
         run: python scripts/research/test_exclusive_regime_portfolio.py
       - name: Refresh normalized Aster, Hyperliquid and KuCoin BTC 4h history
