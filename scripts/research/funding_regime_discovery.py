@@ -104,6 +104,7 @@ def convert_events(events, rates, candles, labels, venue, leverage, start_i, end
             out.append({
                 "entry_i": a, "exit_i": b, "entry_t": entry_t, "exit_t": int(times[b]),
                 "side": side, "regime": regime, "gross": price_pnl + funding_pnl,
+                "entry_price": entry_price, "exit_price": exit_price, "leverage": leverage,
                 "cost": one_side_cost if still_open else round_trip_cost,
                 "open": still_open, "strategy_event": raw,
             })
@@ -131,6 +132,8 @@ def rebase_segment(event, rates, candles, start_i, end_i, leverage, venue, cost_
         "exit_t": end_t, "entry_price": entry_price, "exit_price": exit_price,
         "gross": price_pnl + funding_pnl, "cost": cost,
         "open": cost_side == "none",
+        "carry_from_training": cost_side in ("none", "exit"),
+        "leverage": leverage,
     }
 
 def metrics(events, cost_multiplier=1.0):
@@ -212,6 +215,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     diagnostics = []
     promoted = []
+    rolling_oos_selected = []
     tested_series = []
     variants_total = sum(len(registry.expand_param_grid(g)) for _, (_, g) in registry.FUNDING_STRATS.items())
     print("FUNDING_SERIES", len(series_list), "STRATEGIES", len(registry.FUNDING_STRATS),
@@ -220,6 +224,7 @@ def main():
     for s_no, series in enumerate(series_list, 1):
         diag_start = len(diagnostics)
         promoted_start = len(promoted)
+        selected_start = len(rolling_oos_selected)
         candles = series["data"]
         rates = universe.funding_for_series(series)
         if len(rates) < 80:
@@ -283,6 +288,14 @@ def main():
                 min_trades=MIN_ROLLING_TRADES, min_return=0.0, min_profit_factor=1.05,
             )
             for candidate in selected:
+                rolling_oos_selected.append({
+                    "series_key": series["key"], "venue": venue, "symbol": series["symbol"],
+                    "regime": regime, "strategy": candidate["strategy"], "variant": candidate["variant"],
+                    "params": candidate["params"], "leverage": candidate["leverage"],
+                    "selection_score": float(candidate.get("selection_score", 0.0)),
+                    "rolling_1x": candidate["rolling_1x"], "rolling_3x": candidate["rolling_3x"],
+                    "rolling_events": candidate["rolling_events"],
+                })
                 func = registry.FUNDING_STRATS[candidate["strategy"]][0]
                 raw = run_strategy(func, candidate["params"], final_rates)
                 whole_final = convert_events(
@@ -341,6 +354,7 @@ def main():
             "last_series": series["key"],
             "diagnostic_rows": len(diagnostics),
             "final_holdout_passes": len(promoted),
+            "rolling_oos_selected": len(rolling_oos_selected),
         }, indent=2), encoding="utf-8")
         print("FUNDING_SERIES_DONE", series["key"], "passes", series_passes,
               "errors", errors, flush=True)
@@ -353,7 +367,7 @@ def main():
             writer.writerow({k: json.dumps(v, default=str) if isinstance(v, (dict, list)) else v
                              for k, v in row.items()})
     (OUT / "funding_strategy_library.json").write_text(
-        json.dumps({"mode": "RESEARCH_CANDIDATES_ONLY", "final_holdout_promoted": promoted},
+        json.dumps({"mode": "RESEARCH_CANDIDATES_ONLY", "rolling_oos_selected": rolling_oos_selected, "final_holdout_promoted": promoted},
                    indent=2, default=str), encoding="utf-8"
     )
     summary = {
@@ -361,6 +375,7 @@ def main():
         "series_tested": tested_series,
         "funding_strategies": len(registry.FUNDING_STRATS),
         "parameter_variants": variants_total,
+        "rolling_oos_selected_count": len(rolling_oos_selected),
         "final_holdout_pass_count": len(promoted),
         "limitations": [
             "Funding strategies are evaluated separately from candle strategies.",
