@@ -4,8 +4,9 @@
 This is a live-market-data shadow/paper runner. It fetches public BTC candles from Aster, Hyperliquid, KuCoin and Wallex, evaluates a small initial set of indicator strategies, and simulates positions. It does not import authenticated trading credentials and does not call any order-placement endpoint.
 
 ## Tools used
-- CCXT for public market discovery and OHLCV retrieval on Aster, Hyperliquid and KuCoin.
-- Wallex public Markets + UDF History endpoints for Wallex OHLCV.
+- CCXT for public market discovery and OHLCV retrieval on Aster and Hyperliquid.
+- KuCoin spot BTC-USDT candles via the documented public REST kline endpoint (explicit time range, newest-first normalization).
+- Wallex public Markets + UDF History endpoints for Wallex OHLCV. The historical refresh pipeline pulls 1h candles and resamples only complete 4h buckets into a separate normalized research directory; original `data/wallex_*.json` files are not changed.
 - VectorBT indicators for moving averages and RSI.
 - GitHub Actions for scheduled execution, reports and state cache.
 - Bale Bot API for notifications.
@@ -30,7 +31,7 @@ The workflow restores and saves runtime-state/ using GitHub Actions cache. Cache
 ## Safety and rollout limits
 - No API keys for trading are required or read.
 - No live order endpoints are called.
-- The current bot is a one-symbol-per-exchange prototype, not yet a multi-asset portfolio engine.
+- The current bot is a one-symbol-per-exchange prototype, not yet a multi-asset portfolio engine. A verified connectivity run on 2026-12-07 received 239 fresh hourly candles from Aster, Hyperliquid and Wallex, and 240 from KuCoin; Bale delivery succeeded. No new closed-candle signal occurred in that run.
 - It does not yet reconcile actual exchange funding, maker/taker tiers, market impact, partial fills, liquidation or venue-specific contract sizing.
 - GitHub scheduled workflows only run when the workflow exists on the repository default branch. While this file remains on the research branch, pushes to that branch can trigger tests, but the 15-minute schedule will not become active until the workflow is reviewed and merged into the default branch.
 - Do not use the resulting paper PnL as a live-trading recommendation.
