@@ -239,6 +239,8 @@ def update_position_funding(pos):
     if exchange=="wallex": return None
     since=int(pos.get("last_funding_ts",pos["entry_t"]))
     rows,error=fetch_funding_settlements(exchange,pos.get("symbol",""),since)
+    if not error and not rows and int(time.time()*1000)-since>9*3600000:
+        error="no funding settlements returned for a period longer than 9h"
     if error:
         pos["funding_unverified"]=True
         pos["funding_error"]=error
