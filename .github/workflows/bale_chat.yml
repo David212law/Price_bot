@@ -36,7 +36,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PY'
-          import os, requests, json
+          import os, requests, json, time
           from pathlib import Path
 
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
@@ -47,8 +47,8 @@ jobs:
           if STATE_FILE.exists():
               try:
                   offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
-              except Exception as e:
-                  print(f"State read error: {e}")
+              except Exception:
+                  pass
 
           print(f"Checking for updates (offset={offset})...")
           try:
@@ -78,29 +78,34 @@ jobs:
               print(f"📩 Received: {text}")
 
               ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
-              try:
-                  ai_res = requests.post(
-                      'https://models.inference.ai.azure.com/chat/completions',
-                      headers={
-                          'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
-                          'Content-Type': 'application/json'
-                      },
-                      json={
-                          'model': 'gpt-4o-mini',
-                          'messages': [
-                              {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
-                              {'role': 'user', 'content': text}
-                          ]
-                      },
-                      timeout=30
-                  )
-                  print(f"AI Status: {ai_res.status_code}")
-                  if ai_res.status_code == 200:
-                      ai_response = ai_res.json()['choices'][0]['message']['content']
-                  else:
-                      print(f"AI Error Body: {ai_res.text[:500]}")
-              except Exception as e:
-                  print(f"AI Request Exception: {e}")
+              
+              # تلاش مجدد برای اتصال به هوش مصنوعی
+              for attempt in range(3):
+                  try:
+                      ai_res = requests.post(
+                          'https://models.inference.ai.azure.com/chat/completions',
+                          headers={
+                              'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
+                              'Content-Type': 'application/json'
+                          },
+                          json={
+                              'model': 'gpt-4o-mini',
+                              'messages': [
+                                  {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
+                                  {'role': 'user', 'content': text}
+                              ]
+                          },
+                          timeout=30
+                      )
+                      print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
+                      if ai_res.status_code == 200:
+                          ai_response = ai_res.json()['choices'][0]['message']['content']
+                          break # اگر موفق شد، از حلقه خارج شو
+                      else:
+                          print(f"AI Error Body: {ai_res.text[:300]}")
+                  except Exception as e:
+                      print(f"Attempt {attempt+1} - AI Request Exception: {e}")
+                      time.sleep(3) # ۳ ثانیه صبر کن و دوباره تلاش کن
 
               try:
                   send_res = requests.post(
@@ -109,8 +114,6 @@ jobs:
                       timeout=10
                   )
                   print(f"Bale Send Status: {send_res.status_code}")
-                  if send_res.status_code != 200:
-                      print(f"Bale Send Body: {send_res.text[:500]}")
               except Exception as e:
                   print(f"Bale Send Exception: {e}")
 
