@@ -64,8 +64,9 @@ jobs:
           2. To write a file, output: [WRITE: path/to/file.py] followed by a code block.
 
           STRICT RULES:
-          - You CANNOT read more than 1 file at a time! If you need to read multiple files, do it step by step.
+          - You CANNOT read more than 1 file at a time! If you need to read multiple files, do it step by step using multiple [READ] tags.
           - Prioritize reading source code files (like .py) and documentation (like .md). DO NOT try to read large .json data files.
+          - If the user asks you to fix a bug, first use [READ] to see the file, then use [WRITE] to provide the fixed code. Always explain your changes in Persian.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
@@ -128,7 +129,7 @@ jobs:
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
-              for iteration in range(8):
+              for iteration in range(15):
                   try:
                       ai_res = requests.post(AI_URL, headers={
                           'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
