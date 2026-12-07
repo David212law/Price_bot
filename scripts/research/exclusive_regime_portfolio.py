@@ -288,7 +288,7 @@ def main():
         try: path,data=load_candles(venue); rates=load_funding(venue)
         except Exception as exc:
             report[venue]={"error":repr(exc)}; live["exchanges"][venue]={"regimes":{},"portfolio_gate":False}; continue
-        labels=classify_regimes(data); fold_oos=defaultdict(list); fold_summary=[]
+        labels=classify_regimes(data); fold_oos=defaultdict(list); fold_summary=[]; all_rolling_events=[]
         print("VENUE",venue,"bars",len(data),"funding",len(rates),flush=True)
         for fold,(lo,hi) in enumerate(FOLDS,1):
             a=int(len(data)*lo); b=int(len(data)*hi); train=data[:a]
@@ -296,6 +296,7 @@ def main():
             for d in diags:
                 d.update({"venue":venue,"fold":fold}); diag_rows.append(d)
             ev=selected_oos_events(selected,data,labels,a,b,venue,rates)
+            all_rolling_events.extend(ev)
             for e in ev: fold_oos[(e["regime"],e["variant"])].append(e)
             # OOS summary uses a single exclusive portfolio, not parallel sleeves.
             local_ev=[{**e,"entry_i":e["entry_i"]-a,"exit_i":e["exit_i"]-a} for e in ev]
@@ -305,6 +306,11 @@ def main():
             fold_summary.append({"fold":fold,"train_bars":a,"test_bars":b-a,"selected":{r:{"strategy":x["strategy"],"variant":x["variant"]} for r,x in selected.items()},
                 "oos_trades":len(ev),"oos_1x":m1,"oos_3x":m3,"vectorbt_1x":p1,"vectorbt_3x":p3})
             print("FOLD",venue,fold,"selected",len(selected),"trades",len(ev),"net",round(p1["return"]*100,2),round(p3["return"]*100,2),flush=True)
+        roll_start=int(len(data)*FOLDS[0][0]); roll_end=int(len(data)*FOLDS[-1][1])
+        rolling_events=single_position_filter(all_rolling_events)
+        local_roll=[{**e,"entry_i":e["entry_i"]-roll_start,"exit_i":e["exit_i"]-roll_start} for e in rolling_events]
+        rolling_p1,_=portfolio_metrics(local_roll,data[roll_start:roll_end],venue,rates,1.0)
+        rolling_p3,_=portfolio_metrics(local_roll,data[roll_start:roll_end],venue,rates,COST_STRESS)
         cut=int(len(data)*FINAL_SPLIT); train=data[:cut]
         selected,diags=select_one_per_regime(train,labels,registry,venue,rates)
         for d in diags: d.update({"venue":venue,"fold":"FINAL_TRAIN"}); diag_rows.append(d)
@@ -344,7 +350,9 @@ def main():
         local_final=[{**e,"entry_i":e["entry_i"]-cut,"exit_i":e["exit_i"]-cut} for e in portfolio_events]
         p1,v1=portfolio_metrics(local_final,data[cut:],venue,rates,1.0)
         p3,v3=portfolio_metrics(local_final,data[cut:],venue,rates,COST_STRESS)
-        gate=(len(portfolio_events)>=MIN_FINAL_TRADES and p1["return"]>0 and p3["return"]>0 and p3["max_drawdown"]<MAX_DD_FINAL)
+        gate=(len(portfolio_events)>=MIN_FINAL_TRADES and rolling_p1["return"]>0 and rolling_p3["return"]>0
+            and rolling_p3["max_drawdown"]<MAX_DD_FINAL and p1["return"]>0 and p3["return"]>0
+            and p3["max_drawdown"]<MAX_DD_FINAL)
         if not gate: config={}
         for e in portfolio_events:
             trade_rows.append({"venue":venue,"regime":e["regime"],"entry_t":e["entry_t"],"exit_t":e["exit_t"],
@@ -355,10 +363,10 @@ def main():
         report[venue]={"source":str(path),"bars":len(data),"funding_records":len(rates),
             "regime_counts":{r:sum(1 for x in labels.values() if x==r) for r in set(labels.values())},
             "rolling_folds":fold_summary,"final_selected_one_per_regime":{r:{"strategy":x["strategy"],"variant":x["variant"],"train":x["train"]} for r,x in selected.items()},
-            "final_holdout_candidate_trades":len(final_events),"final_portfolio_1x":p1,"final_portfolio_3x":p3,
-            "portfolio_gate":gate,"promoted_regimes":list(config.keys()),"single_position_invariant":True}
+            "final_holdout_candidate_trades":len(final_events),"rolling_portfolio_1x":rolling_p1,"rolling_portfolio_3x":rolling_p3,
+            "final_portfolio_1x":p1,"final_portfolio_3x":p3,"portfolio_gate":gate,"promoted_regimes":list(config.keys()),"single_position_invariant":True}
         print("FINAL",venue,"selected",len(selected),"eligible",len(config),"trades",len(portfolio_events),
-            "1x",p1,"3x",p3,"gate",gate,flush=True)
+            "ROLLING",rolling_p1,rolling_p3,"FINAL",p1,p3,"gate",gate,flush=True)
     (OUT/"report.json").write_text(json.dumps({"generated_at":live["generated_at"],"mode":live["mode"],
         "rules":{"one_regime_at_a_time":True,"one_strategy_per_regime":True,"one_position_per_venue":True,
         "regime_change":"close on last bar before transition; no new entry during TRANSITION/CRISIS_VOL",
