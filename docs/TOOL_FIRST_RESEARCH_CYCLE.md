@@ -22,7 +22,7 @@ Specialist packages and public exchange APIs perform the research, market-data r
 ## Strategy event adapters
 - 335 candle strategies preserve their legacy list interface while exposing entry timestamp, exit timestamp, side, entry/exit prices and current open-position state.
 - The candle event audit validated 41,539 closed events and 792 open-position snapshots across four venues, with zero adapter errors.
-- Six funding strategies and 72 parameter variants preserve their legacy daily-return dictionary while exposing funding entry/exit events and open-position state. The funding event audit validated 8,530 closed events and 26 open snapshots across Aster, Hyperliquid and KuCoin.
+- Six funding strategies and 72 parameter variants preserve their legacy daily-return dictionary while exposing funding entry/exit events and open-position state; the audit validated 8,530 closed events and 26 open-position snapshots. The funding event audit validated 8,530 closed events and 26 open snapshots across Aster, Hyperliquid and KuCoin.
 
 ## Candle portfolio research gates
 - Current live-selection scope is BTC 4h on each venue (Wallex spot BTCUSDT; Aster, Hyperliquid and KuCoin perpetual BTC). Other recovered altcoin markets are preserved but not yet part of the live portfolio universe.
