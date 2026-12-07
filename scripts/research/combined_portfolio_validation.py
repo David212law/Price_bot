@@ -50,7 +50,9 @@ def merge_carry_segments(events):
             previous["exit_i"] = event.get("exit_i", previous.get("exit_i"))
             previous["open"] = bool(event.get("open", False))
             previous["exit_reason"] = event.get("exit_reason", previous.get("exit_reason"))
-            if previous.get("carry_from_training"):
+            if "gross" in previous and "gross" in event:
+                previous["cost"] = float(previous.get("cost", 0.0)) + float(event.get("cost", 0.0))
+            elif previous.get("carry_from_training"):
                 if "cost_override" in event:
                     previous["cost_override"] = event["cost_override"]
                 else:
@@ -85,19 +87,46 @@ def clip_final_holdout_events(events, data, cut, venue, base):
     return output
 
 
+def _funding_gross(event, rates, exit_t, exit_price):
+    side_sign = 1.0 if event["side"] == "LONG" else -1.0
+    leverage = float(event.get("leverage", 1.0))
+    entry_price = float(event["entry_price"])
+    price_pnl = side_sign * (float(exit_price) - entry_price) / entry_price * leverage
+    funding_sum = sum(
+        float(row["rate"]) for row in rates
+        if int(event["entry_t"]) < int(row["t"]) <= int(exit_t)
+    )
+    return price_pnl - side_sign * funding_sum * leverage
+
+
+def _event_return(position, base, cost_multiplier):
+    event = position["event"]
+    if position.get("sleeve") == "funding":
+        return _funding_gross(
+            event, position["rates"], int(event["exit_t"]), float(event["exit_price"])
+        ) - float(event.get("cost", 0.0)) * cost_multiplier
+    return base.trade_return(event, position["venue"], position["rates"], cost_multiplier)
+
+
 def _mark_return(position, mark_price, timestamp, base, cost_multiplier):
     event = dict(position["event"])
     event["exit_t"] = int(timestamp)
     event["exit_price"] = float(mark_price)
     event["open"] = True
-    # A carried position paid its entry cost before this test window.
+    if position.get("sleeve") == "funding":
+        gross = _funding_gross(event, position["rates"], timestamp, mark_price)
+        one_side = (
+            base.FEE[position["venue"]]
+            + (base.SPREAD_BPS + base.SLIPPAGE_BPS) / 20000.0
+        ) * float(event.get("leverage", 1.0))
+        cost = 0.0 if event.get("carry_from_training") else one_side
+        return gross - cost * cost_multiplier
+    # A carried candle position paid its entry cost before this test window.
     if event.get("carry_from_training"):
         event["cost_override"] = 0.0
     else:
         event.pop("cost_override", None)
-    return base.trade_return(
-        event, position["venue"], position["rates"], cost_multiplier
-    )
+    return base.trade_return(event, position["venue"], position["rates"], cost_multiplier)
 
 
 def simulate_portfolio(candidates, series_data, rates_by_series, base,
@@ -124,6 +153,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
             "series_key": key, "strategy": candidate["strategy"],
             "variant": candidate["variant"], "regime": candidate["regime"],
             "score": float(candidate.get("selection_score", 0.0)),
+            "sleeve": candidate.get("sleeve", "candle"),
             "rates": rates_by_series.get(key, []),
         }
         for raw in events:
@@ -191,9 +221,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
         for asset, position in list(active.items()):
             event = position["event"]
             if not event.get("open", False) and int(event["exit_t"]) <= timestamp:
-                ret = base.trade_return(
-                    event, position["venue"], position["rates"], cost_multiplier
-                )
+                ret = _event_return(position, base, cost_multiplier)
                 pnl = position["notional"] * ret
                 cash += position["notional"] + pnl
                 closed_pnls.append(pnl)
@@ -232,6 +260,7 @@ def simulate_portfolio(candidates, series_data, rates_by_series, base,
                 "strategy": meta["strategy"], "variant": meta["variant"],
                 "regime": meta["regime"], "event": item["event"],
                 "rates": meta["rates"], "notional": notional,
+                "sleeve": meta["sleeve"],
             }
             max_concurrent = max(max_concurrent, len(active))
 
@@ -281,18 +310,22 @@ def load_modules():
     sys.path.insert(0, str(ROOT / "scripts" / "research"))
     import exclusive_regime_portfolio as base
     import multi_asset_regime_discovery as universe
-    return base, universe
+    import funding_regime_discovery as funding
+    return base, universe, funding
 
 
 def main():
-    base, universe = load_modules()
+    base, universe, funding = load_modules()
     library_path = DISCOVERY / "strategy_ensemble_library.json"
     if not library_path.exists():
         raise SystemExit("Missing strategy_ensemble_library.json")
     library = json.loads(library_path.read_text(encoding="utf-8"))
     selected = library.get("rolling_oos_selected", [])
-    if not selected:
-        raise SystemExit("No rolling-OOS-selected candle candidates; portfolio remains in cash")
+    funding_library_path = ROOT / "funding-regime-discovery-report" / "funding_strategy_library.json"
+    funding_library = json.loads(funding_library_path.read_text(encoding="utf-8")) if funding_library_path.exists() else {}
+    funding_selected = funding_library.get("rolling_oos_selected", [])
+    if not selected and not funding_selected:
+        raise SystemExit("No rolling-OOS-selected candle or funding candidates; portfolio remains in cash")
 
     registry = base.load_registry()
     series_by_key = {x["key"]: x for x in universe.discover_series()}
@@ -303,6 +336,7 @@ def main():
     missing_series = 0
 
     for candidate in selected:
+        candidate = {**candidate, "sleeve": "candle"}
         key = candidate["series_key"]
         series = series_by_key.get(key)
         if series is None:
@@ -327,6 +361,44 @@ def main():
         whole = base.apply_protection(whole, data)
         cut = int(len(data) * 0.90)
         final_events = clip_final_holdout_events(whole, data, cut, venue, base)
+        if final_events:
+            final_candidates.append({**candidate, "events": final_events})
+
+    for candidate in funding_selected:
+        candidate = {**candidate, "sleeve": "funding"}
+        key = candidate["series_key"]
+        series = series_by_key.get(key)
+        if series is None:
+            missing_series += 1
+            continue
+        data = series["data"]
+        venue = series["venue"]
+        rates = universe.funding_for_series(series)
+        if len(rates) < 80:
+            continue
+        series_data[key] = data
+        rates_by_series[key] = rates
+        rolling_events = merge_carry_segments(candidate.get("rolling_events", []))
+        if rolling_events:
+            rolling_candidates.append({**candidate, "events": rolling_events})
+        func = registry.FUNDING_STRATS[candidate["strategy"]][0]
+        raw = funding.run_strategy(func, candidate["params"], rates)
+        labels = base.classify_regimes(data)
+        whole = funding.convert_events(
+            raw, rates, data, labels, venue, float(candidate["leverage"]), 0, len(data)
+        )
+        cut = int(len(data) * 0.90)
+        final_events = []
+        for event in whole:
+            start_i, end_i = int(event["entry_i"]), int(event["exit_i"])
+            if start_i < cut:
+                if end_i >= cut:
+                    final_events.append(funding.rebase_segment(
+                        event, rates, data, cut - 1, end_i, float(candidate["leverage"]),
+                        venue, "none" if event.get("open", False) else "exit",
+                    ))
+            elif start_i < len(data):
+                final_events.append(dict(event))
         if final_events:
             final_candidates.append({**candidate, "events": final_events})
 
@@ -361,7 +433,9 @@ def main():
     gate = bool(rolling_pass and final_pass)
     summary = {
         "mode": "SHARED_CASH_MULTI_ASSET_PORTFOLIO_VALIDATION",
-        "candidate_count": len(selected),
+        "candidate_count": len(selected) + len(funding_selected),
+        "candle_candidate_count": len(selected),
+        "funding_candidate_count": len(funding_selected),
         "rolling_candidate_count": len(rolling_candidates),
         "final_candidate_count": len(final_candidates),
         "missing_series": missing_series,
@@ -381,6 +455,7 @@ def main():
             "Candidate selection is frozen from rolling OOS; the final 10% is used only for portfolio evaluation.",
             "One open position per underlying asset across venues and timeframes.",
             "Shared cash, per-venue limits, 1x leverage, 10% position sizing and 50% gross exposure cap.",
+            "Funding candidates are a separate sleeve; price PnL and settlement cashflows are recomputed from matched candles and rates.",
             "Funding cashflows use matched historical funding records where available; Wallex is spot long-only.",
             "A passing historical holdout is not proof of future profitability; forward paper and live/backtest parity are still required.",
         ],
