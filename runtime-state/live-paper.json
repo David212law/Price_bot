@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "created_at": "2026-12-07T16:39:36.299120+00:00",
+  "updated_at": "2026-12-07T16:39:50.477828+00:00",
+  "initial_capital": {
+    "aster": 1000.0,
+    "hyperliquid": 1000.0,
+    "kucoin": 1000.0,
+    "wallex": 100000000.0
+  },
+  "cash": {
+    "aster": 1000.0,
+    "hyperliquid": 1000.0,
+    "kucoin": 1000.0,
+    "wallex": 100000000.0
+  },
+  "positions": {},
+  "last_candle": {
+    "aster:BTC/USDC:USDC": 1796644800000,
+    "hyperliquid:BTC/USDC:USDC": 1796644800000,
+    "kucoin:BTC-USDT": 1796644800000,
+    "wallex:BTCUSDT": 1796644800000
+  },
+  "trades": [],
+  "errors": []
+}
