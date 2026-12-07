@@ -57,15 +57,23 @@ def main():
         time.sleep(0.15)
     tail_start=base[-1]["t"]+INTERVAL_MS if base else int(time.time()*1000)-30*86400000
     tail_end=int(time.time()*1000)
-    tail_added=[]
-    if tail_start<tail_end:
+    tail_added=[]; cursor=tail_start
+    # Hyperliquid caps a single fundingHistory response; page forward until
+    # the current time or a short page is returned.
+    for page in range(20):
+        if cursor>=tail_end: break
         try:
-            tail_added=request_gap(tail_start,tail_end)
-            added.extend(tail_added)
-            print("TAIL_RECOVERED",len(tail_added))
+            page_rows=request_gap(cursor,tail_end)
+            if not page_rows: break
+            tail_added.extend(page_rows)
+            latest=max(x["t"] for x in page_rows)
+            print("TAIL_PAGE",page+1,"rows",len(page_rows),"latest",latest)
+            if len(page_rows)<500 or latest<cursor: break
+            cursor=latest+INTERVAL_MS
         except Exception as exc:
-            failures.append({"start":tail_start,"end":tail_end,"error":"tail: "+str(exc)[:220]})
-            print("TAIL_FAILED",repr(exc))
+            failures.append({"start":cursor,"end":tail_end,"error":"tail: "+str(exc)[:220]})
+            print("TAIL_FAILED",repr(exc)); break
+    added.extend(tail_added)
     merged={x["t"]:x for x in base}
     for x in added: merged[x["t"]]=x
     final=sorted(merged.values(),key=lambda x:x["t"])
@@ -77,6 +85,7 @@ def main():
         if hours>1.5: remaining.append(hours)
     report={"raw_file":str(RAW),"normalized_file":str(OUT),
         "raw_rows":len(base),"recovered_rows":len(added),"tail_recovered_rows":len(tail_added),"normalized_rows":len(final),
+        "age_hours_after":round((int(time.time()*1000)-final[-1]["t"])/3600000,2) if final else None,
         "gaps_before":len(gaps),"gaps_after":len(remaining),
         "max_gap_after_hours":max(remaining) if remaining else 0,
         "failures":failures,"raw_preserved":True}
