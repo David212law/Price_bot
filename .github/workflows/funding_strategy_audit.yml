@@ -30,8 +30,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile funding data refresh and audit
-        run: python -m py_compile scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
-      - name: Refresh missing Hyperliquid BTC funding observations
+        run: python -m pip install ccxt\n          python -m py_compile scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/test_funding_strategies.py
+      - name: Refresh recent Aster and KuCoin funding observations\n        continue-on-error: true\n        run: python scripts/research/refresh_recent_funding.py\n      - name: Refresh missing and trailing Hyperliquid BTC funding observations
         continue-on-error: true
         run: python scripts/research/refresh_hyperliquid_funding_gaps.py
       - name: Normalize and evaluate funding strategies
