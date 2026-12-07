@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      models: read
 
     steps:
       - name: Checkout repository
@@ -32,6 +33,7 @@ jobs:
       - name: Run Bale AI Agent
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PY'
           import os, requests, json, time, re, subprocess
@@ -40,15 +42,16 @@ jobs:
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
-          AI_URL = "https://text.pollinations.ai/openai"
+          
+          # ✅ استفاده از GitHub Models (پایدارترین گزینه رایگان)
+          AI_URL = "https://models.inference.ai.azure.com/chat/completions"
+          AI_MODEL = "gpt-4o-mini"
 
           # گرفتن لیست فایل‌های پروژه برای دادن به هوش مصنوعی
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
           ).stdout
-          
-          # محدود کردن لیست به ۱۰۰ فایل اول برای اینکه context پر نشود
           files_preview = "\n".join(file_list.split("\n")[:100])
 
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
@@ -58,10 +61,8 @@ jobs:
           {files_preview}
           ---
 
-          Your job is to help the user by reading files, writing code, fixing bugs, and improving the project.
-
           You have two special tools you can use by outputting exact text:
-          1. To read a file, you MUST output ONLY this tag and nothing else: [READ: path/to/file.py]
+          1. To read a file, you MUST output ONLY this tag: [READ: path/to/file.py]
           2. To write/overwrite a file, output the tag followed by the full code block:
           [WRITE: path/to/file.py]
           ```python
@@ -70,23 +71,29 @@ jobs:
 
           IMPORTANT RULES:
           - DO NOT say you are going to read a file. YOU MUST actually output [READ: path/to/file.py]
-          - If the user asks to check the whole project, first read the main files (like README.md or main python files) one by one using [READ: ...].
+          - You can request multiple files at once like this: [READ: file1.py][READ: file2.py]
+          - If the user asks to check the whole project, first read the main files one by one using [READ: ...].
           - If you want to write a file, you MUST provide the ENTIRE file content, not just a snippet.
           - After you are done, reply with a normal Persian message explaining what you did.
           - Always reply in Persian (Farsi).
           """
 
-          def process_ai_response(user_text, ai_text, commit_msg_parts):
-              read_match = re.search(r'\[READ:\s*([^\]]+)\]', ai_text)
-              if read_match:
-                  file_path = read_match.group(1).strip()
-                  p = Path(file_path)
-                  if p.exists() and p.is_file():
-                      content = p.read_text()
-                      return f"FILE CONTENT OF {file_path}:\n```\n{content}\n```", True
-                  else:
-                      return f"ERROR: File {file_path} not found.", True
+          def process_ai_response(ai_text, commit_msg_parts):
+              # ✅ پشتیبانی از چندین فایل همزمان
+              reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
+              if reads:
+                  combined_content = ""
+                  for file_path in reads:
+                      file_path = file_path.strip()
+                      p = Path(file_path)
+                      if p.exists() and p.is_file():
+                          content = p.read_text()[:3000] # محدودیت حجم برای جلوگیری از پر شدن context
+                          combined_content += f"\n--- FILE CONTENT: {file_path} ---\n{content}\n"
+                      else:
+                          combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
+                  return f"Here are the requested files:\n{combined_content}\n\nNow analyze them or perform the next action.", True
 
+              # ✅ پشتیبانی از دستور نوشتن
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -142,22 +149,32 @@ jobs:
               commit_msg_parts = []
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
-              # حداکثر ۵ بار رفت و برگشت (برای خواندن چند فایل)
-              for iteration in range(5):
+              # حداکثر ۶ بار رفت و برگشت
+              for iteration in range(6):
                   try:
-                      ai_res = requests.post(AI_URL, json={
-                          'model': 'openai',
-                          'messages': messages
-                      }, timeout=60)
+                      # تلاش مجدد برای اتصال
+                      for attempt in range(3):
+                          try:
+                              ai_res = requests.post(AI_URL, headers={
+                                  'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
+                                  'Content-Type': 'application/json'
+                              }, json={
+                                  'model': AI_MODEL,
+                                  'messages': messages
+                              }, timeout=60)
+                              break
+                          except Exception as e:
+                              print(f"Attempt {attempt+1} network error: {e}")
+                              time.sleep(3)
 
                       if ai_res.status_code != 200:
-                          print(f"AI Error: {ai_res.status_code}")
+                          print(f"AI Error: {ai_res.status_code} - {ai_res.text[:200]}")
                           break
 
                       ai_text = ai_res.json()['choices'][0]['message']['content']
                       print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
 
-                      result_text, needs_more = process_ai_response(text, ai_text, commit_msg_parts)
+                      result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
 
                       if not needs_more:
                           final_reply = result_text
@@ -170,6 +187,7 @@ jobs:
                       print(f"AI Exception: {e}")
                       break
 
+              # اگر فایلی تغییر کرد، کامیت و پوش کن
               if commit_msg_parts:
                   try:
                       subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
