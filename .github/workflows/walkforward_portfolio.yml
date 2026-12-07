@@ -41,7 +41,7 @@ jobs:
       - name: Compile strategy adapter and portfolio runner
         run: |
           python -m compileall -q recovered_strategies/library
-          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/walkforward_portfolio_runner.py
+          python -m py_compile scripts/research/refresh_four_exchange_candles.py scripts/research/refresh_wallex_history.py scripts/research/refresh_recent_funding.py scripts/research/refresh_hyperliquid_funding_gaps.py scripts/research/walkforward_portfolio_runner.py
       - name: Refresh normalized Aster, Hyperliquid and KuCoin BTC 4h history
         continue-on-error: true
         run: python scripts/research/refresh_four_exchange_candles.py
@@ -50,6 +50,12 @@ jobs:
         env:
           WALLEX_START_TS: "1726617600"
         run: python scripts/research/refresh_wallex_history.py
+      - name: Refresh recent Aster and KuCoin funding history
+        continue-on-error: true
+        run: python scripts/research/refresh_recent_funding.py
+      - name: Refresh Hyperliquid funding gaps and trailing settlements
+        continue-on-error: true
+        run: python scripts/research/refresh_hyperliquid_funding_gaps.py
       - name: Run walk-forward selection, Optuna allocation and VectorBT portfolios
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
