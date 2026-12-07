@@ -39,19 +39,37 @@ def candles_load(exchange):
     return p,data
 
 def regimes(data):
+    # Two-bar confirmation prevents one-candle regime flips. During a pending
+    # change the system is explicitly in TRANSITION (cash/no new allocation).
     out={}; c=[x["c"] for x in data]
+    stable=None; candidate=None; confirmations=0
     for i in range(60,len(data)):
         rets=[c[j]/c[j-1]-1 for j in range(i-20,i) if c[j-1]>0]
         if len(rets)<19: continue
         mu=sum(rets)/len(rets); vol=math.sqrt(sum((z-mu)**2 for z in rets)/len(rets))
         trend=c[i-1]/c[i-8]-1 if c[i-8] else 0
         ma20=sum(c[i-20:i])/20; ma60=sum(c[i-60:i])/60
-        if vol>=.035: rg="CRISIS_VOL"
-        elif trend>=.035 and ma20>ma60: rg="TREND_UP"
-        elif trend<=-.035 and ma20<ma60: rg="TREND_DOWN"
-        elif vol<.008: rg="RANGE_LOW"
-        else: rg="RANGE_HIGH"
-        out[data[i]["t"]]=rg
+        if vol>=.035: raw="CRISIS_VOL"
+        elif trend>=.035 and ma20>ma60: raw="TREND_UP"
+        elif trend<=-.035 and ma20<ma60: raw="TREND_DOWN"
+        elif vol<.008: raw="RANGE_LOW"
+        else: raw="RANGE_HIGH"
+        if stable is None:
+            if raw==candidate: confirmations+=1
+            else: candidate=raw; confirmations=1
+            if confirmations>=2: stable=raw
+            out[data[i]["t"]]=stable or "TRANSITION"
+        elif raw==stable:
+            candidate=None; confirmations=0
+            out[data[i]["t"]]=stable
+        else:
+            if raw==candidate: confirmations+=1
+            else: candidate=raw; confirmations=1
+            if confirmations>=2:
+                stable=raw; candidate=None; confirmations=0
+                out[data[i]["t"]]=stable
+            else:
+                out[data[i]["t"]]="TRANSITION"
     return out
 
 def get_trades(func,data,params):
@@ -158,11 +176,11 @@ def main():
     payload={"generated_at":datetime.now(timezone.utc).isoformat(),"mode":"HISTORICAL_OUT_OF_SAMPLE_PAPER_ONLY",
         "exchanges":results,"paper_allocations":alloc,
         "cost_model":{"taker_fee_per_side":FEE,"spread_bps_round_trip":SPREAD,"slippage_bps_round_trip":SLIP,
-            "funding_bps_per_8h":FUND,"stress_multipliers":MULTIPLIERS,
+            "funding_bps_per_trade_proxy":FUND,"stress_multipliers":MULTIPLIERS,
             "note":"Gross-mode strategies have explicit fee applied. Legacy strategies retain their embedded fee; spread/slippage/funding overlays are added."},
         "limitations":["Historical OOS trade-return simulation only; not live exchange paper orders.",
             "No order book, queue, latency or market-impact model.",
-            "Regime is assigned to trade exit candle because strategy outputs do not expose full position lifecycle.",
+            Regime is assigned to trade exit candle because strategy outputs do not expose full position lifecycle. Two consecutive bars are required to confirm a new regime; pending changes are TRANSITION/cash. Funding is a one-period-per-trade proxy because entry timestamps and holding duration are not exposed; this can understate funding for long trades.",
             "Wallex excluded until OHLCV quality normalization; only recovered BTC 4h data from Aster/Hyperliquid/KuCoin used."]}
     (OUT/"report.json").write_text(json.dumps(payload,indent=2,default=str),encoding="utf-8")
     rows=[{k:v for k,v in x.items() if k!="params"} for x in alloc]
