@@ -42,6 +42,10 @@ jobs:
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
+          
+          # ✅ آدرس صحیح GitHub Models
+          AI_URL = "https://models.github.ai/inference/chat/completions"
+          AI_MODEL = "gpt-4o-mini"
 
           offset = 0
           if STATE_FILE.exists():
@@ -79,59 +83,47 @@ jobs:
 
               ai_response = "متأسفم، در پردازش پیام شما خطایی رخ داد."
 
+              # ✅ استفاده از GITHUB_TOKEN داخلی برای احراز هویت
               for attempt in range(3):
                   try:
                       ai_res = requests.post(
-                          'https://models.github.ai/inference/chat/completions',
+                          AI_URL,
                           headers={
                               'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
                               'Content-Type': 'application/json'
                           },
                           json={
-                              'model': 'openai/gpt-4o-mini',
+                              'model': AI_MODEL,
                               'messages': [
                                   {'role': 'system', 'content': 'You are an expert Persian coding assistant. Always reply in fluent Persian. Keep answers helpful and concise.'},
                                   {'role': 'user', 'content': text}
-                              ],
-                              'stream': False,  # ✅ اضافه شد: دریافت پاسخ یکجا
-                              'max_tokens': 2000 # ✅ اضافه شد: جلوگیری از قطع شدن
+                              ]
                           },
-                          timeout=60 # زمان بیشتر برای پاسخ‌های طولانی
+                          timeout=60
                       )
                       print(f"Attempt {attempt+1} - AI Status: {ai_res.status_code}")
                       
-                      # ✅ چاپ متن خام برای دیباگ
-                      raw_text = ai_res.text
-                      print(f"Raw AI Response (first 300 chars): {raw_text[:300]}")
-                      
                       if ai_res.status_code == 200:
-                          try:
-                              ai_data = ai_res.json()
-                              ai_response = ai_data['choices'][0]['message']['content']
-                              break # موفقیت
-                          except json.JSONDecodeError as e:
-                              print(f"JSON decode failed: {e}")
+                          ai_data = ai_res.json()
+                          ai_response = ai_data['choices'][0]['message']['content']
+                          print("✅ AI responded successfully.")
+                          break
                       else:
-                          print(f"AI Error Body: {raw_text[:500]}")
-                          
+                          print(f"Error Body: {ai_res.text[:300]}")
                   except Exception as e:
-                      print(f"Attempt {attempt+1} - AI Request Exception: {e}")
+                      print(f"Attempt {attempt+1} - Exception: {e}")
                   
                   time.sleep(3)
 
               try:
-                  send_res = requests.post(
-                      f"{BALE_API}/sendMessage",
-                      json={'chat_id': chat_id, 'text': ai_response},
-                      timeout=10
-                  )
-                  print(f"Bale Send Status: {send_res.status_code}")
+                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': ai_response}, timeout=10)
+                  print(f"✅ Sent to Bale.")
               except Exception as e:
-                  print(f"Bale Send Exception: {e}")
+                  print(f"Bale Send Error: {e}")
 
           if last_update_id > offset:
               STATE_FILE.write_text(json.dumps({"offset": last_update_id + 1}))
-              print(f"State saved: offset={last_update_id + 1}")
+              print(f"State saved.")
           PY
 
       - name: Commit and Push State
