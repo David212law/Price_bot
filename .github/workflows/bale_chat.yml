@@ -113,9 +113,20 @@ jobs:
                       subprocess.run(['git', 'commit', '-m', f"Aider Agent: {text[:50]}"], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد."
+                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\n\n"
                   else:
-                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد، اما تغییر جدیدی در فایل‌ها ایجاد نکرد."
+                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\n\n"
+
+                  # ✅ اجرای خودکار اسکریپت بعد از تغییر
+                  final_reply += "⏳ در حال اجرای اسکریپت...\n"
+                  try:
+                      run_res = subprocess.run(["python", "scripts/research/run_full_backtest.py"], capture_output=True, text=True, timeout=180)
+                      if run_res.returncode == 0:
+                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\nخروجی:\n{run_res.stdout[:1000]}"
+                      else:
+                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[:1000]}"
+                  except Exception as e:
+                      final_reply += f"⚠️ خطا در اجرای اسکریپت: {e}"
                       
               except subprocess.TimeoutExpired:
                   final_reply = "⚠️ فرآیند Aider بیش از ۵ دقیقه طول کشید و متوقف شد."
