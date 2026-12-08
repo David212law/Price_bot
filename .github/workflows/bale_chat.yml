@@ -1,4 +1,4 @@
-name: Bale AI Agent (Native Tools - Token Managed)
+name: Bale AI Agent (Aider Powered)
 
 on:
   workflow_dispatch:
@@ -26,15 +26,17 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install dependencies
+      - name: Install Aider and dependencies
         run: |
-          pip install requests
+          pip install requests aider-chat
           pip install pandas numpy vectorbt
 
-      - name: Run Bale AI Agent
+      - name: Run Bale AI Agent with Aider
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_BASE: "https://api.groq.com/openai/v1"
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           python3 << 'PY'
           import os, requests, json, time, subprocess
@@ -43,53 +45,6 @@ jobs:
           BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
-          AI_URL = "https://api.groq.com/openai/v1/chat/completions"
-          AI_MODEL = "openai/gpt-oss-120b"
-
-          tools = [
-              {
-                  "type": "function",
-                  "function": {
-                      "name": "read_file",
-                      "description": "Read contents of a file (max 150 lines).",
-                      "parameters": {
-                          "type": "object",
-                          "properties": {
-                              "path": {"type": "string"},
-                              "start_line": {"type": "integer", "default": 1}
-                          },
-                          "required": ["path"]
-                      }
-                  }
-              },
-              {
-                  "type": "function",
-                  "function": {
-                      "name": "write_file",
-                      "description": "Write content to a file.",
-                      "parameters": {
-                          "type": "object",
-                          "properties": {
-                              "path": {"type": "string"},
-                              "content": {"type": "string"}
-                          },
-                          "required": ["path", "content"]
-                      }
-                  }
-              },
-              {
-                  "type": "function",
-                  "function": {
-                      "name": "run_command",
-                      "description": "Run a terminal command. DO NOT use 'ls -R'. Use 'ls <folder>' instead.",
-                      "parameters": {
-                          "type": "object",
-                          "properties": {"command": {"type": "string"}},
-                          "required": ["command"]
-                      }
-                  }
-              }
-          ]
 
           def send_bale_message(chat_id, text):
               if not text or not text.strip(): text = "✅ عملیات انجام شد."
@@ -97,15 +52,6 @@ jobs:
                   try: requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
                   except: pass
                   time.sleep(1)
-
-          SYSTEM_PROMPT = """You are an autonomous AI coding agent with full access to a GitHub repository.
-          You MUST use the provided native tools (read_file, write_file, run_command) to interact with the repository.
-          
-          CRITICAL RULES TO AVOID CRASHING:
-          1. DO NOT use `ls -R` (it crashes the system). Only use `ls <folder>` to see specific directories.
-          2. When reading a file, read only 150 lines at a time.
-          3. Always reply in Persian (Farsi). All code comments must be in Persian.
-          """
 
           offset = 0
           if STATE_FILE.exists():
@@ -129,107 +75,44 @@ jobs:
               if not text or not chat_id: continue
 
               print(f"📩 Received: {text}")
-              send_bale_message(chat_id, '⏳ در حال بررسی...')
+              send_bale_message(chat_id, '⏳ در حال بررسی و انجام کار (با Aider)...')
 
-              messages = [
-                  {"role": "system", "content": SYSTEM_PROMPT},
-                  {"role": "user", "content": text}
-              ]
-              commit_msg_parts = []
-              final_reply = "متأسفم، نتوانستم کار را انجام دهم."
+              # ✅ اجرای Aider به عنوان مغز و دستِ هوش مصنوعی
+              # Aider خودش فایل‌ها را می‌خواند، تغییر می‌دهد و اجرا می‌کند.
+              prompt = f"You are a Persian AI agent. Always reply in Persian. Perform this task: {text}"
               
-              for iteration in range(10):
-                  ai_success = False
-                  for retry in range(4): # ۴ بار تلاش در صورت خطای 429
-                      try:
-                          ai_res = requests.post(AI_URL, headers={
-                              'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
-                              'Content-Type': 'application/json'
-                          }, json={
-                              'model': AI_MODEL, 
-                              'messages': messages,
-                              'tools': tools,
-                              'tool_choice': 'auto'
-                          }, timeout=60)
+              cmd = [
+                  "aider",
+                  "--model", "openai/gpt-oss-120b", # مدل فعال و قدرتمند Groq
+                  "--message", prompt,
+                  "--yes", # تایید خودکار تغییرات
+                  "--no-auto-commits", # ما خودمان کامیت می‌کنیم
+                  "--stream", # نمایش خروجی
+                  "--map-tokens", "0" # جلوگیری از پر شدن حافظه
+              ]
 
-                          if ai_res.status_code == 200:
-                              ai_success = True
-                              break
-                          elif ai_res.status_code == 429:
-                              print(f"Rate limit (429). Sleeping 15s before retry {retry+1}...")
-                              time.sleep(15)
-                          elif ai_res.status_code == 400 and "Failed to parse tool call arguments as JSON" in ai_res.text:
-                              print(f"AI generated invalid JSON syntax. Telling it to fix it...")
-                              messages.append({"role": "user", "content": "Your previous tool call failed because the JSON was invalid (e.g., you used ] instead of }). Please generate a perfectly valid JSON object and try again."})
-                              time.sleep(2)
-                          else:
-                              print(f"API Error: {ai_res.status_code} - {ai_res.text}")
-                              final_reply = f"خطای API: {ai_res.status_code}"
-                              break
-                      except Exception as e:
-                          time.sleep(5)
-
-                  if not ai_success: break
-
-                  response_msg = ai_res.json()['choices'][0]['message']
+              try:
+                  result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                  output = result.stdout + "\n" + result.stderr
+                  print(f"Aider Output:\n{output[:1000]}...")
                   
-                  if response_msg.get('tool_calls'):
-                      messages.append(response_msg)
-                      
-                      for tool_call in response_msg['tool_calls']:
-                          fn_name = tool_call['function']['name']
-                          try: args = json.loads(tool_call['function']['arguments'])
-                          except: args = {}
-                          
-                          print(f"🛠️ AI called tool: {fn_name}")
-                          result_content = ""
-
-                          if fn_name == "read_file":
-                              p = Path(args.get("path", ""))
-                              start = args.get("start_line", 1)
-                              if p.exists():
-                                  lines = p.read_text().splitlines()
-                                  # فقط ۱۵۰ خط بخوان
-                                  chunk = "\n".join(lines[start-1 : start+150])
-                                  result_content = chunk
-                              else: result_content = f"Error: File {p} not found."
-                          
-                          elif fn_name == "write_file":
-                              p = Path(args.get("path", ""))
-                              p.parent.mkdir(parents=True, exist_ok=True)
-                              p.write_text(args.get("content", ""))
-                              commit_msg_parts.append(str(p))
-                              result_content = f"Success: File {p} written."
-                          
-                          elif fn_name == "run_command":
-                              cmd = args.get("command", "")
-                              res = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
-                              out = f"STDOUT:\n{res.stdout}\n\nSTDERR:\n{res.stderr}"
-                              # ✅ محدود کردن خروجی به ۱۵۰۰ کاراکتر برای جلوگیری از خطای 429
-                              if len(out) > 1500: out = out[:1500] + "\n...(output truncated to save tokens)"
-                              result_content = out
-
-                          messages.append({
-                              "role": "tool",
-                              "tool_call_id": tool_call['id'],
-                              "name": fn_name,
-                              "content": result_content
-                          })
-                  else:
-                      final_reply = response_msg.get('content', '')
-                      break
-
-              if commit_msg_parts:
-                  try:
-                      subprocess.run(['git', 'config', 'user.name', 'Bale AI Agent'], check=True)
+                  # Aider خودش در گیت کامیت نمی‌کند چون گفتیم --no-auto-commits، پس ما کامیت می‌کنیم
+                  git_status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout
+                  if git_status.strip():
+                      subprocess.run(['git', 'config', 'user.name', 'Bale Aider Agent'], check=True)
                       subprocess.run(['git', 'config', 'user.email', 'bot@github.com'], check=True)
                       subprocess.run(['git', 'add', '.'], check=True)
-                      subprocess.run(['git', 'commit', '-m', f"AI Agent: Modified {', '.join(commit_msg_parts)}"], check=True)
+                      subprocess.run(['git', 'commit', '-m', f"Aider Agent: {text[:50]}"], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply += "\n\n(✅ تغییرات کامیت شدند.)"
-                  except Exception as e:
-                      print(f"Git error: {e}")
+                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد."
+                  else:
+                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد، اما تغییر جدیدی در فایل‌ها ایجاد نکرد."
+                      
+              except subprocess.TimeoutExpired:
+                  final_reply = "⚠️ فرآیند Aider بیش از ۵ دقیقه طول کشید و متوقف شد."
+              except Exception as e:
+                  final_reply = f"⚠️ خطا در اجرای Aider: {e}"
 
               send_bale_message(chat_id, final_reply)
               print("✅ Sent final reply to Bale.")
