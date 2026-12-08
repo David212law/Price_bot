@@ -26,10 +26,11 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Aider and dependencies
+      - name: Install Aider and compatible dependencies
         run: |
           pip install requests aider-chat
-          pip install pandas numpy vectorbt
+          # ✅ نصب نسخه‌های سازگار برای جلوگیری از خطای vectorbt
+          pip install "numpy<2.0" "pandas<2.2" vectorbt
 
       - name: Run Bale AI Agent with Aider
         env:
@@ -75,29 +76,24 @@ jobs:
               print(f"📩 Received: {text}")
               send_bale_message(chat_id, '⏳ در حال بررسی و انجام کار (با Aider)...')
 
-              # ✅ تنظیمات گیت برای Aider
               subprocess.run(['git', 'config', 'user.name', 'Bale Aider Agent'], check=True)
               subprocess.run(['git', 'config', 'user.email', 'bot@github.com'], check=True)
 
-              # ✅ دستور Aider: فایل را مستقیماً به آن می‌دهیم و مدل را با پیشوند groq/ مشخص می‌کنیم
-              # چون پیام کاربر درباره فایل run_full_backtest.py است، آن را به عنوان فایل هدف تنظیم می‌کنیم.
-              # برای هوشمندی بیشتر، می‌توانیم کل پوشه scripts/research را بدهیم.
-              
               prompt = f"You are a Persian AI agent. Always reply in Persian. Perform this task: {text}"
               
               cmd = [
                   "aider",
-                  "scripts/research/run_full_backtest.py", # ✅ فایل هدف
-                  "--model", "groq/openai/gpt-oss-120b",    # ✅ پیشوند Groq
+                  "scripts/research/run_full_backtest.py", # فایل هدف
+                  "--model", "groq/openai/gpt-oss-120b",    
                   "--message", prompt,
                   "--yes",
                   "--no-auto-commits",
                   "--stream",
-                  "--map-tokens", "0"
+                  "--map-tokens", "0",
+                  "--max-chat-tokens", "4000" # ✅ محدود کردن حافظه برای جلوگیری از خطای Groq
               ]
 
               try:
-                  # اجرای Aider با متغیرهای محیطی
                   env = os.environ.copy()
                   env["OPENAI_API_KEY"] = os.environ["GROQ_API_KEY"]
                   env["OPENAI_API_BASE"] = "https://api.groq.com/openai/v1"
@@ -106,25 +102,23 @@ jobs:
                   output = result.stdout + "\n" + result.stderr
                   print(f"Aider Output (last 500 chars):\n{output[-500:]}")
                   
-                  # کامیت کردن تغییرات
                   git_status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout
                   if git_status.strip():
                       subprocess.run(['git', 'add', '.'], check=True)
                       subprocess.run(['git', 'commit', '-m', f"Aider Agent: {text[:50]}"], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\n\n"
+                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\\n\\n"
                   else:
-                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\n\n"
+                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\\n\\n"
 
-                  # ✅ اجرای خودکار اسکریپت بعد از تغییر
-                  final_reply += "⏳ در حال اجرای اسکریپت...\n"
+                  final_reply += "⏳ در حال اجرای اسکریپت...\\n"
                   try:
                       run_res = subprocess.run(["python", "scripts/research/run_full_backtest.py"], capture_output=True, text=True, timeout=180)
                       if run_res.returncode == 0:
-                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\nخروجی:\n{run_res.stdout[:1000]}"
+                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\\nخروجی:\\n{run_res.stdout[:1000]}"
                       else:
-                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[:1000]}"
+                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\\n{run_res.stderr[:1000]}"
                   except Exception as e:
                       final_reply += f"⚠️ خطا در اجرای اسکریپت: {e}"
                       
