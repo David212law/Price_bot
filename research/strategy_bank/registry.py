@@ -1,151 +1,100 @@
 """
-ماژول رجیستری استراتژی‌های بانکی
----------------------------------
-این ماژول مسئول مدیریت رجیستری استراتژی‌ها است؛
-دسترسی به متادیتا، بارگذاری پویا و جستجوی استراتژی‌ها
-در طول زمان فراهم می‌کند.
+ماژول رجیستری استراتژی‌های تحقیقاتی
+------------------------------------------------
+این ماژول یک سامانهٔ ساده برای ثبت، بازیابی و مدیریت کلاس‌های
+استراتژی‌های مختلف ارائه می‌دهد. هدف از این سامانه، فراهم آوردن
+یک نقطهٔ مرکزی برای دسترسی به استراتژی‌ها است تا سایر بخش‌های
+پروژه بتوانند به راحتی آن‌ها را بارگذاری و اجرا کنند.
 
-کاربردهای اصلی:
-- ثبت استراتژی‌ها به‌صورت دیکشنری با کلیدهای یکتا
-- بارگذاری خودکار ماژول‌های استراتژی از مسیرهای مشخص
-- فراهم‌سازی توابع کمکی برای فهرست‌کردن، جستجو و دریافت جزئیات
+استفاده:
+    1‑ برای ثبت یک استراتژی جدید می‌توانید از دکوراتور
+       ``@register_strategy('نام_استراتژی')`` استفاده کنید.
+    2‑ برای دریافت کلاس یک استراتژی از تابع
+       ``get_strategy('نام_استراتژی')`` بهره ببرید.
+    3‑ اگر استراتژی موردنظر در رجیستری موجود نباشد، مقدار
+       ``None`` برگردانده می‌شود.
+
+این ماژول به صورت کامل با توضیحات فارسی نوشته شده و هیچ
+وابستگی خارجی اضافه‌ای ندارد.
 """
 
-import importlib
-import json
-import os
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from __future__ import annotations
+from typing import Any, Callable, Dict, Type
 
-# مسیر پایه‌ای که فایل‌های متادیتای استراتژی در آن قرار دارند.
-# در ساختار پروژه این مسیر برابر است با
-#   research/strategy_bank/catalog.json
-BASE_DIR = Path(__file__).resolve().parent
-CATALOG_PATH = BASE_DIR / "catalog.json"
-
-# ساختار داخلی رجیستری:
-#   {
-#       "strategy_id": {
-#           "module": "مسیر ماژول پایتون",
-#           "name":   "نام نمایشی استراتژی",
-#           "description": "توضیح کوتاه",
-#           "tags":  ["tag1", "tag2"],
-#           "version": "x.y.z",
-#           "author": "نام نویسنده"
-#       },
-#       ...
-#   }
-_registry: Dict[str, Dict[str, Any]] = {}
+# -------------------------------------------------------------------------
+# دیکشنری داخلی برای نگهداری ارتباط بین نام استراتژی و کلاس آن
+# -------------------------------------------------------------------------
+_strategy_registry: Dict[str, Type[Any]] = {}
 
 
-def _load_catalog() -> None:
+def register_strategy(name: str) -> Callable[[Type[Any]], Type[Any]]:
     """
-    بارگذاری فایل catalog.json و پر کردن دیکشنری _registry.
-    اگر فایل موجود نباشد یا محتوای آن خراب باشد، یک خطای
-    RuntimeError پرتاب می‌شود.
-    """
-    global _registry
-    if not CATALOG_PATH.is_file():
-        raise RuntimeError(f"فایل فهرست استراتژی یافت نشد: {CATALOG_PATH}")
+    دکوراتوری برای ثبت یک کلاس استراتژی در رجیستری.
 
-    try:
-        with open(CATALOG_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception as exc:
-        raise RuntimeError(f"خطا در خواندن فایل فهرست استراتژی: {exc}")
-
-    if not isinstance(data, dict):
-        raise RuntimeError("قالب فایل فهرست استراتژی باید یک دیکشنری باشد.")
-
-    _registry = data
-
-
-def list_strategies() -> List[str]:
-    """
-    فهرست تمام شناسه‌های (ID) استراتژی‌های موجود در رجیستری را برمی‌گرداند.
-    """
-    if not _registry:
-        _load_catalog()
-    return list(_registry.keys())
-
-
-def get_strategy_meta(strategy_id: str) -> Optional[Dict[str, Any]]:
-    """
-    متادیتای یک استراتژی خاص را برمی‌گرداند.
-    اگر شناسه موجود نباشد، None برگردانده می‌شود.
-    """
-    if not _registry:
-        _load_catalog()
-    return _registry.get(strategy_id)
-
-
-def load_strategy_module(strategy_id: str) -> Any:
-    """
-    ماژول پایتون مربوط به یک استراتژی را به‌صورت پویا بارگذاری می‌کند.
-    پارامتر
-    -------
-    strategy_id: str
-        شناسهٔ استراتژی که می‌خواهید ماژول آن را بارگذاری کنید.
-
-    برمی‌گرداند
+    پارامترها
     ----------
-    ماژول پایتون (object)
-        اگر ماژول با موفقیت بارگذاری شد، شیء ماژول برگردانده می‌شود.
-        در صورت بروز هرگونه خطا، یک ImportError یا RuntimeError مناسب
-        پرتاب می‌شود.
-    """
-    meta = get_strategy_meta(strategy_id)
-    if meta is None:
-        raise RuntimeError(f"استراتژی با شناسهٔ '{strategy_id}' در رجیستری یافت نشد.")
+    name: str
+        نامی که می‌خواهید استراتژی با آن شناخته شود. این نام در
+        فراخوانی ``get_strategy`` استفاده می‌شود.
 
-    module_path = meta.get("module")
-    if not module_path:
-        raise RuntimeError(f"در متادیتای استراتژی '{strategy_id}' مسیر ماژول تعریف نشده است.")
-
-    try:
-        # مسیر ماژول می‌تواند به شکل «package.module» یا «relative.path».
-        # برای سادگی از importlib.import_module استفاده می‌کنیم.
-        return importlib.import_module(module_path)
-    except Exception as exc:
-        raise RuntimeError(f"بارگذاری ماژول برای استراتژی '{strategy_id}' شکست خورد: {exc}")
-
-
-def search_by_tag(tag: str) -> List[str]:
-    """
-    جستجو در رجیستری بر پایهٔ تگ (برچسب) و برگرداندن لیست شناسه‌های
-    استراتژی‌هایی که آن تگ را دارند.
-
-    پارامتر
+    بازگشت
     -------
-    tag: str
-        برچسب مورد جستجو.
+    Callable
+        یک دکوراتور که کلاس هدف را در ``_strategy_registry`` ذخیره می‌کند
+        و همان کلاس را بدون تغییر باز می‌گرداند.
+    """
+    def decorator(cls: Type[Any]) -> Type[Any]:
+        _strategy_registry[name] = cls
+        return cls
+    return decorator
 
-    برمی‌گرداند
+
+def get_strategy(name: str) -> Type[Any] | None:
+    """
+    دریافت کلاس استراتژی بر اساس نام آن.
+
+    پارامترها
     ----------
-    List[str]
-        لیست شناسه‌های استراتژی که حاوی تگ موردنظر هستند.
+    name: str
+        کلید (نام) استراتژی که در رجیستری ثبت شده است.
+
+    بازگشت
+    -------
+    Type[Any] یا None
+        اگر استراتژی یافت شد، کلاس آن بازگردانده می‌شود؛ در غیر این
+        صورت ``None`` برگردانده می‌شود.
     """
-    if not _registry:
-        _load_catalog()
-    results = [sid for sid, meta in _registry.items() if tag in meta.get("tags", [])]
-    return results
+    return _strategy_registry.get(name)
 
 
-def refresh_registry() -> None:
+def list_strategies() -> list[str]:
     """
-    بارگذاری مجدد فهرست استراتژی‌ها از فایل catalog.json.
-    این تابع برای مواقعی مفید است که فایل فهرست به‌روز شده باشد
-    و می‌خواهیم تغییرات را بدون ریستارت کردن برنامه اعمال کنیم.
+    لیست تمام نام‌های استراتژی‌های ثبت‌شده در رجیستری.
+
+    بازگشت
+    -------
+    list[str]
+        لیستی از کلیدهای موجود در رجیستری.
     """
-    _load_catalog()
+    return list(_strategy_registry.keys())
 
 
-# در زمان بارگذاری ماژول، سعی می‌کنیم فهرست را یک‌بار بارگذاری کنیم.
-# این کار هزینهٔ I/O را به‌حداقل می‌رساند؛ در صورت نیاز می‌توانید
-# با صدا زدن refresh_registry() آن را به‌روز کنید.
-try:
-    _load_catalog()
-except Exception:
-    # اگر در زمان import خطایی رخ داد (مثلاً فایل فهرست موجود نیست)،
-    # به سادگی اجازه می‌دهیم که خطاها در زمان دسترسی به رجیستری پرتاب شوند.
-    _registry = {}
+# -------------------------------------------------------------------------
+# مثال‌های کاربردی (برای تست و مستندسازی)
+# -------------------------------------------------------------------------
+if __name__ == "__main__":
+    # تعریف یک استراتژی نمونه به صورت موقت
+    @register_strategy("نمونه_استراتژی")
+    class SampleStrategy:
+        """یک استراتژی نمونه برای نمایش نحوهٔ ثبت."""
+        def run(self) -> None:
+            print("Running sample strategy...")
+
+    # نمایش نام‌های ثبت‌شده
+    print("استراتژی‌های موجود:", list_strategies())
+
+    # دریافت و استفاده از استراتژی
+    StratCls = get_strategy("نمونه_استراتژی")
+    if StratCls:
+        strat = StratCls()
+        strat.run()
