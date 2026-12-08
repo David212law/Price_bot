@@ -1,4 +1,4 @@
-name: Bale AI Agent (Native Tool Calling)
+name: Bale AI Agent (Native Tools - Token Managed)
 
 on:
   workflow_dispatch:
@@ -44,20 +44,20 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
-          
-          # ✅ مدل فعال و دارای ابزارهای بومی
           AI_MODEL = "openai/gpt-oss-120b"
 
-          # ✅ معرفی ابزارها به هوش مصنوعی (استاندارد OpenAI)
           tools = [
               {
                   "type": "function",
                   "function": {
                       "name": "read_file",
-                      "description": "Read the contents of a file.",
+                      "description": "Read contents of a file (max 150 lines).",
                       "parameters": {
                           "type": "object",
-                          "properties": {"path": {"type": "string"}},
+                          "properties": {
+                              "path": {"type": "string"},
+                              "start_line": {"type": "integer", "default": 1}
+                          },
                           "required": ["path"]
                       }
                   }
@@ -81,7 +81,7 @@ jobs:
                   "type": "function",
                   "function": {
                       "name": "run_command",
-                      "description": "Run a terminal command.",
+                      "description": "Run a terminal command. DO NOT use 'ls -R'. Use 'ls <folder>' instead.",
                       "parameters": {
                           "type": "object",
                           "properties": {"command": {"type": "string"}},
@@ -100,8 +100,11 @@ jobs:
 
           SYSTEM_PROMPT = """You are an autonomous AI coding agent with full access to a GitHub repository.
           You MUST use the provided native tools (read_file, write_file, run_command) to interact with the repository.
-          Always reply in Persian (Farsi). All code comments must be in Persian.
-          If you write Python code, make sure to add `import sys, os; sys.path.insert(0, os.getcwd())` if needed.
+          
+          CRITICAL RULES TO AVOID CRASHING:
+          1. DO NOT use `ls -R` (it crashes the system). Only use `ls <folder>` to see specific directories.
+          2. When reading a file, read only 150 lines at a time.
+          3. Always reply in Persian (Farsi). All code comments must be in Persian.
           """
 
           offset = 0
@@ -136,69 +139,80 @@ jobs:
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
               for iteration in range(10):
-                  try:
-                      ai_res = requests.post(AI_URL, headers={
-                          'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
-                          'Content-Type': 'application/json'
-                      }, json={
-                          'model': AI_MODEL, 
-                          'messages': messages,
-                          'tools': tools,            # ✅ ابزارها را به مدل می‌دهیم
-                          'tool_choice': 'auto'      # ✅ اجازه می‌دهیم خودش انتخاب کند
-                      }, timeout=60)
+                  ai_success = False
+                  for retry in range(4): # ۴ بار تلاش در صورت خطای 429
+                      try:
+                          ai_res = requests.post(AI_URL, headers={
+                              'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
+                              'Content-Type': 'application/json'
+                          }, json={
+                              'model': AI_MODEL, 
+                              'messages': messages,
+                              'tools': tools,
+                              'tool_choice': 'auto'
+                          }, timeout=60)
 
-                      if ai_res.status_code != 200:
-                          print(f"API Error: {ai_res.status_code} - {ai_res.text}")
-                          final_reply = f"خطای API: {ai_res.status_code}"
-                          break
+                          if ai_res.status_code == 200:
+                              ai_success = True
+                              break
+                          elif ai_res.status_code == 429:
+                              print(f"Rate limit (429). Sleeping 15s before retry {retry+1}...")
+                              time.sleep(15)
+                          else:
+                              print(f"API Error: {ai_res.status_code} - {ai_res.text}")
+                              final_reply = f"خطای API: {ai_res.status_code}"
+                              break
+                      except Exception as e:
+                          time.sleep(5)
 
-                      response_msg = ai_res.json()['choices'][0]['message']
+                  if not ai_success: break
+
+                  response_msg = ai_res.json()['choices'][0]['message']
+                  
+                  if response_msg.get('tool_calls'):
+                      messages.append(response_msg)
                       
-                      # ✅ اگر مدل درخواست استفاده از ابزار کرد
-                      if response_msg.get('tool_calls'):
-                          messages.append(response_msg)
+                      for tool_call in response_msg['tool_calls']:
+                          fn_name = tool_call['function']['name']
+                          try: args = json.loads(tool_call['function']['arguments'])
+                          except: args = {}
                           
-                          for tool_call in response_msg['tool_calls']:
-                              fn_name = tool_call['function']['name']
-                              try:
-                                  args = json.loads(tool_call['function']['arguments'])
-                              except:
-                                  args = {}
-                              
-                              print(f"🛠️ AI called tool: {fn_name} with args: {args}")
-                              result_content = ""
+                          print(f"🛠️ AI called tool: {fn_name}")
+                          result_content = ""
 
-                              if fn_name == "read_file":
-                                  p = Path(args.get("path", ""))
-                                  if p.exists(): result_content = p.read_text()[:5000]
-                                  else: result_content = f"Error: File {p} not found."
-                              
-                              elif fn_name == "write_file":
-                                  p = Path(args.get("path", ""))
-                                  p.parent.mkdir(parents=True, exist_ok=True)
-                                  p.write_text(args.get("content", ""))
-                                  commit_msg_parts.append(str(p))
-                                  result_content = f"Success: File {p} written."
-                              
-                              elif fn_name == "run_command":
-                                  cmd = args.get("command", "")
-                                  res = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
-                                  result_content = f"STDOUT:\n{res.stdout}\n\nSTDERR:\n{res.stderr}"
-                                  if len(result_content) > 3000: result_content = result_content[:3000] + "..."
+                          if fn_name == "read_file":
+                              p = Path(args.get("path", ""))
+                              start = args.get("start_line", 1)
+                              if p.exists():
+                                  lines = p.read_text().splitlines()
+                                  # فقط ۱۵۰ خط بخوان
+                                  chunk = "\n".join(lines[start-1 : start+150])
+                                  result_content = chunk
+                              else: result_content = f"Error: File {p} not found."
+                          
+                          elif fn_name == "write_file":
+                              p = Path(args.get("path", ""))
+                              p.parent.mkdir(parents=True, exist_ok=True)
+                              p.write_text(args.get("content", ""))
+                              commit_msg_parts.append(str(p))
+                              result_content = f"Success: File {p} written."
+                          
+                          elif fn_name == "run_command":
+                              cmd = args.get("command", "")
+                              res = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
+                              out = f"STDOUT:\n{res.stdout}\n\nSTDERR:\n{res.stderr}"
+                              # ✅ محدود کردن خروجی به ۱۵۰۰ کاراکتر برای جلوگیری از خطای 429
+                              if len(out) > 1500: out = out[:1500] + "\n...(output truncated to save tokens)"
+                              result_content = out
 
-                              messages.append({
-                                  "role": "tool",
-                                  "tool_call_id": tool_call['id'],
-                                  "name": fn_name,
-                                  "content": result_content
-                              })
-                      else:
-                          final_reply = response_msg.get('content', '')
-                          break
-
-                  except Exception as e:
-                      print(f"Exception: {e}")
-                      final_reply = "خطای شبکه یا پردازش."
+                          messages.append({
+                              "role": "tool",
+                              "tool_call_id": tool_call['id'],
+                              "name": fn_name,
+                              "content": result_content
+                          })
+                  else:
+                      final_reply = response_msg.get('content', '')
                       break
 
               if commit_msg_parts:
