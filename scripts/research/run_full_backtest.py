@@ -26,11 +26,16 @@ import pandas as pd
 import vectorbt as vbt
 
 # ----------------------------------------------------------------------
-# Ensure the project root is on PYTHONPATH so that `research` can be imported
+# Ensure the project root and the script's directory are on PYTHONPATH
 # ----------------------------------------------------------------------
-PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]  # two levels up: scripts/research -> scripts -> project root
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.append(str(PROJECT_ROOT))
+# Directory two levels up: scripts/research -> scripts -> project root
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Directory that contains this script (scripts/research)
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+
+for p in (PROJECT_ROOT, SCRIPT_DIR):
+    if str(p) not in sys.path:
+        sys.path.append(str(p))
 
 # مسیرهای ثابت
 DATA_PATH = pathlib.Path("data/wallex_tmn_all.json")
