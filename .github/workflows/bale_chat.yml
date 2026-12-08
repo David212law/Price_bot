@@ -86,7 +86,8 @@ jobs:
           - You CANNOT read more than 2 files at a time.
           - If a file you need is NOT in the list above, use [LIST: path/to/folder] to see the files in that folder, then read them.
           - Prioritize source code (.py) and documentation (.md). DO NOT try to read large .json data files.
-          - Always reply in Persian (Farsi).
+          - CRITICAL: You MUST reply in Persian (Farsi). All your explanations, even the comments and docstrings inside the Python code you write, MUST be in Persian (Farsi).
+          - After you use the [WRITE] tool to save a file, you MUST send a final Persian message explaining what you changed and why.
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
