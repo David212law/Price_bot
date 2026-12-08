@@ -65,18 +65,24 @@ def run_backtest(df: pd.DataFrame) -> pd.DataFrame:
 
     خروجی: DataFrame که شامل آماره‌های کلیدی هر استراتژی است.
     """
-    # ایمپورت دینامیک رجیستری استراتژی‌ها
-    from research.strategy_bank import registry
+    # ایمپورت دینامیک توابع رجیستری استراتژی‌ها
+    from research.strategy_bank.registry import get_strategy, list_strategies
 
     results = []
 
-    # انتظار می‌رود که رجیستری دیکشنری‌ای به نام STRATEGIES داشته باشد
-    strategies = getattr(registry, "STRATEGIES", {})
-    if not strategies:
-        raise AttributeError("در ماژول registry، دیکشنری STRATEGIES پیدا نشد.")
+    # دریافت لیست نام‌های استراتژی‌ها
+    strategy_names = list_strategies()
+    if not strategy_names:
+        raise AttributeError("در رجیستری هیچ استراتژی‌ای ثبت نشده است.")
 
-    for name, strategy_cls in strategies.items():
-        # ساخت یک نمونه از کلاس (اگر کلاس باشد) یا استفاده مستقیم (اگر شیء باشد)
+    for name in strategy_names:
+        # دریافت کلاس استراتژی از رجیستری
+        strategy_cls = get_strategy(name)
+        if strategy_cls is None:
+            print(f"استراتژی '{name}' یافت نشد؛ نادیده گرفته می‌شود.")
+            continue
+
+        # ساخت نمونه (اگر کلاس باشد)
         if isinstance(strategy_cls, type):
             strategy = strategy_cls()
         else:
@@ -84,47 +90,40 @@ def run_backtest(df: pd.DataFrame) -> pd.DataFrame:
 
         # بررسی وجود متد generate_signals
         if not hasattr(strategy, "generate_signals"):
-            # اگر این متد موجود نباشد، به سادگی این استراتژی را می‌گذریم
             print(f"استراتژی «{name}» متد generate_signals ندارد؛ نادیده گرفته شد.")
             continue
 
         try:
-            # دریافت سیگنال‌های ورود/خروج
             entry_signal, exit_signal = strategy.generate_signals(df)
         except Exception as e:
             print(f"خطا در تولید سیگنال برای استراتژی «{name}»: {e}")
             continue
 
-        # اطمینان از اینکه سیگنال‌ها Series بولی هستند
         if not isinstance(entry_signal, pd.Series) or not isinstance(exit_signal, pd.Series):
             print(f"سیگنال‌های استراتژی «{name}» از نوع Series نیستند؛ نادیده گرفته شد.")
             continue
 
-        # اجرای بک‌تست با VectorBT
         try:
             portfolio = vbt.Portfolio.from_signals(
                 close=df["close"],
                 entries=entry_signal,
                 exits=exit_signal,
-                freq="1D",          # فرکانس روزانه؛ می‌توانید بر حسب داده‌های شما تنظیم کنید
-                fees=0.006,         # کارمزد ۰٫۶٪
-                slippage=0.0,       # برای سادگی، اسلپیج صفر در نظر گرفته شد
-                init_cash=10_000,   # سرمایه اولیه دلخواه
+                freq="1D",
+                fees=0.006,
+                slippage=0.0,
+                init_cash=10_000,
                 cash_sharing=False,
             )
         except Exception as e:
             print(f"خطا در بک‌تست استراتژی «{name}»: {e}")
             continue
 
-        # استخراج آماره‌های کلیدی
         stats = portfolio.stats()
-        # افزودن نام استراتژی به خروجی
         stats["strategy"] = name
         results.append(stats)
 
     if not results:
         raise RuntimeError("هیچ استراتژی موفق به اجرای بک‌تست نشد.")
-    # تبدیل لیست دیکشنری به DataFrame نهایی
     return pd.DataFrame(results)
 
 
