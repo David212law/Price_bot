@@ -22,8 +22,6 @@
 import sys
 import pathlib
 import json
-import pandas as pd
-import vectorbt as vbt
 
 # ----------------------------------------------------------------------
 # Ensure the project root and the script's directory are on PYTHONPATH
@@ -36,6 +34,23 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 for p in (PROJECT_ROOT, SCRIPT_DIR):
     if str(p) not in sys.path:
         sys.path.append(str(p))
+
+# ----------------------------------------------------------------------
+# Safe imports for external dependencies
+# ----------------------------------------------------------------------
+try:
+    import pandas as pd
+except ImportError as e:
+    raise ImportError(
+        "پانداس (pandas) نصب نشده است. لطفاً با دستور `pip install pandas` آن را نصب کنید."
+    ) from e
+
+try:
+    import vectorbt as vbt
+except ImportError as e:
+    raise ImportError(
+        "کتابخانه vectorbt نصب نشده است. لطفاً با دستور `pip install vectorbt` آن را نصب کنید."
+    ) from e
 
 # مسیرهای ثابت
 DATA_PATH = pathlib.Path("data/wallex_tmn_all.json")
