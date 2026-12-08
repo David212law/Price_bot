@@ -44,7 +44,9 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
-          AI_MODEL = "openai/gpt-oss-120b"
+          
+          # ✅ تغییر مدل به مدل پایدار و استاندارد Groq
+          AI_MODEL = "llama-3.3-70b-versatile"
 
           def send_bale_message(chat_id, text):
               if not text or not text.strip():
@@ -68,7 +70,7 @@ jobs:
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./archive/*", "-not", "-path", "./recovered_data/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
           ).stdout
-          files_preview = "\n".join(file_list.split("\n")[:300])
+          files_preview = "\n".join(file_list.split("\n")[:150]) # کاهش لیست به ۱۵۰ فایل برای صرفه‌جویی در حافظه
 
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full access to a GitHub repository.
 
@@ -93,7 +95,6 @@ jobs:
           def process_ai_response(ai_text, commit_msg_parts):
               clean_text = ai_text.replace('`', '')
 
-              # ابزار لیست کردن پوشه
               list_match = re.search(r'\[LIST:\s*([^\]]+)\]', clean_text)
               if list_match:
                   dir_path = list_match.group(1).strip()
@@ -103,7 +104,6 @@ jobs:
                   except Exception as e:
                       return f"Error listing {dir_path}: {e}", True
 
-              # ابزار خواندن فایل
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', clean_text)
               if reads:
                   if len(reads) > 2: reads = reads[:2]
@@ -118,7 +118,6 @@ jobs:
                           combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
                   return f"Here are the files:\n{combined_content}\n\nNow analyze them.", True
 
-              # ابزار نوشتن فایل
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -133,16 +132,13 @@ jobs:
                   if not explanation: explanation = f"✅ فایل `{file_path}` ذخیره شد."
                   return explanation, False
 
-              # ✅ ابزار جدید: اجرای دستورات ترمینال (RUN)
               run_match = re.search(r'\[RUN:\s*(.*?)\]', clean_text)
               if run_match:
                   command = run_match.group(1).strip()
                   print(f"Running command: {command}")
                   try:
-                      # اجرای دستور و گرفتن خروجی
                       result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
                       output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
-                      # اگر خروجی خیلی طولانی بود، کوتاه می‌کنیم تا context پر نشود
                       if len(output) > 3000:
                           output = output[:3000] + "\n...(output truncated)"
                       return f"Command Output:\n{output}\n\nNow analyze the output or proceed.", True
@@ -196,12 +192,14 @@ jobs:
                               ai_success = True
                               break
                           elif ai_res.status_code == 429:
-                              print(f"Rate limit. Sleeping 10s...")
-                              time.sleep(10)
+                              print(f"Rate limit. Sleeping 20s...")
+                              time.sleep(20)
                           else:
-                              final_reply = f"خطای Groq (کد {ai_res.status_code})."
+                              # ✅ چاپ جزئیات خطا برای دیباگ
+                              print(f"GROQ ERROR DETAILS: {ai_res.text}")
+                              final_reply = f"خطای Groq (کد {ai_res.status_code}): {ai_res.text[:200]}"
                               break
-                      except Exception:
+                      except Exception as e:
                           time.sleep(5)
 
                   if not ai_success: break
@@ -216,7 +214,7 @@ jobs:
                   else:
                       messages.append({"role": "assistant", "content": ai_text})
                       messages.append({"role": "user", "content": result_text})
-                      # ✅ نگه داشتن فقط ۲ پیام آخر برای جلوگیری از پر شدن Context
+                      # ✅ جلوگیری از پر شدن حافظه (Context)
                       if len(messages) > 5:
                           messages = [messages[0]] + messages[-4:]
 
