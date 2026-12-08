@@ -29,8 +29,8 @@ jobs:
       - name: Install Aider and compatible dependencies
         run: |
           pip install requests aider-chat
-          # ✅ نصب نسخه‌های سازگار برای جلوگیری از خطای vectorbt
-          pip install "numpy<2.0" "pandas<2.2" vectorbt
+          # ✅ نصب نسخه‌های کاملاً تست‌شده و سازگار برای vectorbt
+          pip install numpy==1.26.4 pandas==2.1.4 scipy==1.11.4 vectorbt==0.26.2 plotly==5.18.0
 
       - name: Run Bale AI Agent with Aider
         env:
@@ -81,16 +81,16 @@ jobs:
 
               prompt = f"You are a Persian AI agent. Always reply in Persian. Perform this task: {text}"
               
+              # ✅ حذف آرگومان اشتباه --max-chat-tokens
               cmd = [
                   "aider",
-                  "scripts/research/run_full_backtest.py", # فایل هدف
-                  "--model", "groq/openai/gpt-oss-120b",    
+                  "scripts/research/run_full_backtest.py",
+                  "--model", "groq/openai/gpt-oss-120b",
                   "--message", prompt,
                   "--yes",
                   "--no-auto-commits",
                   "--stream",
-                  "--map-tokens", "0",
-                  "--max-chat-tokens", "4000" # ✅ محدود کردن حافظه برای جلوگیری از خطای Groq
+                  "--map-tokens", "0"
               ]
 
               try:
@@ -108,17 +108,17 @@ jobs:
                       subprocess.run(['git', 'commit', '-m', f"Aider Agent: {text[:50]}"], check=True)
                       subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
                       subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\\n\\n"
+                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\n\n"
                   else:
-                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\\n\\n"
+                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\n\n"
 
-                  final_reply += "⏳ در حال اجرای اسکریپت...\\n"
+                  final_reply += "⏳ در حال اجرای اسکریپت...\n"
                   try:
                       run_res = subprocess.run(["python", "scripts/research/run_full_backtest.py"], capture_output=True, text=True, timeout=180)
                       if run_res.returncode == 0:
-                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\\nخروجی:\\n{run_res.stdout[:1000]}"
+                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\nخروجی:\n{run_res.stdout[:1000]}"
                       else:
-                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\\n{run_res.stderr[:1000]}"
+                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[-1000:]}" # نمایش انتهای خطا
                   except Exception as e:
                       final_reply += f"⚠️ خطا در اجرای اسکریپت: {e}"
                       
