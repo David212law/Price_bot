@@ -19,10 +19,18 @@
 - اگر استراتژی این متد را نداشته باشد، در این اسکریپت نادیده گرفته می‌شود.
 """
 
-import json
+import sys
 import pathlib
+import json
 import pandas as pd
 import vectorbt as vbt
+
+# ----------------------------------------------------------------------
+# Ensure the project root is on PYTHONPATH so that `research` can be imported
+# ----------------------------------------------------------------------
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]  # two levels up: scripts/research -> scripts -> project root
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.append(str(PROJECT_ROOT))
 
 # مسیرهای ثابت
 DATA_PATH = pathlib.Path("data/wallex_tmn_all.json")
