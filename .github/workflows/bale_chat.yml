@@ -29,8 +29,8 @@ jobs:
       - name: Install Aider and compatible dependencies
         run: |
           pip install requests aider-chat
-          # ✅ نصب نسخه‌های کاملاً تست‌شده و سازگار برای vectorbt
-          pip install numpy==1.26.4 pandas==2.1.4 scipy==1.11.4 vectorbt==0.26.2 plotly==5.18.0
+          # ✅ استفاده از نسخه‌های کاملاً سازگار برای جلوگیری از تداخل
+          pip install numpy==1.23.5 pandas==1.5.3 scipy==1.10.1 vectorbt==0.26.2 plotly==5.18.0
 
       - name: Run Bale AI Agent with Aider
         env:
@@ -81,7 +81,6 @@ jobs:
 
               prompt = f"You are a Persian AI agent. Always reply in Persian. Perform this task: {text}"
               
-              # ✅ حذف آرگومان اشتباه --max-chat-tokens
               cmd = [
                   "aider",
                   "scripts/research/run_full_backtest.py",
@@ -118,7 +117,7 @@ jobs:
                       if run_res.returncode == 0:
                           final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\nخروجی:\n{run_res.stdout[:1000]}"
                       else:
-                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[-1000:]}" # نمایش انتهای خطا
+                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[-1000:]}"
                   except Exception as e:
                       final_reply += f"⚠️ خطا در اجرای اسکریپت: {e}"
                       
