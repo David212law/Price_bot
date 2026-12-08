@@ -21,11 +21,6 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Debug - Check Files
-        run: |
-          echo "=== Checking if research folder exists ==="
-          ls -la research/strategy_bank/ || echo "Folder not found!"
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -75,10 +70,8 @@ jobs:
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
-              # پاکسازی کاراکترهای اضافی مثل بک‌تیک و فاصله
               clean_text = ai_text.replace('`', '')
 
-              # ابزار جدید: لیست کردن فایل‌های یک پوشه
               list_match = re.search(r'\[LIST:\s*([^\]]+)\]', clean_text)
               if list_match:
                   dir_path = list_match.group(1).strip()
@@ -88,7 +81,6 @@ jobs:
                   except Exception as e:
                       return f"Error listing {dir_path}: {e}", True
 
-              # خواندن فایل‌ها
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', clean_text)
               if reads:
                   if len(reads) > 2:
@@ -105,11 +97,9 @@ jobs:
                           content = p.read_text()[:5000]
                           combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
                       else:
-                          print(f"DEBUG: File not found at {p.absolute()}")
                           combined_content += f"\n--- ERROR: File {file_path} not found. Use [LIST: directory] to see files. ---\n"
                   return f"Here are the files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
 
-              # نوشتن فایل
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', clean_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -158,30 +148,42 @@ jobs:
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
               for iteration in range(15):
-                  try:
-                      ai_res = requests.post(AI_URL, headers={
-                          'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
-                          'Content-Type': 'application/json'
-                      }, json={'model': AI_MODEL, 'messages': messages}, timeout=60)
+                  max_retries = 3
+                  ai_success = False
+                  
+                  for retry in range(max_retries):
+                      try:
+                          ai_res = requests.post(AI_URL, headers={
+                              'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
+                              'Content-Type': 'application/json'
+                          }, json={'model': AI_MODEL, 'messages': messages}, timeout=60)
 
-                      if ai_res.status_code == 200:
-                          ai_text = ai_res.json()['choices'][0]['message']['content']
-                          print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:300]}...\n")
-                          result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
-                          if not needs_more:
-                              final_reply = result_text
+                          if ai_res.status_code == 200:
+                              ai_success = True
                               break
+                          elif ai_res.status_code == 429:
+                              print(f"Rate limit (429). Sleeping 10s before retry {retry+1}...")
+                              time.sleep(10)
                           else:
-                              messages.append({"role": "assistant", "content": ai_text})
-                              messages.append({"role": "user", "content": result_text})
-                      else:
-                          print(f"API Error: {ai_res.status_code} - {ai_res.text[:200]}")
-                          final_reply = f"خطای سرویس Groq (کد {ai_res.status_code})."
-                          break
-                  except Exception as e:
-                      print(f"AI Exception: {e}")
-                      final_reply = "خطای شبکه در اتصال به Groq."
+                              print(f"API Error: {ai_res.status_code} - {ai_res.text[:200]}")
+                              final_reply = f"خطای سرویس Groq (کد {ai_res.status_code}). لطفاً کمی بعد تلاش کنید."
+                              break
+                      except Exception as e:
+                          print(f"Network error: {e}")
+                          time.sleep(5)
+
+                  if not ai_success:
+                      break # از حلقه iterations خارج شو
+
+                  ai_text = ai_res.json()['choices'][0]['message']['content']
+                  print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
+                  result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
+                  if not needs_more:
+                      final_reply = result_text
                       break
+                  else:
+                      messages.append({"role": "assistant", "content": ai_text})
+                      messages.append({"role": "user", "content": result_text})
 
               if commit_msg_parts:
                   try:
