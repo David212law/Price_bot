@@ -78,7 +78,7 @@ jobs:
           ---
 
           You MUST use ONLY the following text-based tools. 
-          NEVER output JSON. NEVER use native tool calling. 
+          DO NOT output JSON. DO NOT output empty messages. DO NOT output just '...'.
 
           Tools:
           1. [READ: path/to/file.py] -> Read a file (max 2 files per message).
@@ -87,15 +87,16 @@ jobs:
           4. [RUN: command] -> Execute a terminal command.
 
           STRICT RULES:
-          - You CAN chain tools. For example, write a file, and then immediately run it in the same response.
+          - If you write code, you can then use [RUN] to test it.
           - If you see a Python 'ImportError', fix it by adding `import sys, os; sys.path.insert(0, os.getcwd())` to the script.
           - Always reply in Persian (Farsi). All code comments must be in Persian.
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
-              # ✅ دیگر بک‌تیک‌ها را حذف نمی‌کنیم تا بلوک کد خراب نشود
-              
-              # ۱. بررسی دستور نوشتن فایل
+              # ✅ چک کردن اینکه آیا مدل پیام خالی یا '...' فرستاده است
+              if not ai_text or len(ai_text.strip()) < 10:
+                  return "You did not output any valid tool or text. Please use [WRITE] to write the file or [RUN] to execute a command. Do not output just '...'.", True
+
               write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
@@ -105,10 +106,8 @@ jobs:
                   p.write_text(code_content)
                   commit_msg_parts.append(file_path)
                   
-                  # حذف بلوک رایت از متن برای بررسی دستورات بعدی
                   remaining_text = ai_text.replace(write_match.group(0), '').strip()
                   
-                  # بررسی اینکه آیا در همان پیام دستور RUN هم وجود دارد یا خیر
                   run_match = re.search(r'\[RUN:\s*(.*?)\]', remaining_text, re.DOTALL)
                   if run_match:
                       command = run_match.group(1).strip()
@@ -117,13 +116,12 @@ jobs:
                           result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
                           output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
                           if len(output) > 3000: output = output[:3000] + "\n..."
-                          return f"✅ فایل ذخیره شد و دستور اجرا شد. خروجی:\n{output}\n\nحالا توضیح نهایی را بده.", False
+                          return f"✅ فایل ذخیره شد و دستور اجرا شد. خروجی:\n{output}\n\nحالا تحلیل نهایی را بده.", False
                       except Exception as e:
                           return f"✅ فایل ذخیره شد، اما اجرا خطا داد: {e}", False
                   
                   return f"✅ فایل `{file_path}` با موفقیت ذخیره شد. حالا اگر نیاز به اجرای آن داری، از دستور [RUN: ...] استفاده کن.", True
 
-              # ۲. بررسی دستور اجرا (اگر در پیام قبلی فایلی نوشته نشده بود)
               run_match = re.search(r'\[RUN:\s*(.*?)\]', ai_text, re.DOTALL)
               if run_match:
                   command = run_match.group(1).strip()
@@ -132,11 +130,10 @@ jobs:
                       result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
                       output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
                       if len(output) > 3000: output = output[:3000] + "\n..."
-                      return f"دستور اجرا شد. خروجی:\n{output}\n\nحالا تحلیل کن یا توضیح نهایی را بده.", True
+                      return f"دستور اجرا شد. خروجی:\n{output}\n\nحالا تحلیل کن.", True
                   except Exception as e:
                       return f"خطا در اجرا: {e}", True
 
-              # ۳. بررسی دستور خواندن فایل
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
                   if len(reads) > 2: reads = reads[:2]
@@ -216,7 +213,9 @@ jobs:
                   if not ai_success: break
 
                   ai_text = ai_res.json()['choices'][0]['message']['content']
-                  print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
+                  # ✅ چاپ متن کامل هوش مصنوعی برای دیباگ
+                  print(f"--- AI Iteration {iteration+1} ---\nRAW OUTPUT: {repr(ai_text)}\n")
+                  
                   result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
                   
                   if not needs_more:
