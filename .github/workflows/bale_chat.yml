@@ -27,7 +27,9 @@ jobs:
           python-version: '3.10'
 
       - name: Install dependencies
-        run: pip install requests
+        run: |
+          pip install requests
+          pip install pandas numpy vectorbt
 
       - name: Run Bale AI Agent
         env:
@@ -46,23 +48,21 @@ jobs:
 
           def send_bale_message(chat_id, text):
               if not text or not text.strip():
-                  text = "✅ تغییرات اعمال شد (هوش مصنوعی توضیح اضافه‌ای نداشت)."
+                  text = "✅ عملیات انجام شد (توضیحی داده نشد)."
               max_len = 3500
               if len(text) <= max_len:
                   try:
-                      res = requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': text}, timeout=10)
-                      if res.status_code != 200:
-                          print(f"Bale API Error: {res.status_code} - {res.text[:200]}")
+                      requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': text}, timeout=10)
                   except Exception as e:
                       print(f"Bale Error: {e}")
               else:
                   chunks = [text[i:i+max_len] for i in range(0, len(text), max_len)]
-                  for i, chunk in enumerate(chunks):
+                  for chunk in chunks:
                       try:
                           requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
                           time.sleep(1)
                       except Exception as e:
-                          print(f"Bale Chunk Error: {e}")
+                          pass
 
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./archive/*", "-not", "-path", "./recovered_data/*", "-not", "-path", "./node_modules/*"],
@@ -70,41 +70,42 @@ jobs:
           ).stdout
           files_preview = "\n".join(file_list.split("\n")[:300])
 
-          SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full read/write access to a GitHub repository.
+          SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full access to a GitHub repository.
 
-          Here is a PARTIAL list of files in the repository:
+          Here is a PARTIAL list of files:
           ---
           {files_preview}
           ---
 
           Tools available:
-          1. To read a file, output: [READ: path/to/file.py] (You can read max 2 files per message)
-          2. To write a file, output: [WRITE: path/to/file.py] followed by a code block.
-          3. To list directory contents, output: [LIST: path/to/directory]
+          1. [READ: path/to/file.py] -> Read a file (max 2 files at a time).
+          2. [WRITE: path/to/file.py] -> Write a file (followed by ```python ... ```).
+          3. [LIST: path/to/directory] -> List files in a directory.
+          4. [RUN: command] -> Execute a terminal command (e.g., [RUN: python scripts/research/run_full_backtest.py]).
 
           STRICT RULES:
-          - You CANNOT read more than 2 files at a time.
-          - Prioritize source code (.py) and documentation (.md). DO NOT try to read large .json data files.
-          - CRITICAL: You MUST reply in Persian (Farsi). All your explanations, even the comments and docstrings inside the Python code you write, MUST be in Persian (Farsi).
-          - After you use the [WRITE] tool, you MUST send a final Persian message explaining what you changed.
+          - If you write code, you can then use [RUN] to test it.
+          - When using [RUN], do not run long interactive commands.
+          - Always reply in Persian (Farsi). All code comments must be in Persian.
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
               clean_text = ai_text.replace('`', '')
 
+              # ابزار لیست کردن پوشه
               list_match = re.search(r'\[LIST:\s*([^\]]+)\]', clean_text)
               if list_match:
                   dir_path = list_match.group(1).strip()
                   try:
                       files = os.listdir(dir_path)
-                      return f"Directory contents of {dir_path}:\n{files}\n\nNow read the relevant files.", True
+                      return f"Directory contents of {dir_path}:\n{files}\n\nNow proceed.", True
                   except Exception as e:
                       return f"Error listing {dir_path}: {e}", True
 
+              # ابزار خواندن فایل
               reads = re.findall(r'\[READ:\s*([^\]]+)\]', clean_text)
               if reads:
-                  if len(reads) > 2:
-                      reads = reads[:2]
+                  if len(reads) > 2: reads = reads[:2]
                   combined_content = ""
                   for file_path in reads:
                       file_path = file_path.strip().strip('"').strip("'")
@@ -116,8 +117,8 @@ jobs:
                           combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
                   return f"Here are the files:\n{combined_content}\n\nNow analyze them.", True
 
-              # ✅ استخراج توضیحات فارسی حتی اگر همراه با دستور WRITE باشد
-              write_match = re.search(r"\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```", ai_text, re.DOTALL)
+              # ابزار نوشتن فایل
+              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
                   code_content = write_match.group(2)
@@ -125,25 +126,34 @@ jobs:
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_text(code_content)
                   commit_msg_parts.append(file_path)
-                  
-                  # استخراج متن قبل و بعد از بلوک کد
                   before_text = ai_text[:write_match.start()].strip()
                   after_text = ai_text[write_match.end():].strip()
                   explanation = f"{before_text}\n{after_text}".strip()
-                  
-                  if not explanation:
-                      explanation = f"✅ فایل `{file_path}` با موفقیت تغییر کرد."
-                      
-                  return explanation, False # False یعنی کار تمام است و این پیام را بفرست
+                  if not explanation: explanation = f"✅ فایل `{file_path}` ذخیره شد."
+                  return explanation, False
+
+              # ✅ ابزار جدید: اجرای دستورات ترمینال (RUN)
+              run_match = re.search(r'\[RUN:\s*(.*?)\]', clean_text)
+              if run_match:
+                  command = run_match.group(1).strip()
+                  print(f"Running command: {command}")
+                  try:
+                      # اجرای دستور و گرفتن خروجی
+                      result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
+                      output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
+                      # اگر خروجی خیلی طولانی بود، کوتاه می‌کنیم تا context پر نشود
+                      if len(output) > 3000:
+                          output = output[:3000] + "\n...(output truncated)"
+                      return f"Command Output:\n{output}\n\nNow analyze the output or proceed.", True
+                  except Exception as e:
+                      return f"Command failed: {e}", True
 
               return ai_text, False
 
           offset = 0
           if STATE_FILE.exists():
-              try:
-                  offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
-              except Exception:
-                  pass
+              try: offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
+              except Exception: pass
 
           print(f"Checking for updates (offset={offset})...")
           r = requests.get(f"{BALE_API}/getUpdates", params={'offset': offset, 'timeout': 5}, timeout=15)
@@ -156,13 +166,11 @@ jobs:
           last_update_id = offset
           for update in updates:
               update_id = update.get('update_id')
-              if update_id > last_update_id:
-                  last_update_id = update_id
+              if update_id > last_update_id: last_update_id = update_id
               message = update.get('message', {})
               text = message.get('text', '')
               chat_id = message.get('chat', {}).get('id')
-              if not text or not chat_id:
-                  continue
+              if not text or not chat_id: continue
 
               print(f"📩 Received: {text}")
               send_bale_message(chat_id, '⏳ در حال بررسی...')
@@ -175,10 +183,8 @@ jobs:
               final_reply = "متأسفم، نتوانستم کار را انجام دهم."
               
               for iteration in range(15):
-                  max_retries = 3
                   ai_success = False
-                  
-                  for retry in range(max_retries):
+                  for retry in range(3):
                       try:
                           ai_res = requests.post(AI_URL, headers={
                               'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
@@ -189,18 +195,15 @@ jobs:
                               ai_success = True
                               break
                           elif ai_res.status_code == 429:
-                              print(f"Rate limit (429). Sleeping 10s before retry {retry+1}...")
+                              print(f"Rate limit. Sleeping 10s...")
                               time.sleep(10)
                           else:
-                              print(f"API Error: {ai_res.status_code} - {ai_res.text[:200]}")
-                              final_reply = f"خطای سرویس Groq (کد {ai_res.status_code})."
+                              final_reply = f"خطای Groq (کد {ai_res.status_code})."
                               break
-                      except Exception as e:
-                          print(f"Network error: {e}")
+                      except Exception:
                           time.sleep(5)
 
-                  if not ai_success:
-                      break
+                  if not ai_success: break
 
                   ai_text = ai_res.json()['choices'][0]['message']['content']
                   print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
