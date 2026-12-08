@@ -104,15 +104,21 @@ def main():
                         path.write_text(
                             json.dumps(merged, separators=(",", ":")), encoding="utf-8"
                         )
-                        report["updated"] += 1
                         report["records_added"] += added
+                    new_end = int(merged[-1]["t"])
+                    stale_limit = cutoff - 2 * 86400000
+                    if new_end < stale_limit:
+                        report["failed"] += 1
+                        status = "STALE_AFTER_REFRESH"
+                    elif added:
+                        report["updated"] += 1
                         status = "UPDATED"
                     else:
                         report["no_new_data"] += 1
                         status = "NO_NEW_CLOSED_CANDLES"
                     report["symbols"][f"{venue}:{base}"] = {
                         "status": status, "market": market_symbol,
-                        "old_end": last_ts, "new_end": int(merged[-1]["t"]),
+                        "old_end": last_ts, "new_end": new_end,
                         "records_added": added, "total_rows": len(merged),
                     }
                 except Exception as exc:
