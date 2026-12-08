@@ -44,6 +44,26 @@ jobs:
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
           AI_MODEL = "openai/gpt-oss-120b"
 
+          def send_bale_message(chat_id, text):
+              """ارسال پیام به بله، با تکه‌تکه کردن پیام‌های طولانی"""
+              max_len = 3500
+              if len(text) <= max_len:
+                  try:
+                      res = requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': text}, timeout=10)
+                      if res.status_code != 200:
+                          print(f"Bale API Error: {res.status_code} - {res.text[:200]}")
+                  except Exception as e:
+                      print(f"Bale Error: {e}")
+              else:
+                  # تقسیم پیام به تکه‌های ۳۵۰۰ کاراکتری
+                  chunks = [text[i:i+max_len] for i in range(0, len(text), max_len)]
+                  for i, chunk in enumerate(chunks):
+                      try:
+                          requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
+                          time.sleep(1) # جلوگیری از محدودیت سرعت بله
+                      except Exception as e:
+                          print(f"Bale Chunk Error: {e}")
+
           file_list = subprocess.run(
               ["find", ".", "-type", "f", "-not", "-path", "./.git/*", "-not", "-path", "./archive/*", "-not", "-path", "./recovered_data/*", "-not", "-path", "./node_modules/*"],
               capture_output=True, text=True
@@ -138,7 +158,7 @@ jobs:
                   continue
 
               print(f"📩 Received: {text}")
-              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': '⏳ در حال بررسی...'}, timeout=10)
+              send_bale_message(chat_id, '⏳ در حال بررسی...')
 
               messages = [
                   {"role": "system", "content": SYSTEM_PROMPT},
@@ -173,7 +193,7 @@ jobs:
                           time.sleep(5)
 
                   if not ai_success:
-                      break # از حلقه iterations خارج شو
+                      break
 
                   ai_text = ai_res.json()['choices'][0]['message']['content']
                   print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
@@ -197,7 +217,8 @@ jobs:
                   except Exception as e:
                       print(f"Git error: {e}")
 
-              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': final_reply}, timeout=10)
+              # ارسال پاسخ نهایی (با قابلیت تکه‌تکه شدن)
+              send_bale_message(chat_id, final_reply)
               print("✅ Sent final reply to Bale.")
 
           if last_update_id > offset:
