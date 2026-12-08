@@ -158,6 +158,10 @@ jobs:
                           elif ai_res.status_code == 429:
                               print(f"Rate limit (429). Sleeping 15s before retry {retry+1}...")
                               time.sleep(15)
+                          elif ai_res.status_code == 400 and "Failed to parse tool call arguments as JSON" in ai_res.text:
+                              print(f"AI generated invalid JSON syntax. Telling it to fix it...")
+                              messages.append({"role": "user", "content": "Your previous tool call failed because the JSON was invalid (e.g., you used ] instead of }). Please generate a perfectly valid JSON object and try again."})
+                              time.sleep(2)
                           else:
                               print(f"API Error: {ai_res.status_code} - {ai_res.text}")
                               final_reply = f"خطای API: {ai_res.status_code}"
