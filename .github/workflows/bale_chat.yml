@@ -44,8 +44,6 @@ jobs:
           BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
           STATE_FILE = Path(".bale_state.json")
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
-          
-          # ✅ مدل فعال و توصیه‌شده Groq (طبق مستندات رسمی)
           AI_MODEL = "openai/gpt-oss-120b"
 
           def send_bale_message(chat_id, text):
@@ -72,7 +70,6 @@ jobs:
           ).stdout
           files_preview = "\n".join(file_list.split("\n")[:150])
 
-          # ✅ قفل کردن کامل پرامپت و ممنوعیت صریح JSON
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full access to a GitHub repository.
 
           Here is a PARTIAL list of files:
@@ -82,33 +79,65 @@ jobs:
 
           You MUST use ONLY the following text-based tools. 
           NEVER output JSON. NEVER use native tool calling. 
-          If you output JSON or tool calls, the system will crash.
 
-          Tools (use exactly this syntax):
-          1. To read a file: [READ: path/to/file.py] (You can read max 2 files per message).
-          2. To write a file: [WRITE: path/to/file.py] followed by ```python ... ``` block.
-          3. To list directory: [LIST: path/to/directory]
-          4. To execute terminal: [RUN: command]
+          Tools:
+          1. [READ: path/to/file.py] -> Read a file (max 2 files per message).
+          2. [WRITE: path/to/file.py] -> Write a file (followed by ```python ... ``` block).
+          3. [LIST: path/to/directory] -> List files in a directory.
+          4. [RUN: command] -> Execute a terminal command.
 
           STRICT RULES:
-          - If you write code, you can then use [RUN] to test it.
+          - You CAN chain tools. For example, write a file, and then immediately run it in the same response.
           - If you see a Python 'ImportError', fix it by adding `import sys, os; sys.path.insert(0, os.getcwd())` to the script.
           - Always reply in Persian (Farsi). All code comments must be in Persian.
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
-              clean_text = ai_text.replace('`', '')
+              # ✅ دیگر بک‌تیک‌ها را حذف نمی‌کنیم تا بلوک کد خراب نشود
+              
+              # ۱. بررسی دستور نوشتن فایل
+              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```', ai_text, re.DOTALL)
+              if write_match:
+                  file_path = write_match.group(1).strip()
+                  code_content = write_match.group(2)
+                  p = Path(file_path)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_text(code_content)
+                  commit_msg_parts.append(file_path)
+                  
+                  # حذف بلوک رایت از متن برای بررسی دستورات بعدی
+                  remaining_text = ai_text.replace(write_match.group(0), '').strip()
+                  
+                  # بررسی اینکه آیا در همان پیام دستور RUN هم وجود دارد یا خیر
+                  run_match = re.search(r'\[RUN:\s*(.*?)\]', remaining_text, re.DOTALL)
+                  if run_match:
+                      command = run_match.group(1).strip()
+                      print(f"Running command: {command}")
+                      try:
+                          result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
+                          output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
+                          if len(output) > 3000: output = output[:3000] + "\n..."
+                          return f"✅ فایل ذخیره شد و دستور اجرا شد. خروجی:\n{output}\n\nحالا توضیح نهایی را بده.", False
+                      except Exception as e:
+                          return f"✅ فایل ذخیره شد، اما اجرا خطا داد: {e}", False
+                  
+                  return f"✅ فایل `{file_path}` با موفقیت ذخیره شد. حالا اگر نیاز به اجرای آن داری، از دستور [RUN: ...] استفاده کن.", True
 
-              list_match = re.search(r'\[LIST:\s*([^\]]+)\]', clean_text)
-              if list_match:
-                  dir_path = list_match.group(1).strip()
+              # ۲. بررسی دستور اجرا (اگر در پیام قبلی فایلی نوشته نشده بود)
+              run_match = re.search(r'\[RUN:\s*(.*?)\]', ai_text, re.DOTALL)
+              if run_match:
+                  command = run_match.group(1).strip()
+                  print(f"Running command: {command}")
                   try:
-                      files = os.listdir(dir_path)
-                      return f"Directory contents of {dir_path}:\n{files}\n\nNow proceed.", True
+                      result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
+                      output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
+                      if len(output) > 3000: output = output[:3000] + "\n..."
+                      return f"دستور اجرا شد. خروجی:\n{output}\n\nحالا تحلیل کن یا توضیح نهایی را بده.", True
                   except Exception as e:
-                      return f"Error listing {dir_path}: {e}", True
+                      return f"خطا در اجرا: {e}", True
 
-              reads = re.findall(r'\[READ:\s*([^\]]+)\]', clean_text)
+              # ۳. بررسی دستور خواندن فایل
+              reads = re.findall(r'\[READ:\s*([^\]]+)\]', ai_text)
               if reads:
                   if len(reads) > 2: reads = reads[:2]
                   combined_content = ""
@@ -121,33 +150,6 @@ jobs:
                       else:
                           combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
                   return f"Here are the files:\n{combined_content}\n\nNow analyze them.", True
-
-              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\s*(.*?)\s*```', ai_text, re.DOTALL)
-              if write_match:
-                  file_path = write_match.group(1).strip()
-                  code_content = write_match.group(2)
-                  p = Path(file_path)
-                  p.parent.mkdir(parents=True, exist_ok=True)
-                  p.write_text(code_content)
-                  commit_msg_parts.append(file_path)
-                  before_text = ai_text[:write_match.start()].strip()
-                  after_text = ai_text[write_match.end():].strip()
-                  explanation = f"{before_text}\n{after_text}".strip()
-                  if not explanation: explanation = f"✅ فایل `{file_path}` ذخیره شد."
-                  return explanation, False
-
-              run_match = re.search(r'\[RUN:\s*(.*?)\]', clean_text)
-              if run_match:
-                  command = run_match.group(1).strip()
-                  print(f"Running command: {command}")
-                  try:
-                      result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
-                      output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
-                      if len(output) > 3000:
-                          output = output[:3000] + "\n...(output truncated)"
-                      return f"Command Output:\n{output}\n\nNow analyze the output or proceed.", True
-                  except Exception as e:
-                      return f"Command failed: {e}", True
 
               return ai_text, False
 
@@ -187,16 +189,15 @@ jobs:
                   ai_success = False
                   for retry in range(3):
                       try:
-                          # ✅ پارامترهای اضافی برای جلوگیری از JSON tool calling
                           ai_res = requests.post(AI_URL, headers={
                               'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
                               'Content-Type': 'application/json'
                           }, json={
                               'model': AI_MODEL, 
                               'messages': messages,
-                              'temperature': 0.1,       # کاهش خلاقیت برای پیروی دقیق‌تر از دستورات
-                              'tool_choice': 'none',    # صراحتاً هیچ ابزاری را فراخوانی نکن
-                              'parallel_tool_calls': False # اجازه نده همزمان چند ابزار صدا زده شود
+                              'temperature': 0.1,
+                              'tool_choice': 'none',
+                              'parallel_tool_calls': False
                           }, timeout=60)
 
                           if ai_res.status_code == 200:
