@@ -46,7 +46,7 @@ jobs:
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
           
           # ✅ تغییر مدل به مدل پایدار و استاندارد Groq
-          AI_MODEL = "llama-3.3-70b-versatile"
+          AI_MODEL = "openai/gpt-oss-120b"
 
           def send_bale_message(chat_id, text):
               if not text or not text.strip():
