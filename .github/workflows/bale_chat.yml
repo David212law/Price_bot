@@ -45,7 +45,8 @@ jobs:
           AI_MODEL = "openai/gpt-oss-120b"
 
           def send_bale_message(chat_id, text):
-              """ارسال پیام به بله، با تکه‌تکه کردن پیام‌های طولانی"""
+              if not text or not text.strip():
+                  text = "✅ تغییرات اعمال شد (هوش مصنوعی توضیح اضافه‌ای نداشت)."
               max_len = 3500
               if len(text) <= max_len:
                   try:
@@ -55,12 +56,11 @@ jobs:
                   except Exception as e:
                       print(f"Bale Error: {e}")
               else:
-                  # تقسیم پیام به تکه‌های ۳۵۰۰ کاراکتری
                   chunks = [text[i:i+max_len] for i in range(0, len(text), max_len)]
                   for i, chunk in enumerate(chunks):
                       try:
                           requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
-                          time.sleep(1) # جلوگیری از محدودیت سرعت بله
+                          time.sleep(1)
                       except Exception as e:
                           print(f"Bale Chunk Error: {e}")
 
@@ -84,10 +84,9 @@ jobs:
 
           STRICT RULES:
           - You CANNOT read more than 2 files at a time.
-          - If a file you need is NOT in the list above, use [LIST: path/to/folder] to see the files in that folder, then read them.
           - Prioritize source code (.py) and documentation (.md). DO NOT try to read large .json data files.
           - CRITICAL: You MUST reply in Persian (Farsi). All your explanations, even the comments and docstrings inside the Python code you write, MUST be in Persian (Farsi).
-          - After you use the [WRITE] tool to save a file, you MUST send a final Persian message explaining what you changed and why.
+          - After you use the [WRITE] tool, you MUST send a final Persian message explaining what you changed.
           """
 
           def process_ai_response(ai_text, commit_msg_parts):
@@ -106,10 +105,6 @@ jobs:
               if reads:
                   if len(reads) > 2:
                       reads = reads[:2]
-                      extra_warning = "\n(⚠️ فقط ۲ فایل اول خوانده شد.)"
-                  else:
-                      extra_warning = ""
-
                   combined_content = ""
                   for file_path in reads:
                       file_path = file_path.strip().strip('"').strip("'")
@@ -118,10 +113,11 @@ jobs:
                           content = p.read_text()[:5000]
                           combined_content += f"\n--- FILE: {file_path} ---\n{content}\n"
                       else:
-                          combined_content += f"\n--- ERROR: File {file_path} not found. Use [LIST: directory] to see files. ---\n"
-                  return f"Here are the files:\n{combined_content}{extra_warning}\n\nNow analyze them.", True
+                          combined_content += f"\n--- ERROR: File {file_path} not found ---\n"
+                  return f"Here are the files:\n{combined_content}\n\nNow analyze them.", True
 
-              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', clean_text, re.DOTALL)
+              # ✅ استخراج توضیحات فارسی حتی اگر همراه با دستور WRITE باشد
+              write_match = re.search(r'\[WRITE:\s*([^\]]+)\]\s*```[a-zA-Z]*\n(.*?)\n```', ai_text, re.DOTALL)
               if write_match:
                   file_path = write_match.group(1).strip()
                   code_content = write_match.group(2)
@@ -129,7 +125,17 @@ jobs:
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_text(code_content)
                   commit_msg_parts.append(file_path)
-                  return f"SUCCESS: File {file_path} written.", True
+                  
+                  # استخراج متن قبل و بعد از بلوک کد
+                  before_text = ai_text[:write_match.start()].strip()
+                  after_text = ai_text[write_match.end():].strip()
+                  explanation = f"{before_text}\n{after_text}".strip()
+                  
+                  if not explanation:
+                      explanation = f"✅ فایل `{file_path}` با موفقیت تغییر کرد."
+                      
+                  return explanation, False # False یعنی کار تمام است و این پیام را بفرست
+
               return ai_text, False
 
           offset = 0
@@ -187,7 +193,7 @@ jobs:
                               time.sleep(10)
                           else:
                               print(f"API Error: {ai_res.status_code} - {ai_res.text[:200]}")
-                              final_reply = f"خطای سرویس Groq (کد {ai_res.status_code}). لطفاً کمی بعد تلاش کنید."
+                              final_reply = f"خطای سرویس Groq (کد {ai_res.status_code})."
                               break
                       except Exception as e:
                           print(f"Network error: {e}")
@@ -199,6 +205,7 @@ jobs:
                   ai_text = ai_res.json()['choices'][0]['message']['content']
                   print(f"--- AI Iteration {iteration+1} ---\n{ai_text[:200]}...\n")
                   result_text, needs_more = process_ai_response(ai_text, commit_msg_parts)
+                  
                   if not needs_more:
                       final_reply = result_text
                       break
@@ -218,7 +225,6 @@ jobs:
                   except Exception as e:
                       print(f"Git error: {e}")
 
-              # ارسال پاسخ نهایی (با قابلیت تکه‌تکه شدن)
               send_bale_message(chat_id, final_reply)
               print("✅ Sent final reply to Bale.")
 
