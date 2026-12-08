@@ -1,4 +1,4 @@
-name: Bale AI Agent (Groq)
+name: Bale AI Agent (Groq - gpt-oss)
 
 on:
   workflow_dispatch:
@@ -45,8 +45,8 @@ jobs:
           STATE_FILE = Path(".bale_state.json")
           AI_URL = "https://api.groq.com/openai/v1/chat/completions"
           
-          # ✅ تغییر مدل به Qwen 2.5 Coder (بسیار قوی در کدنویسی و بدون مشکل JSON)
-          AI_MODEL = "qwen-2.5-coder-32b"
+          # ✅ مدل فعال و توصیه‌شده Groq (طبق مستندات رسمی)
+          AI_MODEL = "openai/gpt-oss-120b"
 
           def send_bale_message(chat_id, text):
               if not text or not text.strip():
@@ -72,7 +72,7 @@ jobs:
           ).stdout
           files_preview = "\n".join(file_list.split("\n")[:150])
 
-          # ✅ قفل کردن پرامپت برای جلوگیری از تولید JSON
+          # ✅ قفل کردن کامل پرامپت و ممنوعیت صریح JSON
           SYSTEM_PROMPT = f"""You are an autonomous AI coding agent with full access to a GitHub repository.
 
           Here is a PARTIAL list of files:
@@ -80,15 +80,17 @@ jobs:
           {files_preview}
           ---
 
-          You have access to the following text-based tools. You MUST format them exactly like this:
-          1. To read a file: [READ: path/to/file.py] (max 2 files per message).
-          2. To write a file: [WRITE: path/to/file.py] followed by a ```python ... ``` block.
+          You MUST use ONLY the following text-based tools. 
+          NEVER output JSON. NEVER use native tool calling. 
+          If you output JSON or tool calls, the system will crash.
+
+          Tools (use exactly this syntax):
+          1. To read a file: [READ: path/to/file.py] (You can read max 2 files per message).
+          2. To write a file: [WRITE: path/to/file.py] followed by ```python ... ``` block.
           3. To list directory: [LIST: path/to/directory]
           4. To execute terminal: [RUN: command]
 
-          CRITICAL RULES:
-          - DO NOT USE JSON OR NATIVE TOOL CALLING! (e.g., do not output {{"name": "tool", ...}})
-          - You MUST ONLY use the text tags mentioned above.
+          STRICT RULES:
           - If you write code, you can then use [RUN] to test it.
           - If you see a Python 'ImportError', fix it by adding `import sys, os; sys.path.insert(0, os.getcwd())` to the script.
           - Always reply in Persian (Farsi). All code comments must be in Persian.
@@ -185,10 +187,17 @@ jobs:
                   ai_success = False
                   for retry in range(3):
                       try:
+                          # ✅ پارامترهای اضافی برای جلوگیری از JSON tool calling
                           ai_res = requests.post(AI_URL, headers={
                               'Authorization': f'Bearer {os.environ["GROQ_API_KEY"]}',
                               'Content-Type': 'application/json'
-                          }, json={'model': AI_MODEL, 'messages': messages}, timeout=60)
+                          }, json={
+                              'model': AI_MODEL, 
+                              'messages': messages,
+                              'temperature': 0.1,       # کاهش خلاقیت برای پیروی دقیق‌تر از دستورات
+                              'tool_choice': 'none',    # صراحتاً هیچ ابزاری را فراخوانی نکن
+                              'parallel_tool_calls': False # اجازه نده همزمان چند ابزار صدا زده شود
+                          }, timeout=60)
 
                           if ai_res.status_code == 200:
                               ai_success = True
