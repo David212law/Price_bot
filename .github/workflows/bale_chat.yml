@@ -86,6 +86,7 @@ jobs:
           STRICT RULES:
           - If you write code, you can then use [RUN] to test it.
           - When using [RUN], do not run long interactive commands.
+          - If you see a Python 'ImportError' or 'ModuleNotFoundError', fix it by adding `import sys, os; sys.path.insert(0, os.getcwd())` to the top of the script.
           - Always reply in Persian (Farsi). All code comments must be in Persian.
           """
 
@@ -215,6 +216,9 @@ jobs:
                   else:
                       messages.append({"role": "assistant", "content": ai_text})
                       messages.append({"role": "user", "content": result_text})
+                      # ✅ نگه داشتن فقط ۲ پیام آخر برای جلوگیری از پر شدن Context
+                      if len(messages) > 5:
+                          messages = [messages[0]] + messages[-4:]
 
               if commit_msg_parts:
                   try:
