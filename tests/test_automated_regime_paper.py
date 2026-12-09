@@ -173,6 +173,20 @@ class RegimePaperEngineTests(unittest.TestCase):
         self.assertEqual([row["symbol"] for row in selected],
                          ["BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT"])
 
+    def test_btc_market_prefers_quote_matching_recovered_venue_funding(self):
+        markets = {
+            "BTC/USDT:USDT": {"active": True, "base": "BTC", "quote": "USDT", "swap": True, "spot": False},
+            "BTC/USDC:USDC": {"active": True, "base": "BTC", "quote": "USDC", "swap": True, "spot": False},
+        }
+        tickers = {
+            "BTC/USDT:USDT": {"quoteVolume": 1000},
+            "BTC/USDC:USDC": {"quoteVolume": 9000},
+        }
+        aster = engine.select_market_candidates(markets, tickers, "aster", max_assets=1)
+        hyperliquid = engine.select_market_candidates(markets, tickers, "hyperliquid", max_assets=1)
+        self.assertEqual(aster[0]["symbol"], "BTC/USDT:USDT")
+        self.assertEqual(hyperliquid[0]["symbol"], "BTC/USDC:USDC")
+
     def test_market_universe_respects_spot_only_kucoin_markets(self):
         markets = {
             "BTC/USDT": {"active": True, "base": "BTC", "quote": "USDT", "spot": True, "swap": False},
