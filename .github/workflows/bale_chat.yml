@@ -1,4 +1,4 @@
-name: Bale AI Agent (Aider Powered)
+name: Bale AI Control Center
 
 on:
   workflow_dispatch:
@@ -7,135 +7,44 @@ on:
 
 concurrency:
   group: bale-agent
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
 
 jobs:
-  chat:
+  control:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
-      - name: Install Aider and compatible dependencies
-        run: |
-          pip install requests aider-chat
-          # ✅ استفاده از نسخه‌های کاملاً سازگار برای جلوگیری از تداخل
-          pip install numpy==1.23.5 pandas==1.5.3 scipy==1.10.1 vectorbt==0.26.2 plotly==5.18.0
-
-      - name: Run Bale AI Agent with Aider
+      - name: Process authorized Bale commands
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python3 << 'PY'
-          import os, requests, json, time, subprocess
-          from pathlib import Path
+          set -euo pipefail
+          python scripts/bale_gateway.py
 
-          BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
-          BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
-          STATE_FILE = Path(".bale_state.json")
-
-          def send_bale_message(chat_id, text):
-              if not text or not text.strip(): text = "✅ عملیات انجام شد."
-              for chunk in [text[i:i+3500] for i in range(0, len(text), 3500)]:
-                  try: requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
-                  except: pass
-                  time.sleep(1)
-
-          offset = 0
-          if STATE_FILE.exists():
-              try: offset = json.loads(STATE_FILE.read_text()).get("offset", 0)
-              except: pass
-
-          print(f"Checking for updates (offset={offset})...")
-          r = requests.get(f"{BALE_API}/getUpdates", params={'offset': offset, 'timeout': 5}, timeout=15)
-          updates = r.json().get('result', [])
-
-          if not updates:
-              print("No new messages.")
-              exit(0)
-
-          last_update_id = offset
-          for update in updates:
-              update_id = update.get('update_id')
-              if update_id > last_update_id: last_update_id = update_id
-              text = update.get('message', {}).get('text', '')
-              chat_id = update.get('message', {}).get('chat', {}).get('id')
-              if not text or not chat_id: continue
-
-              print(f"📩 Received: {text}")
-              send_bale_message(chat_id, '⏳ در حال بررسی و انجام کار (با Aider)...')
-
-              subprocess.run(['git', 'config', 'user.name', 'Bale Aider Agent'], check=True)
-              subprocess.run(['git', 'config', 'user.email', 'bot@github.com'], check=True)
-
-              prompt = f"You are a Persian AI agent. Always reply in Persian. Perform this task: {text}"
-              
-              cmd = [
-                  "aider",
-                  "scripts/research/run_full_backtest.py",
-                  "--model", "groq/openai/gpt-oss-120b",
-                  "--message", prompt,
-                  "--yes",
-                  "--no-auto-commits",
-                  "--stream",
-                  "--map-tokens", "0"
-              ]
-
-              try:
-                  env = os.environ.copy()
-                  env["OPENAI_API_KEY"] = os.environ["GROQ_API_KEY"]
-                  env["OPENAI_API_BASE"] = "https://api.groq.com/openai/v1"
-                  
-                  result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env)
-                  output = result.stdout + "\n" + result.stderr
-                  print(f"Aider Output (last 500 chars):\n{output[-500:]}")
-                  
-                  git_status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout
-                  if git_status.strip():
-                      subprocess.run(['git', 'add', '.'], check=True)
-                      subprocess.run(['git', 'commit', '-m', f"Aider Agent: {text[:50]}"], check=True)
-                      subprocess.run(['git', 'pull', '--rebase', 'origin', 'main'], check=True)
-                      subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-                      final_reply = "✅ تغییرات با موفقیت توسط Aider انجام و در گیت‌هاب کامیت شد.\n\n"
-                  else:
-                      final_reply = "✅ Aider بررسی‌های لازم را انجام داد.\n\n"
-
-                  final_reply += "⏳ در حال اجرای اسکریپت...\n"
-                  try:
-                      run_res = subprocess.run(["python", "scripts/research/run_full_backtest.py"], capture_output=True, text=True, timeout=180)
-                      if run_res.returncode == 0:
-                          final_reply += f"✅ اسکریپت با موفقیت اجرا شد!\nخروجی:\n{run_res.stdout[:1000]}"
-                      else:
-                          final_reply += f"⚠️ اسکریپت با خطا مواجه شد:\n{run_res.stderr[-1000:]}"
-                  except Exception as e:
-                      final_reply += f"⚠️ خطا در اجرای اسکریپت: {e}"
-                      
-              except subprocess.TimeoutExpired:
-                  final_reply = "⚠️ فرآیند Aider بیش از ۵ دقیقه طول کشید و متوقف شد."
-              except Exception as e:
-                  final_reply = f"⚠️ خطا در اجرای Aider: {e}"
-
-              send_bale_message(chat_id, final_reply)
-              print("✅ Sent final reply to Bale.")
-
-          if last_update_id > offset:
-              STATE_FILE.write_text(json.dumps({"offset": last_update_id + 1}))
-          PY
-
-      - name: Commit State
+      - name: Save Bale update offset only
+        if: ${{ always() }}
         run: |
-          git config user.name "Bale Bot"
-          git config user.email "bot@github.com"
+          git config user.name "Bale Control Center"
+          git config user.email "bale-control-center@users.noreply.github.com"
           git add .bale_state.json
-          git diff --cached --quiet || (git commit -m "Update Bale state [skip ci]" && git pull --rebase origin main && git push origin main)
+          git diff --cached --quiet || (git commit -m "Update Bale gateway offset [skip ci]" && git pull --rebase origin main && git push origin main)
