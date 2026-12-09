@@ -110,9 +110,9 @@ def analyze(args):
     messages=[{"role":"system","content":system},{"role":"user","content":task}]
     tool_results=[]
     answer=""
-    # Keep tool calling enabled after tool results. Some Groq models may request
-    # another approved tool after seeing the first result; a tool_choice=none
-    # follow-up can trigger HTTP 400 when the model still emits a tool call.
+    # Keep approved tools enabled on every model turn. Calling Groq without
+    # tools after a tool result can produce HTTP 400 if the model emits another
+    # tool call while the API implicitly enforces tool_choice=none.
     max_tool_calls=4
     used_tool_calls=0
     while True:
@@ -122,9 +122,10 @@ def analyze(args):
             answer=(response.get("content") or "").strip()
             break
         messages.append(response)
+        limit_reached=False
         for call in calls:
             if used_tool_calls >= max_tool_calls:
-                messages.append({"role":"system","content":"سقف ابزارها تمام شده است. بدون فراخوانی ابزار بیشتر، بر اساس نتایج موجود پاسخ بده."})
+                limit_reached=True
                 break
             name=call.get("function",{}).get("name","")
             try:
@@ -134,12 +135,8 @@ def analyze(args):
             tool_results.append({"tool":name,"result":result})
             messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result,ensure_ascii=False)[:5000]})
             used_tool_calls+=1
-        if used_tool_calls >= max_tool_calls:
-            # One final model response is still made with the approved tool
-            # definitions present, so the API/model choice remains consistent.
-            messages.append({"role":"user","content":"اکنون بدون ابزار بیشتر، گزارش نهایی را ارائه کن."})
-            response=call_groq(model,api_key,messages,enabled_tools)
-            answer=(response.get("content") or "").strip()
+        if limit_reached or used_tool_calls >= max_tool_calls:
+            answer="سقف چهار فراخوانی ابزار در این درخواست تکمیل شد. نتایج ابزارهای اجراشده در بخش گزارش ابزارها ثبت شده‌اند."
             break
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     REPORTS.mkdir(parents=True,exist_ok=True)
