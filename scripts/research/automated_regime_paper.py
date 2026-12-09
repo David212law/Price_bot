@@ -167,6 +167,10 @@ def load_funding(exchange_id, exchange, symbol, candles):
             source_parts.append("recovered_history")
     records = sorted(records_by_time.values(), key=lambda x: x["t"])
     if records:
+        start_gap = records[0]["t"] - candles[0]["t"]
+        end_gap = candles[-1]["t"] - records[-1]["t"]
+        if start_gap > 24 * 60 * 60 * 1000 or end_gap > 24 * 60 * 60 * 1000:
+            return [], "incomplete_coverage"
         return records, "+".join(source_parts)
     return [], "missing"
 
@@ -478,7 +482,15 @@ def main():
             regimes = classify_regimes(candles)
             cutoff = int(len(candles) * TRAIN_FRACTION)
             evaluated, errors, incomplete = evaluate_strategies(candles, regimes, funding)
-            selections, diagnostics = select_regime_strategies(evaluated, cutoff)
+            if incomplete:
+                selections = {}
+                diagnostics = {
+                    regime: {"status": "inactive", "reason": "trade_metadata_audit_failed",
+                             "incomplete_records": incomplete}
+                    for regime in REGIMES
+                }
+            else:
+                selections, diagnostics = select_regime_strategies(evaluated, cutoff)
             paper = paper_replay(selections, cutoff)
             out, summary = save_reports(
                 exchange_id, symbol, candles, funding_source, evaluated,
