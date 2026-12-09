@@ -188,7 +188,12 @@ def run_benchmark(models=None, api_key=None):
             "completion_tokens": sum(r.get("completion_tokens") or 0 for r in rows),
             "results": rows, "errors": errors,
         }
-    if len(report["models"]) >= 2:
+    complete_comparison = (
+        len(report["models"]) >= 2
+        and all(item["cases_completed"] == len(CASES) and not item["errors"]
+                for item in report["models"].values())
+    )
+    if complete_comparison:
         ordered = sorted(report["models"].items(), key=lambda item: (
             item[1]["score_percent"], -(item[1]["average_latency_ms"] or 10**9)
         ), reverse=True)
@@ -198,7 +203,10 @@ def run_benchmark(models=None, api_key=None):
             "confirms tool correctness, safety, availability, latency and quota behavior."
         )
     else:
-        report["recommendation"] = "Not enough successful models to compare; production default remains unchanged."
+        report["recommendation"] = (
+            "Comparison incomplete (model access, quota or request errors). No model ranking is issued; "
+            "the production default remains unchanged."
+        )
     return report
 
 
