@@ -117,9 +117,11 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
             "symbol": symbol, "market": market, "base": base,
             "quote_volume_24h": quote_volume,
         })
+    preferred_quote = {"aster": "USDT", "hyperliquid": "USDC", "kucoin": "USDT"}.get(exchange_id, "USDT")
     btc = sorted(
         [row for row in candidates if row["base"] in ("BTC", "XBT")],
-        key=lambda row: row["quote_volume_24h"], reverse=True
+        key=lambda row: (row["market"].get("quote") == preferred_quote,
+                         row["quote_volume_24h"]), reverse=True
     )
     if not btc:
         raise RuntimeError(f"No active BTC USDT/USDC market found for {exchange_id}")
@@ -290,7 +292,9 @@ def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
     }
     market_base = symbol.split("/")[0].split(":")[0].upper()
     market_quote = symbol.split("/")[1].split(":")[0].upper() if "/" in symbol else ""
-    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") and market_quote == "USDT" else None
+    recovered_quotes = {"aster": "USDT", "hyperliquid": "USDC", "kucoin": "USDT"}
+    expected_quote = recovered_quotes.get(exchange_id, "USDT")
+    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") and market_quote == expected_quote else None
     if path is not None and path.exists():
         raw = json.loads(path.read_text(encoding="utf-8"))
         recovered_count = 0
