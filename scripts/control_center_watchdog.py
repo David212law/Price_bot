@@ -155,7 +155,7 @@ def main() -> int:
     print(report)
     needs_attention = bool(errors) or any(item.get("health_issue") for item in results)
     if needs_attention:
-        send_bale("⚠️ نیازمند بررسی مرکز فرماندهی\\n\\n" + report)
+        send_bale("⚠️ نیازمند بررسی مرکز فرماندهی\n\n" + report)
     else:
         print("BALE_NOTIFICATION skipped: all monitored workflows are healthy")
     return 1 if errors else 0
