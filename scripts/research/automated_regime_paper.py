@@ -27,7 +27,10 @@ sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 1500
-MAX_ASSETS_PER_EXCHANGE = max(1, min(10, int(os.getenv("PAPER_MAX_ASSETS_PER_EXCHANGE", "3"))))
+try:
+    MAX_ASSETS_PER_EXCHANGE = max(1, min(10, int(os.getenv("PAPER_MAX_ASSETS_PER_EXCHANGE", "3"))))
+except ValueError:
+    MAX_ASSETS_PER_EXCHANGE = 3
 TRAIN_FRACTION = 0.70
 MIN_TRAIN_TRADES = 20
 MIN_TEST_TRADES = 10
@@ -92,7 +95,7 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
             if not market.get("spot"):
                 continue
         else:
-            if market.get("spot") or market.get("inverse") is True or not (market.get("swap") or market.get("future")):
+            if market.get("spot") or market.get("inverse") is True or not market.get("swap"):
                 continue
             if market.get("linear") is False:
                 continue
@@ -171,7 +174,7 @@ def resolve_taker_fee(exchange, market):
         source = "ccxt_exchange_taker"
     try:
         fee = float(fee)
-        if 0 <= fee <= 0.01:
+        if 0 <= fee <= 0.05:
             return fee, source
     except (TypeError, ValueError):
         pass
@@ -286,7 +289,8 @@ def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
         "kucoin": "recovered_data/kucoin/XBTUSDTM_funding.json",
     }
     market_base = symbol.split("/")[0].split(":")[0].upper()
-    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") else None
+    market_quote = symbol.split("/")[1].split(":")[0].upper() if "/" in symbol else ""
+    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") and market_quote == "USDT" else None
     if path is not None and path.exists():
         raw = json.loads(path.read_text(encoding="utf-8"))
         recovered_count = 0
