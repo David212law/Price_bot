@@ -62,6 +62,16 @@ def read_artifact(artifact_dir):
     for summary_path in root.glob("**/summary.json"):
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         exchange, symbol = str(summary.get("exchange", "unknown")), str(summary.get("symbol", "unknown"))
+        regime_state = {}
+        for regime, details in summary.get("selections", {}).items():
+            regime_state[regime] = {
+                "status": details.get("status", "unknown"),
+                "strategy": details.get("strategy"),
+                "params": details.get("params"),
+            }
+        latest.setdefault("market_regime_status", []).append({
+            "exchange": exchange, "symbol": symbol, "regimes": regime_state,
+        })
         key = exchange + "|" + symbol
         last_candle = parse_ms(summary.get("last_candle_utc"))
         if last_candle:
@@ -166,6 +176,33 @@ def alert_details(summary):
     signature = hashlib.sha256("|".join(sorted(details)).encode()).hexdigest() if details else None
     return signature, details
 
+def strategy_change_alert(previous, current):
+    old_rows = previous.get("market_regime_status", [])
+    new_rows = current.get("market_regime_status", [])
+    if not old_rows or not new_rows:
+        return []
+    def flatten(rows):
+        result = {}
+        for market in rows:
+            prefix = market.get("exchange", "?") + "|" + market.get("symbol", "?")
+            for regime, details in market.get("regimes", {}).items():
+                result[prefix + "|" + regime] = details
+        return result
+    before, after = flatten(old_rows), flatten(new_rows)
+    changes = []
+    for key in sorted(set(before) | set(after)):
+        if before.get(key) != after.get(key):
+            old = before.get(key, {})
+            new = after.get(key, {})
+            changes.append(
+                key + ": " + str(old.get("status", "بدون سابقه")) + "/" +
+                str(old.get("strategy") or "—") + " → " +
+                str(new.get("status", "حذف‌شده")) + "/" +
+                str(new.get("strategy") or "—")
+            )
+    return changes[:12]
+
+
 def daily_digest(state):
     cutoff = now_utc() - timedelta(hours=24)
     events, retained = [], []
@@ -192,6 +229,10 @@ def daily_digest(state):
                      f"معاملات replay={row.get('paper_trades', 0)}؛ بازده holdout={pct(row.get('paper_return'))}")
     for row in summary.get("failures", []):
         lines.append(f"⚠️ {row.get('exchange')}: {row.get('error', 'ناموفق')}")
+    for market in summary.get("market_regime_status", []):
+        for regime, details in market.get("regimes", {}).items():
+            lines.append(f"  ↳ {market.get('exchange')} {market.get('symbol')} / {regime}: "
+                         f"{details.get('status')} — {details.get('strategy') or 'بدون استراتژی واجد شرایط'}")
     if not summary.get("exchanges_completed"):
         lines.append("هنوز خلاصه موفقی از چرخه پژوهش در دسترس نیست.")
     lines.append("این گزارش شبیه‌سازی است؛ هیچ سفارش واقعی ارسال نشده است.")
@@ -215,6 +256,10 @@ def run(args):
             raise ValueError("Successful workflow_run requires --artifact-dir.")
         summary, trades, watermarks = read_artifact(args.artifact_dir)
         count = send_trade_reports(trades, watermarks, state, state_path)
+        changes = strategy_change_alert(state.get("latest_summary", {}), summary)
+        if changes:
+            bale_send("🔄 تغییر در انتخاب استراتژی‌های رژیمی Price_bot\\n" +
+                      "\\n".join(changes) + "\\nاین تغییر مربوط به انتخاب پژوهشی PAPER است، نه تغییر سفارش زنده.")
         state["latest_summary"] = summary
         signature, details = alert_details(summary)
         if signature and signature != state.get("last_alert_signature"):
