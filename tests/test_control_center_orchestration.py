@@ -40,6 +40,24 @@ class DeterministicSequenceTests(unittest.TestCase):
         self.assertEqual("".join(chunks).replace("\n", ""), report.replace("\n", ""))
 
 
+    def test_explicit_groq_benchmark_request_dispatches_shadow_workflow(self):
+        calls = []
+        now = dt.datetime.now(dt.timezone.utc)
+        run = {
+            "created_at": now.isoformat(),
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/David212law/Price_bot/actions/runs/456",
+        }
+        with mock.patch.object(control_center, "dispatch_approved_test",
+                               side_effect=lambda workflow: calls.append(workflow) or {"dispatch": "accepted"}), \\
+             mock.patch.object(control_center, "github_request",
+                               side_effect=lambda path: {"workflow_runs": [run]}):
+            result = control_center.run_explicit_sequence("بنچمارک مدل‌های Groq را اجرا کن")
+        self.assertIsNotNone(result)
+        self.assertEqual(calls, ["groq_model_shadow_benchmark.yml"])
+        self.assertEqual(result[1][0]["status"], "success")
+
     def test_shadow_benchmark_is_approved_but_live_workflows_are_not(self):
         self.assertIn("groq_model_shadow_benchmark.yml", control_center.APPROVED_WORKFLOWS)
         self.assertNotIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
