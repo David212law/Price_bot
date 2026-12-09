@@ -64,6 +64,6 @@ def main():
         else:
             error=(result.stderr or result.stdout or "خطای نامشخص")[-1800:]
             send(chat,"اجرای درخواست کامل نشد:\n"+error)
-    if next_offset>offset: STATE.write_text(json.dumps({"offset":next_offset}))
+    STATE.write_text(json.dumps({"offset":next_offset}))
 
 if __name__=="__main__": main()
