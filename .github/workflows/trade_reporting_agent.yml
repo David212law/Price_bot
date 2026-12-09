@@ -34,22 +34,22 @@ jobs:
           python-version: "3.11"
 
       - name: Download completed research artifact
-        if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }
+        if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
         uses: actions/download-artifact@v4
         with:
-          name: automated-regime-paper-${{ github.event.workflow_run.id }
-          github-token: ${{ secrets.GITHUB_TOKEN }
-          repository: ${{ github.repository }
-          run-id: ${{ github.event.workflow_run.id }
+          name: automated-regime-paper-${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
           path: incoming
 
       - name: Run send-only reporting agent
         env:
-          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }
-          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }
-          EVENT_NAME: ${{ github.event_name }
-          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }
-          RUN_ID: ${{ github.event.workflow_run.id || '' }
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
+          RUN_ID: ${{ github.event.workflow_run.id || '' }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "workflow_run" ]; then
