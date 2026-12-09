@@ -47,7 +47,7 @@ class WatchdogTests(unittest.TestCase):
         }])
         self.assertIn("فقط پایش می‌شود", report)
         self.assertIn("هیچ سفارش واقعی", report)
-        self.assertIn("\\n", report)
+        self.assertIn("\n", report)
 
 
 if __name__ == "__main__":
