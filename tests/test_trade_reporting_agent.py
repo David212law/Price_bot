@@ -105,6 +105,19 @@ class ReportingAgentTests(unittest.TestCase):
         self.assertIn("aster", report)
         self.assertIn("+12.50", report)
 
+    def test_timestamp_parser_handles_iso_and_milliseconds(self):
+        self.assertEqual(agent.parse_ms("2026-12-09T08:00:00+00:00"), 1796803200000)
+        self.assertEqual(agent.parse_ms("1796803200000"), 1796803200000)
+
+    def test_alert_detects_missing_exchange_coverage(self):
+        signature, details = agent.alert_details({
+            "exchanges_requested": ["aster", "kucoin"],
+            "exchanges_completed": [{"exchange": "aster"}],
+            "failures": [],
+        })
+        self.assertTrue(signature)
+        self.assertEqual(details, ["بازار بدون نتیجه: kucoin"])
+
 
 if __name__ == "__main__":
     unittest.main()
