@@ -258,8 +258,8 @@ def run(args):
         count = send_trade_reports(trades, watermarks, state, state_path)
         changes = strategy_change_alert(state.get("latest_summary", {}), summary)
         if changes:
-            bale_send("🔄 تغییر در انتخاب استراتژی‌های رژیمی Price_bot\\n" +
-                      "\\n".join(changes) + "\\nاین تغییر مربوط به انتخاب پژوهشی PAPER است، نه تغییر سفارش زنده.")
+            bale_send("🔄 تغییر در انتخاب استراتژی‌های رژیمی Price_bot\n" +
+                      "\n".join(changes) + "\nاین تغییر مربوط به انتخاب پژوهشی PAPER است، نه تغییر سفارش زنده.")
         state["latest_summary"] = summary
         signature, details = alert_details(summary)
         if signature and signature != state.get("last_alert_signature"):
