@@ -24,11 +24,11 @@ def split_report(text, max_chars=3000):
         if len(remaining)<=max_chars:
             chunks.append(remaining)
             break
-        cut=remaining.rfind("\\n",0,max_chars)
+        cut=remaining.rfind("\n",0,max_chars)
         if cut<max_chars//2:
             cut=max_chars
         chunks.append(remaining[:cut])
-        remaining=remaining[cut:].lstrip("\\n")
+        remaining=remaining[cut:].lstrip("\n")
     return chunks
 
 def send(chat,text):
