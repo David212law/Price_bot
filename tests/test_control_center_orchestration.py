@@ -50,7 +50,7 @@ class DeterministicSequenceTests(unittest.TestCase):
             "html_url": "https://github.com/David212law/Price_bot/actions/runs/456",
         }
         with mock.patch.object(control_center, "dispatch_approved_test",
-                               side_effect=lambda workflow: calls.append(workflow) or {"dispatch": "accepted"}), \\
+                               side_effect=lambda workflow: calls.append(workflow) or {"dispatch": "accepted"}), \
              mock.patch.object(control_center, "github_request",
                                side_effect=lambda path: {"workflow_runs": [run]}):
             result = control_center.run_explicit_sequence("بنچمارک مدل‌های Groq را اجرا کن")
