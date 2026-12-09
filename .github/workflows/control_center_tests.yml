@@ -10,6 +10,7 @@ on:
       - "scripts/research/automated_regime_paper.py"
       - "recovered_strategies/library/**.py"
       - ".github/workflows/control_center_tests.yml"
+      - ".github/workflows/automated_regime_paper.yml"
   workflow_dispatch:
 
 permissions:
