@@ -108,20 +108,36 @@ def analyze(args):
       "اقدام اجراشده را فقط در صورت دریافت پاسخ موفق ابزار گزارش کن. اگر ابزار لازم نیست، برنامه و تحلیل بده.\n"
       f"پروژه: {context}\nسیاست‌ها: {json.dumps(policies,ensure_ascii=False)}")
     messages=[{"role":"system","content":system},{"role":"user","content":task}]
-    first=call_groq(model,api_key,messages,enabled_tools)
     tool_results=[]
-    calls=first.get("tool_calls") or []
-    if calls:
-        messages.append(first)
-        for call in calls[:2]:
-            name=call["function"]["name"]
-            try: result=execute_tool(name,call["function"].get("arguments","{}"))
-            except Exception as exc: result={"error":str(exc)}
+    answer=""
+    # Keep approved tools enabled on every model turn. Calling Groq without
+    # tools after a tool result can produce HTTP 400 if the model emits another
+    # tool call while the API implicitly enforces tool_choice=none.
+    max_tool_calls=4
+    used_tool_calls=0
+    while True:
+        response=call_groq(model,api_key,messages,enabled_tools)
+        calls=response.get("tool_calls") or []
+        if not calls:
+            answer=(response.get("content") or "").strip()
+            break
+        messages.append(response)
+        limit_reached=False
+        for call in calls:
+            if used_tool_calls >= max_tool_calls:
+                limit_reached=True
+                break
+            name=call.get("function",{}).get("name","")
+            try:
+                result=execute_tool(name,call.get("function",{}).get("arguments","{}"))
+            except Exception as exc:
+                result={"error":str(exc)}
             tool_results.append({"tool":name,"result":result})
             messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result,ensure_ascii=False)[:5000]})
-        final=call_groq(model,api_key,messages)
-        answer=final.get("content","").strip()
-    else: answer=first.get("content","").strip()
+            used_tool_calls+=1
+        if limit_reached or used_tool_calls >= max_tool_calls:
+            answer="سقف چهار فراخوانی ابزار در این درخواست تکمیل شد. نتایج ابزارهای اجراشده در بخش گزارش ابزارها ثبت شده‌اند."
+            break
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     REPORTS.mkdir(parents=True,exist_ok=True)
     path=REPORTS/f"{timestamp}_{args.project}.md"
