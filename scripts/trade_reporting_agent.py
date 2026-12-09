@@ -228,9 +228,11 @@ def daily_digest(state):
              f"معاملات آزمایشی جدید: {len(events)} | مثبت: {wins} | منفی: {losses}",
              f"مجموع سود/زیان شبیه‌سازی: {money(pnl)}", "", "وضعیت آخرین چرخه پژوهش:"]
     for row in summary.get("exchanges_completed", []):
+        fee_label = f"{pct(row.get('fee_rate_per_side'))}/side ({row.get('fee_source', 'unknown')})"
         lines.append(f"• {row.get('exchange')} {row.get('symbol')}: "
                      f"رژیم‌های فعال={','.join(row.get('selected_regimes', [])) or 'هیچ‌کدام'}؛ "
-                     f"معاملات replay={row.get('paper_trades', 0)}؛ بازده holdout={pct(row.get('paper_return'))}")
+                     f"معاملات replay={row.get('paper_trades', 0)}؛ بازده holdout={pct(row.get('paper_return'))}؛ "
+                     f"کارمزد هر سمت={fee_label}")
     for row in summary.get("failures", []):
         lines.append(f"⚠️ {row.get('exchange')}: {row.get('error', 'ناموفق')}")
     for market in summary.get("market_regime_status", []):
