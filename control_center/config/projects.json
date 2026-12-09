@@ -4,13 +4,15 @@
     "price_bot": {
       "display_name": "Price_bot",
       "repository": "David212law/Price_bot",
-      "working_branch": "research/regime-discovery-multiasset-2026-12-07",
+      "working_branch": "main",
       "status": "active",
       "allowed_initial_actions": [
         "read_repository",
         "analyze",
         "report",
-        "run_approved_tests"
+        "run_approved_tests",
+        "dispatch_paper_research",
+        "monitor_workflows"
       ],
       "forbidden_actions": [
         "live_exchange_orders",

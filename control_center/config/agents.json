@@ -7,7 +7,7 @@
     {
       "id": "general_manager",
       "name": "مدیر کل",
-      "role": "تبدیل درخواست مالک به برنامه اجرایی محدود و اولویت‌بندی‌شده؛ بدون ادعای اجرای ابزار."
+      "role": "فرمانده مرکزی: تبدیل درخواست مالک به برنامه، انتخاب ابزار تخصصی، dispatch محدود، نظارت بر اجرای Actions و گزارش نتیجه؛ بدون اجرای کد دلخواه."
     },
     {
       "id": "research_analyst",
@@ -25,5 +25,5 @@
       "role": "دریافت خروجی چرخه PAPER، ارسال گزارش مستقل هر معامله آزمایشی جدید به بله، گزارش روزانه و هشدار شکست‌ها و تغییرات مهم؛ فقط send-only و بدون دسترسی به سفارش‌گذاری یا poll کردن بله."
     }
   ],
-  "note": "Role-separated calls use the configured model; trade_reporting_agent is a dedicated deterministic workflow, not a separate LLM instance."
+  "note": "یک مدیر مرکزی مبتنی بر Groq ابزارهای allowlist شده را هماهنگ می‌کند؛ نقش‌های پژوهش و بازبینی راهنمای تصمیم‌اند و سرویس گزارش معاملات یک عامل قطعی send-only جداگانه است."
 }

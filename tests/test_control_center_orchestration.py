@@ -60,8 +60,40 @@ class DeterministicSequenceTests(unittest.TestCase):
 
     def test_shadow_benchmark_is_approved_but_live_workflows_are_not(self):
         self.assertIn("groq_model_shadow_benchmark.yml", control_center.APPROVED_WORKFLOWS)
-        self.assertNotIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
+        self.assertIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
         self.assertNotIn("trade_reporting_agent.yml", control_center.APPROVED_WORKFLOWS)
+        self.assertNotIn("bale_chat.yml", control_center.APPROVED_WORKFLOWS)
+
+
+
+class CentralCommanderTests(unittest.TestCase):
+    def test_only_safe_paper_and_diagnostic_workflows_are_dispatchable(self):
+        self.assertIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
+        self.assertIn("control_center_tests.yml", control_center.APPROVED_WORKFLOWS)
+        for protected in ("bale_chat.yml", "trade_reporting_agent.yml",
+                          "control_center_watchdog.yml", "control_center.yml"):
+            self.assertNotIn(protected, control_center.APPROVED_WORKFLOWS)
+
+    def test_status_monitor_returns_latest_run_and_job_outcomes(self):
+        run = {
+            "id": 123, "event": "workflow_dispatch", "status": "completed",
+            "conclusion": "success", "created_at": "2026-12-10T00:00:00Z",
+            "run_attempt": 1, "html_url": "https://github.com/example/run/123"
+        }
+        jobs = {"jobs": [{"name": "unit-tests", "status": "completed",
+                          "conclusion": "success"}]}
+        with mock.patch.object(control_center, "github_request",
+                               side_effect=[{"workflow_runs": [run]}, jobs]) as request:
+            result = control_center.get_workflow_status("control_center_tests.yml")
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["conclusion"], "success")
+        self.assertEqual(result["jobs"][0]["name"], "unit-tests")
+        self.assertFalse(result["workflow_level_failure_or_no_jobs"])
+        self.assertEqual(request.call_count, 2)
+
+    def test_status_monitor_rejects_unlisted_workflow(self):
+        with self.assertRaises(ValueError):
+            control_center.get_workflow_status("unknown.yml")
 
 
 if __name__ == "__main__":
