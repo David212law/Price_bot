@@ -14,7 +14,7 @@ spec.loader.exec_module(engine)
 class RegimePaperEngineTests(unittest.TestCase):
     def make_candles(self, count=80):
         return [
-            {"t": i * 14_400_000, "o": 100+i, "h": 102+i,
+            {"t": 1_700_000_000_000 + i * 14_400_000, "o": 100+i, "h": 102+i,
              "l": 99+i, "c": 101+i, "v": 1.0}
             for i in range(count)
         ]
@@ -54,7 +54,7 @@ class RegimePaperEngineTests(unittest.TestCase):
         overlap = dict(first, entry_index=12, exit_index=18, entry_t=12, exit_t=18)
         second = dict(first, entry_index=20, exit_index=24, entry_t=20, exit_t=24)
         selections = {
-            "bullish": {"strategy": "trend_a", "trades": [first, overlap, second]}
+            "bullish": {"strategy": "trend_a", "params": {}, "trades": [first, overlap, second]}
         }
         result = engine.paper_replay(selections, cutoff=10)
         self.assertEqual(result["executed_trades"], 2)
