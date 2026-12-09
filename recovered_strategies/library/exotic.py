@@ -172,9 +172,9 @@ def strat_weekly_pivot(candles, week_candles=42, fee_multiplier=1.0):
             last = candles[j]; cur = last["c"]
             if pos is None:
                 if cur > week_high:
-                    pos = {"side":"LONG","entry":cur,"entry_t":candles[i]["t"],"sl":week_high*0.99,"tp":cur*1.03}
+                    pos = {"side":"LONG","entry":cur,"entry_t":candles[j]["t"],"sl":week_high*0.99,"tp":cur*1.03}
                 elif cur < week_low:
-                    pos = {"side":"SHORT","entry":cur,"entry_t":candles[i]["t"],"sl":week_low*1.01,"tp":cur*0.97}
+                    pos = {"side":"SHORT","entry":cur,"entry_t":candles[j]["t"],"sl":week_low*1.01,"tp":cur*0.97}
             else:
                 ex = None
                 if pos["side"] == "LONG":
