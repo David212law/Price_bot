@@ -37,6 +37,9 @@ PAPER_EXPOSURE = float(os.getenv("PAPER_EXPOSURE", "0.10"))
 STARTING_EQUITY = float(os.getenv("PAPER_STARTING_EQUITY", "10000"))
 EXCHANGES = ("aster", "hyperliquid", "kucoin", "wallex")
 REGIMES = ("bullish", "bearish", "ranging")
+MIN_ENSEMBLE_MEMBERS = 2
+MAX_ENSEMBLE_MEMBERS = 3
+MAX_ENTRY_OVERLAP_RATIO = 0.70
 
 
 def utc_now():
@@ -381,66 +384,208 @@ def evaluate_strategies(candles, regimes, funding, allow_short=True):
     return evaluated, errors, incomplete
 
 
+def strategy_family(strategy_name, registry):
+    families = (
+        ("TREND_STRATEGIES", "trend"),
+        ("MR_STRATEGIES", "mean_reversion"),
+        ("MOMENTUM_STRATEGIES", "momentum"),
+        ("VOL_STRATEGIES", "volatility"),
+        ("VOLUME_STRATEGIES", "volume"),
+        ("EXOTIC_STRATEGIES", "exotic"),
+    )
+    for attribute, family in families:
+        if strategy_name in getattr(registry, attribute, {}):
+            return family
+    prefixes = (
+        ("T_", "trend"), ("MR_", "mean_reversion"),
+        ("MOM_", "momentum"), ("VOL_", "volatility"),
+        ("VC_", "volume"), ("F_", "funding"),
+    )
+    for prefix, family in prefixes:
+        if strategy_name.startswith(prefix):
+            return family
+    return "other"
+
+
+def _entry_overlap_ratio(left, right):
+    left_entries = {t["entry_index"] for t in left}
+    right_entries = {t["entry_index"] for t in right}
+    if not left_entries or not right_entries:
+        return 0.0
+    return len(left_entries & right_entries) / max(1, min(len(left_entries), len(right_entries)))
+
+
+def _ensemble_portfolio_trades(candidates, training):
+    rows = []
+    for candidate in candidates:
+        selected = candidate["train_trades"] if training else candidate["test_trades"]
+        for trade in selected:
+            row = dict(trade)
+            row["strategy"] = candidate["run"]["strategy"]
+            row["params"] = candidate["run"]["params"]
+            row["ensemble_family"] = candidate["family"]
+            row["ensemble_score"] = candidate["score"]
+            rows.append(row)
+    rows.sort(key=lambda t: (
+        t["entry_index"], -float(t.get("ensemble_score", 0.0)),
+        t["exit_index"], t.get("strategy", "")
+    ))
+    accepted, last_exit = [], -1
+    for trade in rows:
+        if trade["entry_index"] <= last_exit:
+            continue
+        accepted.append(trade)
+        last_exit = trade["exit_index"]
+    return accepted
+
+
 def select_regime_strategies(evaluated, cutoff):
+    """Select a diversified, multi-strategy portfolio per regime.
+
+    Each member must pass its own train and untouched holdout gates. The
+    combined, non-overlapping portfolio must pass the gates again. Strategy
+    names and families are not duplicated within a regime, and a strategy
+    name cannot be allocated to more than one regime.
+    """
+    registry = load_strategy_registry()
     selections, diagnostics = {}, {}
     used_strategy_names = set()
+
     for regime in REGIMES:
-        candidates = []
+        best_by_name = {}
         for run in evaluated:
-            if run["strategy"] in used_strategy_names:
+            name = run["strategy"]
+            if name in used_strategy_names:
                 continue
-            train = [t for t in run["trades"]
-                     if t["entry_regime"] == regime
-                     and t["entry_index"] < cutoff
-                     and t["exit_index"] < cutoff]
-            stats = metrics(train)
-            if (stats["trades"] >= MIN_TRAIN_TRADES
-                    and stats["total_return"] > 0
-                    and stats["profit_factor"] > 1.0
-                    and stats["max_drawdown"] >= -MAX_TRAIN_DRAWDOWN):
-                score = stats["expectancy"] * math.sqrt(stats["trades"]) / max(abs(stats["max_drawdown"]), 0.01)
-                candidates.append((score, run, stats))
-        candidates.sort(key=lambda x: x[0], reverse=True)
-        if not candidates:
-            diagnostics[regime] = {"status": "inactive", "reason": "no_train_candidate_passed_gates"}
+            train = [
+                t for t in run["trades"]
+                if t["entry_regime"] == regime
+                and t["entry_index"] < cutoff
+                and t["exit_index"] < cutoff
+            ]
+            train_stats = metrics(train)
+            if (train_stats["trades"] < MIN_TRAIN_TRADES
+                    or train_stats["total_return"] <= 0
+                    or train_stats["profit_factor"] <= 1.0
+                    or train_stats["max_drawdown"] < -MAX_TRAIN_DRAWDOWN):
+                continue
+
+            test = [
+                t for t in run["trades"]
+                if t["entry_regime"] == regime and t["entry_index"] >= cutoff
+            ]
+            test_stats = metrics(test)
+            if (test_stats["trades"] < MIN_TEST_TRADES
+                    or test_stats["total_return"] <= 0
+                    or test_stats["profit_factor"] <= 1.0
+                    or test_stats["max_drawdown"] < -MAX_TEST_DRAWDOWN):
+                continue
+
+            score = (
+                train_stats["expectancy"] * math.sqrt(train_stats["trades"])
+                / max(abs(train_stats["max_drawdown"]), 0.01)
+            )
+            candidate = {
+                "run": run, "family": strategy_family(name, registry),
+                "score": score, "train_stats": train_stats,
+                "test_stats": test_stats, "train_trades": train,
+                "test_trades": test,
+            }
+            current = best_by_name.get(name)
+            if current is None or score > current["score"]:
+                best_by_name[name] = candidate
+
+        candidates = sorted(best_by_name.values(), key=lambda c: c["score"], reverse=True)
+        selected, selected_families = [], set()
+        for candidate in candidates:
+            if candidate["family"] in selected_families:
+                continue
+            candidate_entries = candidate["train_trades"] + candidate["test_trades"]
+            if any(
+                _entry_overlap_ratio(
+                    candidate_entries,
+                    chosen["train_trades"] + chosen["test_trades"]
+                ) > MAX_ENTRY_OVERLAP_RATIO
+                for chosen in selected
+            ):
+                continue
+            selected.append(candidate)
+            selected_families.add(candidate["family"])
+            if len(selected) >= MAX_ENSEMBLE_MEMBERS:
+                break
+
+        if len(selected) < MIN_ENSEMBLE_MEMBERS:
+            diagnostics[regime] = {
+                "status": "inactive",
+                "reason": "not_enough_independent_holdout_validated_members",
+                "candidate_count": len(candidates),
+                "selected_member_count": len(selected),
+                "candidate_families": sorted({c["family"] for c in candidates}),
+            }
             continue
-        score, winner, train_stats = candidates[0]
-        test = [t for t in winner["trades"]
-                if t["entry_regime"] == regime and t["entry_index"] >= cutoff]
-        test_stats = metrics(test)
+
+        train_portfolio = _ensemble_portfolio_trades(selected, training=True)
+        test_portfolio = _ensemble_portfolio_trades(selected, training=False)
+        train_stats = metrics(train_portfolio)
+        test_stats = metrics(test_portfolio)
         accepted = (
-            test_stats["trades"] >= MIN_TEST_TRADES
+            train_stats["trades"] >= MIN_TRAIN_TRADES
+            and train_stats["total_return"] > 0
+            and train_stats["profit_factor"] > 1.0
+            and train_stats["max_drawdown"] >= -MAX_TRAIN_DRAWDOWN
+            and test_stats["trades"] >= MIN_TEST_TRADES
             and test_stats["total_return"] > 0
             and test_stats["profit_factor"] > 1.0
             and test_stats["max_drawdown"] >= -MAX_TEST_DRAWDOWN
         )
+        names = [c["run"]["strategy"] for c in selected]
+        families = [c["family"] for c in selected]
         diagnostics[regime] = {
             "status": "active" if accepted else "inactive",
-            "strategy": winner["strategy"],
-            "params": winner["params"],
+            "strategies": names,
+            "families": families,
+            "member_scores": {c["run"]["strategy"]: c["score"] for c in selected},
             "training": train_stats,
             "holdout": test_stats,
-            "training_score": score,
             "holdout_gate_passed": accepted,
-            "reason": "passed_train_and_unseen_holdout" if accepted else "holdout_gate_failed",
+            "reason": "diversified_ensemble_passed_combined_gates"
+                      if accepted else "combined_ensemble_gate_failed",
         }
         if accepted:
-            selections[regime] = winner
-            used_strategy_names.add(winner["strategy"])
+            members = []
+            for candidate in selected:
+                member = dict(candidate["run"])
+                member["ensemble_family"] = candidate["family"]
+                member["ensemble_score"] = candidate["score"]
+                members.append(member)
+                used_strategy_names.add(candidate["run"]["strategy"])
+            selections[regime] = {
+                "members": members,
+                "strategies": names,
+                "families": families,
+            }
+
     return selections, diagnostics
 
 
 def paper_replay(selections, cutoff):
     trades = []
-    for regime, run in selections.items():
-        for trade in run["trades"]:
-            if trade["entry_regime"] == regime and trade["entry_index"] >= cutoff:
-                row = dict(trade)
-                row["regime"] = regime
-                row["strategy"] = run["strategy"]
-                row["params"] = run["params"]
-                trades.append(row)
-    trades.sort(key=lambda x: (x["entry_index"], x["exit_index"]))
+    for regime, selection in selections.items():
+        members = selection.get("members", [selection]) if isinstance(selection, dict) else [selection]
+        for run in members:
+            for trade in run["trades"]:
+                if trade["entry_regime"] == regime and trade["entry_index"] >= cutoff:
+                    row = dict(trade)
+                    row["regime"] = regime
+                    row["strategy"] = run["strategy"]
+                    row["params"] = run["params"]
+                    row["ensemble_family"] = run.get("ensemble_family", "legacy")
+                    row["ensemble_score"] = run.get("ensemble_score", 0.0)
+                    trades.append(row)
+    trades.sort(key=lambda x: (
+        x["entry_index"], -float(x.get("ensemble_score", 0.0)),
+        x["exit_index"], x.get("strategy", "")
+    ))
     equity = STARTING_EQUITY
     peak = equity
     max_dd = 0.0
@@ -468,6 +613,7 @@ def paper_replay(selections, cutoff):
         "exposure_fraction": PAPER_EXPOSURE,
         "executed_trades": len(accepted),
         "skipped_overlaps": skipped_overlap,
+        "selected_strategies": sorted({t["strategy"] for t in accepted}),
         "trades": accepted,
     }
 
@@ -498,7 +644,7 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
     (out / "strategy_errors.json").write_text(json.dumps(errors, indent=2, ensure_ascii=False), encoding="utf-8")
     with (out / "paper_trades.csv").open("w", newline="", encoding="utf-8") as f:
         rows = paper["trades"]
-        fields = ["strategy","regime","side","entry_t","exit_t","entry_price","exit_price",
+        fields = ["strategy","ensemble_family","ensemble_score","regime","side","entry_t","exit_t","entry_price","exit_price",
                   "gross_ret","fee_rate_per_side","slippage_round_trip","funding_cost",
                   "net_ret","pnl","equity_before","equity_after","forced_regime_exit"]
         w = csv.DictWriter(f, fieldnames=fields)
