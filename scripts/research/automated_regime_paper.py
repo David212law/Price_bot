@@ -96,7 +96,7 @@ def load_ccxt_market(exchange_id):
             priority -= 0.25
         candidates.append((priority, symbol))
     if not candidates:
-        raise RuntimeError("No active BTC USDT/USDC derivative market found")
+        raise RuntimeError("No active BTC USDT/USDC market found for selected market type")
     candidates.sort()
     symbol = candidates[0][1]
     interval_ms = 4 * 60 * 60 * 1000
@@ -490,7 +490,7 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "training_fraction": TRAIN_FRACTION,
         "fee_model": "strategy library embedded fee, normally 6 bps per side; reported per trade",
         "slippage_bps_per_side": SLIPPAGE_BPS_PER_SIDE,
-        "funding_costs": "historical funding applied by side for perpetual venues; Wallex treated as spot",
+        "funding_costs": "historical funding applied by side for perpetual venues; spot venues have no funding charge",
         "selections": diagnostics, "paper": {k:v for k,v in paper.items() if k != "trades"},
         "safety": "No exchange order endpoints or live trading credentials are used.",
     }
@@ -536,7 +536,7 @@ def main():
             else:
                 exchange, symbol, candles, is_spot = load_ccxt_market(exchange_id)
             funding, funding_source = load_funding(exchange_id, exchange, symbol, candles, is_spot)
-            if exchange_id != "wallex" and not funding:
+            if not is_spot and not funding:
                 raise RuntimeError("Funding history unavailable; refusing to score perpetual trades without funding costs")
             regimes = classify_regimes(candles)
             cutoff = int(len(candles) * TRAIN_FRACTION)
