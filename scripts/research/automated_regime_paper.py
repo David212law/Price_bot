@@ -128,22 +128,22 @@ def load_wallex():
 
 
 def load_funding(exchange_id, exchange, symbol, candles):
-    """Prefer current public funding history; use recovered history as fallback."""
+    """Merge recent public funding history with recovered historical coverage."""
     if exchange_id == "wallex":
         return [], "not_applicable_spot"
     since = candles[0]["t"]
+    records_by_time = {}
+    source_parts = []
     if exchange is not None and exchange.has.get("fetchFundingRateHistory"):
         try:
             rows = exchange.fetch_funding_rate_history(symbol, since=since, limit=1000)
-            records = []
             for row in rows or []:
                 ts = row.get("timestamp")
                 rate = row.get("fundingRate")
                 if ts is not None and rate is not None:
-                    records.append({"t": to_ms(ts), "rate": float(rate)})
-            if records:
-                records.sort(key=lambda x: x["t"])
-                return records, "live_public_funding_history"
+                    records_by_time[to_ms(ts)] = {"t": to_ms(ts), "rate": float(rate)}
+            if records_by_time:
+                source_parts.append("live_public")
         except Exception:
             pass
 
@@ -155,15 +155,19 @@ def load_funding(exchange_id, exchange, symbol, candles):
     path = ROOT / names[exchange_id]
     if path.exists():
         raw = json.loads(path.read_text(encoding="utf-8"))
-        records = []
+        recovered_count = 0
         for row in raw:
             ts = row.get("t", row.get("timepoint"))
             rate = row.get("rate", row.get("fundingRate"))
             if ts is not None and rate is not None:
-                records.append({"t": to_ms(ts), "rate": float(rate)})
-        records.sort(key=lambda x: x["t"])
-        if records:
-            return records, "recovered_historical_funding"
+                timestamp = to_ms(ts)
+                records_by_time.setdefault(timestamp, {"t": timestamp, "rate": float(rate)})
+                recovered_count += 1
+        if recovered_count:
+            source_parts.append("recovered_history")
+    records = sorted(records_by_time.values(), key=lambda x: x["t"])
+    if records:
+        return records, "+".join(source_parts)
     return [], "missing"
 
 
@@ -318,9 +322,12 @@ def evaluate_strategies(candles, regimes, funding):
 
 def select_regime_strategies(evaluated, cutoff):
     selections, diagnostics = {}, {}
+    used_strategy_names = set()
     for regime in REGIMES:
         candidates = []
         for run in evaluated:
+            if run["strategy"] in used_strategy_names:
+                continue
             train = [t for t in run["trades"]
                      if t["entry_regime"] == regime
                      and t["entry_index"] < cutoff
@@ -358,6 +365,7 @@ def select_regime_strategies(evaluated, cutoff):
         }
         if accepted:
             selections[regime] = winner
+            used_strategy_names.add(winner["strategy"])
     return selections, diagnostics
 
 
