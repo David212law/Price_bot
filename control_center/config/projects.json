@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "projects": {
+    "price_bot": {
+      "display_name": "Price_bot",
+      "repository": "David212law/Price_bot",
+      "working_branch": "research/regime-discovery-multiasset-2026-12-07",
+      "status": "active",
+      "allowed_initial_actions": [
+        "read_repository",
+        "analyze",
+        "report",
+        "run_approved_tests"
+      ],
+      "forbidden_actions": [
+        "live_exchange_orders",
+        "withdrawals",
+        "secret_readback",
+        "modify_existing_bale_agent"
+      ],
+      "notes": "Research and paper-trading only. No live trading."
+    },
+    "sasan_media": {
+      "display_name": "Sasan Mehregan Media",
+      "repository": null,
+      "status": "registered_external_pending_connection",
+      "allowed_initial_actions": [
+        "plan",
+        "analyze",
+        "report"
+      ],
+      "forbidden_actions": [
+        "publish_without_approval",
+        "paid_actions_without_approval",
+        "credential_readback"
+      ],
+      "notes": "Existing Activepieces workspace is external and must be connected separately."
+    }
+  }
+}
