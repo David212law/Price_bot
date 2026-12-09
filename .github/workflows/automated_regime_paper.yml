@@ -1,6 +1,9 @@
 name: Automated Regime Research and Paper Replay
 
 on:
+  push:
+    branches:
+      - feat/automated-regime-paper-research-2026-12-09
   workflow_dispatch:
   schedule:
     - cron: "17 */4 * * *"
