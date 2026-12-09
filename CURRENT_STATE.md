@@ -1,85 +1,52 @@
-# PRICE_BOT — Current State Snapshot
-**تاریخ:** 2026-11-16 | **نسخه:** v58.24 | **جلسه:** ۵۹
+# وضعیت جاری Price_bot
 
-## وضعیت Git
-c5366f7c v58.24: Paper 6-month rules from 3 AI consultations + unit fix confirmed
+**آخرین به‌روزرسانی:** 2026-12-10  
+**شاخه اصلی:** `main`  
+**آخرین ادغام ساده‌سازی:** PR #17 — `5a0bea83031ea346974a97a105121f1e3d478715`
 
+## هدف و حالت اجرا
 
-## ۴ ربات Production (Frozen)
+Price_bot در وضعیت فعلی یک سامانه پژوهش بازار و شبیه‌سازی معاملات است. **تمام اجراهای معاملاتی فقط PAPER هستند**؛ هیچ سفارش واقعی، برداشت وجه یا تغییر مجوز حساب از این مسیر انجام نمی‌شود.
 
-| ربات | فایل | Regime | Capital | حفاظت |
-|------|------|--------|---------|-------|
-| Conservative | wallex_paper_bot.py | CRASH | $9,940 | TETHER |
-| Aggressive | wallex_paper_bot_aggressive.py | CRASH | $9,940 | TETHER |
-| HL | hl_predictive_bot.py | CRASH | $9,996.50 | TETHER |
-| Combined | wallex_combined_bot.py | CRASH | $9,940 | TETHER |
+## معماری جاری
 
-## ۱ ربات Lab
+1. **فرماندهی مرکزی:** `scripts/control_center.py` مدیر هوشمند مبتنی بر Groq است. درخواست‌ها را تحلیل می‌کند، مخزن را جست‌وجو/می‌خواند، تست‌ها و گردش‌کارهای مجاز را اجرا می‌کند و وضعیت اجراها و jobها را بررسی می‌کند.
+2. **درگاه بله:** `.github/workflows/bale_chat.yml` تنها workflow مجاز برای poll کردن پیام‌های بله است. `scripts/bale_gateway.py` درخواست‌ها را به فرمانده مرکزی می‌سپارد.
+3. **چرخه پژوهش:** `.github/workflows/automated_regime_paper.yml` طبق زمان‌بندی هر چهار ساعت اجرا می‌شود و موتور `scripts/research/automated_regime_paper.py` را در حالت PAPER راه‌اندازی می‌کند.
+4. **گزارش معاملات:** `trade_reporting_agent.yml` خروجی چرخه PAPER را دریافت و فقط پیام ارسال می‌کند؛ poll بله یا سفارش‌گذاری ندارد.
+5. **نظارت:** `control_center_watchdog.yml` سلامت workflowها را بررسی می‌کند و برای خطاهای تشخیصی، بازیابی محدود دارد؛ چرخه PAPER را خودکار تکرار نمی‌کند.
 
-| ربات | فایل | Cron |
-|------|------|------|
-| Lab | wallex_lab.py | دستی |
+## ابزارها و workflowهای فعال
 
-## ۳ Researcher فعال
+- چرخه پژوهش PAPER و تست‌های اصلی
+- درگاه بله و فرمانده مرکزی
+- watchdog و گزارش‌دهنده مستقلِ send-only
+- تست اتصال داده‌های عمومی
+- بررسی سازگاری ابزارها
+- بررسی toolchain
+- بنچمارک سایه‌ای Groq (فقط خواندنی)
 
-| Researcher | خطوط | خروجی | Sharpe |
-|------------|------|--------|--------|
-| researcher_predictive.py | 858 | researcher_pending.json | TMN 3.62 / USDT 3.63 / GLOBAL 2.41 |
-| researcher_lab.py | 912 | researcher_lab_pending.json | TMN 2.51 / USDT 6.01 / GLOBAL 3.36 |
-| researcher_aggressive.py | 843 | researcher_aggressive_pending.json | TMN 3.17 / USDT 2.50 / GLOBAL 3.21 |
+چهار workflow آزمایشی Freqtrade/Nautilus، ادغام پژوهش، تست دسته‌ای استراتژی و آداپتور return-only VectorBT به `.github/workflows/_disabled/` منتقل شده‌اند. کدها و داده‌هایشان حذف نشده است.
 
-## Sharpe نهایی (با DSR)
+## وضعیت ساده‌سازی و حجم
 
-| ربات | ادعایی | DSR واقعی |
-|------|--------|-----------|
-| Conservative TMN | 3.62 | 1.76 |
-| Conservative USDT | 3.63 | 1.77 |
-| Aggressive TMN | 3.17 | 1.31 |
-| Aggressive USDT | 2.50 | 0.64 |
-| Aggressive GLOBAL | 3.21 | 1.35 |
-| Lab TMN | 2.51 | 0.65 |
-| Lab USDT | 6.01 | 4.15 |
-| Lab GLOBAL | 3.36 | 1.50 |
-| Combined TMN | 5.26 | 3.40 |
-| Combined USDT | 6.01 | 4.15 |
+- درخت مخزن قبل از PR #17: **239,824,899 بایت** در مجموع فایل‌های جاری.
+- درخت مخزن پس از ادغام: **83,407,866 بایت**.
+- تعداد workflowهای فعال: **10**؛ workflowهای غیرفعال/آرشیوی: **9**.
+- خروجی‌های حجیم و بازتولیدپذیر پژوهش از درخت فعال خارج شده‌اند. مسیرها، اندازه‌ها و شناسه blobهای اصلی در `archive/2026-12-10/generated_artifacts_manifest.md` ثبت شده‌اند.
+- فایل‌های حذف‌شده از درخت فعال همچنان در تاریخچه Git قابل بازیابی‌اند؛ به همین دلیل اندازه ذخیره‌سازی کل GitHub الزاماً هم‌زمان کاهش نمی‌یابد.
+- snapshot قدیمی 2026-11-16 در `archive/2026-12-10/CURRENT_STATE_2026-11-16.md` نگهداری شده است.
 
-## باگ‌های fix شده (جلسه ۵۹)
+## اعتبارسنجی
 
-1. RSI Mean Reversion معکوس (باگ ۱)
-2. rsi_fast معکوس (باگ ۲)
-3. ریال↔دلار در Wallex (باگ ۳)
-4. TETHER گم در HL + ۳ Wallex (باگ ۴+۵)
-5. Weight normalization در Combined (باگ ۶)
-6. get_family ناقص (باگ ۷)
-7. **Test Set Contamination** (باگ ۸)
-8. **BTCTMN تومان نه ریال** (باگ ۹ — unit ۱۰x)
+- PR #17 در CI با موفقیت کامپایل و تست‌های واحد را گذراند؛ اجراهای موفق: [48414765694](https://github.com/David212law/Price_bot/actions/runs/48414765694) و [48414868609](https://github.com/David212law/Price_bot/actions/runs/48414868609).
+- چهار اجرای ناموفق قدیمی `trade_reporting_agent.yml` مربوط به push روی شاخه آزمایشی گزارش‌دهی بودند و هیچ jobی نداشتند؛ این شواهد به‌تنهایی خرابی نسخه main را ثابت نمی‌کنند.
+- پس از ادغام PR #17 هنوز اجرای موفق جدیدی از چرخه PAPER روی main و تحویل متناظر reporter تأیید نشده است. زمان‌بندی خودکار برقرار است، اما سلامت تحویل بله باید با اولین اجرای واقعی main بررسی شود.
 
-## قوانین Frozen
+## محدودیت‌ها و قواعد ثابت
 
-- **Production:** ۴ ربات Frozen تا 2027-05-16
-- **Lab:** آزاد برای آزمایش
-- **Kill Switch:** 90% (تست شده)
-- **Fast Momentum:** در همه ۵ ربات
-- **Freeze Test Set:** 2026-08-01 تا 2026-11-15
-
-## Paper 6 ماه
-
-- **شروع:** 2026-11-16
-- **پایان:** 2027-05-16
-- **Live Gate:** Sharpe > 1.5, DD < 15%
-
-## اقدامات باقی‌مانده (جلسه ۶۰)
-
-1. Slippage Stress Test (Lab)
-2. True OOS Split (Train/Val/Test)
-3. ADX + BB Width (Lab)
-4. Correlation Monitor (Runtime)
-
-## آمار پروژه
-
-- کل فایل‌های Python: 22
-- کل خطوط Python: 6524
-- کل Workflows: 19
-- فضای data/: 28M
-- فضای archive/: 7.2M
-- کل پروژه: 186M
+- نتایج هر صرافی و بازار باید جداگانه ارزیابی شوند.
+- خروجی‌های تاریخی یا تست‌های return-only اثبات قابلیت معامله‌پذیری یا سودآوری نیستند.
+- ابزارهای آزمایشی پیش‌نیاز چرخه اصلی نیستند.
+- ایجنت مستقل مخزن، workflow دریافت پیام بله و اسرار/توکن‌ها خارج از اختیار تغییرات عادی ساده‌سازی هستند.
+- هیچ ادعای سودآوری پایدار یا آمادگی معامله واقعی وجود ندارد.
