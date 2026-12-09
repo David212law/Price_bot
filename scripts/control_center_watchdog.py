@@ -68,7 +68,8 @@ def inspect_workflow(filename: str) -> dict:
     )
     runs = data.get("workflow_runs", [])
     if not runs:
-        return {"workflow": filename, "status": "no_runs", "retry": "none"}
+        return {"workflow": filename, "status": "no_runs", "retry": "none",
+                "health_issue": filename == "automated_regime_paper.yml"}
 
     run = runs[0]
     state = {
@@ -82,6 +83,13 @@ def inspect_workflow(filename: str) -> dict:
         "retry": "none",
     }
     failed = state["status"] == "completed" and state["conclusion"] == "failure"
+    state["health_issue"] = failed
+    if filename == "automated_regime_paper.yml" and state.get("created_at"):
+        created = datetime.fromisoformat(state["created_at"].replace("Z", "+00:00"))
+        age_hours = (datetime.now(timezone.utc) - created).total_seconds() / 3600
+        state["age_hours"] = round(age_hours, 2)
+        if age_hours > 6:
+            state["health_issue"] = True
     if (
         failed
         and filename in DIAGNOSTIC_WORKFLOWS
@@ -119,6 +127,8 @@ def format_report(results: list[dict]) -> str:
             lines.append("  ↳ سقف یک تلاش مجدد خودکار طی شده؛ بررسی انسانی لازم است.")
         elif item["retry"] == "manual_review_only":
             lines.append("  ↳ چرخه معاملاتی فقط گزارش می‌شود؛ اجرای مجدد خودکار انجام نشد.")
+        if item.get("age_hours") is not None:
+            lines.append("  عمر آخرین اجرا: " + str(item["age_hours"]) + " ساعت")
         if item.get("url"):
             lines.append("  " + item["url"])
     lines += [
@@ -143,7 +153,11 @@ def main() -> int:
     if errors:
         report += "\n\nخطاهای پایش:\n" + "\n".join(errors)
     print(report)
-    send_bale(report)
+    needs_attention = bool(errors) or any(item.get("health_issue") for item in results)
+    if needs_attention:
+        send_bale("⚠️ نیازمند بررسی مرکز فرماندهی\\n\\n" + report)
+    else:
+        print("BALE_NOTIFICATION skipped: all monitored workflows are healthy")
     return 1 if errors else 0
 
 
