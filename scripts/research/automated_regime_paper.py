@@ -86,9 +86,12 @@ def load_ccxt_market(exchange_id):
             continue
         if market.get("quote") not in ("USDT", "USDC"):
             continue
-        if market.get("spot"):
+        if exchange_id == "kucoin":
+            if not market.get("spot"):
+                continue
+        elif market.get("spot"):
             continue
-        priority = 0 if market.get("swap") else 1
+        priority = 0 if (market.get("spot") if exchange_id == "kucoin" else market.get("swap")) else 1
         if market.get("quote") == "USDT":
             priority -= 0.25
         candidates.append((priority, symbol))
@@ -128,7 +131,7 @@ def load_ccxt_market(exchange_id):
     candles = [c for c in candles if c["t"] <= closed_before]
     if len(candles) < 300:
         raise RuntimeError(f"Only {len(candles)} valid closed {TIMEFRAME} candles")
-    return exchange, symbol, candles
+    return exchange, symbol, candles, exchange_id == "kucoin"
 
 
 def load_wallex():
@@ -152,12 +155,12 @@ def load_wallex():
     candles = normalize_candles(list(rows))
     if len(candles) < 300:
         raise RuntimeError(f"Only {len(candles)} valid Wallex 4h candles")
-    return None, symbol, candles
+    return None, symbol, candles, True
 
 
-def load_funding(exchange_id, exchange, symbol, candles):
+def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
     """Merge recent public funding history with recovered historical coverage."""
-    if exchange_id == "wallex":
+    if is_spot:
         return [], "not_applicable_spot"
     since = candles[0]["t"]
     records_by_time = {}
@@ -343,7 +346,7 @@ def load_strategy_registry():
     return importlib.import_module("strategies.library.registry")
 
 
-def evaluate_strategies(candles, regimes, funding):
+def evaluate_strategies(candles, regimes, funding, allow_short=True):
     registry = load_strategy_registry()
 
     evaluated, errors, incomplete = [], [], 0
@@ -360,6 +363,8 @@ def evaluate_strategies(candles, regimes, funding):
                     continue
                 trades = []
                 for raw in raw_trades:
+                    if not allow_short and isinstance(raw, dict) and str(raw.get("side", "")).upper() == "SHORT":
+                        continue
                     item = enrich_trade(raw, candles, regimes, funding)
                     if item is None:
                         incomplete += 1
@@ -467,7 +472,7 @@ def paper_replay(selections, cutoff):
     }
 
 
-def save_reports(exchange_id, symbol, candles, funding_source, evaluated,
+def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                  errors, incomplete, selections, diagnostics, paper):
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id
@@ -475,6 +480,8 @@ def save_reports(exchange_id, symbol, candles, funding_source, evaluated,
     summary = {
         "created_utc": utc_now().isoformat(),
         "exchange": exchange_id, "symbol": symbol, "timeframe": TIMEFRAME,
+        "market_type": "spot" if is_spot else "perpetual",
+        "short_selling_allowed": not is_spot,
         "candles": len(candles), "first_candle_utc": datetime.fromtimestamp(candles[0]["t"]/1000, timezone.utc).isoformat(),
         "last_candle_utc": datetime.fromtimestamp(candles[-1]["t"]/1000, timezone.utc).isoformat(),
         "funding_source": funding_source,
@@ -525,15 +532,15 @@ def main():
     for exchange_id in EXCHANGES:
         try:
             if exchange_id == "wallex":
-                exchange, symbol, candles = load_wallex()
+                exchange, symbol, candles, is_spot = load_wallex()
             else:
-                exchange, symbol, candles = load_ccxt_market(exchange_id)
-            funding, funding_source = load_funding(exchange_id, exchange, symbol, candles)
+                exchange, symbol, candles, is_spot = load_ccxt_market(exchange_id)
+            funding, funding_source = load_funding(exchange_id, exchange, symbol, candles, is_spot)
             if exchange_id != "wallex" and not funding:
                 raise RuntimeError("Funding history unavailable; refusing to score perpetual trades without funding costs")
             regimes = classify_regimes(candles)
             cutoff = int(len(candles) * TRAIN_FRACTION)
-            evaluated, errors, incomplete = evaluate_strategies(candles, regimes, funding)
+            evaluated, errors, incomplete = evaluate_strategies(candles, regimes, funding, allow_short=not is_spot)
             if incomplete:
                 selections = {}
                 diagnostics = {
@@ -545,11 +552,12 @@ def main():
                 selections, diagnostics = select_regime_strategies(evaluated, cutoff)
             paper = paper_replay(selections, cutoff)
             out, summary = save_reports(
-                exchange_id, symbol, candles, funding_source, evaluated,
+                exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                 errors, incomplete, selections, diagnostics, paper,
             )
             all_summaries.append({
                 "exchange": exchange_id, "symbol": symbol,
+                "market_type": "spot" if is_spot else "perpetual",
                 "candles": len(candles), "selected_regimes": list(selections),
                 "paper_trades": paper["executed_trades"],
                 "paper_return": paper["net_return"],
@@ -577,7 +585,7 @@ def main():
     lines = ["Automated Price_bot regime research — PAPER ONLY"]
     for row in all_summaries:
         lines.append(
-            f'{row["exchange"]} {row["symbol"]}: candles={row["candles"]}, '
+            f'{row["exchange"]} {row["symbol"]} ({row["market_type"]}): candles={row["candles"]}, '
             f'active_regimes={",".join(row["selected_regimes"]) or "none"}, '
             f'paper_trades={row["paper_trades"]}, return={row["paper_return"]:.2%}'
         )
