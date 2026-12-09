@@ -148,3 +148,10 @@ A research tool may be promoted into the operational path only if it:
 ## Completion definition
 
 The project is considered simplified only when the routine paper cycle has one documented route, its required dependencies are minimal and explicit, duplicate diagnostics have been safely consolidated, research-only engines are isolated from the operational path, regression tests pass, and the control center can report the same state through Bale. Fewer files alone is not a success criterion.
+
+
+### 6. Reporting workflow health needs separate verification
+
+The recent Actions run listing contained four failed records for `trade_reporting_agent.yml` at 2026-12-09 20:15 UTC. The workflow definition is currently marked active, but the run records returned no job entries, so the failure cause cannot be established from the available run metadata. Do not claim per-trade or daily Bale delivery is healthy until a new manual or scheduled run completes successfully and its job/log evidence is checked. This is an operational defect to investigate before relying on reporting; it is not evidence that the paper engine itself failed.
+
+The latest observed `control_center_tests.yml` run on 2026-12-09 completed successfully, including compilation and unit-test steps. The documentation-only PR itself did not trigger that test workflow because its path filter covers runtime source/tests rather than README/docs changes.
