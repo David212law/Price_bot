@@ -1,44 +1,60 @@
 # Price_bot
 
-An automated trading bot with regime-aware adaptive strategy selection.
+**Current purpose:** automated, regime-aware cryptocurrency research and **paper-only** portfolio replay.
 
-## What It Does
+The current main branch is organized around one scheduled research/paper path, one AI command center, and separate send-only monitoring/reporting services. Older bot fleets, backtests, and performance claims in the repository are historical material and must not be interpreted as current live-trading status or verified current profitability.
 
-- **Researcher**: Discovers winning strategies across 3 markets (Wallex TMN, Wallex USDT, Hyperliquid) every 3 days.
-- **Wallex Bot**: Trades in Iranian Toman market (daily).
-- **HL Bot**: Trades on Hyperliquid global market (daily).
-- **M31 Bots**: 11 legacy bots running delta-neutral funding strategy.
+## Current architecture
 
-## Architecture
+```text
+Bale commands
+  -> bale_chat.yml (the only Bale polling workflow)
+  -> bale_gateway.py
+  -> control_center.py
+  -> approved repository tools / approved workflow dispatch
 
-- **4-Layer Pipeline**: Discovery → Execution → Legacy → Reporting
-- **Adaptive Mode**: Exposure adjusts based on market regime (BULL/BEAR/CRASH)
-- **4-Tier Approval**: Normal (30d stable) / Emergency Loss / Emergency Alpha / Human
-- **Safety**: Holdout 20%, Slippage, Kill Switch, Survival Mode
+automated_regime_paper.yml (scheduled every 4 hours)
+  -> automated_regime_paper.py
+  -> CCXT + Wallex market data
+  -> recovered strategy registry
+  -> regime-aware walk-forward selection
+  -> fee/slippage/funding-aware PAPER replay
+  -> research artifacts
 
-## Tested Results
+paper artifacts
+  -> trade_reporting_agent.yml (send-only Bale reporting)
 
-| Market | Strategy | B&H |
-|--------|----------|-----|
-| 2022 (Bear) | -5.7% | -65.3% |
-| 2023 (Bull) | +103.4% | +154.2% |
-| Wallex 2024-2026 | +97.5% | +97.6% |
+control_center_watchdog.yml
+  -> health monitoring and bounded diagnostic retry
+```
 
-**Compound return (2022+2023): +91.8%** (Adaptive Mode)
+## Operating and safety rules
 
-## Quick Start
+- **Paper only.** The automated research engine does not submit exchange orders.
+- No live trading, withdrawals, or account-permission changes are authorized by this repository workflow.
+- `bale_chat.yml` is the only workflow allowed to poll Bale updates. Reporting and watchdog workflows are send-only.
+- The independent repository agent is separately maintained and is not part of routine simplification work.
+- Research/benchmark workflows using VectorBT, Backtrader, NautilusTrader, Freqtrade, Optuna, or ruptures are experimental unless explicitly documented otherwise. They are not prerequisites for the routine paper cycle.
+- Results must be evaluated separately by exchange and market. Historical backtest figures do not guarantee future results.
 
-See `PIPELINE_STATE.md` for detailed architecture and rules.
+## Main entry points
 
-## ⚠️ DISCLAIMER
+| Responsibility | Entry point |
+|---|---|
+| Bale command ingress | `.github/workflows/bale_chat.yml` |
+| AI control center | `scripts/bale_gateway.py`, `scripts/control_center.py` |
+| Scheduled research and paper replay | `.github/workflows/automated_regime_paper.yml`, `scripts/research/automated_regime_paper.py` |
+| Strategy registry | `recovered_strategies/library/registry.py` |
+| Trade notifications and daily digest | `.github/workflows/trade_reporting_agent.yml`, `scripts/trade_reporting_agent.py` |
+| Health monitoring | `.github/workflows/control_center_watchdog.yml`, `scripts/control_center_watchdog.py` |
+| Core regression tests | `.github/workflows/control_center_tests.yml`, `tests/` |
 
-This software is for **educational and research purposes only**. 
-It is NOT financial advice. Trading cryptocurrency carries significant risk 
-of loss. Use at your own risk. The authors are not responsible for any 
-financial losses incurred by using this software.
+## Simplification plan
 
-Always test with Paper trading before risking real money.
+See [docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md](docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md) for the read-only component audit, KEEP/MERGE/EXPERIMENTAL decisions, safety constraints, and staged implementation plan.
+
+See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for known research limitations. That document contains historical test results and should not be read as a current performance report.
 
 ## License
 
-MIT License — see LICENSE file.
+MIT License — see [LICENSE](LICENSE).
