@@ -6,6 +6,9 @@ on:
       - "scripts/control_center.py"
       - "scripts/bale_gateway.py"
       - "tests/test_control_center_orchestration.py"
+      - "tests/test_automated_regime_paper.py"
+      - "scripts/research/automated_regime_paper.py"
+      - "recovered_strategies/library/**.py"
       - ".github/workflows/control_center_tests.yml"
   workflow_dispatch:
 
