@@ -1,0 +1,110 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import trade_reporting_agent as agent
+
+
+class ReportingAgentTests(unittest.TestCase):
+    def make_artifact(self, root, last_candle, trades):
+        market = root / "20261209T000000Z" / "aster"
+        market.mkdir(parents=True)
+        summary = {
+            "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            "market_type": "perpetual", "last_candle_utc": last_candle,
+        }
+        (market / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+        fields = [
+            "strategy", "regime", "side", "entry_t", "exit_t", "entry_price",
+            "exit_price", "gross_ret", "fee_rate_per_side", "slippage_round_trip",
+            "funding_cost", "net_ret", "pnl", "equity_before", "equity_after",
+            "forced_regime_exit",
+        ]
+        with (market / "paper_trades.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(trades)
+        (root / "latest_summary.json").write_text(json.dumps({
+            "exchanges_requested": ["aster"],
+            "exchanges_completed": [{
+                "exchange": "aster", "symbol": "BTC/USDT:USDT",
+                "selected_regimes": ["bearish"], "paper_trades": len(trades),
+                "paper_return": 0.01,
+            }],
+            "failures": [],
+        }), encoding="utf-8")
+
+    def sample_trade(self):
+        return {
+            "strategy": "PSAR", "regime": "bearish", "side": "SHORT",
+            "entry_t": "1796788800000", "exit_t": "1796803200000",
+            "entry_price": "90000", "exit_price": "89000",
+            "gross_ret": "0.011", "fee_rate_per_side": "0.0006",
+            "slippage_round_trip": "0.0004", "funding_cost": "0.0001",
+            "net_ret": "0.0093", "pnl": "9.30", "equity_before": "1000",
+            "equity_after": "1009.30", "forced_regime_exit": "False",
+        }
+
+    def test_initial_run_sets_baseline_without_historical_trade_spam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            artifact = root / "artifact"
+            artifact.mkdir()
+            self.make_artifact(artifact, "2026-12-09T08:00:00+00:00", [self.sample_trade()])
+            state_path = root / "state.json"
+            state = agent.load_state(state_path)
+            sent = []
+            _, trades, watermarks = agent.read_artifact(artifact)
+            count = agent.send_trade_reports(trades, watermarks, state, state_path, sent.append)
+            self.assertEqual(count, 0)
+            self.assertEqual(len(sent), 1)
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(saved["initialized"])
+            self.assertEqual(len(saved["processed_trade_ids"]), 1)
+
+    def test_new_trade_is_reported_once_after_baseline_watermark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state_path = root / "state.json"
+            state = agent.load_state(state_path)
+            state["initialized"] = True
+            state["market_watermarks_ms"] = {"aster|BTC/USDT:USDT": 1796790000000}
+            trade = self.sample_trade()
+            trade.update({"exchange": "aster", "symbol": "BTC/USDT:USDT",
+                          "trade_id": "new-1", "exit_ms": 1796803200000})
+            sent = []
+            count = agent.send_trade_reports(
+                [trade], {"aster|BTC/USDT:USDT": 1796803200000},
+                state, state_path, sent.append)
+            self.assertEqual(count, 1)
+            self.assertEqual(len(sent), 1)
+            self.assertIn("معامله PAPER", sent[0])
+            self.assertEqual(agent.send_trade_reports(
+                [trade], {"aster|BTC/USDT:USDT": 1796803200000},
+                state, state_path, sent.append), 0)
+
+    def test_daily_digest_includes_counts_and_latest_market_state(self):
+        state = {
+            "daily_trade_events": [{
+                "reported_at": agent.now_utc().isoformat(), "pnl": 12.5,
+                "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            }],
+            "latest_summary": {
+                "exchanges_completed": [{
+                    "exchange": "aster", "symbol": "BTC/USDT:USDT",
+                    "selected_regimes": ["bearish"], "paper_trades": 4,
+                    "paper_return": 0.02,
+                }],
+                "failures": [],
+            },
+        }
+        report = agent.daily_digest(state)
+        self.assertIn("معاملات آزمایشی جدید", report)
+        self.assertIn("aster", report)
+        self.assertIn("+12.50", report)
+
+
+if __name__ == "__main__":
+    unittest.main()
