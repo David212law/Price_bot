@@ -194,6 +194,21 @@ class RegimePaperEngineTests(unittest.TestCase):
         self.assertEqual(engine.resolve_taker_fee(fallback_exchange, {}),
                          (0.0006, "proxy_6bps_per_side"))
 
+    def test_asset_reports_use_distinct_directories(self):
+        import tempfile
+        from unittest.mock import patch
+
+        candle = {"t": 1_700_000_000_000, "o": 100, "h": 101, "l": 99, "c": 100, "v": 1}
+        paper = {"trades": [], "executed_trades": 0, "net_return": 0.0}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(engine, "ROOT", Path(tmp)):
+            first, _ = engine.save_reports("aster", "BTC/USDT:USDT", [candle], "live", False,
+                                           [], [], 0, {}, {}, paper)
+            second, _ = engine.save_reports("aster", "ETH/USDT:USDT", [candle], "live", False,
+                                            [], [], 0, {}, {}, paper)
+            self.assertNotEqual(first, second)
+            self.assertTrue((first / "summary.json").exists())
+            self.assertTrue((second / "summary.json").exists())
+
     def test_enrich_trade_uses_venue_fee_override(self):
         start = 1_700_000_000_000
         candles = [
