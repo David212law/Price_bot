@@ -217,6 +217,12 @@ def load_funding(exchange_id, exchange, symbol, candles):
         end_gap = candles[-1]["t"] - records[-1]["t"]
         if start_gap > 24 * 60 * 60 * 1000 or end_gap > 24 * 60 * 60 * 1000:
             return [], "incomplete_coverage"
+        in_window = [r["t"] for r in records
+                     if candles[0]["t"] <= r["t"] <= candles[-1]["t"]]
+        if len(in_window) < 2:
+            return [], "incomplete_coverage"
+        if max(b - a for a, b in zip(in_window, in_window[1:])) > 24 * 60 * 60 * 1000:
+            return [], "funding_history_has_gaps"
         return records, "+".join(source_parts)
     return [], "missing"
 
