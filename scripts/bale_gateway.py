@@ -8,8 +8,12 @@ API="https://tapi.bale.ai/bot"+TOKEN
 STATE=pathlib.Path(".bale_state.json")
 
 def api(method, payload=None):
-    data=None if payload is None else json.dumps(payload,ensure_ascii=False).encode()
-    req=urllib.request.Request(API+"/"+method,data=data,headers={"Content-Type":"application/json"})
+    if method == "getUpdates":
+        url=API+"/"+method+"?"+urllib.parse.urlencode(payload or {})
+        req=urllib.request.Request(url)
+    else:
+        data=json.dumps(payload or {},ensure_ascii=False).encode()
+        req=urllib.request.Request(API+"/"+method,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=20) as r: return json.loads(r.read().decode())
 
 def send(chat,text):
