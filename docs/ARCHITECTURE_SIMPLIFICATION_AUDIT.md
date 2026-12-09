@@ -152,7 +152,11 @@ The project is considered simplified only when the routine paper cycle has one d
 
 ### 6. Reporting workflow health needs separate verification
 
-The recent Actions run listing contained four failed records for `trade_reporting_agent.yml` at 2026-12-09 20:15 UTC. The workflow definition is currently marked active, but the run records returned no job entries, so the failure cause cannot be established from the available run metadata. Do not claim per-trade or daily Bale delivery is healthy until a new manual or scheduled run completes successfully and its job/log evidence is checked. This is an operational defect to investigate before relying on reporting; it is not evidence that the paper engine itself failed.
+The four failed `trade_reporting_agent.yml` records at 2026-12-09 20:15 UTC were push events on the feature branch `feature/bale-trade-reporting-agent-2026-12-09`; each returned zero jobs. They do not prove a main-branch reporter defect. A successful main-branch `workflow_run` delivery is still required before per-trade or daily Bale delivery can be called healthy.
+
+Two earlier `control_center.yml` runs on main also failed: one reported an empty Groq model ID (HTTP 404), and another hit the Groq GPT-OSS 120B tokens-per-minute limit (HTTP 429). The current configuration has a default model in `agents.json`, the control-center code falls back to it when the repository variable is empty, and the Groq client retries one 429 response. However, a successful end-to-end Groq request through the post-PR #17 central command has not yet been observed. The unit tests validate dispatch/monitoring boundaries, not external provider availability.
+
+Do not claim per-trade/daily Bale delivery or end-to-end central AI runtime is fully verified until a main-branch PAPER cycle, its reporter workflow, and a real central-agent request complete successfully and their job/log evidence is checked.
 
 PR #17's `control_center_tests.yml` CI completed successfully after correcting one stale test expectation. Both successful runs (48414765694 and 48414868609) passed compilation and all configured unit-test suites. The initial run 48414660716 failed only because an old assertion still expected the PAPER workflow not to be dispatchable; the assertion was updated and the rerun passed.
 
