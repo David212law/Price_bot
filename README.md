@@ -10,8 +10,8 @@ The current main branch is organized around one scheduled research/paper path, o
 Bale commands
   -> bale_chat.yml (the only Bale polling workflow)
   -> bale_gateway.py
-  -> control_center.py
-  -> approved repository tools / approved workflow dispatch
+  -> control_center.py (central AI commander)
+  -> repository search/read + approved test/PAPER dispatch + workflow monitoring
 
 automated_regime_paper.yml (scheduled every 4 hours)
   -> automated_regime_paper.py
@@ -34,7 +34,7 @@ control_center_watchdog.yml
 - No live trading, withdrawals, or account-permission changes are authorized by this repository workflow.
 - `bale_chat.yml` is the only workflow allowed to poll Bale updates. Reporting and watchdog workflows are send-only.
 - The independent repository agent is separately maintained and is not part of routine simplification work.
-- Research/benchmark workflows using VectorBT, Backtrader, NautilusTrader, Freqtrade, Optuna, or ruptures are experimental unless explicitly documented otherwise. They are not prerequisites for the routine paper cycle.
+- Research/benchmark workflows using VectorBT, Backtrader, NautilusTrader, Freqtrade, Optuna, or ruptures are archived under `.github/workflows/_disabled/` unless explicitly re-enabled after review. They are not prerequisites for the routine paper cycle.
 - Results must be evaluated separately by exchange and market. Historical backtest figures do not guarantee future results.
 
 ## Main entry points
@@ -48,10 +48,11 @@ control_center_watchdog.yml
 | Trade notifications and daily digest | `.github/workflows/trade_reporting_agent.yml`, `scripts/trade_reporting_agent.py` |
 | Health monitoring | `.github/workflows/control_center_watchdog.yml`, `scripts/control_center_watchdog.py` |
 | Core regression tests | `.github/workflows/control_center_tests.yml`, `tests/` |
+| Central monitoring and safe dispatch | `scripts/control_center.py` (approved workflow dispatch + run/job status) |
 
 ## Simplification plan
 
-See [docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md](docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md) for the read-only component audit, KEEP/MERGE/EXPERIMENTAL decisions, safety constraints, and staged implementation plan.
+See [docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md](docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md) for the component audit, implemented simplification decisions, safety constraints, and remaining validation items.
 
 See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for known research limitations. That document contains historical test results and should not be read as a current performance report.
 

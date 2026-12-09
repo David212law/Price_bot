@@ -155,3 +155,29 @@ The project is considered simplified only when the routine paper cycle has one d
 The recent Actions run listing contained four failed records for `trade_reporting_agent.yml` at 2026-12-09 20:15 UTC. The workflow definition is currently marked active, but the run records returned no job entries, so the failure cause cannot be established from the available run metadata. Do not claim per-trade or daily Bale delivery is healthy until a new manual or scheduled run completes successfully and its job/log evidence is checked. This is an operational defect to investigate before relying on reporting; it is not evidence that the paper engine itself failed.
 
 The latest observed `control_center_tests.yml` run on 2026-12-09 completed successfully, including compilation and unit-test steps. The documentation-only PR itself did not trigger that test workflow because its path filter covers runtime source/tests rather than README/docs changes.
+
+
+---
+
+## Implementation update — 2026-12-10
+
+The first runtime simplification pass has now been applied on a dedicated branch for review:
+
+1. **Central command and oversight:** `scripts/control_center.py` is the central AI commander. Its bounded tools now include repository search/read, allowlisted diagnostics and unit tests, explicit PAPER-cycle dispatch, and read-only workflow/job monitoring. It cannot run arbitrary shell/code, dispatch the reporter/watchdog/Bale poller, read secrets, or modify the protected independent agent.
+2. **Single ingress preserved:** `bale_chat.yml` remains untouched and remains the only Bale polling workflow. `bale_gateway.py` routes requests to the central commander and documents its new scope.
+3. **Experimental workflows isolated:** the Freqtrade/Nautilus benchmark, optional research-engine integration, strategy batch smoke, and return-only VectorBT adapter workflows are moved under `.github/workflows/_disabled/`. Their scripts and data are retained.
+4. **Generated output pruning:** bulky generated trade export CSV/JSONL files and the generated strategy-bank manifest/catalog are removed from the current working tree. Their exact original blob IDs, sizes, source commit, and regeneration paths are recorded in `archive/2026-12-10/generated_artifacts_manifest.md`; the original blobs remain available in Git history. Source candles, funding data, strategy source, compact summaries, and all historical Git objects are retained.
+5. **No production engine rewrite:** the 894-line PAPER engine is retained unchanged in this pass. It will only be refactored after parity tests can demonstrate identical outputs.
+6. **Reporting caution:** four zero-job failures on the old feature branch are not treated as proof of a main-branch reporter defect. A successful main-branch `workflow_run` delivery still needs end-to-end verification.
+
+### Active workflow set after this pass
+
+- Core: automated regime PAPER, Bale ingress, central control center, core tests, watchdog, send-only trade reporter.
+- Diagnostics: toolchain, engine compatibility, public data connectivity, read-only Groq shadow benchmark.
+- Experimental workflows are retained but disabled by path placement under `_disabled`.
+
+### Remaining validation
+
+- CI must pass on this branch before merge.
+- After merge, run the core unit-test workflow and one explicitly PAPER-only research cycle; verify the reporter is triggered by that successful run and inspect the resulting run/jobs.
+- Do not claim profitable trading or reliable notifications until their respective evidence exists.

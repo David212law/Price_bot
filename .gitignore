@@ -66,3 +66,8 @@ m12/agent_reports/
 .agent_backups/
 .hl_cache/
 .aider*
+
+# Reproducible, bulky research outputs are generated on demand; keep source data and scripts tracked.
+research/exports/
+research/strategy_bank/manifest.json
+research/strategy_bank/catalog.json
