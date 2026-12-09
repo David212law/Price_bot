@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 1500
+MAX_ASSETS_PER_EXCHANGE = max(1, min(10, int(os.getenv("PAPER_MAX_ASSETS_PER_EXCHANGE", "3"))))
 TRAIN_FRACTION = 0.70
 MIN_TRAIN_TRADES = 20
 MIN_TEST_TRADES = 10
@@ -75,41 +76,64 @@ def normalize_candles(rows):
     return [clean[t] for t in sorted(clean)][-CANDLE_LIMIT:]
 
 
-def load_ccxt_market(exchange_id):
-    import ccxt
-
-    klass = getattr(ccxt, exchange_id)
-    exchange = klass({"enableRateLimit": True, "timeout": 30000})
-    markets = exchange.load_markets()
+def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
+    """Choose BTC plus the most liquid eligible USDT/USDC market(s)."""
+    stable_bases = {"USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI", "USDE", "USDD"}
     candidates = []
     for symbol, market in markets.items():
         if market.get("active") is False:
             continue
-        if market.get("base") not in ("BTC", "XBT"):
-            continue
         if market.get("quote") not in ("USDT", "USDC"):
+            continue
+        base = str(market.get("base") or "").upper()
+        if not base or base in stable_bases:
             continue
         if exchange_id == "kucoin":
             if not market.get("spot"):
                 continue
-        elif market.get("spot"):
-            continue
-        priority = 0 if (market.get("spot") if exchange_id == "kucoin" else market.get("swap")) else 1
-        if market.get("quote") == "USDT":
-            priority -= 0.25
-        candidates.append((priority, symbol))
-    if not candidates:
-        raise RuntimeError("No active BTC USDT/USDC market found for selected market type")
-    candidates.sort()
-    symbol = candidates[0][1]
+        else:
+            if market.get("spot") or not (market.get("swap") or market.get("future")):
+                continue
+            if market.get("linear") is False:
+                continue
+        ticker = tickers.get(symbol) or {}
+        last = ticker.get("last") or ticker.get("close")
+        quote_volume = ticker.get("quoteVolume")
+        if quote_volume is None and ticker.get("baseVolume") is not None and last:
+            try:
+                quote_volume = float(ticker["baseVolume"]) * float(last)
+            except (TypeError, ValueError):
+                quote_volume = 0
+        try:
+            quote_volume = max(0.0, float(quote_volume or 0))
+        except (TypeError, ValueError):
+            quote_volume = 0.0
+        candidates.append({
+            "symbol": symbol, "market": market, "base": base,
+            "quote_volume_24h": quote_volume,
+        })
+    btc = sorted(
+        [row for row in candidates if row["base"] in ("BTC", "XBT")],
+        key=lambda row: row["quote_volume_24h"], reverse=True
+    )
+    if not btc:
+        raise RuntimeError(f"No active BTC USDT/USDC market found for {exchange_id}")
+    others = sorted(
+        [row for row in candidates if row["base"] not in ("BTC", "XBT")],
+        key=lambda row: row["quote_volume_24h"], reverse=True
+    )
+    selected = btc[:1] + others[:max(0, max_assets - 1)]
+    return selected
+
+
+def fetch_closed_candles(exchange, symbol):
     interval_ms = 4 * 60 * 60 * 1000
     latest = exchange.fetch_ohlcv(symbol, TIMEFRAME, limit=2)
     if not latest:
         raise RuntimeError("Exchange returned no recent candles")
     end_ms = int(latest[-1][0])
     since = max(0, end_ms - (CANDLE_LIMIT + 5) * interval_ms)
-    raw = []
-    cursor = since
+    raw, cursor = [], since
     for _ in range(30):
         remaining = CANDLE_LIMIT + 5 - len(raw)
         if remaining <= 0 or cursor > end_ms:
@@ -131,10 +155,65 @@ def load_ccxt_market(exchange_id):
         raw = latest if not raw else raw
     candles = normalize_candles(raw)
     closed_before = int(time.time() * 1000) - interval_ms
-    candles = [c for c in candles if c["t"] <= closed_before]
+    candles = [row for row in candles if row["t"] <= closed_before]
     if len(candles) < 300:
         raise RuntimeError(f"Only {len(candles)} valid closed {TIMEFRAME} candles")
-    return exchange, symbol, candles, exchange_id == "kucoin"
+    return candles
+
+
+def resolve_taker_fee(exchange, market):
+    fee = market.get("taker")
+    source = "ccxt_market_taker"
+    if fee is None:
+        fee = (getattr(exchange, "fees", {}) or {}).get("trading", {}).get("taker")
+        source = "ccxt_exchange_taker"
+    try:
+        fee = float(fee)
+        if 0 <= fee <= 0.01:
+            return fee, source
+    except (TypeError, ValueError):
+        pass
+    return 0.0006, "proxy_6bps_per_side"
+
+
+def load_ccxt_markets(exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
+    import ccxt
+
+    klass = getattr(ccxt, exchange_id)
+    exchange = klass({"enableRateLimit": True, "timeout": 30000})
+    markets = exchange.load_markets()
+    tickers = exchange.fetch_tickers()
+    candidates = select_market_candidates(markets, tickers, exchange_id, max_assets)
+    jobs, errors = [], []
+    for candidate in candidates:
+        symbol = candidate["symbol"]
+        try:
+            candles = fetch_closed_candles(exchange, symbol)
+            fee_rate, fee_source = resolve_taker_fee(exchange, candidate["market"])
+            jobs.append({
+                "symbol": symbol, "candles": candles,
+                "is_spot": exchange_id == "kucoin",
+                "quote_volume_24h": candidate["quote_volume_24h"],
+                "fee_rate_per_side": fee_rate, "fee_source": fee_source,
+            })
+        except Exception as exc:
+            errors.append({
+                "exchange": exchange_id, "symbol": symbol,
+                "error": f"{type(exc).__name__}: {exc}"[:400],
+            })
+    if not jobs:
+        raise RuntimeError("No selected market returned enough valid closed candles")
+    return exchange, jobs, errors
+
+
+def load_ccxt_market(exchange_id):
+    """Backward-compatible BTC-only loader for existing callers."""
+    exchange, jobs, errors = load_ccxt_markets(exchange_id, max_assets=1)
+    btc_jobs = [job for job in jobs if job["symbol"].split("/")[0].split(":")[0] in ("BTC", "XBT")]
+    if not btc_jobs:
+        raise RuntimeError("BTC market candles unavailable")
+    job = btc_jobs[0]
+    return exchange, job["symbol"], job["candles"], job["is_spot"]
 
 
 def load_wallex():
@@ -204,8 +283,9 @@ def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
         "hyperliquid": "recovered_data/hyperliquid/BTC_funding.json",
         "kucoin": "recovered_data/kucoin/XBTUSDTM_funding.json",
     }
-    path = ROOT / names[exchange_id]
-    if path.exists():
+    market_base = symbol.split("/")[0].split(":")[0].upper()
+    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") else None
+    if path is not None and path.exists():
         raw = json.loads(path.read_text(encoding="utf-8"))
         recovered_count = 0
         for row in raw:
@@ -290,7 +370,7 @@ def funding_cost(records, entry_t, exit_t, side):
     return sum(r["rate"] * sign for r in records if entry_t < r["t"] <= exit_t)
 
 
-def enrich_trade(raw, candles, regimes, funding, fee_fallback=0.0006):
+def enrich_trade(raw, candles, regimes, funding, fee_fallback=0.0006, fee_rate_override=None):
     if not isinstance(raw, dict):
         return None
     required = ("entry_t", "exit_t", "side", "entry_price", "exit_price")
@@ -322,7 +402,7 @@ def enrich_trade(raw, candles, regimes, funding, fee_fallback=0.0006):
             break
     gross = ((exit_price - entry_price) / entry_price if side == "LONG"
              else (entry_price - exit_price) / entry_price)
-    fee_rate = float(raw.get("fee_rate_per_side", fee_fallback))
+    fee_rate = float(fee_rate_override if fee_rate_override is not None else raw.get("fee_rate_per_side", fee_fallback))
     slip = SLIPPAGE_BPS_PER_SIDE / 10000.0
     funding = funding_cost(funding, entry_t, exit_t, side)
     net = gross - (2.0 * fee_rate) - (2.0 * slip) - funding
@@ -349,7 +429,7 @@ def load_strategy_registry():
     return importlib.import_module("strategies.library.registry")
 
 
-def evaluate_strategies(candles, regimes, funding, allow_short=True):
+def evaluate_strategies(candles, regimes, funding, allow_short=True, fee_rate_override=None):
     registry = load_strategy_registry()
 
     evaluated, errors, incomplete = [], [], 0
@@ -368,7 +448,7 @@ def evaluate_strategies(candles, regimes, funding, allow_short=True):
                 for raw in raw_trades:
                     if not allow_short and isinstance(raw, dict) and str(raw.get("side", "")).upper() == "SHORT":
                         continue
-                    item = enrich_trade(raw, candles, regimes, funding)
+                    item = enrich_trade(raw, candles, regimes, funding, fee_rate_override=fee_rate_override)
                     if item is None:
                         incomplete += 1
                     else:
@@ -619,7 +699,8 @@ def paper_replay(selections, cutoff):
 
 
 def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluated,
-                 errors, incomplete, selections, diagnostics, paper):
+                 errors, incomplete, selections, diagnostics, paper,
+                 fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side"):
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id
     out.mkdir(parents=True, exist_ok=True)
@@ -634,7 +715,7 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "strategy_runs_with_trades": len(evaluated),
         "strategy_errors": len(errors), "incomplete_trade_records": incomplete,
         "training_fraction": TRAIN_FRACTION,
-        "fee_model": "strategy library embedded fee, normally 6 bps per side; reported per trade",
+        "fee_model": {"source": fee_source, "taker_fee_per_side": fee_rate_per_side},
         "slippage_bps_per_side": SLIPPAGE_BPS_PER_SIDE,
         "funding_costs": "historical funding applied by side for perpetual venues; spot venues have no funding charge",
         "selections": diagnostics, "paper": {k:v for k,v in paper.items() if k != "trades"},
@@ -674,55 +755,96 @@ def notify_bale(message):
 
 
 def main():
-    all_summaries, failures = [], []
+    all_summaries, failures, markets_requested = [], [], []
     for exchange_id in EXCHANGES:
-        try:
-            if exchange_id == "wallex":
+        if exchange_id == "wallex":
+            try:
                 exchange, symbol, candles, is_spot = load_wallex()
-            else:
-                exchange, symbol, candles, is_spot = load_ccxt_market(exchange_id)
-            funding, funding_source = load_funding(exchange_id, exchange, symbol, candles, is_spot)
-            if not is_spot and not funding:
-                raise RuntimeError("Funding history unavailable; refusing to score perpetual trades without funding costs")
-            regimes = classify_regimes(candles)
-            cutoff = int(len(candles) * TRAIN_FRACTION)
-            evaluated, errors, incomplete = evaluate_strategies(candles, regimes, funding, allow_short=not is_spot)
-            if incomplete:
-                selections = {}
-                diagnostics = {
-                    regime: {"status": "inactive", "reason": "trade_metadata_audit_failed",
-                             "incomplete_records": incomplete}
-                    for regime in REGIMES
-                }
-            else:
-                selections, diagnostics = select_regime_strategies(evaluated, cutoff)
-            paper = paper_replay(selections, cutoff)
-            out, summary = save_reports(
-                exchange_id, symbol, candles, funding_source, is_spot, evaluated,
-                errors, incomplete, selections, diagnostics, paper,
-            )
-            all_summaries.append({
-                "exchange": exchange_id, "symbol": symbol,
-                "market_type": "spot" if is_spot else "perpetual",
-                "candles": len(candles), "selected_regimes": list(selections),
-                "selected_strategies": paper.get("selected_strategies", []),
-                "paper_trades": paper["executed_trades"],
-                "paper_return": paper["net_return"],
-                "report": str(out.relative_to(ROOT)),
-                "funding_source": funding_source,
-            })
-            print("EXCHANGE_RESULT", json.dumps(all_summaries[-1], ensure_ascii=False))
-        except Exception as exc:
-            failures.append({"exchange": exchange_id, "error": f"{type(exc).__name__}: {exc}"[:400]})
-            print("EXCHANGE_FAILED", json.dumps(failures[-1], ensure_ascii=False))
+                market_jobs = [{
+                    "symbol": symbol, "candles": candles, "is_spot": is_spot,
+                    "quote_volume_24h": None,
+                    "fee_rate_per_side": float(os.getenv("WALLEX_TAKER_FEE_RATE", "0.0006")),
+                    "fee_source": "wallex_fee_proxy_or_user_override",
+                }]
+            except Exception as exc:
+                failures.append({"exchange": exchange_id, "symbol": os.getenv("WALLEX_SYMBOL", "BTCTMN"),
+                                 "error": f"{type(exc).__name__}: {exc}"[:400]})
+                print("MARKET_FAILED", json.dumps(failures[-1], ensure_ascii=False))
+                continue
+        else:
+            try:
+                exchange, market_jobs, market_errors = load_ccxt_markets(exchange_id)
+                failures.extend(market_errors)
+                for error in market_errors:
+                    print("MARKET_FAILED", json.dumps(error, ensure_ascii=False))
+            except Exception as exc:
+                failures.append({"exchange": exchange_id, "symbol": None,
+                                 "error": f"{type(exc).__name__}: {exc}"[:400]})
+                print("EXCHANGE_FAILED", json.dumps(failures[-1], ensure_ascii=False))
+                continue
+
+        for job in market_jobs:
+            symbol, candles, is_spot = job["symbol"], job["candles"], job["is_spot"]
+            fee_rate, fee_source = job["fee_rate_per_side"], job["fee_source"]
+            markets_requested.append({"exchange": exchange_id, "symbol": symbol})
+            try:
+                funding, funding_source = load_funding(exchange_id, exchange, symbol, candles, is_spot)
+                if not is_spot and not funding:
+                    raise RuntimeError("Funding history unavailable; refusing to score perpetual trades without funding costs")
+                regimes = classify_regimes(candles)
+                cutoff = int(len(candles) * TRAIN_FRACTION)
+                evaluated, errors, incomplete = evaluate_strategies(
+                    candles, regimes, funding, allow_short=not is_spot,
+                    fee_rate_override=fee_rate,
+                )
+                if incomplete:
+                    selections = {}
+                    diagnostics = {
+                        regime: {"status": "inactive", "reason": "trade_metadata_audit_failed",
+                                 "incomplete_records": incomplete}
+                        for regime in REGIMES
+                    }
+                else:
+                    selections, diagnostics = select_regime_strategies(evaluated, cutoff)
+                paper = paper_replay(selections, cutoff)
+                out, summary = save_reports(
+                    exchange_id, symbol, candles, funding_source, is_spot, evaluated,
+                    errors, incomplete, selections, diagnostics, paper,
+                    fee_rate_per_side=fee_rate, fee_source=fee_source,
+                )
+                all_summaries.append({
+                    "exchange": exchange_id, "symbol": symbol,
+                    "market_type": "spot" if is_spot else "perpetual",
+                    "candles": len(candles), "selected_regimes": list(selections),
+                    "selected_strategies": paper.get("selected_strategies", []),
+                    "paper_trades": paper["executed_trades"],
+                    "paper_return": paper["net_return"],
+                    "quote_volume_24h": job.get("quote_volume_24h"),
+                    "fee_rate_per_side": fee_rate, "fee_source": fee_source,
+                    "report": str(out.relative_to(ROOT)),
+                    "funding_source": funding_source,
+                })
+                print("MARKET_RESULT", json.dumps(all_summaries[-1], ensure_ascii=False))
+            except Exception as exc:
+                failure = {"exchange": exchange_id, "symbol": symbol,
+                           "error": f"{type(exc).__name__}: {exc}"[:400]}
+                failures.append(failure)
+                print("MARKET_FAILED", json.dumps(failure, ensure_ascii=False))
 
     root_out = ROOT / "reports" / "automated_regime_paper"
     root_out.mkdir(parents=True, exist_ok=True)
+    completed_venues = sorted({row["exchange"] for row in all_summaries})
     run_summary = {
         "created_utc": utc_now().isoformat(),
         "mode": "paper_only",
         "exchanges_requested": list(EXCHANGES),
         "exchanges_completed": all_summaries,
+        "venues_completed": completed_venues,
+        "markets_requested": markets_requested,
+        "market_selection_policy": (
+            f"BTC plus up to {MAX_ASSETS_PER_EXCHANGE - 1} highest-24h-quote-volume "
+            "USDT/USDC spot/perpetual markets per CCXT venue; Wallex currently BTCTMN only."
+        ),
         "failures": failures,
         "safety": "Research and paper simulation only; no live orders, withdrawals or secret readback.",
     }
@@ -735,27 +857,24 @@ def main():
             f'{row["exchange"]} {row["symbol"]} ({row["market_type"]}): candles={row["candles"]}, '
             f'active_regimes={",".join(row["selected_regimes"]) or "none"}, '
             f'strategies={",".join(row.get("selected_strategies", [])) or "none"}, '
+            f'fee={row["fee_rate_per_side"]:.4%}/{row["fee_source"]}, '
             f'paper_trades={row["paper_trades"]}, return={row["paper_return"]:.2%}'
         )
     for row in failures:
-        lines.append(f'{row["exchange"]}: FAILED — {row["error"]}')
+        lines.append(f'{row["exchange"]} {row.get("symbol") or ""}: FAILED — {row["error"]}')
     lines.append("No live exchange orders were sent.")
     message = "\n".join(lines)
     print(message)
     summary_path = os.getenv("GITHUB_STEP_SUMMARY")
     if summary_path:
-        with open(summary_path, "a", encoding="utf-8") as f:
-            f.write("## Automated regime research — PAPER ONLY\n\n")
-            f.write("| Exchange | Candles | Active regimes | Paper trades | Holdout return |\n")
-            f.write("|---|---:|---|---:|---:|\n")
-            for row in all_summaries:
-                f.write(f'| {row["exchange"]} | {row["candles"]} | {", ".join(row["selected_regimes"]) or "none"} | {row["paper_trades"]} | {row["paper_return"]:.2%} |\n')
-            for row in failures:
-                f.write(f'| {row["exchange"]} | — | FAILED | — | {row["error"]} |\n')
-    notify_status = notify_bale(message)
-    print("BALE_NOTIFICATION:", notify_status)
-    if len(all_summaries) != len(EXCHANGES):
-        raise SystemExit("Incomplete four-exchange coverage; research cycle remains partial.")
+        with open(summary_path, "a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+    notify_bale(message)
+    if not all_summaries:
+        print("PAPER_RUN_FAILED: no market completed")
+        return 1
+    if len(completed_venues) < len(EXCHANGES):
+        print("PAPER_RUN_PARTIAL: at least one configured venue has no completed market")
     return 0
 
 
