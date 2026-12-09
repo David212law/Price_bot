@@ -18,7 +18,12 @@
       "id": "independent_reviewer",
       "name": "بازرس مستقل",
       "role": "نقد خروجی مدیر و پژوهشگر؛ کشف فرضیات، خطاها، خطرات و موارد نیازمند تأیید مالک."
+    },
+    {
+      "id": "trade_reporting_agent",
+      "name": "ایجنت گزارش‌دهی معاملات",
+      "role": "دریافت خروجی چرخه PAPER، ارسال گزارش مستقل هر معامله آزمایشی جدید به بله، گزارش روزانه و هشدار شکست‌ها و تغییرات مهم؛ فقط send-only و بدون دسترسی به سفارش‌گذاری یا poll کردن بله."
     }
   ],
-  "note": "These are role-separated calls to a configured model, not claims of separate autonomous model instances."
+  "note": "Role-separated calls use the configured model; trade_reporting_agent is a dedicated deterministic workflow, not a separate LLM instance."
 }
