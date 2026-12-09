@@ -61,6 +61,64 @@ class RegimePaperEngineTests(unittest.TestCase):
         self.assertEqual(result["skipped_overlaps"], 1)
         self.assertGreater(result["ending_equity"], result["starting_equity"])
 
+    def test_regime_selection_builds_a_diversified_two_strategy_ensemble(self):
+        from unittest.mock import patch
+
+        def make_run(name, entries):
+            trades = []
+            for entry in entries:
+                trades.append({
+                    "strategy": name, "params": {}, "entry_regime": "bullish",
+                    "entry_index": entry, "exit_index": entry + 1,
+                    "entry_t": entry, "exit_t": entry + 1,
+                    "side": "LONG", "entry_price": 100.0, "exit_price": 102.0,
+                    "net_ret": 0.02,
+                })
+            return {"strategy": name, "params": {}, "trades": trades}
+
+        fake_registry = type("Registry", (), {
+            "TREND_STRATEGIES": {"trend_a": object()},
+            "MR_STRATEGIES": {"mr_a": object()},
+        })()
+        evaluated = [
+            make_run("trend_a", [0, 4, 8, 10, 14, 18]),
+            make_run("mr_a", [2, 6, 9, 12, 16, 20]),
+        ]
+        with patch.object(engine, "load_strategy_registry", return_value=fake_registry), \
+             patch.object(engine, "MIN_TRAIN_TRADES", 2), \
+             patch.object(engine, "MIN_TEST_TRADES", 2):
+            selections, diagnostics = engine.select_regime_strategies(evaluated, cutoff=10)
+
+        self.assertIn("bullish", selections)
+        self.assertEqual(set(selections["bullish"]["strategies"]), {"trend_a", "mr_a"})
+        self.assertEqual(set(selections["bullish"]["families"]), {"trend", "mean_reversion"})
+        self.assertEqual(diagnostics["bullish"]["status"], "active")
+        replay = engine.paper_replay(selections, cutoff=10)
+        self.assertGreaterEqual(replay["executed_trades"], 2)
+        self.assertEqual(set(replay["selected_strategies"]), {"trend_a", "mr_a"})
+
+    def test_regime_remains_inactive_when_only_one_independent_strategy_passes(self):
+        from unittest.mock import patch
+
+        trades = []
+        for entry in [0, 4, 8, 10, 14, 18]:
+            trades.append({
+                "strategy": "trend_a", "params": {}, "entry_regime": "bullish",
+                "entry_index": entry, "exit_index": entry + 1,
+                "entry_t": entry, "exit_t": entry + 1,
+                "side": "LONG", "entry_price": 100.0, "exit_price": 102.0,
+                "net_ret": 0.02,
+            })
+        fake_registry = type("Registry", (), {"TREND_STRATEGIES": {"trend_a": object()}})()
+        evaluated = [{"strategy": "trend_a", "params": {}, "trades": trades}]
+        with patch.object(engine, "load_strategy_registry", return_value=fake_registry), \
+             patch.object(engine, "MIN_TRAIN_TRADES", 2), \
+             patch.object(engine, "MIN_TEST_TRADES", 2):
+            selections, diagnostics = engine.select_regime_strategies(evaluated, cutoff=10)
+        self.assertNotIn("bullish", selections)
+        self.assertEqual(diagnostics["bullish"]["reason"],
+                         "not_enough_independent_holdout_validated_members")
+
     def test_registry_loads_and_trade_helper_emits_execution_metadata(self):
         registry = engine.load_strategy_registry()
         self.assertGreaterEqual(len(registry.CANDLE_STRATEGIES), 200)

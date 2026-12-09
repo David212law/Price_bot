@@ -66,7 +66,9 @@ def read_artifact(artifact_dir):
         for regime, details in summary.get("selections", {}).items():
             regime_state[regime] = {
                 "status": details.get("status", "unknown"),
-                "strategy": details.get("strategy"),
+                "strategies": details.get("strategies") or (
+                    [details.get("strategy")] if details.get("strategy") else []
+                ),
                 "params": details.get("params"),
             }
         latest.setdefault("market_regime_status", []).append({
@@ -194,11 +196,13 @@ def strategy_change_alert(previous, current):
         if before.get(key) != after.get(key):
             old = before.get(key, {})
             new = after.get(key, {})
+            old_names = old.get("strategies") or ([old.get("strategy")] if old.get("strategy") else [])
+            new_names = new.get("strategies") or ([new.get("strategy")] if new.get("strategy") else [])
             changes.append(
                 key + ": " + str(old.get("status", "بدون سابقه")) + "/" +
-                str(old.get("strategy") or "—") + " → " +
+                (",".join(old_names) or "—") + " → " +
                 str(new.get("status", "حذف‌شده")) + "/" +
-                str(new.get("strategy") or "—")
+                (",".join(new_names) or "—")
             )
     return changes[:12]
 
@@ -231,8 +235,9 @@ def daily_digest(state):
         lines.append(f"⚠️ {row.get('exchange')}: {row.get('error', 'ناموفق')}")
     for market in summary.get("market_regime_status", []):
         for regime, details in market.get("regimes", {}).items():
+            selected = details.get("strategies") or ([details.get("strategy")] if details.get("strategy") else [])
             lines.append(f"  ↳ {market.get('exchange')} {market.get('symbol')} / {regime}: "
-                         f"{details.get('status')} — {details.get('strategy') or 'بدون استراتژی واجد شرایط'}")
+                         f"{details.get('status')} — {', '.join(selected) or 'بدون استراتژی واجد شرایط'}")
     if not summary.get("exchanges_completed"):
         lines.append("هنوز خلاصه موفقی از چرخه پژوهش در دسترس نیست.")
     lines.append("این گزارش شبیه‌سازی است؛ هیچ سفارش واقعی ارسال نشده است.")
