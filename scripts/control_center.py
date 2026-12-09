@@ -21,18 +21,61 @@ def github_request(path, method="GET", body=None):
         headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"},
         method=method)
-    with urllib.request.urlopen(req, timeout=25) as response:
-        raw = response.read()
-        return json.loads(raw.decode()) if raw else {"status": response.status}
+    attempts = 3 if method == "GET" else 1
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as response:
+                raw = response.read()
+                return json.loads(raw.decode()) if raw else {"status": response.status}
+        except urllib.error.HTTPError as exc:
+            limited = exc.code == 429
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            if exc.code == 403:
+                detail = exc.read().decode("utf-8", errors="replace").lower()
+                limited = "rate limit" in detail or "secondary rate" in detail
+            if not limited or method != "GET" or attempt + 1 >= attempts: raise
+            delay = None
+            if retry_after:
+                try: delay = float(retry_after)
+                except ValueError: delay = None
+            if delay is None and exc.headers:
+                reset = exc.headers.get("X-RateLimit-Reset")
+                try: delay = max(1.0, float(reset) - time.time()) if reset else None
+                except ValueError: delay = None
+            if delay is None: delay = 2 ** (attempt + 1)
+            if delay > 8:
+                raise RuntimeError(f"GitHub API rate limit; retry window is {int(delay)}s, beyond the safe wait budget.") from exc
+            time.sleep(max(1.0, delay))
 
-def read_repo_file(path):
+def read_repo_file(path, start_line=1, end_line=None):
+    """Read a bounded, 1-based line range; callers can page without silent truncation."""
     path = str(path).strip()
     if not path or path.startswith("/") or ".." in pathlib.PurePosixPath(path).parts:
         raise ValueError("Invalid repository-relative path.")
+    start_line = int(start_line or 1)
+    if start_line < 1: raise ValueError("start_line must be >= 1.")
+    if end_line is not None:
+        end_line = int(end_line)
+        if end_line < start_line: raise ValueError("end_line must be >= start_line.")
     item = github_request("contents/" + urllib.parse.quote(path, safe="/") + "?ref=main")
     if item.get("type") != "file": raise ValueError("Requested path is not a file.")
     content = base64.b64decode(item.get("content", "")).decode("utf-8", errors="replace")
-    return {"path": path, "content": content[:9000], "truncated": len(content) > 9000}
+    lines = content.splitlines()
+    total = len(lines)
+    stop = min(end_line if end_line is not None else start_line + 199, start_line + 199, total)
+    selected = lines[start_line - 1:stop] if start_line <= total else []
+    return {"path": path, "content": "\n".join(selected), "start_line": start_line,
+            "end_line": start_line + len(selected) - 1 if selected else start_line - 1,
+            "total_lines": total, "total_characters": len(content),
+            "has_more": stop < total, "next_start_line": stop + 1 if stop < total else None,
+            "truncated": stop < total}
+
+def _is_rate_limited(exc):
+    if exc.code == 429: return True
+    if exc.code == 403:
+        detail = exc.read().decode("utf-8", errors="replace").lower()
+        return "rate limit" in detail or "secondary rate" in detail
+    return False
 
 def search_repository(query):
     query = str(query).strip()[:160]
@@ -41,8 +84,22 @@ def search_repository(query):
     req = urllib.request.Request("https://api.github.com/search/code?q=" + q,
         headers={"Authorization": "Bearer " + os.environ.get("GITHUB_TOKEN", ""),
                  "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-    with urllib.request.urlopen(req, timeout=25) as response: data = json.loads(response.read().decode())
-    return [{"path": x.get("path"), "url": x.get("html_url")} for x in data.get("items", [])[:8]]
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            data = json.loads(response.read().decode())
+        return [{"path": x.get("path"), "url": x.get("html_url")} for x in data.get("items", [])[:8]]
+    except urllib.error.HTTPError as exc:
+        if not _is_rate_limited(exc): raise
+        tree = github_request("git/trees/main?recursive=1")
+        terms = [part.lower() for part in re.split(r"[^a-zA-Z0-9_.-]+", query) if part]
+        matches = []
+        for item in tree.get("tree", []):
+            path = item.get("path", "")
+            if item.get("type") == "blob" and all(term in path.lower() for term in terms):
+                matches.append({"path": path, "url": f"https://github.com/{REPO}/blob/main/{path}"})
+                if len(matches) >= 8: break
+        return {"matches": matches, "fallback": "repository_tree",
+                "tree_truncated": bool(tree.get("truncated")), "search_api_limited": True}
 
 def dispatch_approved_test(workflow):
     workflow = str(workflow).strip()
@@ -60,17 +117,28 @@ def run_explicit_sequence(task):
     sections, results=[],[]
     try:
         found=search_repository("control_center.py")
-        results.append({"tool":"search_repository","status":"success","matches":found})
-        sections.append("## ۱) جست‌وجوی مخزن — موفق\n\n"+("\n".join("- "+str(x.get("path")) for x in found[:5]) if found else "نتیجه‌ای پیدا نشد."))
+        matches=found.get("matches",[]) if isinstance(found,dict) else found
+        results.append({"tool":"search_repository","status":"success","matches":matches,"fallback":found.get("fallback") if isinstance(found,dict) else None,"tree_truncated":found.get("tree_truncated") if isinstance(found,dict) else None})
+        search_note="\\nروش جایگزین: درخت مخزن (به‌دلیل محدودیت API جست‌وجو)." if isinstance(found,dict) else ""
+        sections.append("## ۱) جست‌وجوی مخزن — موفق\\n\\n"+("\\n".join("- "+str(x.get("path")) for x in matches[:5]) if matches else "نتیجه‌ای پیدا نشد.")+search_note)
     except Exception as exc:
         results.append({"tool":"search_repository","status":"failed","error":str(exc)})
         sections.append("## ۱) جست‌وجوی مخزن — ناموفق\n\n"+str(exc))
     try:
-        item=read_repo_file("scripts/control_center.py")
-        content=item.get("content","")
-        snippet="\n".join(content.splitlines()[:12])[:900]
-        results.append({"tool":"read_repo_file","status":"success","path":item.get("path"),"characters_returned":len(content),"truncated":bool(item.get("truncated")),"snippet":snippet})
-        sections.append("## ۲) خواندن فایل — موفق\n\nمسیر: scripts/control_center.py\nنویسه‌های خوانده‌شده: "+str(len(content))+"\nناقص‌شده: "+("بله" if item.get("truncated") else "خیر")+"\nگزیده:\n"+snippet)
+        pages, first_page, next_line = 0, None, 1
+        total_lines, total_chars = 0, 0
+        while next_line is not None and pages < 20:
+            item=read_repo_file("scripts/control_center.py", start_line=next_line)
+            if first_page is None: first_page=item
+            pages += 1
+            total_lines=item.get("total_lines", 0)
+            total_chars=item.get("total_characters", 0)
+            next_line=item.get("next_start_line")
+        content=(first_page or {}).get("content","")
+        snippet="\\n".join(content.splitlines()[:12])[:900]
+        complete=next_line is None
+        results.append({"tool":"read_repo_file","status":"success","path":"scripts/control_center.py","pages_read":pages,"total_lines":total_lines,"total_characters":total_chars,"complete":complete,"snippet":snippet})
+        sections.append("## ۲) خواندن فایل — موفق\\n\\nمسیر: scripts/control_center.py\\nصفحه‌های خوانده‌شده: "+str(pages)+"\\nکل خطوط: "+str(total_lines)+"\\nکل نویسه‌ها: "+str(total_chars)+"\\nخواندن کامل: "+("بله" if complete else "خیر؛ سقف صفحه‌ها")+"\\nگزیده صفحه اول:\\n"+snippet)
     except Exception as exc:
         results.append({"tool":"read_repo_file","status":"failed","error":str(exc)})
         sections.append("## ۲) خواندن فایل — ناموفق\n\n"+str(exc))
@@ -116,7 +184,7 @@ def save_report(args,project,task,answer,results):
 
 TOOL_SPECS = [
  {"type":"function","function":{"name":"search_repository","description":"Search source-code paths in the connected Price_bot repository. Read-only.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}},
- {"type":"function","function":{"name":"read_repo_file","description":"Read a text file from the main branch of Price_bot. Read-only; never read secrets.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
+ {"type":"function","function":{"name":"read_repo_file","description":"Read a text file from the main branch of Price_bot. Read-only; never read secrets.","parameters":{"type":"object","properties":{"path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1}},"required":["path"]}}},
  {"type":"function","function":{"name":"dispatch_approved_test","description":"Start only one approved, non-live diagnostic workflow. Never use for trading, publishing, deployment or other actions.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(APPROVED_WORKFLOWS)}},"required":["workflow"]}}}
 ]
 
@@ -142,7 +210,7 @@ def call_groq(model, api_key, messages, tools=None):
 
 def execute_tool(name, arguments):
     args=json.loads(arguments or "{}")
-    if name=="read_repo_file": return read_repo_file(args.get("path",""))
+    if name=="read_repo_file": return read_repo_file(args.get("path",""), args.get("start_line",1), args.get("end_line"))
     if name=="search_repository": return search_repository(args.get("query",""))
     if name=="dispatch_approved_test": return dispatch_approved_test(args.get("workflow",""))
     return {"error":"Tool not permitted."}
