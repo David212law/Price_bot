@@ -76,7 +76,7 @@ def analyze(args) -> int:
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GROQ_API_KEY is not configured in repository secrets.")
-    model = os.environ.get("GROQ_MODEL", agents.get("default_model", "openai/gpt-oss-120b"))
+    model = os.environ.get("GROQ_MODEL", "").strip() or agents.get("default_model", "openai/gpt-oss-120b")
 
     task = args.task.strip()
     if not task:
