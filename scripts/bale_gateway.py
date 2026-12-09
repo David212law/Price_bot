@@ -16,6 +16,21 @@ def api(method, payload=None):
         req=urllib.request.Request(API+"/"+method,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=20) as r: return json.loads(r.read().decode())
 
+def split_report(text, max_chars=3000):
+    """Split a report in order without dropping its beginning or ending."""
+    remaining=text or "پاسخی تولید نشد."
+    chunks=[]
+    while remaining:
+        if len(remaining)<=max_chars:
+            chunks.append(remaining)
+            break
+        cut=remaining.rfind("\\n",0,max_chars)
+        if cut<max_chars//2:
+            cut=max_chars
+        chunks.append(remaining[:cut])
+        remaining=remaining[cut:].lstrip("\\n")
+    return chunks
+
 def send(chat,text):
     text=(text or "پاسخی تولید نشد.")[:3500]
     api("sendMessage",{"chat_id":chat,"text":text})
@@ -64,15 +79,7 @@ def main():
             marker="REPORT_PATH="
             report_path=next((line.split("=",1)[1].strip() for line in result.stdout.splitlines() if line.startswith(marker)),None)
             report=pathlib.Path(report_path).read_text(encoding="utf-8") if report_path else result.stdout
-            chunks=[]
-            while report:
-                if len(report)<=3000:
-                    chunks.append(report); break
-                cut=report.rfind("\n",0,3000)
-                if cut<1200: cut=3000
-                chunks.append(report[:cut])
-                report=report[cut:].lstrip("\n")
-            for chunk in chunks:
+            for chunk in split_report(report):
                 send(chat,chunk)
         else:
             error=(result.stderr or result.stdout or "خطای نامشخص")[-1800:]
