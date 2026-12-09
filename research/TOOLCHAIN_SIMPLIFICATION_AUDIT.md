@@ -86,4 +86,10 @@ Retire redundant scripts/workflow steps, reduce duplicate dependency installatio
 
 ## Changes made by this audit
 
-Documentation only. No Python source, data, workflows, Bale integration, paper bot, or production configuration was changed. No strategy has been promoted or activated.
+- Added this audit document.
+- Replaced the duplicate asset-symbol suffix parsing in `combined_portfolio_validation.py` with the shared `canonical_base()` function from `multi_asset_regime_discovery.py`.
+- Added regression assertions for `BTCUSDCM` and `ETHUSDTP` aliases.
+- No data, workflows, Bale integration, paper bot, or production configuration was changed.
+- No strategy has been promoted or activated.
+
+The full workflow run for the code change is still in progress. Therefore this consolidation is implemented but not yet accepted as complete until the updated test suite and end-to-end workflow finish successfully.
