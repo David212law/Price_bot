@@ -26,6 +26,9 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+      BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
@@ -40,12 +43,16 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          PROJECT_INPUT: ${{ inputs.project }}
+          TASK_INPUT: ${{ inputs.task }}
         run: |
+          set -euo pipefail
           python scripts/control_center.py analyze \
-            --project "${{ inputs.project }}" \
-            --task "${{ inputs.task }}" | tee control-center-output.txt
+            --project "$PROJECT_INPUT" \
+            --task "$TASK_INPUT"
 
       - name: Upload report
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
           name: control-center-report
@@ -54,10 +61,7 @@ jobs:
           retention-days: 30
 
       - name: Send report summary to Bale (one-way only)
-        if: ${{ always() && env.BALE_BOT_TOKEN != '' && env.BALE_CHAT_ID != '' }}
-        env:
-          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        if: ${{ success() && env.BALE_BOT_TOKEN != '' && env.BALE_CHAT_ID != '' }}
         run: |
           python - <<'PY'
           import os, pathlib, urllib.request, json
@@ -65,7 +69,7 @@ jobs:
           if not files:
               raise SystemExit("No report available to send.")
           body = files[-1].read_text(encoding="utf-8")
-          message = "📊 گزارش مرکز فرماندهی\n\n" + body[:3300]
+          message = "📊 گزارش مرکز فرماندهی\\n\\n" + body[:3300]
           url = f"https://tapi.bale.ai/bot{os.environ['BALE_BOT_TOKEN']}/sendMessage"
           data = json.dumps({"chat_id": os.environ["BALE_CHAT_ID"], "text": message}).encode()
           req = urllib.request.Request(url, data=data, headers={"Content-Type":"application/json"})
