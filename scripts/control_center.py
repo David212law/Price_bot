@@ -117,8 +117,10 @@ def run_explicit_sequence(task):
     sections, results=[],[]
     try:
         found=search_repository("control_center.py")
-        results.append({"tool":"search_repository","status":"success","matches":found})
-        sections.append("## ۱) جست‌وجوی مخزن — موفق\n\n"+("\n".join("- "+str(x.get("path")) for x in found[:5]) if found else "نتیجه‌ای پیدا نشد."))
+        matches=found.get("matches",[]) if isinstance(found,dict) else found
+        results.append({"tool":"search_repository","status":"success","matches":matches,"fallback":found.get("fallback") if isinstance(found,dict) else None,"tree_truncated":found.get("tree_truncated") if isinstance(found,dict) else None})
+        search_note="\\nروش جایگزین: درخت مخزن (به‌دلیل محدودیت API جست‌وجو)." if isinstance(found,dict) else ""
+        sections.append("## ۱) جست‌وجوی مخزن — موفق\\n\\n"+("\\n".join("- "+str(x.get("path")) for x in matches[:5]) if matches else "نتیجه‌ای پیدا نشد.")+search_note)
     except Exception as exc:
         results.append({"tool":"search_repository","status":"failed","error":str(exc)})
         sections.append("## ۱) جست‌وجوی مخزن — ناموفق\n\n"+str(exc))
