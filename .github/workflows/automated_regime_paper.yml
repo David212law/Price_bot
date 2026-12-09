@@ -32,6 +32,7 @@ jobs:
           PAPER_STARTING_EQUITY: "10000"
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          PAPER_MAX_ASSETS_PER_EXCHANGE: "3"
         run: python scripts/research/automated_regime_paper.py
       - name: Upload complete research and paper reports
         if: always()
