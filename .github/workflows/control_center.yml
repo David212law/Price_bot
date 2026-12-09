@@ -69,7 +69,7 @@ jobs:
           if not files:
               raise SystemExit("No report available to send.")
           body = files[-1].read_text(encoding="utf-8")
-          message = "📊 گزارش مرکز فرماندهی\\n\\n" + body[:3300]
+          message = "📊 گزارش مرکز فرماندهی\n\n" + body[:3300]
           url = f"https://tapi.bale.ai/bot{os.environ['BALE_BOT_TOKEN']}/sendMessage"
           data = json.dumps({"chat_id": os.environ["BALE_CHAT_ID"], "text": message}).encode()
           req = urllib.request.Request(url, data=data, headers={"Content-Type":"application/json"})
