@@ -28,6 +28,8 @@ class CombinedPortfolioTests(unittest.TestCase):
     def test_asset_identity_normalizes_common_venue_symbols(self):
         self.assertEqual(asset_identity("BTCUSDT"), "BTC")
         self.assertEqual(asset_identity("XBTUSDTM"), "BTC")
+        self.assertEqual(asset_identity("BTCUSDCM"), "BTC")
+        self.assertEqual(asset_identity("ETHUSDTP"), "ETH")
         self.assertEqual(asset_identity("ETH"), "ETH")
 
     def test_carry_segments_merge_without_double_counting_entry(self):
