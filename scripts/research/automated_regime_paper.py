@@ -16,6 +16,7 @@ import math
 import os
 import sys
 import time
+import types
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -271,8 +272,19 @@ def enrich_trade(raw, candles, regimes, funding, fee_fallback=0.0006):
     }
 
 
+def load_strategy_registry():
+    # Match the repository's existing recovered-strategy import contract.
+    strategies = types.ModuleType("strategies")
+    strategies.__path__ = []
+    library = types.ModuleType("strategies.library")
+    library.__path__ = [str(ROOT / "recovered_strategies" / "library")]
+    sys.modules["strategies"] = strategies
+    sys.modules["strategies.library"] = library
+    return importlib.import_module("strategies.library.registry")
+
+
 def evaluate_strategies(candles, regimes, funding):
-    from strategies.library import registry
+    registry = load_strategy_registry()
 
     evaluated, errors, incomplete = [], [], 0
     for name, (func, grid) in registry.CANDLE_STRATEGIES.items():
