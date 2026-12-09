@@ -8,7 +8,7 @@ CONFIG = ROOT / "control_center" / "config"
 REPORTS = ROOT / "reports" / "control_center"
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 REPO = os.environ.get("GITHUB_REPOSITORY", "David212law/Price_bot")
-APPROVED_WORKFLOWS = {"toolchain_check.yml", "engine_compatibility.yml", "data_connectivity_check.yml"}
+APPROVED_WORKFLOWS = {"toolchain_check.yml", "engine_compatibility.yml", "data_connectivity_check.yml", "groq_model_shadow_benchmark.yml"}
 
 def load_json(path):
     with path.open("r", encoding="utf-8") as f: return json.load(f)
@@ -185,7 +185,7 @@ def save_report(args,project,task,answer,results):
 TOOL_SPECS = [
  {"type":"function","function":{"name":"search_repository","description":"Search source-code paths in the connected Price_bot repository. Read-only.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}},
  {"type":"function","function":{"name":"read_repo_file","description":"Read a text file from the main branch of Price_bot. Read-only; never read secrets.","parameters":{"type":"object","properties":{"path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1}},"required":["path"]}}},
- {"type":"function","function":{"name":"dispatch_approved_test","description":"Start only one approved, non-live diagnostic workflow. Never use for trading, publishing, deployment or other actions.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(APPROVED_WORKFLOWS)}},"required":["workflow"]}}}
+ {"type":"function","function":{"name":"dispatch_approved_test","description":"Start only an approved non-live diagnostic or read-only model benchmark workflow. Never use for trading, publishing, deployment or other actions.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(APPROVED_WORKFLOWS)}},"required":["workflow"]}}}
 ]
 
 def call_groq(model, api_key, messages, tools=None):
