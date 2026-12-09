@@ -1,7 +1,7 @@
 # Price_bot — Simplicity-First Architecture Audit
 
 **Audit date:** 2026-12-10  
-**Current ref:** `main` at `5a0bea83031ea346974a97a105121f1e3d478715`  
+**Implementation merge ref:** `main` at `5a0bea83031ea346974a97a105121f1e3d478715`  
 **Scope:** Initial read-only audit plus implemented Phase B simplification (PR #17), merged 2026-12-10.
 
 ## Executive decision
