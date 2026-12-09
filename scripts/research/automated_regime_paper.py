@@ -705,6 +705,7 @@ def main():
                 "exchange": exchange_id, "symbol": symbol,
                 "market_type": "spot" if is_spot else "perpetual",
                 "candles": len(candles), "selected_regimes": list(selections),
+                "selected_strategies": paper.get("selected_strategies", []),
                 "paper_trades": paper["executed_trades"],
                 "paper_return": paper["net_return"],
                 "report": str(out.relative_to(ROOT)),
@@ -733,6 +734,7 @@ def main():
         lines.append(
             f'{row["exchange"]} {row["symbol"]} ({row["market_type"]}): candles={row["candles"]}, '
             f'active_regimes={",".join(row["selected_regimes"]) or "none"}, '
+            f'strategies={",".join(row.get("selected_strategies", [])) or "none"}, '
             f'paper_trades={row["paper_trades"]}, return={row["paper_return"]:.2%}'
         )
     for row in failures:
