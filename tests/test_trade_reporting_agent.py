@@ -118,6 +118,21 @@ class ReportingAgentTests(unittest.TestCase):
         self.assertTrue(signature)
         self.assertEqual(details, ["بازار بدون نتیجه: kucoin"])
 
+    def test_strategy_change_alert_detects_regime_selection_changes(self):
+        previous = {"market_regime_status": [{
+            "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            "regimes": {"bearish": {"status": "active", "strategy": "PSAR", "params": {"step": 0.02}}},
+        }]}
+        current = {"market_regime_status": [{
+            "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            "regimes": {"bearish": {"status": "inactive", "strategy": "PSAR", "params": {"step": 0.02}}},
+        }]}
+        changes = agent.strategy_change_alert(previous, current)
+        self.assertEqual(len(changes), 1)
+        self.assertIn("bearish", changes[0])
+        self.assertIn("active/PSAR", changes[0])
+        self.assertIn("inactive/PSAR", changes[0])
+
 
 if __name__ == "__main__":
     unittest.main()
