@@ -27,12 +27,10 @@ MIN_FINAL_PF_3X = 1.05
 
 
 def asset_identity(symbol):
-    value = str(symbol).upper().split(":")[0]
-    for suffix in ("USDTM", "USDT", "USDC", "TMN", "USD"):
-        if value.endswith(suffix):
-            value = value[:-len(suffix)]
-            break
-    return "BTC" if value == "XBT" else value
+    # Use the same canonical symbol rules as discovery to prevent cross-venue
+    # aliases (including USDCM/USDTP contracts) from bypassing one-asset limits.
+    from multi_asset_regime_discovery import canonical_base
+    return canonical_base(str(symbol).upper().split(":")[0])
 
 
 def merge_carry_segments(events):
