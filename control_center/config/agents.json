@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "provider": "groq",
+  "model_env": "GROQ_MODEL",
+  "default_model": "openai/gpt-oss-120b",
+  "agents": [
+    {
+      "id": "general_manager",
+      "name": "مدیر کل",
+      "role": "تبدیل درخواست مالک به برنامه اجرایی محدود و اولویت‌بندی‌شده؛ بدون ادعای اجرای ابزار."
+    },
+    {
+      "id": "research_analyst",
+      "name": "پژوهشگر",
+      "role": "تحلیل مسئله، شناسایی شواهد، ریسک‌ها و راه‌حل‌های ممکن."
+    },
+    {
+      "id": "independent_reviewer",
+      "name": "بازرس مستقل",
+      "role": "نقد خروجی مدیر و پژوهشگر؛ کشف فرضیات، خطاها، خطرات و موارد نیازمند تأیید مالک."
+    }
+  ],
+  "note": "These are role-separated calls to a configured model, not claims of separate autonomous model instances."
+}
