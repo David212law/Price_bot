@@ -42,3 +42,53 @@ class DeterministicSequenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GitHubResilienceTests(unittest.TestCase):
+    def test_read_repo_file_returns_bounded_line_pages(self):
+        import base64
+        raw = "one\\ntwo\\nthree\\nfour"
+        payload = {"type": "file", "content": base64.b64encode(raw.encode()).decode()}
+        with mock.patch.object(control_center, "github_request", return_value=payload):
+            first = control_center.read_repo_file("README.md", start_line=1, end_line=2)
+            second = control_center.read_repo_file("README.md", start_line=3, end_line=4)
+        self.assertEqual(first["content"], "one\\ntwo")
+        self.assertTrue(first["has_more"])
+        self.assertEqual(first["next_start_line"], 3)
+        self.assertEqual(second["content"], "three\\nfour")
+        self.assertFalse(second["has_more"])
+        self.assertEqual(second["total_lines"], 4)
+
+    def test_search_uses_repository_tree_when_code_search_is_rate_limited(self):
+        error = __import__("urllib.error", fromlist=["HTTPError"]).HTTPError(
+            "https://api.github.com/search/code", 429, "rate limited", {}, None)
+        tree = {"tree": [
+            {"type": "blob", "path": "scripts/control_center.py"},
+            {"type": "blob", "path": "README.md"},
+        ], "truncated": False}
+        with mock.patch("urllib.request.urlopen", side_effect=error), \\
+             mock.patch.object(control_center, "github_request", return_value=tree) as request:
+            result = control_center.search_repository("control_center.py")
+        self.assertEqual(result["fallback"], "repository_tree")
+        self.assertEqual(result["matches"][0]["path"], "scripts/control_center.py")
+        request.assert_called_once_with("git/trees/main?recursive=1")
+
+    def test_github_get_retries_rate_limit_but_post_does_not(self):
+        import io
+        import urllib.error
+        from unittest.mock import MagicMock
+        rate_error = urllib.error.HTTPError(
+            "https://api.github.com/test", 429, "rate limited",
+            {"Retry-After": "1"}, io.BytesIO(b"rate limited"))
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b'{"ok": true}'
+        response.status = 200
+        with mock.patch("urllib.request.urlopen", side_effect=[rate_error, response]) as urlopen, \\
+             mock.patch.object(control_center.time, "sleep"):
+            self.assertEqual(control_center.github_request("test"), {"ok": True})
+        self.assertEqual(urlopen.call_count, 2)
+        with mock.patch("urllib.request.urlopen", side_effect=rate_error) as urlopen:
+            with self.assertRaises(urllib.error.HTTPError):
+                control_center.github_request("test", method="POST", body={})
+        self.assertEqual(urlopen.call_count, 1)
