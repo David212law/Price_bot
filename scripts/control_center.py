@@ -138,7 +138,7 @@ def run_explicit_sequence(task):
                 url = run.get("html_url", "")
                 state = "success" if status == "completed" and conclusion == "success" else ("failed" if status == "completed" else "pending")
                 label = "موفق" if state == "success" else ("ناموفق" if state == "failed" else "در انتظار")
-                answer = "## بنچمارک سایه‌ای مدل‌های Groq — " + label + "\\n\\n" + "وضعیت: " + status + "\\nنتیجه: " + conclusion + "\\nلینک: " + (url or "در دسترس نیست") + "\\n\\nهیچ ابزار مخزنی اجرا نشد و مدل پیش‌فرض تغییر نکرد."
+                answer = "## بنچمارک سایه‌ای مدل‌های Groq — " + label + "\n\n" + "وضعیت: " + status + "\nنتیجه: " + conclusion + "\nلینک: " + (url or "در دسترس نیست") + "\n\nهیچ ابزار مخزنی اجرا نشد و مدل پیش‌فرض تغییر نکرد."
                 results = [{"tool": "dispatch_approved_test", "status": state, "dispatch": dispatch, "run_status": status, "conclusion": conclusion, "run_url": url}]
             else:
                 answer = "درخواست بنچمارک پذیرفته شد، اما اجرای متناظر هنوز در GitHub Actions ظاهر نشده است. نتیجه موفقیت هنوز تأیید نشده است."
@@ -156,8 +156,8 @@ def run_explicit_sequence(task):
         found=search_repository("control_center.py")
         matches=found.get("matches",[]) if isinstance(found,dict) else found
         results.append({"tool":"search_repository","status":"success","matches":matches,"fallback":found.get("fallback") if isinstance(found,dict) else None,"tree_truncated":found.get("tree_truncated") if isinstance(found,dict) else None})
-        search_note="\\nروش جایگزین: درخت مخزن (به‌دلیل محدودیت API جست‌وجو)." if isinstance(found,dict) else ""
-        sections.append("## ۱) جست‌وجوی مخزن — موفق\\n\\n"+("\\n".join("- "+str(x.get("path")) for x in matches[:5]) if matches else "نتیجه‌ای پیدا نشد.")+search_note)
+        search_note="\nروش جایگزین: درخت مخزن (به‌دلیل محدودیت API جست‌وجو)." if isinstance(found,dict) else ""
+        sections.append("## ۱) جست‌وجوی مخزن — موفق\n\n"+("\n".join("- "+str(x.get("path")) for x in matches[:5]) if matches else "نتیجه‌ای پیدا نشد.")+search_note)
     except Exception as exc:
         results.append({"tool":"search_repository","status":"failed","error":str(exc)})
         sections.append("## ۱) جست‌وجوی مخزن — ناموفق\n\n"+str(exc))
@@ -172,10 +172,10 @@ def run_explicit_sequence(task):
             total_chars=item.get("total_characters", 0)
             next_line=item.get("next_start_line")
         content=(first_page or {}).get("content","")
-        snippet="\\n".join(content.splitlines()[:12])[:900]
+        snippet="\n".join(content.splitlines()[:12])[:900]
         complete=next_line is None
         results.append({"tool":"read_repo_file","status":"success","path":"scripts/control_center.py","pages_read":pages,"total_lines":total_lines,"total_characters":total_chars,"complete":complete,"snippet":snippet})
-        sections.append("## ۲) خواندن فایل — موفق\\n\\nمسیر: scripts/control_center.py\\nصفحه‌های خوانده‌شده: "+str(pages)+"\\nکل خطوط: "+str(total_lines)+"\\nکل نویسه‌ها: "+str(total_chars)+"\\nخواندن کامل: "+("بله" if complete else "خیر؛ سقف صفحه‌ها")+"\\nگزیده صفحه اول:\\n"+snippet)
+        sections.append("## ۲) خواندن فایل — موفق\n\nمسیر: scripts/control_center.py\nصفحه‌های خوانده‌شده: "+str(pages)+"\nکل خطوط: "+str(total_lines)+"\nکل نویسه‌ها: "+str(total_chars)+"\nخواندن کامل: "+("بله" if complete else "خیر؛ سقف صفحه‌ها")+"\nگزیده صفحه اول:\n"+snippet)
     except Exception as exc:
         results.append({"tool":"read_repo_file","status":"failed","error":str(exc)})
         sections.append("## ۲) خواندن فایل — ناموفق\n\n"+str(exc))
