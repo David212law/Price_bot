@@ -1,9 +1,12 @@
 """Momentum strategies (6)."""
 from strategies.library.indicators import ema, atr, rsi
 
-def _trade(candle, side, entry, exit_p, fee):
+def _trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
-    return {"t": candle["t"], "ret": gross - (fee * 2)}
+    return {"t": candle["t"], "exit_t": candle["t"], "entry_t": entry_t,
+            "side": side, "entry_price": float(entry), "exit_price": float(exit_p),
+            "gross_ret": gross, "fee_rate_per_side": float(fee),
+            "ret": gross - (fee * 2)}
 
 def strat_roc(candles, period=10, threshold=0.02, fee_multiplier=1.0):
     if len(candles) < period + 5: return []
@@ -15,9 +18,9 @@ def strat_roc(candles, period=10, threshold=0.02, fee_multiplier=1.0):
         roc = (candles[i]["c"] - candles[i-period]["c"]) / candles[i-period]["c"]
         if not pos:
             if roc > threshold:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
             elif roc < -threshold:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -27,7 +30,7 @@ def strat_roc(candles, period=10, threshold=0.02, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -41,9 +44,9 @@ def strat_momentum_sma(candles, period=20, threshold=0.01, fee_multiplier=1.0):
         mom = candles[i]["c"] / candles[i-period]["c"] - 1
         if not pos:
             if mom > threshold:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
             elif mom < -threshold:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -53,7 +56,7 @@ def strat_momentum_sma(candles, period=20, threshold=0.01, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -69,9 +72,9 @@ def strat_momentum_ema(candles, fast=10, slow=30, fee_multiplier=1.0):
         strength = abs(ef[i] - es[i]) / es[i]
         if not pos and strength > 0.005:
             if ef[i] > es[i] and ef[i] > ef[i-1]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
             elif ef[i] < es[i] and ef[i] < ef[i-1]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -81,7 +84,7 @@ def strat_momentum_ema(candles, fast=10, slow=30, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -99,9 +102,9 @@ def strat_elder_impulse(candles, ema_p=13, fee_multiplier=1.0):
         bear = e[i] < e[i-1] and sig[i] < 0
         if not pos:
             if bull:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
             elif bear:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -111,7 +114,7 @@ def strat_elder_impulse(candles, ema_p=13, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -126,9 +129,9 @@ def strat_rsi_momentum(candles, period=14, threshold=60, fee_multiplier=1.0):
         if None in (rv[i], rv[i-1], at[i-1]): continue
         if not pos:
             if rv[i] > threshold and rv[i-1] <= threshold:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+4*at[i-1]}
             elif rv[i] < 100-threshold and rv[i-1] >= 100-threshold:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-4*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -138,7 +141,7 @@ def strat_rsi_momentum(candles, period=14, threshold=60, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -153,9 +156,9 @@ def strat_price_momentum(candles, period=20, threshold=0.015, fee_multiplier=1.0
         mom = (candles[i]["c"] - candles[i-period]["c"]) / candles[i-period]["c"]
         if not pos:
             if mom > threshold:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
             elif mom < -threshold:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -165,7 +168,7 @@ def strat_price_momentum(candles, period=20, threshold=0.015, fee_multiplier=1.0
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 

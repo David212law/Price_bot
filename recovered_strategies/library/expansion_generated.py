@@ -11,9 +11,12 @@ from strategies.library.indicators import (
 )
 FEE = 0.0006
 
-def _make_trade(candle, side, entry, exit_p, fee):
+def _make_trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
-    return {"t": candle["t"], "ret": gross - (fee * 2)}
+    return {"t": candle["t"], "exit_t": candle["t"], "entry_t": entry_t,
+            "side": side, "entry_price": float(entry), "exit_price": float(exit_p),
+            "gross_ret": gross, "fee_rate_per_side": float(fee),
+            "ret": gross - (fee * 2)}
 
 def _get_series(candles, spec):
     kind = spec["kind"]; params = spec.get("params", [])
@@ -92,11 +95,11 @@ def _make_cross(name, a_spec, b_spec, direction, sl_mult, tp_mult):
             if not pos:
                 if sig == 1 and direction in ("both", "long"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "LONG", "entry": candles[i]["c"],
+                    pos = {"side": "LONG", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]-sl_mult*av, "tp": candles[i]["c"]+tp_mult*av}
                 elif sig == -1 and direction in ("both", "short"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "SHORT", "entry": candles[i]["c"],
+                    pos = {"side": "SHORT", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]+sl_mult*av, "tp": candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
@@ -109,7 +112,7 @@ def _make_cross(name, a_spec, b_spec, direction, sl_mult, tp_mult):
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                     elif sig == 1: ex = candles[i]["c"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return trades
     strat.__name__ = name
@@ -125,11 +128,11 @@ def _make_level(name, p_spec, l_spec, direction, sl_mult, tp_mult):
             if not pos:
                 if direction in ("both", "long") and _level_signal(p, l, i, "LONG"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "LONG", "entry": candles[i]["c"],
+                    pos = {"side": "LONG", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]-sl_mult*av, "tp": candles[i]["c"]+tp_mult*av}
                 elif direction in ("both", "short") and _level_signal(p, l, i, "SHORT"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "SHORT", "entry": candles[i]["c"],
+                    pos = {"side": "SHORT", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]+sl_mult*av, "tp": candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
@@ -140,7 +143,7 @@ def _make_level(name, p_spec, l_spec, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return trades
     strat.__name__ = name
@@ -156,11 +159,11 @@ def _make_threshold(name, s_spec, th, direction, sl_mult, tp_mult):
             if not pos:
                 if direction == "long" and _threshold_signal(s, i, th, "long"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "LONG", "entry": candles[i]["c"],
+                    pos = {"side": "LONG", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]-sl_mult*av, "tp": candles[i]["c"]+tp_mult*av}
                 elif direction == "short" and _threshold_signal(s, i, th, "short"):
                     av = at[i-1] or candles[i]["c"]*0.03
-                    pos = {"side": "SHORT", "entry": candles[i]["c"],
+                    pos = {"side": "SHORT", "entry": candles[i]["c"],"entry_t":candles[i]["t"],
                            "sl": candles[i]["c"]+sl_mult*av, "tp": candles[i]["c"]-tp_mult*av}
             else:
                 ex = None
@@ -171,7 +174,7 @@ def _make_threshold(name, s_spec, th, direction, sl_mult, tp_mult):
                     if candles[i]["h"] >= pos["sl"]: ex = pos["sl"]
                     elif candles[i]["l"] <= pos["tp"]: ex = pos["tp"]
                 if ex:
-                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE))
+                    trades.append(_make_trade(candles[i], pos["side"], pos["entry"], ex, FEE, pos.get("entry_t")))
                     pos = None
         return trades
     strat.__name__ = name

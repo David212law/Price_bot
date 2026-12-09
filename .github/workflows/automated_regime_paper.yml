@@ -1,0 +1,42 @@
+name: Automated Regime Research and Paper Replay
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: automated-regime-paper
+  cancel-in-progress: false
+
+jobs:
+  research-paper:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install public data connectors
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ccxt requests
+      - name: Run automated walk-forward regime research
+        env:
+          PAPER_SLIPPAGE_BPS_PER_SIDE: "2.0"
+          PAPER_EXPOSURE: "0.10"
+          PAPER_STARTING_EQUITY: "10000"
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: python scripts/research/automated_regime_paper.py
+      - name: Upload complete research and paper reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automated-regime-paper-${{ github.run_id }}
+          path: reports/automated_regime_paper/
+          if-no-files-found: warn
