@@ -61,7 +61,7 @@ class GitHubResilienceTests(unittest.TestCase):
 
     def test_search_uses_repository_tree_when_code_search_is_rate_limited(self):
         error = __import__("urllib.error", fromlist=["HTTPError"]).HTTPError(
-            "https://api.github.com/search/code", 429, "rate limited", {}, None)
+            "https://api.github.com/search/code", 429, "rate limited", {}, __import__("io").BytesIO(b"rate limited"))
         tree = {"tree": [
             {"type": "blob", "path": "scripts/control_center.py"},
             {"type": "blob", "path": "README.md"},
