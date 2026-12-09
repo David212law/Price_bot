@@ -60,8 +60,9 @@ class DeterministicSequenceTests(unittest.TestCase):
 
     def test_shadow_benchmark_is_approved_but_live_workflows_are_not(self):
         self.assertIn("groq_model_shadow_benchmark.yml", control_center.APPROVED_WORKFLOWS)
-        self.assertNotIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
+        self.assertIn("automated_regime_paper.yml", control_center.APPROVED_WORKFLOWS)
         self.assertNotIn("trade_reporting_agent.yml", control_center.APPROVED_WORKFLOWS)
+        self.assertNotIn("bale_chat.yml", control_center.APPROVED_WORKFLOWS)
 
 
 
