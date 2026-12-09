@@ -26,10 +26,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 TIMEFRAME = "4h"
-CANDLE_LIMIT = 1000
+CANDLE_LIMIT = 1500
 TRAIN_FRACTION = 0.70
-MIN_TRAIN_TRADES = 8
-MIN_TEST_TRADES = 3
+MIN_TRAIN_TRADES = 20
+MIN_TEST_TRADES = 10
 MAX_TRAIN_DRAWDOWN = 0.30
 MAX_TEST_DRAWDOWN = 0.25
 SLIPPAGE_BPS_PER_SIDE = float(os.getenv("PAPER_SLIPPAGE_BPS_PER_SIDE", "2.0"))
@@ -96,10 +96,38 @@ def load_ccxt_market(exchange_id):
         raise RuntimeError("No active BTC USDT/USDC derivative market found")
     candidates.sort()
     symbol = candidates[0][1]
-    raw = exchange.fetch_ohlcv(symbol, TIMEFRAME, limit=CANDLE_LIMIT)
+    interval_ms = 4 * 60 * 60 * 1000
+    latest = exchange.fetch_ohlcv(symbol, TIMEFRAME, limit=2)
+    if not latest:
+        raise RuntimeError("Exchange returned no recent candles")
+    end_ms = int(latest[-1][0])
+    since = max(0, end_ms - (CANDLE_LIMIT + 5) * interval_ms)
+    raw = []
+    cursor = since
+    for _ in range(30):
+        remaining = CANDLE_LIMIT + 5 - len(raw)
+        if remaining <= 0 or cursor > end_ms:
+            break
+        batch = exchange.fetch_ohlcv(
+            symbol, TIMEFRAME, since=cursor, limit=min(1000, remaining)
+        )
+        if not batch:
+            break
+        raw.extend(batch)
+        newest = max(int(row[0]) for row in batch)
+        next_cursor = newest + interval_ms
+        if next_cursor <= cursor:
+            break
+        cursor = next_cursor
+        if newest >= end_ms:
+            break
+    if len(raw) < 300:
+        raw = latest if not raw else raw
     candles = normalize_candles(raw)
+    closed_before = int(time.time() * 1000) - interval_ms
+    candles = [c for c in candles if c["t"] <= closed_before]
     if len(candles) < 300:
-        raise RuntimeError(f"Only {len(candles)} valid {TIMEFRAME} candles")
+        raise RuntimeError(f"Only {len(candles)} valid closed {TIMEFRAME} candles")
     return exchange, symbol, candles
 
 
@@ -136,16 +164,34 @@ def load_funding(exchange_id, exchange, symbol, candles):
     source_parts = []
     if exchange is not None and exchange.has.get("fetchFundingRateHistory"):
         try:
-            rows = exchange.fetch_funding_rate_history(symbol, since=since, limit=1000)
-            for row in rows or []:
-                ts = row.get("timestamp")
-                rate = row.get("fundingRate")
-                if ts is not None and rate is not None:
-                    records_by_time[to_ms(ts)] = {"t": to_ms(ts), "rate": float(rate)}
+            cursor = since
+            until = candles[-1]["t"]
+            for _ in range(20):
+                rows = exchange.fetch_funding_rate_history(
+                    symbol, since=cursor, limit=1000
+                )
+                if not rows:
+                    break
+                page_times = []
+                for row in rows:
+                    ts = row.get("timestamp")
+                    rate = row.get("fundingRate")
+                    if ts is not None and rate is not None:
+                        timestamp = to_ms(ts)
+                        records_by_time[timestamp] = {
+                            "t": timestamp, "rate": float(rate)
+                        }
+                        page_times.append(timestamp)
+                if not page_times:
+                    break
+                newest = max(page_times)
+                if newest <= cursor or newest >= until - 8 * 60 * 60 * 1000:
+                    break
+                cursor = newest + 1
             if records_by_time:
-                source_parts.append("live_public")
-        except Exception:
-            pass
+                source_parts.append("live_public_paginated")
+        except Exception as exc:
+            print(f"FUNDING_PUBLIC_FETCH_WARNING {exchange_id}: {type(exc).__name__}: {exc}")
 
     names = {
         "aster": "recovered_data/aster/BTCUSDT_funding.json",
@@ -546,10 +592,8 @@ def main():
                 f.write(f'| {row["exchange"]} | — | FAILED | — | {row["error"]} |\n')
     notify_status = notify_bale(message)
     print("BALE_NOTIFICATION:", notify_status)
-    if len(all_summaries) < 3:
-        raise SystemExit("Fewer than three exchanges completed; no reliable cross-exchange research cycle.")
-    if failures:
-        print("WARNING: Partial exchange coverage; review latest_summary.json")
+    if len(all_summaries) != len(EXCHANGES):
+        raise SystemExit("Incomplete four-exchange coverage; research cycle remains partial.")
     return 0
 
 
