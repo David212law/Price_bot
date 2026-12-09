@@ -154,5 +154,61 @@ class RegimePaperEngineTests(unittest.TestCase):
             self.assertGreater(trade.get("exit_price", 0), 0)
 
 
+    def test_market_universe_keeps_btc_and_ranks_liquid_assets(self):
+        markets = {
+            "BTC/USDT:USDT": {"active": True, "base": "BTC", "quote": "USDT", "swap": True, "spot": False},
+            "ETH/USDT:USDT": {"active": True, "base": "ETH", "quote": "USDT", "swap": True, "spot": False},
+            "SOL/USDT:USDT": {"active": True, "base": "SOL", "quote": "USDT", "swap": True, "spot": False},
+            "XRP/USDT:USDT": {"active": True, "base": "XRP", "quote": "USDT", "swap": True, "spot": False},
+            "USDT/USDC:USDC": {"active": True, "base": "USDT", "quote": "USDC", "swap": True, "spot": False},
+        }
+        tickers = {
+            "BTC/USDT:USDT": {"quoteVolume": 1000},
+            "ETH/USDT:USDT": {"quoteVolume": 900},
+            "SOL/USDT:USDT": {"quoteVolume": 800},
+            "XRP/USDT:USDT": {"quoteVolume": 700},
+            "USDT/USDC:USDC": {"quoteVolume": 5000},
+        }
+        selected = engine.select_market_candidates(markets, tickers, "aster", max_assets=3)
+        self.assertEqual([row["symbol"] for row in selected],
+                         ["BTC/USDT:USDT", "ETH/USDT:USDT", "SOL/USDT:USDT"])
+
+    def test_market_universe_respects_spot_only_kucoin_markets(self):
+        markets = {
+            "BTC/USDT": {"active": True, "base": "BTC", "quote": "USDT", "spot": True, "swap": False},
+            "ETH/USDT": {"active": True, "base": "ETH", "quote": "USDT", "spot": True, "swap": False},
+            "SOL/USDT:USDT": {"active": True, "base": "SOL", "quote": "USDT", "spot": False, "swap": True},
+        }
+        tickers = {"BTC/USDT": {"quoteVolume": 1000}, "ETH/USDT": {"quoteVolume": 900},
+                   "SOL/USDT:USDT": {"quoteVolume": 5000}}
+        selected = engine.select_market_candidates(markets, tickers, "kucoin", max_assets=3)
+        self.assertEqual({row["symbol"] for row in selected}, {"BTC/USDT", "ETH/USDT"})
+
+    def test_ccxt_taker_fee_metadata_overrides_library_fee_proxy(self):
+        exchange = type("Exchange", (), {"fees": {"trading": {"taker": 0.0007}}})()
+        self.assertEqual(engine.resolve_taker_fee(exchange, {"taker": 0.0004}),
+                         (0.0004, "ccxt_market_taker"))
+        self.assertEqual(engine.resolve_taker_fee(exchange, {"taker": None}),
+                         (0.0007, "ccxt_exchange_taker"))
+        fallback_exchange = type("Exchange", (), {"fees": {}})()
+        self.assertEqual(engine.resolve_taker_fee(fallback_exchange, {}),
+                         (0.0006, "proxy_6bps_per_side"))
+
+    def test_enrich_trade_uses_venue_fee_override(self):
+        start = 1_700_000_000_000
+        candles = [
+            {"t": start, "o": 100, "h": 101, "l": 99, "c": 100, "v": 1},
+            {"t": start + 14_400_000, "o": 109, "h": 111, "l": 108, "c": 110, "v": 1},
+        ]
+        raw = {
+            "entry_t": start, "exit_t": start + 14_400_000,
+            "side": "LONG", "entry_price": 100, "exit_price": 110,
+            "fee_rate_per_side": 0.0006,
+        }
+        result = engine.enrich_trade(raw, candles, ["bullish", "bullish"], [],
+                                     fee_rate_override=0.0004)
+        self.assertEqual(result["fee_rate_per_side"], 0.0004)
+        self.assertAlmostEqual(result["net_ret"], 0.0988, places=8)
+
 if __name__ == "__main__":
     unittest.main()
