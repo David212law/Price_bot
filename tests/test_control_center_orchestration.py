@@ -17,7 +17,7 @@ class DeterministicSequenceTests(unittest.TestCase):
             "html_url": "https://github.com/David212law/Price_bot/actions/runs/123",
         }
         with mock.patch.object(control_center, "search_repository", side_effect=lambda q: calls.append("search") or [{"path": "scripts/control_center.py"}]), \
-             mock.patch.object(control_center, "read_repo_file", side_effect=lambda p: calls.append("read") or {"path": p, "content": "line1\nline2", "truncated": False}), \
+             mock.patch.object(control_center, "read_repo_file", side_effect=lambda p, start_line=1: calls.append("read") or {"path": p, "content": "line1\nline2", "truncated": False, "total_lines": 2, "total_characters": 11, "next_start_line": None}), \
              mock.patch.object(control_center, "dispatch_approved_test", side_effect=lambda w: calls.append("dispatch") or {"workflow": w, "dispatch": "accepted"}), \
              mock.patch.object(control_center, "github_request", side_effect=lambda p: calls.append("poll") or {"workflow_runs": [run]}):
             result = control_center.run_explicit_sequence(
@@ -88,7 +88,7 @@ class GitHubResilienceTests(unittest.TestCase):
              mock.patch.object(control_center.time, "sleep"):
             self.assertEqual(control_center.github_request("test"), {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
-        with mock.patch("urllib.request.urlopen", side_effect=rate_error) as urlopen:
+        with mock.patch.dict("os.environ", {"GITHUB_TOKEN": "unit-test-token"}), mock.patch("urllib.request.urlopen", side_effect=rate_error) as urlopen:
             with self.assertRaises(urllib.error.HTTPError):
                 control_center.github_request("test", method="POST", body={})
         self.assertEqual(urlopen.call_count, 1)
