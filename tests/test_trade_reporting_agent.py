@@ -133,6 +133,20 @@ class ReportingAgentTests(unittest.TestCase):
         self.assertIn("active/PSAR", changes[0])
         self.assertIn("inactive/PSAR", changes[0])
 
+    def test_strategy_change_alert_handles_multiple_ensemble_members(self):
+        previous = {"market_regime_status": [{
+            "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            "regimes": {"bullish": {"status": "active", "strategies": ["EMA_CROSS", "MOM_10"]}},
+        }]}
+        current = {"market_regime_status": [{
+            "exchange": "aster", "symbol": "BTC/USDT:USDT",
+            "regimes": {"bullish": {"status": "active", "strategies": ["EMA_CROSS", "MFI"]}},
+        }]}
+        changes = agent.strategy_change_alert(previous, current)
+        self.assertEqual(len(changes), 1)
+        self.assertIn("EMA_CROSS,MOM_10", changes[0])
+        self.assertIn("EMA_CROSS,MFI", changes[0])
+
 
 if __name__ == "__main__":
     unittest.main()
