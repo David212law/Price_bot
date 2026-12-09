@@ -84,7 +84,7 @@ class GitHubResilienceTests(unittest.TestCase):
         response.__enter__.return_value = response
         response.read.return_value = b'{"ok": true}'
         response.status = 200
-        with mock.patch("urllib.request.urlopen", side_effect=[rate_error, response]) as urlopen, \
+        with mock.patch.dict("os.environ", {"GITHUB_TOKEN": "unit-test-token"}), mock.patch("urllib.request.urlopen", side_effect=[rate_error, response]) as urlopen, \
              mock.patch.object(control_center.time, "sleep"):
             self.assertEqual(control_center.github_request("test"), {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
