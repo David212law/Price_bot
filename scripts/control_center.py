@@ -64,7 +64,7 @@ def read_repo_file(path, start_line=1, end_line=None):
     total = len(lines)
     stop = min(end_line if end_line is not None else start_line + 199, start_line + 199, total)
     selected = lines[start_line - 1:stop] if start_line <= total else []
-    return {"path": path, "content": "\\n".join(selected), "start_line": start_line,
+    return {"path": path, "content": "\n".join(selected), "start_line": start_line,
             "end_line": start_line + len(selected) - 1 if selected else start_line - 1,
             "total_lines": total, "total_characters": len(content),
             "has_more": stop < total, "next_start_line": stop + 1 if stop < total else None,
