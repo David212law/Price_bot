@@ -64,7 +64,16 @@ def main():
             marker="REPORT_PATH="
             report_path=next((line.split("=",1)[1].strip() for line in result.stdout.splitlines() if line.startswith(marker)),None)
             report=pathlib.Path(report_path).read_text(encoding="utf-8") if report_path else result.stdout
-            send(chat,report[-3400:])
+            chunks=[]
+            while report:
+                if len(report)<=3000:
+                    chunks.append(report); break
+                cut=report.rfind("\n",0,3000)
+                if cut<1200: cut=3000
+                chunks.append(report[:cut])
+                report=report[cut:].lstrip("\n")
+            for chunk in chunks:
+                send(chat,chunk)
         else:
             error=(result.stderr or result.stdout or "خطای نامشخص")[-1800:]
             send(chat,"اجرای درخواست کامل نشد:\n"+error)
