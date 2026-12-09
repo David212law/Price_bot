@@ -1,9 +1,12 @@
 """Volume-based strategies (4)."""
 from strategies.library.indicators import ema, sma, atr
 
-def _trade(candle, side, entry, exit_p, fee):
+def _trade(candle, side, entry, exit_p, fee, entry_t=None):
     gross = (exit_p - entry) / entry if side == "LONG" else (entry - exit_p) / entry
-    return {"t": candle["t"], "ret": gross - (fee * 2)}
+    return {"t": candle["t"], "exit_t": candle["t"], "entry_t": entry_t,
+            "side": side, "entry_price": float(entry), "exit_price": float(exit_p),
+            "gross_ret": gross, "fee_rate_per_side": float(fee),
+            "ret": gross - (fee * 2)}
 
 def strat_obv(candles, period=20, fee_multiplier=1.0):
     if len(candles) < period + 10: return []
@@ -23,9 +26,9 @@ def strat_obv(candles, period=20, fee_multiplier=1.0):
         if None in (obv_ema[i], obv_ema[i-1], at[i-1]): continue
         if not pos:
             if obv[i] > obv_ema[i] and obv[i-1] <= obv_ema[i-1]:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+6*at[i-1]}
             elif obv[i] < obv_ema[i] and obv[i-1] >= obv_ema[i-1]:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-6*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -35,7 +38,7 @@ def strat_obv(candles, period=20, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -52,9 +55,9 @@ def strat_vwap(candles, period=20, deviation=0.01, fee_multiplier=1.0):
         vwap = sum(((c["h"]+c["l"]+c["c"])/3) * c.get("v", 1) for c in window) / total_v
         if not pos:
             if candles[i]["c"] < vwap * (1 - deviation):
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":vwap}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-2*at[i-1],"tp":vwap}
             elif candles[i]["c"] > vwap * (1 + deviation):
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":vwap}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+2*at[i-1],"tp":vwap}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -64,7 +67,7 @@ def strat_vwap(candles, period=20, deviation=0.01, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -84,9 +87,9 @@ def strat_mfi(candles, period=14, low=20, high=80, fee_multiplier=1.0):
         if None in (mfi_vals[i], mfi_vals[i-1], at[i-1]): continue
         if not pos:
             if mfi_vals[i-1] < low and mfi_vals[i] >= low:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-2*at[i-1],"tp":candles[i]["c"]+3*at[i-1]}
             elif mfi_vals[i-1] > high and mfi_vals[i] <= high:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+2*at[i-1],"tp":candles[i]["c"]-3*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -96,7 +99,7 @@ def strat_mfi(candles, period=14, low=20, high=80, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
@@ -113,9 +116,9 @@ def strat_volume_breakout(candles, vol_period=20, mult=2.0, fee_multiplier=1.0):
         if not pos and high_vol:
             body = candles[i]["c"] - candles[i]["o"]
             if body > 0:
-                pos = {"side":"LONG","entry":candles[i]["c"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+5*at[i-1]}
+                pos = {"side":"LONG","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]-3*at[i-1],"tp":candles[i]["c"]+5*at[i-1]}
             else:
-                pos = {"side":"SHORT","entry":candles[i]["c"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-5*at[i-1]}
+                pos = {"side":"SHORT","entry":candles[i]["c"],"entry_t":candles[i]["t"],"sl":candles[i]["c"]+3*at[i-1],"tp":candles[i]["c"]-5*at[i-1]}
         elif pos:
             ex = None
             if pos["side"]=="LONG":
@@ -125,7 +128,7 @@ def strat_volume_breakout(candles, vol_period=20, mult=2.0, fee_multiplier=1.0):
                 if candles[i]["h"]>=pos["sl"]: ex=pos["sl"]
                 elif candles[i]["l"]<=pos["tp"]: ex=pos["tp"]
             if ex:
-                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee))
+                trades.append(_trade(candles[i], pos["side"], pos["entry"], ex, fee, pos.get("entry_t")))
                 pos = None
     return trades
 
