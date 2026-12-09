@@ -92,7 +92,7 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
             if not market.get("spot"):
                 continue
         else:
-            if market.get("spot") or not (market.get("swap") or market.get("future")):
+            if market.get("spot") or market.get("inverse") is True or not (market.get("swap") or market.get("future")):
                 continue
             if market.get("linear") is False:
                 continue
@@ -108,6 +108,8 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
             quote_volume = max(0.0, float(quote_volume or 0))
         except (TypeError, ValueError):
             quote_volume = 0.0
+        if base not in ("BTC", "XBT") and quote_volume <= 0:
+            continue
         candidates.append({
             "symbol": symbol, "market": market, "base": base,
             "quote_volume_24h": quote_volume,
@@ -165,7 +167,7 @@ def resolve_taker_fee(exchange, market):
     fee = market.get("taker")
     source = "ccxt_market_taker"
     if fee is None:
-        fee = (getattr(exchange, "fees", {}) or {}).get("trading", {}).get("taker")
+        fee = ((getattr(exchange, "fees", {}) or {}).get("trading") or {}).get("taker")
         source = "ccxt_exchange_taker"
     try:
         fee = float(fee)
@@ -702,7 +704,8 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
                  errors, incomplete, selections, diagnostics, paper,
                  fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side"):
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
-    out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id
+    symbol_slug = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in symbol).strip("_")
+    out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id / symbol_slug
     out.mkdir(parents=True, exist_ok=True)
     summary = {
         "created_utc": utc_now().isoformat(),
