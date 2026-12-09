@@ -108,20 +108,39 @@ def analyze(args):
       "اقدام اجراشده را فقط در صورت دریافت پاسخ موفق ابزار گزارش کن. اگر ابزار لازم نیست، برنامه و تحلیل بده.\n"
       f"پروژه: {context}\nسیاست‌ها: {json.dumps(policies,ensure_ascii=False)}")
     messages=[{"role":"system","content":system},{"role":"user","content":task}]
-    first=call_groq(model,api_key,messages,enabled_tools)
     tool_results=[]
-    calls=first.get("tool_calls") or []
-    if calls:
-        messages.append(first)
-        for call in calls[:2]:
-            name=call["function"]["name"]
-            try: result=execute_tool(name,call["function"].get("arguments","{}"))
-            except Exception as exc: result={"error":str(exc)}
+    answer=""
+    # Keep tool calling enabled after tool results. Some Groq models may request
+    # another approved tool after seeing the first result; a tool_choice=none
+    # follow-up can trigger HTTP 400 when the model still emits a tool call.
+    max_tool_calls=4
+    used_tool_calls=0
+    while True:
+        response=call_groq(model,api_key,messages,enabled_tools)
+        calls=response.get("tool_calls") or []
+        if not calls:
+            answer=(response.get("content") or "").strip()
+            break
+        messages.append(response)
+        for call in calls:
+            if used_tool_calls >= max_tool_calls:
+                messages.append({"role":"system","content":"سقف ابزارها تمام شده است. بدون فراخوانی ابزار بیشتر، بر اساس نتایج موجود پاسخ بده."})
+                break
+            name=call.get("function",{}).get("name","")
+            try:
+                result=execute_tool(name,call.get("function",{}).get("arguments","{}"))
+            except Exception as exc:
+                result={"error":str(exc)}
             tool_results.append({"tool":name,"result":result})
             messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result,ensure_ascii=False)[:5000]})
-        final=call_groq(model,api_key,messages)
-        answer=final.get("content","").strip()
-    else: answer=first.get("content","").strip()
+            used_tool_calls+=1
+        if used_tool_calls >= max_tool_calls:
+            # One final model response is still made with the approved tool
+            # definitions present, so the API/model choice remains consistent.
+            messages.append({"role":"user","content":"اکنون بدون ابزار بیشتر، گزارش نهایی را ارائه کن."})
+            response=call_groq(model,api_key,messages,enabled_tools)
+            answer=(response.get("content") or "").strip()
+            break
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     REPORTS.mkdir(parents=True,exist_ok=True)
     path=REPORTS/f"{timestamp}_{args.project}.md"
