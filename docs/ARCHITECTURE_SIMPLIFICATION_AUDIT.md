@@ -1,14 +1,14 @@
 # Price_bot — Simplicity-First Architecture Audit
 
 **Audit date:** 2026-12-10  
-**Audited ref:** `main` at `ec53772f2f9026f395b254406ff5b8b3e9f82199`  
-**Scope:** Read-only repository and workflow review. This document proposes changes; it does not delete or disable components.
+**Current ref:** `main` at `5a0bea83031ea346974a97a105121f1e3d478715`  
+**Scope:** Initial read-only audit plus implemented Phase B simplification (PR #17), merged 2026-12-10.
 
 ## Executive decision
 
 Do not rebuild the trading/research engine from scratch and do not add another orchestrator. Keep the existing control center as the single user-facing coordinator and keep the existing automated paper workflow as the single research-to-paper path. Reduce duplication around that path, make the current state discoverable, and move experimental engines out of the default operational path unless they prove measurable value.
 
-The repository tree contains 6,300 entries, including 288 Python files. Most of the size is historical: 5,726 entries are under `archive/`. There are 19 workflow YAML files in total: 14 in the active workflow directory and 5 under `.github/workflows/_disabled/`. These counts are repository-tree counts, not counts of active production components.
+At the audit baseline the tree contained 6,301 entries, 6,146 files, and 239,824,899 bytes of tracked file content (228.71 MiB); 288 Python files and 19 workflow YAMLs were present. After PR #17, the current tree contains 6,295 entries, 6,139 files, and 83,407,866 bytes (79.54 MiB). The active workflow count is now 10 and the disabled/archive workflow count is 9. GitHub's repository storage figure can remain higher because removed blobs are deliberately preserved in Git history.
 
 ## Non-negotiable safety and ownership constraints
 
@@ -64,9 +64,9 @@ The main paper engine is a substantial custom Python module (894 lines at the au
 
 ## Key findings and concrete risks
 
-### 1. The README is materially stale
+### 1. The README was materially stale — addressed in PR #16
 
-The current README describes old Wallex/Hyperliquid bots, M31 bots, a four-layer production pipeline and historical performance figures as if they describe the current system. It also points to `PIPELINE_STATE.md`, which is not present at the repository root in the audited tree. Replace that description with the current paper-only architecture and link to this audit and the current limitations document. Historical performance claims should not be presented as current verified results.
+At the audit baseline the README described old Wallex/Hyperliquid bots, M31 bots and historical performance figures as if they described current operation. PR #16 replaced it with the current PAPER-only architecture, entry points and safety rules. PR #17 updated the central command and experimental-workflow status.
 
 ### 2. No single dependency manifest exists at the root
 
@@ -91,9 +91,9 @@ These are not interchangeable. Consolidate the *workflow interface and reporting
 
 The paper engine combines several concerns in one file. First split/document its internal stages only if tests can prove unchanged outputs: data acquisition/normalization, regime labeling, strategy evaluation/selection, cost model, replay, and reporting. Do not add new frameworks or services just to achieve smaller files.
 
-### 5. Historical state documents conflict with current main
+### 5. Historical state documents — addressed 2026-12-10
 
-`CURRENT_STATE.md` is dated 2026-11-16 and describes an older bot fleet. The README repeats those claims. Update these documents to distinguish archived historical state from current main. Preserve `KNOWN_LIMITATIONS.md` as historical research evidence, but add a current status note rather than treating old performance tables as current validation.
+The 2026-11-16 snapshot has been preserved at `archive/2026-12-10/CURRENT_STATE_2026-11-16.md`. The root `CURRENT_STATE.md` now describes the current PAPER-only architecture, active workflows, central command scope and outstanding verification items. `KNOWN_LIMITATIONS.md` remains historical research evidence and is not a current performance report.
 
 ## Simplified target architecture
 
@@ -139,10 +139,10 @@ A research tool may be promoted into the operational path only if it:
 
 ## Explicit non-actions in this audit
 
-- No source code, strategy, market data, archive, secret, token, or workflow has been deleted or modified by this audit.
+- The initial audit was read-only. The later implementation in PR #17 moved four experimental workflows to `.github/workflows/_disabled/` and removed eight generated bulk artifacts from the active tree; original blobs remain in Git history.
+- No core strategy source, recovered market/funding data, secret, token, or independent agent workflow was deleted or modified.
 - No live exchange API order was submitted.
-- No independent agent workflow was changed.
-- No new Bale polling workflow was created.
+- No new Bale polling workflow was created; `bale_chat.yml` was not changed.
 - No model default was changed.
 
 ## Completion definition
@@ -154,14 +154,14 @@ The project is considered simplified only when the routine paper cycle has one d
 
 The recent Actions run listing contained four failed records for `trade_reporting_agent.yml` at 2026-12-09 20:15 UTC. The workflow definition is currently marked active, but the run records returned no job entries, so the failure cause cannot be established from the available run metadata. Do not claim per-trade or daily Bale delivery is healthy until a new manual or scheduled run completes successfully and its job/log evidence is checked. This is an operational defect to investigate before relying on reporting; it is not evidence that the paper engine itself failed.
 
-The latest observed `control_center_tests.yml` run on 2026-12-09 completed successfully, including compilation and unit-test steps. The documentation-only PR itself did not trigger that test workflow because its path filter covers runtime source/tests rather than README/docs changes.
+PR #17's `control_center_tests.yml` CI completed successfully after correcting one stale test expectation. Both successful runs (48414765694 and 48414868609) passed compilation and all configured unit-test suites. The initial run 48414660716 failed only because an old assertion still expected the PAPER workflow not to be dispatchable; the assertion was updated and the rerun passed.
 
 
 ---
 
 ## Implementation update — 2026-12-10
 
-The first runtime simplification pass has now been applied on a dedicated branch for review:
+The first runtime simplification pass was merged into `main` through PR #17 (merge commit `5a0bea83031ea346974a97a105121f1e3d478715`):
 
 1. **Central command and oversight:** `scripts/control_center.py` is the central AI commander. Its bounded tools now include repository search/read, allowlisted diagnostics and unit tests, explicit PAPER-cycle dispatch, and read-only workflow/job monitoring. It cannot run arbitrary shell/code, dispatch the reporter/watchdog/Bale poller, read secrets, or modify the protected independent agent.
 2. **Single ingress preserved:** `bale_chat.yml` remains untouched and remains the only Bale polling workflow. `bale_gateway.py` routes requests to the central commander and documents its new scope.
@@ -178,6 +178,7 @@ The first runtime simplification pass has now been applied on a dedicated branch
 
 ### Remaining validation
 
-- CI must pass on this branch before merge.
-- After merge, run the core unit-test workflow and one explicitly PAPER-only research cycle; verify the reporter is triggered by that successful run and inspect the resulting run/jobs.
-- Do not claim profitable trading or reliable notifications until their respective evidence exists.
+- Core CI passed on PR #17 before merge.
+- The four historic reporter failures were push runs on `feature/bale-trade-reporting-agent-2026-12-09` and returned zero jobs; they do not prove a main-branch defect.
+- A successful post-merge PAPER cycle on `main` and its resulting `workflow_run` reporter delivery remain to be verified. The schedule remains enabled; do not claim reliable notifications until a main-branch run and its job evidence succeed.
+- Do not claim profitable trading; this simplification does not validate strategy profitability.
