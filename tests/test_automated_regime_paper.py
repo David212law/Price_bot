@@ -74,6 +74,27 @@ class RegimePaperEngineTests(unittest.TestCase):
         self.assertEqual(record["entry_t"], 100)
         self.assertEqual(record["exit_t"], 200)
 
+    def test_strategy_trade_records_include_real_entry_and_exit_times(self):
+        engine.load_strategy_registry()
+        from strategies.library.trend import strat_ema_cross
+        import math
+        candles = []
+        for i in range(500):
+            close = 100 + 0.02 * i + 5 * math.sin(i / 10.0)
+            candles.append({
+                "t": 1_700_000_000_000 + i * 14_400_000,
+                "o": close, "h": close + 1.0, "l": close - 1.0,
+                "c": close, "v": 10.0,
+            })
+        trades = strat_ema_cross(candles, fast=5, slow=20)
+        self.assertTrue(trades)
+        for trade in trades:
+            self.assertIsNotNone(trade.get("entry_t"))
+            self.assertIsNotNone(trade.get("exit_t"))
+            self.assertIn(trade.get("side"), ("LONG", "SHORT"))
+            self.assertGreater(trade.get("entry_price", 0), 0)
+            self.assertGreater(trade.get("exit_price", 0), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
