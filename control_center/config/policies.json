@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "owner_approval_required": [
+    "live_trading",
+    "publishing",
+    "payments",
+    "withdrawals",
+    "credential_or_secret_changes",
+    "production_deployment",
+    "destructive_file_operations",
+    "changes_to_existing_bale_agent"
+  ],
+  "always_forbidden": [
+    "read_or_print_secret_values",
+    "send_live_exchange_orders",
+    "withdraw_funds",
+    "bypass_owner_approval",
+    "execute_model_generated_shell_commands"
+  ],
+  "defaults": {
+    "execution_mode": "analysis_only",
+    "trading_mode": "paper_only",
+    "bale_mode": "send_reports_only",
+    "allow_model_tool_execution": false,
+    "require_independent_review": true
+  }
+}
