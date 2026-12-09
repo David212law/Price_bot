@@ -1,0 +1,78 @@
+name: Bale Trade Reporting Agent
+
+on:
+  workflow_run:
+    workflows:
+      - Automated Regime Research and Paper Replay
+    types:
+      - completed
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: bale-trade-reporting-agent
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout reporting state
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download completed research artifact
+        if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }
+        uses: actions/download-artifact@v4
+        with:
+          name: automated-regime-paper-${{ github.event.workflow_run.id }
+          github-token: ${{ secrets.GITHUB_TOKEN }
+          repository: ${{ github.repository }
+          run-id: ${{ github.event.workflow_run.id }
+          path: incoming
+
+      - name: Run send-only reporting agent
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }
+          EVENT_NAME: ${{ github.event_name }
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }
+          RUN_ID: ${{ github.event.workflow_run.id || '' }
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            python scripts/trade_reporting_agent.py \
+              --event-type workflow_run \
+              --run-conclusion "$RUN_CONCLUSION" \
+              --run-id "$RUN_ID" \
+              --artifact-dir incoming
+          else
+            python scripts/trade_reporting_agent.py --event-type schedule
+          fi
+
+      - name: Commit reporting state (send-only agent; no Bale polling)
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "Price_bot Reporting Agent"
+          git config user.email "price-bot-reporting-agent@users.noreply.github.com"
+          if [ -f reports/trade_reporting_agent/state.json ]; then
+            git add reports/trade_reporting_agent/state.json
+            git diff --cached --quiet || (
+              git commit -m "Update Bale trade reporting state [skip ci]" &&
+              git pull --rebase origin main &&
+              git push origin HEAD:main
+            )
+          fi
