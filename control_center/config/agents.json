@@ -25,5 +25,9 @@
       "role": "دریافت خروجی چرخه PAPER، ارسال گزارش مستقل هر معامله آزمایشی جدید به بله، گزارش روزانه و هشدار شکست‌ها و تغییرات مهم؛ فقط send-only و بدون دسترسی به سفارش‌گذاری یا poll کردن بله."
     }
   ],
-  "note": "یک مدیر مرکزی مبتنی بر Groq ابزارهای allowlist شده را هماهنگ می‌کند؛ نقش‌های پژوهش و بازبینی راهنمای تصمیم‌اند و سرویس گزارش معاملات یک عامل قطعی send-only جداگانه است."
+  "note": "یک مدیر مرکزی مبتنی بر Groq ابزارهای allowlist شده را هماهنگ می‌کند؛ نقش‌های پژوهش و بازبینی راهنمای تصمیم‌اند و سرویس گزارش معاملات یک عامل قطعی send-only جداگانه است.",
+  "fallback_provider": "nabeghe",
+  "provider_policy": "Groq primary; Nabeghe fallback only for temporary HTTP 429/5xx, network or empty-response failures; never fallback for authentication or invalid-request errors.",
+  "fallback_model_env": "NABEGHE_MODEL",
+  "fallback_secret_env": "NABEGHE_API_KEY"
 }
