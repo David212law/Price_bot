@@ -179,25 +179,53 @@ TOOL_SPECS = [
  {"type":"function","function":{"name":"get_workflow_status","description":"Read GitHub Actions run status; cannot dispatch reporting, watchdog or Bale ingress.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(MONITORED_WORKFLOWS)}},"required":["workflow"]}}}
 ]
 
+def _provider_completion(api_url, provider, model, api_key, messages, tools=None):
+    payload = {"model": model, "temperature": 0.1, "max_tokens": 450, "messages": messages}
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = "auto"
+    req = urllib.request.Request(
+        api_url, data=json.dumps(payload, ensure_ascii=False).encode(),
+        headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json",
+                 "User-Agent": "PriceBot-ControlCenter/0.3"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=75) as response:
+            result = json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        # Never expose provider response bodies; they can contain echoed request data.
+        if exc.code == 429 or exc.code >= 500:
+            raise RuntimeError(f"{provider}_TEMPORARY_HTTP_{exc.code}") from None
+        raise RuntimeError(f"{provider}_HTTP_{exc.code}") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise RuntimeError(f"{provider}_NETWORK_ERROR") from None
+    choices = result.get("choices") or []
+    if not choices or not isinstance(choices[0].get("message"), dict):
+        raise RuntimeError(f"{provider}_EMPTY_RESPONSE")
+    message = choices[0]["message"]
+    message["_provider"] = provider
+    return message
+
+
 def call_groq(model, api_key, messages, tools=None):
-    payload = {"model":model, "temperature":0.1, "max_tokens":450, "messages":messages}
-    if tools: payload["tools"] = tools; payload["tool_choice"] = "auto"
-    for attempt in range(2):
-        req = urllib.request.Request(API_URL, data=json.dumps(payload, ensure_ascii=False).encode(),
-            headers={"Authorization":"Bearer "+api_key,"Content-Type":"application/json","User-Agent":"PriceBot-ControlCenter/0.2"}, method="POST")
+    """Groq remains primary; use Nabeghe only for temporary Groq outages/quotas."""
+    try:
+        return _provider_completion(API_URL, "groq", model, api_key, messages, tools)
+    except RuntimeError as primary_error:
+        reason = str(primary_error)
+        temporary = any(marker in reason for marker in
+                        ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE"))
+        fallback_key = os.environ.get("NABEGHE_API_KEY", "").strip()
+        if not temporary or not fallback_key:
+            raise
+        fallback_model = os.environ.get("NABEGHE_MODEL", "nabeghe/free").strip() or "nabeghe/free"
+        fallback_url = os.environ.get("NABEGHE_BASE_URL", "https://nabegheapi.ir/v1").rstrip("/")
         try:
-            with urllib.request.urlopen(req, timeout=90) as response: result=json.loads(response.read().decode())
-            choices=result.get("choices") or []
-            if not choices: raise RuntimeError("Groq API returned no choices.")
-            return choices[0]["message"]
-        except urllib.error.HTTPError as exc:
-            detail=exc.read().decode("utf-8",errors="replace")[:1000]
-            if exc.code == 429 and attempt == 0:
-                match=re.search(r"try again in ([0-9.]+)s",detail,re.I)
-                time.sleep(min(60, max(5, float(match.group(1))+2 if match else 45)))
-                continue
-            raise RuntimeError(f"Groq API HTTP {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc: raise RuntimeError(f"Could not reach Groq API: {exc.reason}") from exc
+            return _provider_completion(
+                fallback_url + "/chat/completions", "nabeghe", fallback_model,
+                fallback_key, messages, tools)
+        except RuntimeError as fallback_error:
+            raise RuntimeError(
+                f"Groq unavailable ({reason}); Nabeghe fallback unavailable ({fallback_error}).") from None
 
 def execute_tool(name, arguments):
     args=json.loads(arguments or "{}")
