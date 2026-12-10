@@ -9,7 +9,7 @@ REPORTS = ROOT / "reports" / "control_center"
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 REPO = os.environ.get("GITHUB_REPOSITORY", "David212law/Price_bot")
 APPROVED_WORKFLOWS = {"control_center_tests.yml", "automated_regime_paper.yml"}
-MONITORED_WORKFLOWS = APPROVED_WORKFLOWS | {"trade_reporting_agent.yml", "control_center_watchdog.yml", "bale_chat.yml", "control_center.yml"}
+MONITORED_WORKFLOWS = APPROVED_WORKFLOWS | {"trade_reporting_agent.yml", "control_center_watchdog.yml", "bale_chat.yml"}
 
 def load_json(path):
     with path.open("r", encoding="utf-8") as f: return json.load(f)
@@ -157,43 +157,6 @@ def run_explicit_sequence(task):
         for wf in ("automated_regime_paper.yml", "trade_reporting_agent.yml", "control_center_watchdog.yml"):
             try: results.append({"tool":"get_workflow_status","result":get_workflow_status(wf)})
             except Exception as exc: results.append({"tool":"get_workflow_status","workflow":wf,"error":str(exc)})
-        return answer, results
-
-    benchmark_intent =    benchmark_intent = any(term in lower for term in ("benchmark", "بنچمارک", "مقایسه مدل", "مقایسهٔ مدل"))
-    groq_target = "groq" in lower or "گروک" in lower
-    explicit_run = any(term in lower for term in ("اجرا", "run", "شروع", "compare", "مقایسه"))
-    if benchmark_intent and groq_target and explicit_run:
-        benchmark_workflow = "groq_model_shadow_benchmark.yml"
-        started = dt.datetime.now(dt.timezone.utc)
-        try:
-            dispatch = dispatch_approved_test(benchmark_workflow)
-            run = None
-            runs_path = "actions/workflows/" + benchmark_workflow + "/runs?branch=main&event=workflow_dispatch&per_page=10"
-            for attempt in range(6):
-                data = github_request(runs_path)
-                for candidate in data.get("workflow_runs", []):
-                    created = candidate.get("created_at", "")
-                    if created and dt.datetime.fromisoformat(created.replace("Z", "+00:00")) >= started-dt.timedelta(seconds=10):
-                        run = candidate
-                        break
-                if run and run.get("status") == "completed":
-                    break
-                if attempt < 5:
-                    time.sleep(5)
-            if run:
-                status = run.get("status", "unknown")
-                conclusion = run.get("conclusion") or "هنوز نتیجه‌ای ثبت نشده"
-                url = run.get("html_url", "")
-                state = "success" if status == "completed" and conclusion == "success" else ("failed" if status == "completed" else "pending")
-                label = "موفق" if state == "success" else ("ناموفق" if state == "failed" else "در انتظار")
-                answer = "## بنچمارک سایه‌ای مدل‌های Groq — " + label + "\n\n" + "وضعیت: " + status + "\nنتیجه: " + conclusion + "\nلینک: " + (url or "در دسترس نیست") + "\n\nهیچ ابزار مخزنی اجرا نشد و مدل پیش‌فرض تغییر نکرد."
-                results = [{"tool": "dispatch_approved_test", "status": state, "dispatch": dispatch, "run_status": status, "conclusion": conclusion, "run_url": url}]
-            else:
-                answer = "درخواست بنچمارک پذیرفته شد، اما اجرای متناظر هنوز در GitHub Actions ظاهر نشده است. نتیجه موفقیت هنوز تأیید نشده است."
-                results = [{"tool": "dispatch_approved_test", "status": "pending", "dispatch": dispatch}]
-        except Exception as exc:
-            answer = "اجرای بنچمارک شروع نشد: " + str(exc)
-            results = [{"tool": "dispatch_approved_test", "status": "failed", "error": str(exc)}]
         return answer, results
 
     workflow="toolchain_check.yml"
