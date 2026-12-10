@@ -3,6 +3,7 @@ name: Zhipu API Smoke Test
 on:
   push:
     branches:
+      - main
       - test/zhipu-api-smoke
     paths:
       - ".github/workflows/zhipu_api_smoke.yml"
