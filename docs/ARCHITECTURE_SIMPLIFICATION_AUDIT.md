@@ -206,3 +206,10 @@ The active files are:
 The archived files include the former `toolchain_check.yml`, `engine_compatibility.yml`, and `data_connectivity_check.yml`. The watchdog previously still queried those archived workflow names, producing HTTP 404 errors. The follow-up maintenance change aligns its monitor allowlist with the current active workflow set, automatically retries only the core test workflow once, and leaves PAPER, Bale ingress, and reporting runs monitor-only.
 
 This correction does not change the independent agent, secrets, the Bale polling gateway, research data, strategy source, or trading execution. A successful CI run is required before this watchdog correction is considered validated.
+
+
+---
+
+## Core dependency consolidation — 2026-12-10
+
+The routine PAPER workflow now installs its direct Python dependencies from the small, version-pinned `requirements-paper.txt` manifest instead of maintaining an inline package list in the workflow. The same manifest is installed in core CI, so dependency resolution is checked before merge. Experimental engines and their dependencies remain isolated and are not added to the routine PAPER environment.

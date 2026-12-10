@@ -1,0 +1,4 @@
+# Direct dependencies for the core PAPER research workflow.
+# Versions match the last successful automated PAPER environment.
+ccxt==4.5.97
+requests==2.34.2

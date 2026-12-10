@@ -3,6 +3,7 @@ name: Control Center Tests
 on:
   pull_request:
     paths:
+      - "requirements-paper.txt"
       - "scripts/control_center.py"
       - "scripts/control_center_watchdog.py"
       - "scripts/bale_gateway.py"
@@ -33,6 +34,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install core PAPER dependencies
+        run: python -m pip install -r requirements-paper.txt
       - name: Compile control center modules
         run: python -m py_compile scripts/control_center.py scripts/control_center_watchdog.py scripts/bale_gateway.py scripts/trade_reporting_agent.py scripts/groq_model_shadow_benchmark.py
       - name: Compile research paper engine

@@ -15,6 +15,7 @@ Bale commands
 
 automated_regime_paper.yml (scheduled every 4 hours)
   -> automated_regime_paper.py
+  -> requirements-paper.txt (pinned direct dependencies)
   -> CCXT + Wallex market data
   -> recovered strategy registry
   -> regime-aware walk-forward selection
@@ -44,6 +45,7 @@ control_center_watchdog.yml
 | Bale command ingress | `.github/workflows/bale_chat.yml` |
 | AI control center | `scripts/bale_gateway.py`, `scripts/control_center.py` |
 | Scheduled research and paper replay | `.github/workflows/automated_regime_paper.yml`, `scripts/research/automated_regime_paper.py` |
+| Core PAPER dependencies | `requirements-paper.txt` |
 | Strategy registry | `recovered_strategies/library/registry.py` |
 | Trade notifications and daily digest | `.github/workflows/trade_reporting_agent.yml`, `scripts/trade_reporting_agent.py` |
 | Health monitoring | `.github/workflows/control_center_watchdog.yml`, `scripts/control_center_watchdog.py` |
