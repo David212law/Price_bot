@@ -25,7 +25,9 @@ if not key:
 payload = {
     "model": MODEL,
     "messages": [{"role": "user", "content": "Reply with exactly: OK"}],
-    "max_tokens": 8,
+    "max_tokens": 64,
+    # GLM-4.7 thinks by default; disable it for this tiny smoke-test reply.
+    "thinking": {"type": "disabled"},
     "stream": False,
 }
 request = urllib.request.Request(
