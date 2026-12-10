@@ -1,0 +1,24 @@
+name: Zhipu API Smoke Test
+
+on:
+  push:
+    branches:
+      - test/zhipu-api-smoke
+    paths:
+      - ".github/workflows/zhipu_api_smoke.yml"
+      - "scripts/test_zhipu_api.py"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Test Z.ai API
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: python scripts/test_zhipu_api.py
