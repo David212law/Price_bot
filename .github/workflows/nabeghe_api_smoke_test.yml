@@ -24,6 +24,6 @@ jobs:
           python-version: "3.11"
       - name: Test Nabeghe API and tool calling
         env:
-          NABEGHE_API_KEY: ${{ secrets.NABEGHE_API_KEY }}
+          NABEGHE_API_KEY: ${{ secrets.NANBEIGE_API_KEY }}
           NABEGHE_MODEL: nabeghe/free
         run: python scripts/test_nabeghe_api.py
