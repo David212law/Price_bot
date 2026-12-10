@@ -278,8 +278,11 @@ def analyze(args):
     # tool call while the API implicitly enforces tool_choice=none.
     max_tool_calls=3
     used_tool_calls=0
+    providers_used=[]
     while True:
         response=call_groq(model,api_key,messages,enabled_tools)
+        provider_name=response.get("_provider", "groq")
+        if provider_name not in providers_used: providers_used.append(provider_name)
         calls=response.get("tool_calls") or []
         if not calls:
             answer=(response.get("content") or "").strip()
