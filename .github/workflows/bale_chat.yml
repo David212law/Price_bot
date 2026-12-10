@@ -37,6 +37,8 @@ jobs:
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           NABEGHE_API_KEY: ${{ secrets.NANBEIGE_API_KEY }}
           NABEGHE_MODEL: ${{ vars.NABEGHE_MODEL || 'nabeghe/free' }}
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          ZHIPU_MODEL: ${{ vars.ZHIPU_MODEL || 'glm-4.7-flash' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
