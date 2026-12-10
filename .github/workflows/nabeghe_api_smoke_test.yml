@@ -2,6 +2,9 @@ name: Nabeghe API Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - test/nabeghe-api-gateway
 
 permissions:
   contents: read
