@@ -52,9 +52,9 @@ class DeterministicSequenceTests(unittest.TestCase):
 class ProviderFailoverTests(unittest.TestCase):
     def test_groq_success_keeps_nabeghe_unused(self):
         expected = {"role": "assistant", "content": "ok"}
-        with mock.patch.object(control_center, "_provider_completion", return_value=expected) as provider, \\
-             mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret"}):
-            result = control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
+        with mock.patch.object(control_center, "_provider_completion", return_value=expected) as provider:
+            with mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret"}):
+                result = control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
         self.assertIs(result, expected)
         provider.assert_called_once()
         self.assertEqual(provider.call_args.args[1], "groq")
@@ -62,11 +62,9 @@ class ProviderFailoverTests(unittest.TestCase):
     def test_temporary_groq_failure_uses_nabeghe_and_same_tool_schema(self):
         expected = {"role": "assistant", "tool_calls": []}
         tool_schema = [{"type": "function", "function": {"name": "safe_test"}}]
-        with mock.patch.object(control_center, "_provider_completion",
-                               side_effect=[RuntimeError("groq_TEMPORARY_HTTP_429"), expected]) as provider, \\
-             mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret", "NABEGHE_MODEL": "nabeghe/free"}):
-            result = control_center.call_groq("groq-model", "groq-secret",
-                                              [{"role": "user", "content": "test"}], tool_schema)
+        with mock.patch.object(control_center, "_provider_completion", side_effect=[RuntimeError("groq_TEMPORARY_HTTP_429"), expected]) as provider:
+            with mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret", "NABEGHE_MODEL": "nabeghe/free"}):
+                result = control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "test"}], tool_schema)
         self.assertIs(result, expected)
         self.assertEqual(provider.call_count, 2)
         self.assertEqual(provider.call_args.args[1], "nabeghe")
@@ -74,21 +72,18 @@ class ProviderFailoverTests(unittest.TestCase):
         self.assertEqual(provider.call_args.args[5], tool_schema)
 
     def test_authentication_failure_does_not_fallback(self):
-        with mock.patch.object(control_center, "_provider_completion",
-                               side_effect=RuntimeError("groq_HTTP_401")) as provider, \\
-             mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret"}):
-            with self.assertRaisesRegex(RuntimeError, "groq_HTTP_401"):
-                control_center.call_groq("groq-model", "groq-secret", [])
+        with mock.patch.object(control_center, "_provider_completion", side_effect=RuntimeError("groq_HTTP_401")) as provider:
+            with mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret"}):
+                with self.assertRaisesRegex(RuntimeError, "groq_HTTP_401"):
+                    control_center.call_groq("groq-model", "groq-secret", [])
         provider.assert_called_once()
 
     def test_missing_nabeghe_key_preserves_primary_error(self):
-        with mock.patch.object(control_center, "_provider_completion",
-                               side_effect=RuntimeError("groq_TEMPORARY_HTTP_503")) as provider, \\
-             mock.patch.dict("os.environ", {}, clear=True):
-            with self.assertRaisesRegex(RuntimeError, "groq_TEMPORARY_HTTP_503"):
-                control_center.call_groq("groq-model", "groq-secret", [])
+        with mock.patch.object(control_center, "_provider_completion", side_effect=RuntimeError("groq_TEMPORARY_HTTP_503")) as provider:
+            with mock.patch.dict("os.environ", {}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "groq_TEMPORARY_HTTP_503"):
+                    control_center.call_groq("groq-model", "groq-secret", [])
         provider.assert_called_once()
-
 
 if __name__ == "__main__":
     unittest.main()
