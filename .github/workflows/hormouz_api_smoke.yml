@@ -1,6 +1,12 @@
 name: Hormouz API Smoke Test
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/hormouz_api_smoke.yml'
+      - 'scripts/test_hormouz_api.py'
   push:
     branches:
       - test/hormouz-api-smoke
