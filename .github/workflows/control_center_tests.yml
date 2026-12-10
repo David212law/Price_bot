@@ -1,4 +1,5 @@
 name: Control Center Tests
+# PR-only live Z.ai smoke is included below; no production workflow dispatch.
 
 on:
   pull_request:
