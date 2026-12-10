@@ -186,3 +186,23 @@ The first runtime simplification pass was merged into `main` through PR #17 (mer
 - The four historic reporter failures were push runs on `feature/bale-trade-reporting-agent-2026-12-09` and returned zero jobs; they do not prove a main-branch defect.
 - A successful post-merge PAPER cycle on `main` and its resulting `workflow_run` reporter delivery remain to be verified. The schedule remains enabled; do not claim reliable notifications until a main-branch run and its job evidence succeed.
 - Do not claim profitable trading; this simplification does not validate strategy profitability.
+
+
+---
+
+## Current-main correction — 2026-12-10
+
+The metrics and workflow inventory above describe the PR #17 simplification snapshot, not a fresh byte-for-byte inventory of every later commit. On the current main revision `01414b30e447f8a828b3b7f051bc815dec9f5915`, the workflow directory contains seven active workflow files and fourteen archived files under `.github/workflows/_disabled/`.
+
+The active files are:
+- `automated_regime_paper.yml`
+- `bale_chat.yml`
+- `control_center_tests.yml`
+- `control_center_watchdog.yml`
+- `nabeghe_provider_smoke.yml`
+- `test_samba.yml`
+- `trade_reporting_agent.yml`
+
+The archived files include the former `toolchain_check.yml`, `engine_compatibility.yml`, and `data_connectivity_check.yml`. The watchdog previously still queried those archived workflow names, producing HTTP 404 errors. The follow-up maintenance change aligns its monitor allowlist with the current active workflow set, automatically retries only the core test workflow once, and leaves PAPER, Bale ingress, and reporting runs monitor-only.
+
+This correction does not change the independent agent, secrets, the Bale polling gateway, research data, strategy source, or trading execution. A successful CI run is required before this watchdog correction is considered validated.

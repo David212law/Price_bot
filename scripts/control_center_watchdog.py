@@ -8,20 +8,21 @@ from __future__ import annotations
 
 import json
 import os
-import sys
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "David212law/Price_bot")
 API = "https://api.github.com/repos/" + REPO
-DIAGNOSTIC_WORKFLOWS = (
-    "toolchain_check.yml",
-    "engine_compatibility.yml",
-    "data_connectivity_check.yml",
+
+# Keep this allowlist synchronized with .github/workflows on main.
+# Only the core test workflow is safe for an automatic one-time retry.
+DIAGNOSTIC_WORKFLOWS = ("control_center_tests.yml",)
+OBSERVED_WORKFLOWS = DIAGNOSTIC_WORKFLOWS + (
+    "automated_regime_paper.yml",
+    "bale_chat.yml",
+    "trade_reporting_agent.yml",
 )
-OBSERVED_WORKFLOWS = DIAGNOSTIC_WORKFLOWS + ("automated_regime_paper.yml",)
 MAX_AUTO_RETRY_ATTEMPT = 1
 
 
@@ -63,13 +64,15 @@ def send_bale(message: str) -> bool:
 
 def inspect_workflow(filename: str) -> dict:
     query = urllib.parse.urlencode({"branch": "main", "per_page": 1})
-    data = github_request(
-        "actions/workflows/" + filename + "/runs?" + query
-    )
+    data = github_request("actions/workflows/" + filename + "/runs?" + query)
     runs = data.get("workflow_runs", [])
     if not runs:
-        return {"workflow": filename, "status": "no_runs", "retry": "none",
-                "health_issue": filename == "automated_regime_paper.yml"}
+        return {
+            "workflow": filename,
+            "status": "no_runs",
+            "retry": "none",
+            "health_issue": filename == "automated_regime_paper.yml",
+        }
 
     run = runs[0]
     state = {
@@ -126,15 +129,15 @@ def format_report(results: list[dict]) -> str:
         elif item["retry"] == "retry_limit_reached":
             lines.append("  ↳ سقف یک تلاش مجدد خودکار طی شده؛ بررسی انسانی لازم است.")
         elif item["retry"] == "manual_review_only":
-            lines.append("  ↳ چرخه معاملاتی فقط گزارش می‌شود؛ اجرای مجدد خودکار انجام نشد.")
+            lines.append("  ↳ این گردش‌کار فقط گزارش می‌شود؛ اجرای مجدد خودکار انجام نشد.")
         if item.get("age_hours") is not None:
             lines.append("  عمر آخرین اجرا: " + str(item["age_hours"]) + " ساعت")
         if item.get("url"):
             lines.append("  " + item["url"])
     lines += [
         "",
-        "محدودیت ایمنی: این پایش فقط سه تست تشخیصی را حداکثر یک‌بار retry می‌کند.",
-        "چرخه معاملاتی فقط پایش می‌شود؛ هیچ سفارش واقعی یا تغییر کد انجام نمی‌شود.",
+        "محدودیت ایمنی: فقط تست‌های اصلی حداکثر یک‌بار retry می‌شوند.",
+        "چرخه PAPER و درگاه بله فقط پایش می‌شوند؛ هیچ سفارش واقعی یا تغییر کد انجام نمی‌شود.",
         "این گردش‌کار فقط پیام می‌فرستد و getUpdates را فراخوانی نمی‌کند.",
     ]
     return "\n".join(lines)
