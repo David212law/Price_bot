@@ -1,0 +1,30 @@
+name: Hormouz API Smoke Test
+
+on:
+  push:
+    branches:
+      - test/hormouz-api-smoke
+    paths:
+      - '.github/workflows/hormouz_api_smoke.yml'
+      - 'scripts/test_hormouz_api.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      HORMOUS_API_KEY: ${{ secrets.HORMOUS_API_KEY }}
+      HORMOUZ_BASE_URL: https://api.hormouz.net/v1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Hormouz API without exposing credentials
+        run: python scripts/test_hormouz_api.py
