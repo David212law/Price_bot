@@ -78,6 +78,38 @@ class ProviderFailoverTests(unittest.TestCase):
                     control_center.call_groq("groq-model", "groq-secret", [])
         provider.assert_called_once()
 
+
+    def test_temporary_groq_failure_uses_zai_when_nabeghe_not_configured(self):
+        expected = {"role": "assistant", "content": "ok", "_provider": "zhipu"}
+        with mock.patch.object(control_center, "_provider_completion",
+                               side_effect=[RuntimeError("groq_TEMPORARY_HTTP_503"), expected]) as provider:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                result = control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "zhipu")
+        self.assertEqual(provider.call_args.kwargs["extra_payload"], {"thinking": {"type": "disabled"}})
+
+    def test_nabeghe_success_prevents_zai_fallback(self):
+        expected = {"role": "assistant", "content": "ok", "_provider": "nabeghe"}
+        with mock.patch.object(control_center, "_provider_completion",
+                               side_effect=[RuntimeError("groq_TEMPORARY_HTTP_429"), expected]) as provider:
+            with mock.patch.dict("os.environ", {
+                "NABEGHE_API_KEY": "nabeghe-secret", "ZHIPU_API_KEY": "zai-secret"
+            }):
+                result = control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "nabeghe")
+
+    def test_zai_failure_is_reported_without_exposing_credentials(self):
+        with mock.patch.object(control_center, "_provider_completion",
+                               side_effect=[RuntimeError("groq_TEMPORARY_HTTP_503"),
+                                            RuntimeError("zhipu_TEMPORARY_HTTP_503")]):
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "do-not-print-this"}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "Z.ai unavailable"):
+                    control_center.call_groq("groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
+
     def test_missing_nabeghe_key_preserves_primary_error(self):
         with mock.patch.object(control_center, "_provider_completion", side_effect=RuntimeError("groq_TEMPORARY_HTTP_503")) as provider:
             with mock.patch.dict("os.environ", {}, clear=True):

@@ -179,8 +179,10 @@ TOOL_SPECS = [
  {"type":"function","function":{"name":"get_workflow_status","description":"Read GitHub Actions run status; cannot dispatch reporting, watchdog or Bale ingress.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(MONITORED_WORKFLOWS)}},"required":["workflow"]}}}
 ]
 
-def _provider_completion(api_url, provider, model, api_key, messages, tools=None):
+def _provider_completion(api_url, provider, model, api_key, messages, tools=None, extra_payload=None):
     payload = {"model": model, "temperature": 0.1, "max_tokens": 450, "messages": messages}
+    if extra_payload:
+        payload.update(extra_payload)
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
@@ -206,26 +208,55 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
     return message
 
 
+def _is_temporary_provider_error(error):
+    reason = str(error)
+    return any(marker in reason for marker in
+               ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE"))
+
+
+def call_zhipu(messages, tools=None):
+    """Call Z.ai as the final configured fallback; never log credentials or bodies."""
+    api_key = os.environ.get("ZHIPU_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("zhipu_NOT_CONFIGURED")
+    model = os.environ.get("ZHIPU_MODEL", "glm-4.7-flash").strip() or "glm-4.7-flash"
+    base_url = os.environ.get("ZHIPU_BASE_URL", "https://api.z.ai/api/paas/v4").rstrip("/")
+    return _provider_completion(
+        base_url + "/chat/completions", "zhipu", model, api_key, messages, tools,
+        extra_payload={"thinking": {"type": "disabled"}}
+    )
+
+
 def call_groq(model, api_key, messages, tools=None):
-    """Groq remains primary; use Nabeghe only for temporary Groq outages/quotas."""
+    """Provider order: Groq primary, Nabeghe fallback, then Z.ai fallback."""
     try:
         return _provider_completion(API_URL, "groq", model, api_key, messages, tools)
     except RuntimeError as primary_error:
-        reason = str(primary_error)
-        temporary = any(marker in reason for marker in
-                        ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE"))
-        fallback_key = os.environ.get("NABEGHE_API_KEY", "").strip()
-        if not temporary or not fallback_key:
+        if not _is_temporary_provider_error(primary_error):
             raise
-        fallback_model = os.environ.get("NABEGHE_MODEL", "nabeghe/free").strip() or "nabeghe/free"
-        fallback_url = os.environ.get("NABEGHE_BASE_URL", "https://nabegheapi.ir/v1").rstrip("/")
-        try:
-            return _provider_completion(
-                fallback_url + "/chat/completions", "nabeghe", fallback_model,
-                fallback_key, messages, tools)
-        except RuntimeError as fallback_error:
-            raise RuntimeError(
-                f"Groq unavailable ({reason}); Nabeghe fallback unavailable ({fallback_error}).") from None
+        failures = [f"Groq unavailable ({primary_error})"]
+
+        fallback_key = os.environ.get("NABEGHE_API_KEY", "").strip()
+        if fallback_key:
+            fallback_model = os.environ.get("NABEGHE_MODEL", "nabeghe/free").strip() or "nabeghe/free"
+            fallback_url = os.environ.get("NABEGHE_BASE_URL", "https://nabegheapi.ir/v1").rstrip("/")
+            try:
+                return _provider_completion(
+                    fallback_url + "/chat/completions", "nabeghe", fallback_model,
+                    fallback_key, messages, tools)
+            except RuntimeError as fallback_error:
+                failures.append(f"Nabeghe unavailable ({fallback_error})")
+
+        zai_key = os.environ.get("ZHIPU_API_KEY", "").strip()
+        if zai_key:
+            try:
+                return call_zhipu(messages, tools)
+            except RuntimeError as zai_error:
+                failures.append(f"Z.ai unavailable ({zai_error})")
+
+        if len(failures) == 1:
+            raise
+        raise RuntimeError("; ".join(failures)) from None
 
 def execute_tool(name, arguments):
     args=json.loads(arguments or "{}")
