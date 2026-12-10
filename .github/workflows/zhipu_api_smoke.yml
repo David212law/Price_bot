@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - test/zhipu-api-smoke
+      - fix/zhipu-empty-completion
     paths:
       - ".github/workflows/zhipu_api_smoke.yml"
       - "scripts/test_zhipu_api.py"
