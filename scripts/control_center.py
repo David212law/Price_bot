@@ -227,15 +227,16 @@ def analyze(args):
             enabled_tools = [x for x in TOOL_SPECS if x["function"]["name"] in ("search_repository", "read_repo_file")]
         else:
             enabled_tools = [x for x in TOOL_SPECS if x["function"]["name"] in ("read_repo_file", "get_workflow_status")]
-    api_key=os.environ.get("GROQ_API_KEY","").strip()
-    if not api_key: raise RuntimeError("GROQ_API_KEY is not configured.")
-    model=os.environ.get("GROQ_MODEL","").strip() or agents.get("default_model","openai/gpt-oss-120b")
     task=args.task.strip()
     if not task: raise ValueError("Task must not be empty.")
     sequence=run_explicit_sequence(task) if args.project=="price_bot" else None
     if sequence is not None:
         answer,results=sequence
         return save_report(args,project,task,answer,results)
+    # Groq is required only for requests that need language-model reasoning.
+    api_key=os.environ.get("GROQ_API_KEY","").strip()
+    if not api_key: raise RuntimeError("GROQ_API_KEY is not configured.")
+    model=os.environ.get("GROQ_MODEL","").strip() or agents.get("default_model","openai/gpt-oss-120b")
     system=("فرمانده Price_bot هستی؛ فارسی و کوتاه پاسخ بده. فقط شواهد و ابزارهای مجاز را به‌کار ببر. "
       "PAPER فقط شبیه‌سازی آزمایشی است؛ سفارش واقعی، برداشت، shell، خواندن secrets و تغییر عامل مستقل ممنوع است. "
       "فقط تست‌ها و PAPER در allowlist قابل dispatch هستند. Reporter، Watchdog و Bale ingress فقط قابل مشاهده‌اند. "
