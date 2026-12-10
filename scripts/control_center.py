@@ -283,6 +283,7 @@ def analyze(args):
         response=call_groq(model,api_key,messages,enabled_tools)
         provider_name=response.get("_provider", "groq")
         if provider_name not in providers_used: providers_used.append(provider_name)
+        response.pop("_provider", None)
         calls=response.get("tool_calls") or []
         if not calls:
             answer=(response.get("content") or "").strip()
@@ -307,7 +308,7 @@ def analyze(args):
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     REPORTS.mkdir(parents=True,exist_ok=True)
     path=REPORTS/f"{timestamp}_{args.project}.md"
-    report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n\n"
+    report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
       "## درخواست\n\n"+task+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
       "## گزارش ابزارها\n\n"+(json.dumps(tool_results,ensure_ascii=False,indent=2) if tool_results else "ابزاری اجرا نشد.")+
       "\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- ابزارها فقط از فهرست مجاز؛ اجرای shell آزاد ممنوع.\n- انتشار، پرداخت و تغییرات حساس نیازمند تأیید مالک‌اند.\n")
