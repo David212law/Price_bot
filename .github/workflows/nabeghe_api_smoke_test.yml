@@ -1,0 +1,26 @@
+name: Nabeghe API Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nabeghe-api-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+        with:
+          ref: test/nabeghe-api-gateway
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Nabeghe API and tool calling
+        env:
+          NABEGHE_API_KEY: ${{ secrets.NABEGHE_API_KEY }}
+          NABEGHE_MODEL: nabeghe/free
+        run: python scripts/test_nabeghe_api.py
