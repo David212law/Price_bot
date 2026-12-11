@@ -47,7 +47,7 @@ class MediaScopeTests(unittest.TestCase):
 
     def test_rejects_backslash_path(self):
         with self.assertRaises(ValueError):
-            read_project_file(r"..\PROJECT_CONTROL.md", self.root)
+            read_project_file(r"..\PROJECT_CONTROL.md")
 
     def test_rejects_hidden_and_sensitive_files(self):
         for name in (".env", "credentials.json"):
