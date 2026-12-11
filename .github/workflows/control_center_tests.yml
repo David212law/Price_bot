@@ -5,6 +5,9 @@ on:
     paths:
       - "requirements-paper.txt"
       - "scripts/control_center.py"
+      - "scripts/project_control.py"
+      - "PROJECT_CONTROL.md"
+      - "tests/test_project_control.py"
       - "scripts/bale_gateway.py"
       - "scripts/groq_model_shadow_benchmark.py"
       - "tests/test_control_center_orchestration.py"
@@ -34,11 +37,12 @@ jobs:
       - name: Install core PAPER dependencies
         run: python -m pip install -r requirements-paper.txt
       - name: Compile control center modules
-        run: python -m py_compile scripts/control_center.py scripts/bale_gateway.py scripts/trade_reporting_agent.py scripts/groq_model_shadow_benchmark.py
+        run: python -m py_compile scripts/control_center.py scripts/project_control.py scripts/bale_gateway.py scripts/trade_reporting_agent.py scripts/groq_model_shadow_benchmark.py
       - name: Compile research paper engine
         run: python -m py_compile scripts/research/automated_regime_paper.py recovered_strategies/library/trend.py recovered_strategies/library/mean_reversion.py recovered_strategies/library/momentum.py recovered_strategies/library/volatility.py recovered_strategies/library/volume.py recovered_strategies/library/exotic.py recovered_strategies/library/expansion_generated.py recovered_strategies/library/expansion_phase2.py
       - name: Run unit tests
         run: |
+          python -m unittest discover -s tests -p "test_project_control.py" -v
           python -m unittest discover -s tests -p "test_control_center_orchestration.py" -v
           python -m unittest discover -s tests -p "test_automated_regime_paper.py" -v
           python -m unittest discover -s tests -p "test_trade_reporting_agent.py" -v
