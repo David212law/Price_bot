@@ -16,6 +16,8 @@ from scripts.research.data_quality import (
     HOUR_MS,
     aggregate_hourly_to_4h,
     aggregate_minute_to_4h,
+    aggregate_five_minute_to_4h,
+    aggregate_fifteen_minute_to_4h,
     extract_taker_fee,
     latest_contiguous_segment,
     normalize_ohlcv,
@@ -131,6 +133,27 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(report["status"], "RECOVERED_FROM_COMPLETE_1M")
         with self.assertRaises(ValueError):
             aggregate_minute_to_4h(rows[:-1], base)
+
+    def test_five_and_fifteen_minute_recovery_require_complete_windows(self):
+        base = (1_700_000_000_000 // FOUR_HOURS_MS) * FOUR_HOURS_MS
+        five = [
+            {"t": base + i * 5 * 60_000, "o": 100+i, "h": 102+i,
+             "l": 99+i, "c": 101+i, "v": 2.0}
+            for i in range(48)
+        ]
+        fifteen = [
+            {"t": base + i * 15 * 60_000, "o": 100+i, "h": 102+i,
+             "l": 99+i, "c": 101+i, "v": 3.0}
+            for i in range(16)
+        ]
+        c5, r5 = aggregate_five_minute_to_4h(five, base)
+        c15, r15 = aggregate_fifteen_minute_to_4h(fifteen, base)
+        self.assertEqual(c5["v"], 96.0)
+        self.assertEqual(c15["v"], 48.0)
+        self.assertEqual(r5["status"], "RECOVERED_FROM_COMPLETE_5M")
+        self.assertEqual(r15["status"], "RECOVERED_FROM_COMPLETE_15M")
+        with self.assertRaises(ValueError):
+            aggregate_five_minute_to_4h(five[:-1], base)
 
     def test_hourly_resampler_excludes_open_4h_bucket(self):
         rows = self.hourly([0, HOUR_MS, 2*HOUR_MS, 3*HOUR_MS,
