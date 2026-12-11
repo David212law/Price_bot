@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/research/data_quality.py"
       - "scripts/research/data_integrity_preflight.py"
+      - "scripts/research/automated_regime_paper.py"
       - "tests/test_data_quality.py"
       - ".github/workflows/p2_data_integrity.yml"
       - "requirements-paper.txt"
@@ -28,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Compile P2 and PAPER data adapters
+        run: python -m py_compile scripts/research/data_quality.py scripts/research/data_integrity_preflight.py scripts/research/automated_regime_paper.py
       - name: Run deterministic data-quality unit tests
         run: python -m unittest discover -s tests -p "test_data_quality.py" -v
       - name: Install existing public-data dependencies
