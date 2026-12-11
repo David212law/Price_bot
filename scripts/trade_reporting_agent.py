@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent, send-only Bale agent for completed PAPER trades and daily digests."""
+"""Send-only PAPER reporting helper invoked by the central Bale control-center workflow."""
 from __future__ import annotations
 import argparse, csv, hashlib, json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
