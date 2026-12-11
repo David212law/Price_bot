@@ -1,5 +1,16 @@
 import unittest
 
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "research" / "automated_regime_paper.py"
+spec = importlib.util.spec_from_file_location("p2_automated_regime_paper", SCRIPT)
+engine = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = engine
+spec.loader.exec_module(engine)
+
 from scripts.research.data_quality import (
     FOUR_HOURS_MS,
     HOUR_MS,
@@ -95,6 +106,30 @@ class DataQualityTests(unittest.TestCase):
                             4*HOUR_MS, 5*HOUR_MS, 6*HOUR_MS, 7*HOUR_MS])
         candles, _ = aggregate_hourly_to_4h(rows, now_ms=7*HOUR_MS)
         self.assertEqual([row["t"] for row in candles], [0])
+
+    def test_kucoin_futures_market_selection_is_separate_from_spot(self):
+        markets = {
+            "BTC/USDT": {"active": True, "base": "BTC", "quote": "USDT",
+                         "spot": True, "swap": False},
+            "BTC/USDT:USDT": {"active": True, "base": "BTC", "quote": "USDT",
+                              "spot": False, "swap": True, "linear": True},
+        }
+        tickers = {
+            "BTC/USDT": {"quoteVolume": 1000},
+            "BTC/USDT:USDT": {"quoteVolume": 2000},
+        }
+        spot = engine.select_market_candidates(markets, tickers, "kucoin", max_assets=1)
+        futures = engine.select_market_candidates(markets, tickers, "kucoinfutures", max_assets=1)
+        self.assertEqual(spot[0]["symbol"], "BTC/USDT")
+        self.assertEqual(futures[0]["symbol"], "BTC/USDT:USDT")
+
+    def test_paper_normalizer_fails_closed_on_duplicate_or_invalid_rows(self):
+        base = 1_700_000_000_000
+        valid = [base, 100, 102, 99, 101, 2]
+        with self.assertRaises(ValueError):
+            engine.normalize_candles([valid, valid])
+        with self.assertRaises(ValueError):
+            engine.normalize_candles([[base, 100, 99, 101, 98, 2]])
 
     def test_fee_extraction_never_guesses(self):
         self.assertEqual(extract_taker_fee({"takerFeeRate": "0.001"}),
