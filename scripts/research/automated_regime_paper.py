@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 from scripts.research.data_quality import (
-    FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee, latest_contiguous_segment,
+    FOUR_HOURS_MS, aggregate_hourly_to_4h, aggregate_minute_to_4h, extract_taker_fee, latest_contiguous_segment,
     normalize_ohlcv, parse_wallex_udf, validate_candles,
 )
 
@@ -253,6 +253,24 @@ def fetch_wallex_hourly(symbol, days=None):
     return hourly
 
 
+def recover_wallex_gap_1m(symbol, group_start_ms):
+    """Recover one missing 4h bar only from a complete public 1m UDF window."""
+    import requests
+
+    start_s = group_start_ms // 1000
+    end_s = (group_start_ms + FOUR_HOURS_MS) // 1000
+    response = requests.get(
+        "https://api.wallex.ir/v1/udf/history",
+        params={"symbol": symbol, "resolution": "1", "from": start_s, "to": end_s},
+        timeout=30,
+    )
+    response.raise_for_status()
+    minute_candles, diagnostics = parse_wallex_udf(response.json())
+    candle, recovery = aggregate_minute_to_4h(minute_candles, group_start_ms)
+    recovery["source_rows"] = diagnostics["valid_rows"]
+    return candle, recovery
+
+
 def load_wallex_markets():
     """Load configured Wallex spot symbols from complete 1h bars."""
     import requests
@@ -279,6 +297,21 @@ def load_wallex_markets():
             hourly = fetch_wallex_hourly(symbol, days=days)
             candles, aggregation = aggregate_hourly_to_4h(hourly, now_ms=int(time.time() * 1000))
             candles = candles[-CANDLE_LIMIT:]
+            initial_quality = validate_candles(candles, FOUR_HOURS_MS)
+            gap_recovery = []
+            for gap in initial_quality.get("gap_details", []):
+                for offset in range(gap["missing_intervals"]):
+                    missing_open = gap["previous_timestamp_ms"] + (offset + 1) * FOUR_HOURS_MS
+                    try:
+                        recovered, recovery_report = recover_wallex_gap_1m(symbol, missing_open)
+                        candles.append(recovered)
+                        gap_recovery.append({"timestamp_ms": missing_open, **recovery_report})
+                    except Exception as recovery_error:
+                        gap_recovery.append({
+                            "timestamp_ms": missing_open, "status": "RECOVERY_FAILED",
+                            "error": f"{type(recovery_error).__name__}: {recovery_error}"[:250],
+                        })
+            candles = sorted(candles, key=lambda row: row["t"])
             candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
             if len(candles) < 300:
                 raise RuntimeError(
@@ -288,7 +321,7 @@ def load_wallex_markets():
             quality = validate_candles(candles, FOUR_HOURS_MS)
             if quality["status"] != "PASS":
                 raise RuntimeError(f"Wallex {symbol} 4h cadence failed: {quality['issues']}")
-            data_quality = {"quality": quality, "history_trim": history_trim, "aggregation": aggregation}
+            data_quality = {"quality": quality, "history_trim": history_trim, "aggregation": aggregation, "gap_recovery": gap_recovery}
             fee, fee_source = extract_taker_fee(metadata)
             fee_verified = fee is not None
             if fee is None:
