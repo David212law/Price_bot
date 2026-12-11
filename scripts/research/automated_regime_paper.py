@@ -21,14 +21,15 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "recovered_strategies"))
+
 from scripts.research.data_quality import (
     FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee,
     normalize_ohlcv, parse_wallex_udf, validate_candles,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 1500
@@ -195,7 +196,7 @@ def load_ccxt_markets(exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
                 "is_spot": exchange_id == "kucoin",
                 "quote_volume_24h": candidate["quote_volume_24h"],
                 "fee_rate_per_side": fee_rate, "fee_source": fee_source,
-                    "fee_verified": job.get("fee_verified", not (fee_source.startswith("proxy") or fee_source.startswith("unverified"))),
+                "fee_verified": not (fee_source.startswith("proxy") or fee_source.startswith("unverified")),
             })
         except Exception as exc:
             errors.append({
@@ -913,6 +914,7 @@ def main():
                     "paper_return": paper["net_return"],
                     "quote_volume_24h": job.get("quote_volume_24h"),
                     "fee_rate_per_side": fee_rate, "fee_source": fee_source,
+                    "fee_verified": job.get("fee_verified", not (fee_source.startswith("proxy") or fee_source.startswith("unverified"))),
                     "report": str(out.relative_to(ROOT)),
                     "funding_source": funding_source,
                 })
