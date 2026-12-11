@@ -307,3 +307,11 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 **کنارگذاری فعلی:** Runway به‌دلیل احتمال مصرف اعتبار/هزینه؛ TinyFish تا روشن‌شدن انطباق و حریم خصوصی؛ Metricool تا زمان بررسی بعدی (پیشنهاد قبلی تکرار نشود)؛ Airtable فقط در صورت اثبات اینکه Google Sheet موجود قابل استفاده نیست.
 
 منابع رسمی: https://support.google.com/trends/answer/6248105 | https://www.inoreader.com/pricing | https://www.pexels.com/license/ | https://www.canva.com/pricing/ | https://www.secure.facebook.com/business/learn/lessons/introduction-meta-business-suite
+
+
+### وضعیت اجرایی Canva — 2026-12-12
+- مالک حساب Canva Free را ساخت و اتصال Canva به ChatGPT را تأیید کرد.
+- یک پست معرفی قابل ویرایش برای «ساسان مهرگان» ساخته شد: design ID `DAHddUm1eCU`؛ ابعاد 1080×1350؛ [ویرایش در Canva](https://www.canva.com/d/UauCHmN4ZKERDrD).
+- متن و تعداد صفحات/ابعاد از Canva خوانده شد؛ بررسی بصری کامل thumbnail در این اجرا ممکن نشد و باید پیش از تأیید نهایی توسط مالک/بازبینی تصویری تکمیل شود.
+- وضعیت: ابزار متصل و نمونه اولیه ایجاد شده؛ انتشار انجام نشده؛ اشتراک پولی/خرید فعال نشده است.
+- اقدام بعدی: بازبینی بصری نمونه، سپس ممیزی Sheet و Activepieces برای تکمیل T0 و اجرای یک چرخه محتوایی آزمایشی.
