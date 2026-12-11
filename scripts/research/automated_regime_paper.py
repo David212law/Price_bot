@@ -626,6 +626,9 @@ def select_regime_strategies(evaluated, cutoff):
                 break
 
         if len(selected) < MIN_ENSEMBLE_MEMBERS:
+            rejection_counts["insufficient_independent_families"] += (
+                MIN_ENSEMBLE_MEMBERS - len(selected)
+            )
             diagnostics[regime] = {
                 "status": "inactive",
                 "reason": "not_enough_independent_holdout_validated_members",
