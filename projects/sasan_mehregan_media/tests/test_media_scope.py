@@ -97,7 +97,8 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                 (media_root / "reports").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Symlinks are unavailable on this runner.")
-            with patch.object(control_center, "MEDIA_PROJECT_ROOT", media_root), \
+            with patch.object(control_center, "ROOT", root), \
+                 patch.object(control_center, "MEDIA_PROJECT_ROOT", media_root), \
                  patch.object(control_center, "MEDIA_REPORTS", media_root / "reports" / "control_center"):
                 with self.assertRaisesRegex(RuntimeError, "symbolic links"):
                     control_center._prepare_media_report_directory()
