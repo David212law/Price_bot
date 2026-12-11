@@ -1,0 +1,105 @@
+name: Test SambaNova
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Test SambaNova API
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+        run: |
+          python3 << 'PY'
+          import os, requests, json, time
+
+          BALE_TOKEN = os.environ['BALE_BOT_TOKEN']
+          SAMBA_KEY = os.environ['SAMBANOVA_API_KEY']
+          BALE_API = f"https://tapi.bale.ai/bot{BALE_TOKEN}"
+
+          # چک کردن کلید
+          if not SAMBA_KEY:
+              print("❌ SAMBANOVA_API_KEY تنظیم نشده!")
+              exit(1)
+          print(f"✅ کلید SambaNova موجود است: {SAMBBA_KEY[:10]}..." if False else f"✅ کلید SambaNova موجود است: {SAMBA_KEY[:10]}...")
+
+          # ۱. گرفتن آخرین پیام از بله
+          print("📥 دریافت آخرین پیام از بله...")
+          r = requests.get(f"{BALE_API}/getUpdates", params={'offset': -1, 'timeout': 5}, timeout=15)
+          updates = r.json().get('result', [])
+
+          if not updates:
+              print("⚠️ پیامی در بله پیدا نشد. لطفاً یک پیام در بله بفرستید.")
+              exit(0)
+
+          last_update = updates[-1]
+          user_text = last_update.get('message', {}).get('text', '')
+          chat_id = last_update.get('message', {}).get('chat', {}).get('id')
+
+          if not user_text or not chat_id:
+              print("⚠️ پیام یا chat_id خالی است.")
+              exit(0)
+
+          print(f"📩 پیام شما: {user_text}")
+
+          # ۲. ارسال به SambaNova
+          print("⏳ در حال ارسال به SambaNova...")
+          try:
+              ai_res = requests.post(
+                  "https://api.sambanova.ai/v1/chat/completions",
+                  headers={
+                      "Authorization": f"Bearer {SAMBA_KEY}",
+                      "Content-Type": "application/json"
+                  },
+                  json={
+                      "model": "gpt-oss-120b",
+                      "messages": [
+                          {"role": "system", "content": "You are a helpful Persian AI assistant. Always reply in fluent Persian (Farsi)."},
+                          {"role": "user", "content": user_text}
+                      ],
+                      "max_tokens": 500,
+                      "temperature": 0.7
+                  },
+                  timeout=60
+              )
+
+              print(f"SambaNova HTTP Status: {ai_res.status_code}")
+
+              if ai_res.status_code == 200:
+                  ai_data = ai_res.json()
+                  ai_reply = ai_data['choices'][0]['message']['content']
+                  model_used = ai_data.get('model', 'unknown')
+                  
+                  print(f"✅ پاسخ از SambaNova ({model_used}): {ai_reply[:100]}...")
+                  
+                  # ۳. ارسال پاسخ به بله
+                  result_text = f"🧪 تست SambaNova موفق!\n\n📩 پیام شما: {user_text}\n\n🤖 پاسخ ({model_used}):\n{ai_reply}"
+                  
+                  for chunk in [result_text[i:i+3500] for i in range(0, len(result_text), 3500)]:
+                      requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': chunk}, timeout=10)
+                      time.sleep(1)
+                  
+                  print("✅ پاسخ به بله ارسال شد.")
+              else:
+                  error_msg = f"❌ خطای SambaNova (کد {ai_res.status_code}):\n{ai_res.text[:500]}"
+                  print(error_msg)
+                  requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': error_msg}, timeout=10)
+
+          except Exception as e:
+              error_msg = f"❌ خطا در اتصال به SambaNova: {e}"
+              print(error_msg)
+              requests.post(f"{BALE_API}/sendMessage", json={'chat_id': chat_id, 'text': error_msg}, timeout=10)
+          PY
