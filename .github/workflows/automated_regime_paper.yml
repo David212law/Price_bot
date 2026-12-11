@@ -28,8 +28,6 @@ jobs:
           PAPER_SLIPPAGE_BPS_PER_SIDE: "2.0"
           PAPER_EXPOSURE: "0.10"
           PAPER_STARTING_EQUITY: "10000"
-          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
           PAPER_MAX_ASSETS_PER_EXCHANGE: "3"
         run: python scripts/research/automated_regime_paper.py
       - name: Upload complete research and paper reports
