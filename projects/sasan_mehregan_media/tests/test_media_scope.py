@@ -122,6 +122,7 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                 return {"role": "assistant", "content": "media-only response", "_provider": "groq"}
 
             with patch.object(control_center, "ROOT", root_dir), \
+                 patch.object(control_center, "MEDIA_PROJECT_ROOT", root_dir / "projects" / "sasan_mehregan_media"), \
                  patch.object(control_center, "MEDIA_REPORTS", report_dir), \
                  patch.object(control_center, "read_control_document", return_value="MEDIA_CHARTER") as read_doc, \
                  patch.object(control_center, "load_json", side_effect=AssertionError("global config must not be loaded")), \
