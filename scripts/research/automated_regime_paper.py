@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 from scripts.research.data_quality import (
-    FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee,
+    FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee, latest_contiguous_segment,
     normalize_ohlcv, parse_wallex_udf, validate_candles,
 )
 
@@ -124,7 +124,7 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
     return selected
 
 
-def fetch_closed_candles(exchange, symbol):
+def fetch_closed_candles(exchange, symbol, return_diagnostics=False):
     interval_ms = FOUR_HOURS_MS
     latest = exchange.fetch_ohlcv(symbol, TIMEFRAME, limit=2)
     if not latest:
@@ -154,11 +154,17 @@ def fetch_closed_candles(exchange, symbol):
     candles = normalize_candles(raw)
     closed_before = int(time.time() * 1000) - interval_ms
     candles = [row for row in candles if row["t"] <= closed_before]
+    candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
     if len(candles) < 300:
-        raise RuntimeError(f"Only {len(candles)} valid closed {TIMEFRAME} candles")
+        raise RuntimeError(
+            f"Only {len(candles)} candles remain in latest contiguous segment "
+            f"after trimming {history_trim['discarded_before_latest_gap']} older bars"
+        )
     quality = validate_candles(candles, FOUR_HOURS_MS)
     if quality["status"] != "PASS":
         raise RuntimeError(f"Invalid {TIMEFRAME} cadence: {quality['issues']}")
+    if return_diagnostics:
+        return candles, {"quality": quality, "history_trim": history_trim}
     return candles
 
 
@@ -189,7 +195,7 @@ def load_ccxt_markets(exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
     for candidate in candidates:
         symbol = candidate["symbol"]
         try:
-            candles = fetch_closed_candles(exchange, symbol)
+            candles, data_quality = fetch_closed_candles(exchange, symbol, return_diagnostics=True)
             fee_rate, fee_source = resolve_taker_fee(exchange, candidate["market"])
             jobs.append({
                 "symbol": symbol, "candles": candles,
@@ -197,6 +203,7 @@ def load_ccxt_markets(exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
                 "quote_volume_24h": candidate["quote_volume_24h"],
                 "fee_rate_per_side": fee_rate, "fee_source": fee_source,
                 "fee_verified": not (fee_source.startswith("proxy") or fee_source.startswith("unverified")),
+                "data_quality": data_quality,
             })
         except Exception as exc:
             errors.append({
@@ -272,11 +279,16 @@ def load_wallex_markets():
             hourly = fetch_wallex_hourly(symbol, days=days)
             candles, aggregation = aggregate_hourly_to_4h(hourly, now_ms=int(time.time() * 1000))
             candles = candles[-CANDLE_LIMIT:]
+            candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
             if len(candles) < 300:
-                raise RuntimeError(f"Only {len(candles)} complete Wallex 4h candles")
+                raise RuntimeError(
+                    f"Only {len(candles)} Wallex candles remain in latest contiguous segment "
+                    f"after trimming {history_trim['discarded_before_latest_gap']} older bars"
+                )
             quality = validate_candles(candles, FOUR_HOURS_MS)
             if quality["status"] != "PASS":
                 raise RuntimeError(f"Wallex {symbol} 4h cadence failed: {quality['issues']}")
+            data_quality = {"quality": quality, "history_trim": history_trim, "aggregation": aggregation}
             fee, fee_source = extract_taker_fee(metadata)
             fee_verified = fee is not None
             if fee is None:
@@ -303,7 +315,7 @@ def load_wallex_markets():
                 "base_volume_24h": base_volume_24h,
                 "fee_rate_per_side": fee, "fee_source": fee_source,
                 "fee_verified": fee_verified,
-                "data_quality": quality, "aggregation": aggregation,
+                "data_quality": data_quality,
             })
         except Exception as exc:
             errors.append({"exchange": "wallex", "symbol": symbol,
@@ -815,7 +827,8 @@ def paper_replay(selections, cutoff):
 
 def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                  errors, incomplete, selections, diagnostics, paper,
-                 fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side"):
+                 fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side",
+                 data_quality=None):
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
     symbol_slug = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in symbol).strip("_")
     out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id / symbol_slug
@@ -827,7 +840,7 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "short_selling_allowed": not is_spot,
         "candles": len(candles), "first_candle_utc": datetime.fromtimestamp(candles[0]["t"]/1000, timezone.utc).isoformat(),
         "last_candle_utc": datetime.fromtimestamp(candles[-1]["t"]/1000, timezone.utc).isoformat(),
-        "data_quality": validate_candles(candles, FOUR_HOURS_MS),
+        "data_quality": data_quality or {"quality": validate_candles(candles, FOUR_HOURS_MS)},
         "volume_unit": ("wallex_udf_native_volume_sum_unverified_unit" if exchange_id == "wallex"
                         else "ccxt_unified_ohlcv_native; not cross-venue normalized"),
         "funding_source": funding_source,
@@ -918,6 +931,7 @@ def main():
                     exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                     errors, incomplete, selections, diagnostics, paper,
                     fee_rate_per_side=fee_rate, fee_source=fee_source,
+                    data_quality=job.get("data_quality"),
                 )
                 all_summaries.append({
                     "exchange": exchange_id, "symbol": symbol,
@@ -930,6 +944,7 @@ def main():
                     "base_volume_24h": job.get("base_volume_24h"),
                     "fee_rate_per_side": fee_rate, "fee_source": fee_source,
                     "fee_verified": job.get("fee_verified", not (fee_source.startswith("proxy") or fee_source.startswith("unverified"))),
+                    "data_quality": job.get("data_quality"),
                     "report": str(out.relative_to(ROOT)),
                     "funding_source": funding_source,
                 })
