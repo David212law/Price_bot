@@ -364,3 +364,11 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 - معیار «چرخه تکمیل شد»: هر مرحله ابزار/مسئول مشخص، ورودی/خروجی و شواهد آزمون داشته باشد؛ محدودیت‌ها و هزینه‌ها معلوم باشد؛ مسیر توقف و تأیید انسانی آزموده شده باشد. وجود سند یا اتصال به‌تنهایی معیار قبولی نیست.
 - وضعیت فعلی: چرخه هنوز کامل نیست؛ Canva visual QC و transaction طرح قبلی باز است؛ Sheet/Activepieces دسترسی تأییدشده ندارند؛ Meta Business Suite برای حساب آزموده نشده؛ هیچ انتشار/زمان‌بندی انجام نشده است.
 - انتخاب سوژه فقط پس از عبور چرخه از آزمون انتهابه‌انتها انجام می‌شود. بدون هزینه، ارتقا، اتصال تازه یا انتشار خودکار.
+
+
+### بررسی مسیر رسمی انتشار و QC تصویری — 2026-12-12
+- Meta Business Suite مسیر رسمی و رایگان Meta برای مدیریت Facebook و Instagram است؛ راهنمای شروع Meta وجود Facebook Page کسب‌وکار و اتصال Instagram به آن را پیش‌نیاز شروع معرفی می‌کند. منابع: https://www.secure.facebook.com/business/tools/meta-business-suite/get-started و https://secure.facebook.com/business/tools/meta-business-suite .
+- حساب Facebook طبق سابقه ساخته شده، اما ایجاد Facebook Page و اتصال آن به Instagram هنوز با مدرک تأیید نشده؛ بنابراین Meta Business Suite عملیاتی تلقی نمی‌شود.
+- پیش‌نمایش 5 صفحه Canva از ابزار دریافت شد، ولی URLهای thumbnail در محیط دستیار قابل مشاهده نبودند؛ QC بصری کامل نشده است. transaction اصلاحات قبلی همچنان باز/ذخیره‌نشده است و نباید finalize شود بدون پیش‌نمایش و تأیید مالک.
+- مسیر انتشار پس از تکمیل دسترسی: استفاده از Meta Business Suite برای draft/preview/Insights؛ توقف اجباری پیش از هر publish یا schedule و تأیید صریح مالک.
+- مانع باز: راه مطمئن مشاهده همه صفحات Canva و تأیید صفحه Facebook/اتصال Instagram. تا رفع این موارد چرخه end-to-end کامل نیست و انتخاب سوژه به تعویق می‌ماند.
