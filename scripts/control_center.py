@@ -2,16 +2,16 @@
 """Safe AI control center with a small, allowlisted GitHub tool adapter."""
 from __future__ import annotations
 import argparse, base64, datetime as dt, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 try:
     from scripts.project_control import read_control_document, begin_action, finish_action
 except ModuleNotFoundError:
     from project_control import read_control_document, begin_action, finish_action
-try:
-    from projects.sasan_mehregan_media.runtime import media_scope
-except ModuleNotFoundError:
-    from sasan_mehregan_media.runtime import media_scope
-
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+from projects.sasan_mehregan_media.runtime import media_scope
 CONFIG = ROOT / "control_center" / "config"
 REPORTS = ROOT / "reports" / "control_center"
 MEDIA_PROJECT_ROOT = ROOT / "projects" / "sasan_mehregan_media"
