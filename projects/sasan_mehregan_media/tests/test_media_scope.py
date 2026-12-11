@@ -131,6 +131,8 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
             root_dir = Path(temp_dir)
             media_project_root = root_dir / "projects" / "sasan_mehregan_media"
             media_project_root.mkdir(parents=True)
+            media_control_path = media_project_root / "PROJECT_CONTROL.md"
+            media_control_path.write_text("test charter", encoding="utf-8")
             report_dir = media_project_root / "reports" / "control_center"
             captured = {}
 
@@ -141,6 +143,7 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
 
             with patch.object(control_center, "ROOT", root_dir), \
                  patch.object(control_center, "MEDIA_PROJECT_ROOT", media_project_root), \
+                 patch.object(control_center, "MEDIA_CONTROL_PATH", media_control_path), \
                  patch.object(control_center, "MEDIA_REPORTS", report_dir), \
                  patch.object(control_center, "read_control_document", return_value="MEDIA_CHARTER") as read_doc, \
                  patch.object(control_center, "load_json", side_effect=AssertionError("global config must not be loaded")), \
