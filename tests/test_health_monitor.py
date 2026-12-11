@@ -22,14 +22,16 @@ class RepositoryHealthTests(unittest.TestCase):
             "# PAPER research engine\n", encoding="utf-8"
         )
         for name in health_monitor.EXPECTED_WORKFLOWS:
-            (root / ".github/workflows" / name).write_text("name: test\n", encoding="utf-8")
+            path = root / ".github/workflows" / name
+            if not path.exists():
+                path.write_text("name: test\n", encoding="utf-8")
 
     def test_healthy_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             self.make_repo(root)
             result = health_monitor.inspect_repository(root)
-        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["status"], "PASS", result["problems"])
         self.assertEqual(result["problems"], [])
 
     def test_missing_workflow_fails_closed(self):
