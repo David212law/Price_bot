@@ -142,8 +142,135 @@ def get_workflow_status(workflow):
     }
 
 
+
+
+def _diagnostic_content_length(message):
+    content = message.get("content")
+    if isinstance(content, str):
+        return len(content.strip())
+    if isinstance(content, list):
+        return sum(len(str(item.get("text", ""))) for item in content if isinstance(item, dict))
+    return 0
+
+
+def _diagnostic_error_category(error):
+    reason = str(error)
+    for marker in ("TEMPORARY_HTTP_", "NETWORK_ERROR", "EMPTY_RESPONSE",
+                   "HTTP_401", "HTTP_403", "HTTP_404", "HTTP_400",
+                   "NOT_CONFIGURED"):
+        if marker in reason:
+            return marker.rstrip("_")
+    return "PROVIDER_ERROR"
+
+
+def _diagnostic_provider_call(provider, model, callback):
+    for attempt in range(1, 4):
+        try:
+            message = callback()
+            actual_provider = message.get("_provider", provider)
+            content_length = _diagnostic_content_length(message)
+            if actual_provider != provider or content_length <= 0:
+                raise RuntimeError(provider + "_EMPTY_RESPONSE")
+            return {"provider": provider, "model": model, "status": "PASS",
+                    "content_length": content_length, "attempt": attempt}
+        except Exception as exc:
+            category = _diagnostic_error_category(exc)
+            retryable = _is_temporary_provider_error(exc)
+            if retryable and attempt < 3:
+                time.sleep(2 ** attempt)
+                continue
+            return {"provider": provider, "model": model, "status": "FAIL",
+                    "error_category": category, "attempt": attempt}
+
+
+def _diagnostic_fallback_path(target, groq_model, messages):
+    target_model = (os.environ.get("NABEGHE_MODEL", "nabeghe/free").strip()
+                    if target == "nabeghe" else
+                    os.environ.get("ZHIPU_MODEL", "glm-4.7-flash").strip())
+    target_key = (os.environ.get("NABEGHE_API_KEY", "").strip()
+                  if target == "nabeghe" else os.environ.get("ZHIPU_API_KEY", "").strip())
+    if not target_key:
+        return {"path": "groq_to_" + target, "status": "FAIL",
+                "error_category": "NOT_CONFIGURED"}
+    original_completion = _provider_completion
+
+    def controlled_completion(api_url, provider, model, api_key, call_messages,
+                              tools=None, extra_payload=None):
+        # Inject a temporary primary outage to exercise the real configured
+        # fallback path. The destination provider is still called live.
+        if provider == "groq" or (target == "zhipu" and provider == "nabeghe"):
+            raise RuntimeError(provider + "_TEMPORARY_HTTP_503")
+        return original_completion(api_url, provider, model, api_key,
+                                   call_messages, tools, extra_payload)
+
+    globals()["_provider_completion"] = controlled_completion
+    try:
+        message = call_groq(groq_model, os.environ.get("GROQ_API_KEY", "").strip()
+                            or "diagnostic-primary-call-is-intercepted", messages)
+        actual_provider = message.get("_provider", "")
+        content_length = _diagnostic_content_length(message)
+        if actual_provider != target or content_length <= 0:
+            return {"path": "groq_to_" + target, "status": "FAIL",
+                    "error_category": "WRONG_PROVIDER_OR_EMPTY"}
+        return {"path": "groq_to_" + target, "status": "PASS",
+                "provider": actual_provider, "model": target_model,
+                "content_length": content_length,
+                "note": "temporary primary outage was simulated; destination API was called live"}
+    except Exception as exc:
+        return {"path": "groq_to_" + target, "status": "FAIL",
+                "error_category": _diagnostic_error_category(exc)}
+    finally:
+        globals()["_provider_completion"] = original_completion
+
+
+def diagnose_providers():
+    """Live provider checks plus controlled live fallback-path checks; no trading tools."""
+    messages = [{"role": "user", "content": "Reply with exactly: PROVIDER_DIAGNOSTIC_OK"}]
+    groq_model = os.environ.get("GROQ_MODEL", "").strip() or "openai/gpt-oss-120b"
+    nabeghe_model = os.environ.get("NABEGHE_MODEL", "nabeghe/free").strip() or "nabeghe/free"
+    zai_model = os.environ.get("ZHIPU_MODEL", "glm-4.7-flash").strip() or "glm-4.7-flash"
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    nabeghe_key = os.environ.get("NABEGHE_API_KEY", "").strip()
+    zai_key = os.environ.get("ZHIPU_API_KEY", "").strip()
+    nabeghe_url = os.environ.get("NABEGHE_BASE_URL", "https://nabegheapi.ir/v1").rstrip("/")
+    zai_url = os.environ.get("ZHIPU_BASE_URL", "https://api.z.ai/api/paas/v4").rstrip("/")
+
+    direct = []
+    if groq_key:
+        direct.append(_diagnostic_provider_call(
+            "groq", groq_model,
+            lambda: _provider_completion(API_URL, "groq", groq_model, groq_key, messages)))
+    else:
+        direct.append({"provider": "groq", "model": groq_model, "status": "FAIL",
+                       "error_category": "NOT_CONFIGURED"})
+    if nabeghe_key:
+        direct.append(_diagnostic_provider_call(
+            "nabeghe", nabeghe_model,
+            lambda: _provider_completion(nabeghe_url + "/chat/completions",
+                                         "nabeghe", nabeghe_model, nabeghe_key, messages)))
+    else:
+        direct.append({"provider": "nabeghe", "model": nabeghe_model, "status": "FAIL",
+                       "error_category": "NOT_CONFIGURED"})
+    if zai_key:
+        direct.append(_diagnostic_provider_call("zhipu", zai_model,
+                                                 lambda: call_zhipu(messages)))
+    else:
+        direct.append({"provider": "zhipu", "model": zai_model, "status": "FAIL",
+                       "error_category": "NOT_CONFIGURED"})
+
+    fallback = [
+        _diagnostic_fallback_path("nabeghe", groq_model, messages),
+        _diagnostic_fallback_path("zhipu", groq_model, messages),
+    ]
+    return {"direct_provider_checks": direct, "fallback_path_checks": fallback,
+            "safety": "diagnostic_only_no_workflow_dispatch_no_paper_no_live_orders"}
+
+
 def run_explicit_sequence(task):
     lower=task.lower()
+    diagnostic_intent = ("تشخیصی" in lower and ("مدل" in lower or "provider" in lower)) or "diagnose providers" in lower
+    if diagnostic_intent:
+        return ("آزمایش تشخیصی مستقیم مدل‌ها و مسیرهای جایگزینی انجام شد. در آزمون مسیر جایگزینی، قطعی موقت مدل بالادستی شبیه‌سازی شده و API مدل مقصد به‌صورت زنده فراخوانی شده است.", diagnose_providers())
     # Deterministic safe PAPER path: no Groq request or oversized tool schema.
     paper_intent = any(x in lower for x in ("چرخه کامل پژوهش", "شبیه‌سازی paper", "چرخه paper", "paper replay", "paper research")) and any(x in lower for x in ("اجرا", "شروع", "dispatch"))
     if paper_intent:
