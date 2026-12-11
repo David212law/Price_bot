@@ -210,18 +210,20 @@ def aggregate_hourly_to_4h(hourly_candles, now_ms=None):
 
 
 
-def aggregate_minute_to_4h(minute_candles, group_start_ms):
-    """Build one 4h candle only when all 240 aligned 1m bars are present."""
-    minute_ms = 60 * 1000
-    expected = [group_start_ms + i * minute_ms for i in range(240)]
-    ordered = sorted(minute_candles, key=lambda row: int(row["t"]))
+def aggregate_subinterval_to_4h(source_candles, group_start_ms, source_interval_ms, label):
+    """Build a 4h candle only from a complete, aligned lower-timeframe series."""
+    if source_interval_ms <= 0 or FOUR_HOURS_MS % source_interval_ms:
+        raise ValueError("Source interval must divide the 4h target interval exactly")
+    expected_count = FOUR_HOURS_MS // source_interval_ms
+    expected = [group_start_ms + i * source_interval_ms for i in range(expected_count)]
+    ordered = sorted(source_candles, key=lambda row: int(row["t"]))
     actual = [int(row["t"]) for row in ordered]
     if actual != expected:
         missing = sorted(set(expected) - set(actual))
         extra = sorted(set(actual) - set(expected))
         raise ValueError(
-            f"Incomplete 1m recovery window: expected 240 bars, got {len(actual)}; "
-            f"missing={len(missing)}, extra={len(extra)}"
+            f"Incomplete {label} recovery window: expected {expected_count} bars, "
+            f"got {len(actual)}; missing={len(missing)}, extra={len(extra)}"
         )
     return {
         "t": group_start_ms,
@@ -231,10 +233,22 @@ def aggregate_minute_to_4h(minute_candles, group_start_ms):
         "c": ordered[-1]["c"],
         "v": sum(row["v"] for row in ordered),
     }, {
-        "status": "RECOVERED_FROM_COMPLETE_1M",
-        "minute_rows": len(ordered),
+        "status": f"RECOVERED_FROM_COMPLETE_{label}",
+        "source_rows": len(ordered),
         "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
     }
+
+
+def aggregate_minute_to_4h(minute_candles, group_start_ms):
+    return aggregate_subinterval_to_4h(minute_candles, group_start_ms, 60_000, "1M")
+
+
+def aggregate_five_minute_to_4h(candles, group_start_ms):
+    return aggregate_subinterval_to_4h(candles, group_start_ms, 5 * 60_000, "5M")
+
+
+def aggregate_fifteen_minute_to_4h(candles, group_start_ms):
+    return aggregate_subinterval_to_4h(candles, group_start_ms, 15 * 60_000, "15M")
 
 def extract_taker_fee(market_metadata):
     """Extract only explicit fee metadata; do not silently substitute a proxy."""
