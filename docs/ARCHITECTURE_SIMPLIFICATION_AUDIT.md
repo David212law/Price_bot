@@ -213,3 +213,22 @@ This correction does not change the independent agent, secrets, the Bale polling
 ## Core dependency consolidation — 2026-12-10
 
 The routine PAPER workflow now installs its direct Python dependencies from the small, version-pinned `requirements-paper.txt` manifest instead of maintaining an inline package list in the workflow. The same manifest is installed in core CI, so dependency resolution is checked before merge. Experimental engines and their dependencies remain isolated and are not added to the routine PAPER environment.
+
+
+---
+
+## Follow-up consolidation — 2026-12-11
+
+This section supersedes earlier recommendations in this audit that treated the send-only reporter and watchdog as separate active services, and the earlier protected-agent assumption. The current owner-confirmed architecture is one central Bale control-center workflow; there is no separate independent repository agent in the current operating design.
+
+- The active workflow set is reduced to three files: `bale_chat.yml`, `automated_regime_paper.yml`, and `control_center_tests.yml`.
+- `bale_chat.yml` is the only active workflow that polls Bale and sends Bale messages. It also receives the `workflow_run` event from the PAPER research workflow and invokes the PAPER report helper in the same central job. Its scheduled run handles the daily digest.
+- The standalone trade-reporting workflow is archived under `.github/workflows/_disabled/`. Its useful reporting helper, tests, and state are retained and invoked only by the central Bale workflow.
+- The standalone watchdog workflow and its helper/tests are archived. The central manager retains read-only workflow status tools; automatic watchdog retries are no longer a separate service.
+- Standalone Nabeghe, Z.ai, Zhipu, and SambaNova smoke workflows are archived. Provider checks are available through the central manager's diagnostic command and its core tests.
+- Older experimental workflows already under `.github/workflows/_disabled/` remain archived; they are not active GitHub Actions workflows.
+- No strategy engine, market data, recovered strategy, exchange connector, or trading execution path was removed in this consolidation.
+- The provider diagnostic path reports provider/model/status/content length and safe error categories only. Fallback-path checks simulate a temporary upstream failure while making a live request to the configured destination provider. This is not a claim that a real outage occurred.
+- All trading activity remains PAPER-only. No live order path was added.
+
+The consolidation is not considered operationally verified until the updated CI passes and a real main-branch PAPER completion triggers the central Bale reporting job successfully.

@@ -746,24 +746,6 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
     return out, summary
 
 
-def notify_bale(message):
-    token = os.getenv("BALE_BOT_TOKEN", "").strip()
-    chat = os.getenv("BALE_CHAT_ID", "").strip()
-    if not token or not chat:
-        return "not_configured"
-    try:
-        import requests
-        response = requests.post(
-            f"https://tapi.bale.ai/bot{token}/sendMessage",
-            json={"chat_id": chat, "text": message[:3500]},
-            timeout=20,
-        )
-        response.raise_for_status()
-        return "sent"
-    except Exception as exc:
-        print(f"BALE_NOTIFY_FAILED: {type(exc).__name__}: {exc}")
-        return "failed"
-
 
 def main():
     all_summaries, failures, markets_requested = [], [], []
@@ -880,7 +862,6 @@ def main():
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
-    notify_bale(message)
     if not all_summaries:
         print("PAPER_RUN_FAILED: no market completed")
         return 1

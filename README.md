@@ -2,55 +2,51 @@
 
 **Current purpose:** automated, regime-aware cryptocurrency research and **paper-only** portfolio replay.
 
-The current main branch is organized around one scheduled research/paper path, one AI command center, and separate send-only monitoring/reporting services. Older bot fleets, backtests, and performance claims in the repository are historical material and must not be interpreted as current live-trading status or verified current profitability.
+The current architecture uses one central Bale control-center workflow. It receives Bale commands, invokes the central AI manager, monitors approved GitHub workflows, and sends PAPER completion and daily reports. No separate reporting or watchdog workflow remains active.
 
 ## Current architecture
 
 ```text
-Bale commands
-  -> bale_chat.yml (the only Bale polling workflow)
+Bale commands + scheduled polling
+  -> bale_chat.yml (only active Bale workflow)
   -> bale_gateway.py
   -> control_center.py (central AI commander)
   -> repository search/read + approved test/PAPER dispatch + workflow monitoring
 
 automated_regime_paper.yml (scheduled every 4 hours)
   -> automated_regime_paper.py
-  -> requirements-paper.txt (pinned direct dependencies)
-  -> CCXT + Wallex market data
-  -> recovered strategy registry
   -> regime-aware walk-forward selection
   -> fee/slippage/funding-aware PAPER replay
   -> research artifacts
+  -> workflow_run event to bale_chat.yml
+  -> PAPER trade notifications and daily digest sent by the same central Bale workflow
 
-paper artifacts
-  -> trade_reporting_agent.yml (send-only Bale reporting)
-
-control_center_watchdog.yml
-  -> health monitoring and bounded diagnostic retry
+control_center_tests.yml
+  -> core regression and provider-diagnostic tests
 ```
 
 ## Operating and safety rules
 
 - **Paper only.** The automated research engine does not submit exchange orders.
 - No live trading, withdrawals, or account-permission changes are authorized by this repository workflow.
-- `bale_chat.yml` is the only workflow allowed to poll Bale updates. Reporting and watchdog workflows are send-only.
-- The independent repository agent is separately maintained and is not part of routine simplification work.
-- Research/benchmark workflows using VectorBT, Backtrader, NautilusTrader, Freqtrade, Optuna, or ruptures are archived under `.github/workflows/_disabled/` unless explicitly re-enabled after review. They are not prerequisites for the routine paper cycle.
+- `bale_chat.yml` is the only active workflow that polls Bale and the only active workflow that sends Bale reports.
+- The PAPER reporting code is a helper invoked by the central Bale workflow; it has no independent schedule or workflow.
+- No separate watchdog workflow is active. The central manager can inspect workflow status when requested.
+- Research/benchmark workflows and standalone provider smoke workflows are archived under `.github/workflows/_disabled/`; they are not prerequisites for the routine paper cycle.
+- Historical code, provider smoke scripts, and retired reporting/watchdog helpers are retained under `archive/` or `.github/workflows/_disabled/` where useful.
 - Results must be evaluated separately by exchange and market. Historical backtest figures do not guarantee future results.
 
 ## Main entry points
 
 | Responsibility | Entry point |
 |---|---|
-| Bale command ingress | `.github/workflows/bale_chat.yml` |
+| Bale command ingress and reports | `.github/workflows/bale_chat.yml` |
 | AI control center | `scripts/bale_gateway.py`, `scripts/control_center.py` |
 | Scheduled research and paper replay | `.github/workflows/automated_regime_paper.yml`, `scripts/research/automated_regime_paper.py` |
 | Core PAPER dependencies | `requirements-paper.txt` |
 | Strategy registry | `recovered_strategies/library/registry.py` |
-| Trade notifications and daily digest | `.github/workflows/trade_reporting_agent.yml`, `scripts/trade_reporting_agent.py` |
-| Health monitoring | `.github/workflows/control_center_watchdog.yml`, `scripts/control_center_watchdog.py` |
+| PAPER report helper (central workflow only) | `scripts/trade_reporting_agent.py` |
 | Core regression tests | `.github/workflows/control_center_tests.yml`, `tests/` |
-| Central monitoring and safe dispatch | `scripts/control_center.py` (approved workflow dispatch + run/job status) |
 
 ## Simplification plan
 

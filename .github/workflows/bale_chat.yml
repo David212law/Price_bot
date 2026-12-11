@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '*/5 * * * *'
+  workflow_run:
+    workflows:
+      - Automated Regime Research and Paper Replay
+    types:
+      - completed
 
 concurrency:
   group: bale-agent
@@ -16,7 +21,7 @@ permissions:
 jobs:
   control:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,7 +34,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Process authorized Bale commands
+      - name: Download completed PAPER artifact
+        if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: automated-regime-paper-${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: incoming
+
+      - name: Process authorized Bale commands through central control center
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
@@ -45,14 +60,34 @@ jobs:
           set -euo pipefail
           python scripts/bale_gateway.py
 
-      - name: Save Bale update offset only
+      - name: Send PAPER report through the central Bale workflow
+        if: ${{ github.event_name == 'workflow_run' }}
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [ "$RUN_CONCLUSION" = "success" ]; then
+            python scripts/trade_reporting_agent.py --event-type workflow_run --run-conclusion "$RUN_CONCLUSION" --run-id "$RUN_ID" --artifact-dir incoming
+          else
+            python scripts/trade_reporting_agent.py --event-type workflow_run --run-conclusion "$RUN_CONCLUSION" --run-id "$RUN_ID"
+          fi
+
+      - name: Send daily PAPER digest through the central Bale workflow
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          python scripts/trade_reporting_agent.py --event-type schedule
+
+      - name: Save central Bale and PAPER reporting state
         if: ${{ always() }}
         run: |
           git config user.name "Bale Control Center"
           git config user.email "bale-control-center@users.noreply.github.com"
-          if [ -f .bale_state.json ]; then
-            git add .bale_state.json
-            git diff --cached --quiet || (git commit -m "Update Bale gateway offset [skip ci]" && git pull --rebase origin main && git push origin main)
-          else
-            echo "No Bale state file to save."
-          fi
+          git add .bale_state.json reports/trade_reporting_agent/state.json
+          git diff --cached --quiet || (git commit -m "Update central Bale state [skip ci]" && git pull --rebase origin main && git push origin main)
