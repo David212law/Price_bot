@@ -62,6 +62,14 @@ def choose_btc_market(markets, market_type):
     return preferred[0]
 
 
+def safe_float(value):
+    try:
+        result = float(value)
+        return result if result >= 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def check_ccxt_venue(exchange_id, market_type):
     import ccxt
 
@@ -85,6 +93,7 @@ def check_ccxt_venue(exchange_id, market_type):
         "valid_rows": len(candles),
     }
     quality = validate_candles(candles, FOUR_HOURS_MS, now_ms=now_ms)
+    ticker = exchange.fetch_ticker(symbol)
     fee, fee_source = extract_taker_fee(market)
     if fee is None:
         fee, fee_source = extract_taker_fee(
@@ -105,7 +114,8 @@ def check_ccxt_venue(exchange_id, market_type):
         "fee_status": "VERIFIED" if fee is not None else "UNVERIFIED",
         "fee_source": fee_source,
         "volume_unit": "ccxt_unified_ohlcv_native; not cross-venue normalized",
-        "quote_volume_24h": None,
+        "base_volume_24h": safe_float(ticker.get("baseVolume")),
+        "quote_volume_24h": safe_float(ticker.get("quoteVolume")),
         "endpoint_class": "public_market_data_only",
     }
 
@@ -165,6 +175,9 @@ def check_wallex_symbol(symbol, market_metadata):
     if len(four_hour) < MIN_CANDLES:
         quality["status"] = "FAIL"
         quality["issues"].append("insufficient_complete_4h_candles")
+    stats = market_metadata.get("stats") or {}
+    base_volume_24h = safe_float(stats.get("24h_volume"))
+    quote_volume_24h = safe_float(stats.get("24h_quoteVolume"))
     fee, fee_source = extract_taker_fee(market_metadata)
     override = os.getenv("WALLEX_TAKER_FEE_RATE")
     if fee is None and override:
@@ -187,6 +200,8 @@ def check_wallex_symbol(symbol, market_metadata):
         "fee_status": "VERIFIED" if fee is not None else "UNVERIFIED",
         "fee_source": fee_source,
         "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
+        "base_volume_24h": base_volume_24h,
+        "quote_volume_24h": quote_volume_24h,
         "endpoint_class": "public_market_data_only",
     }
 
