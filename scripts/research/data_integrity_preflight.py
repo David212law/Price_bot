@@ -236,7 +236,8 @@ def main():
         "errors": errors,
         "data_failures": data_failures,
         "unverified_fees": unverified_fees,
-        "status": ("PASS" if not errors and not data_failures and not unverified_fees else\n                   "PASS_WITH_FEE_WARNINGS" if not errors and not data_failures else "DATA_BLOCKED"),\n        "fee_verification_note": ("Wallex account fee lookup is authenticated; this read-only preflight does not access private account endpoints or credentials."),
+        "status": ("PASS" if not errors and not data_failures and not unverified_fees else
+                   "PASS_WITH_FEE_WARNINGS" if not errors and not data_failures else "DATA_BLOCKED"),\n        "fee_verification_note": ("Wallex account fee lookup is authenticated; this read-only preflight does not access private account endpoints or credentials."),
         "safety": "No private endpoints, API keys, order endpoints, transfers or live orders are used.",
     }
     out = ROOT / "reports" / "p2_data_integrity"
