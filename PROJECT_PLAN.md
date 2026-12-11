@@ -147,3 +147,14 @@
 
 ---
 آخرین به‌روزرسانی: 2026-12-11
+
+
+## وضعیت ممیزی P1 — 2026-12-11
+- وضعیت: **تکمیل ممیزی فقط‌خواندنی با موانع فنی (COMPLETED_WITH_BLOCKERS)**.
+- گزارش شواهد: [docs/P1_AUDIT_2026-12-11.md](docs/P1_AUDIT_2026-12-11.md).
+- اجرای main با موفقیت فنی به پایان رسیده و 9 بازار/4 venue را پردازش کرده، اما فقط 4 بازار سبد فعال و 200 معامله replay داشته‌اند. این نتایج عملکرد معتبر نیستند، زیرا بخش test/holdout در انتخاب نامزد و ensemble استفاده شده است.
+- موانع اصلی پیش از ارتقا: (1) holdout leakage و نبود final holdout قفل‌شده؛ (2) عدم راستی‌آزمایی cadence/timeframe و gaps، به‌ویژه Wallex؛ (3) نبود portfolio accounting با سرمایه مشترک؛ (4) نبود شبیه‌سازی execution با fill/partial fill/latency/impact؛ (5) هزینه‌های ناقص و نبود hysteresis/cooldown؛ (6) پوشش ناقص KuCoin Futures و Wallex USDT؛ (7) عدم ادغام 6 استراتژی funding؛ (8) کنترل‌سنتر هنوز PROJECT_PLAN.md را همراه PROJECT_CONTROL.md نمی‌خواند.
+- ابزارهای مرجع برای benchmark: CCXT/API رسمی venueها برای داده؛ VectorBT برای portfolio accounting؛ Optuna فقط برای train/validation؛ Ruptures فقط offline/train؛ NautilusTrader در برابر Backtrader برای event-driven execution. این‌ها هنوز مجوز نصب/فعال‌سازی ندارند.
+- شاخه پژوهشی چنددارایی با 405 سری و 246 نامزد سبد، در final holdout و فشار هزینه 3x رد شده است؛ فقط اجزای آن نامزد reuse/benchmark هستند و ادغام کامل شاخه واگرا مجاز نیست.
+- گام بعد: P2 فقط‌خواندنی/طراحی‌شده برای ممیزی داده و منبع بازار؛ هر اصلاح کد یا workflow، نصب/اتصال ابزار و فعال‌سازی runner نیازمند مجوز محدوده‌دار مستقل مالک است.
+- PAPER-only و عدم دست‌کاری عامل Grok برقرار است.
