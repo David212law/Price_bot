@@ -708,3 +708,15 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - ایمنی: هیچ پستی منتشر یا زمان‌بندی نشده؛ هیچ هزینه یا ارتقای پولی انجام نشده؛ main و اجزای محافظت‌شده Price_bot دست‌نخورده‌اند.
 - اقدام بعدی: تکمیل QC بصری از طریق پیش‌نمایش قابل مشاهده Canva؛ سپس ارائه پیش‌نمایش به مالک و گرفتن تأیید قبل از ذخیره نهایی یا هرگونه انتشار.
 - وضعیت: DESIGN_GENERATED; TEXT_REPAIRS_APPLIED_UNVERIFIED; VISUAL_QC_BLOCKED; SAVE_AWAITING_OWNER_APPROVAL; NOT_PUBLISHED; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-031 — ممیزی اتصال‌های Google Sheets و Activepieces برای تکمیل T0
+- عامل: دستیار ChatGPT با Windsor.ai، Plugin Directory و جست‌وجوی Library.
+- علت: ادامه مرحله بعدی برنامه اقدام 030؛ بررسی مسیر ثبت و اتوماسیون بدون کدنویسی و بدون درخواست تکراری فایل از مالک.
+- Google Sheets از مسیر Windsor.ai: فهرست connectorها با include_not_yet_connected بررسی شد؛ connector با شناسه `googlesheets` موجود است اما هیچ حساب متصل‌شده‌ای برای آن برنگشت. فهرست مقصدهای Windsor نیز Google Sheets را نشان داد، اما `create_in_chat=false` و `existing_credentials=[]` بود. بنابراین نه اتصال منبع و نه مقصد قابل استفاده در این نشست وجود ندارد.
+- Google Sheets از Library: جست‌وجوی فایل‌های Library برای نام و ساختار «SASAN MEHREGAN - Media manager» خود Sheet را پیدا نکرد؛ فقط تصاویر قدیمی مربوط به برند رسانه پیدا شدند. این نتیجه اثبات حذف Sheet نیست؛ فقط در منابع قابل دسترس این جست‌وجو پیدا نشد.
+- Activepieces: جست‌وجوی Plugin Directory برای Activepieces automation، اتصال مستقیم/افزونه قابل نصب و متصل به ChatGPT را نشان نداد. هیچ ابزار Activepieces در دسترس این نشست برای خواندن پروژه یا Flow موجود نیست؛ بنابراین وضعیت Flow از بیرون قابل تأیید نیست. Flow قبلی حذف، تغییر یا فعال نشد.
+- تصمیم ایمنی: از ساخت اتصال جدید، درخواست credential، ساخت یا انتشار Flow، جایگزینی Sheet، یا نصب سرویس جدید خودداری شد؛ چون مسیر معتبر و کم‌ریسک بدون اقدام مالک در دسترس نبود.
+- نتیجه: ممیزی اتصال‌ها انجام شد اما ممیزی محتوای خود Sheet و Flowهای Activepieces مسدود/ناقص باقی ماند. هیچ داده‌ای حدس زده نشد و هیچ فایل یا تنظیمی تغییر نکرد.
+- اقدام بعدی: ادامه کارهای مستقل از این دو اتصال (تکمیل دستورالعمل تحریریه و ارزیابی چرخه کشف/اعتبارسنجی/حقوق محتوا با ابزارهای در دسترس). برای ممیزی واقعی Sheet یا Flow، بعداً فقط یک مسیر رسمی و حداقل‌دسترسی لازم است؛ رمز یا توکن از مالک درخواست نمی‌شود.
+- وضعیت: CONNECTOR_AUDIT_PARTIAL_PASS; SHEETS_ACCOUNT_NOT_CONNECTED; ACTIVEPIECES_DIRECT_TOOL_UNAVAILABLE; FLOW_NOT_MODIFIED; NO_CREDENTIALS; NO_COST.
