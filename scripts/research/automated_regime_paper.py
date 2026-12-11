@@ -254,40 +254,43 @@ def fetch_wallex_hourly(symbol, days=None):
 
 
 def recover_wallex_gap(symbol, group_start_ms):
-    """Recover one missing 4h bar only from a complete 1m/5m/15m UDF window."""
+    """Recover one missing 4h bar from two complete 2h windows of 1m data."""
     import requests
 
-    attempts = [
-        ("1", 60_000, aggregate_minute_to_4h),
-        ("5", 5 * 60_000, aggregate_five_minute_to_4h),
-        ("15", 15 * 60_000, aggregate_fifteen_minute_to_4h),
-    ]
-    errors = []
-    for resolution, interval_ms, aggregator in attempts:
-        try:
-            start_s = group_start_ms // 1000
-            end_s = (group_start_ms + FOUR_HOURS_MS) // 1000
-            response = requests.get(
-                "https://api.wallex.ir/v1/udf/history",
-                params={"symbol": symbol, "resolution": resolution, "from": start_s, "to": end_s},
-                timeout=30,
+    minute_candles = []
+    chunk_ms = 2 * 60 * 60 * 1000
+    minute_ms = 60 * 1000
+    request_count = 0
+    for offset in range(0, FOUR_HOURS_MS, chunk_ms):
+        chunk_start = group_start_ms + offset
+        chunk_end = min(chunk_start + chunk_ms, group_start_ms + FOUR_HOURS_MS)
+        response = requests.get(
+            "https://api.wallex.ir/v1/udf/history",
+            params={
+                "symbol": symbol, "resolution": "1",
+                "from": chunk_start // 1000, "to": chunk_end // 1000,
+            },
+            timeout=20,
+        )
+        response.raise_for_status()
+        source_candles, _ = parse_wallex_udf(response.json())
+        source_candles = [
+            row for row in source_candles if chunk_start <= row["t"] < chunk_end
+        ]
+        expected = [chunk_start + i * minute_ms for i in range((chunk_end - chunk_start) // minute_ms)]
+        actual = [int(row["t"]) for row in source_candles]
+        if actual != expected:
+            missing = len(set(expected) - set(actual))
+            raise ValueError(
+                f"Incomplete 1m recovery chunk for {symbol}: "
+                f"expected {len(expected)}, got {len(actual)}, missing={missing}"
             )
-            response.raise_for_status()
-            source_candles, diagnostics = parse_wallex_udf(response.json())
-            source_candles = [
-                row for row in source_candles
-                if group_start_ms <= row["t"] < group_start_ms + FOUR_HOURS_MS
-            ]
-            candle, recovery = aggregator(source_candles, group_start_ms)
-            recovery["resolution"] = resolution
-            recovery["source_rows"] = diagnostics["valid_rows"]
-            return candle, recovery
-        except Exception as exc:
-            errors.append({
-                "resolution": resolution,
-                "error": f"{type(exc).__name__}: {exc}"[:200],
-            })
-    raise RuntimeError(f"No complete lower-timeframe recovery for {symbol}: {errors}")
+        minute_candles.extend(source_candles)
+        request_count += 1
+    candle, recovery = aggregate_minute_to_4h(minute_candles, group_start_ms)
+    recovery["resolution"] = "1m_in_two_2h_chunks"
+    recovery["requests"] = request_count
+    return candle, recovery
 
 
 def load_wallex_markets():
