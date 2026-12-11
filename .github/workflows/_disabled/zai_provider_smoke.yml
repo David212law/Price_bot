@@ -1,0 +1,56 @@
+name: Z.ai Provider Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zhipu-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install core dependencies
+        run: python -m pip install -r requirements-paper.txt
+      - name: Test Z.ai connection with bounded retry
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          ZHIPU_MODEL: ${{ vars.ZHIPU_MODEL || 'glm-4.7-flash' }}
+          ZHIPU_BASE_URL: https://api.z.ai/api/paas/v4
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, sys, time
+          sys.path.insert(0, "scripts")
+          from control_center import call_zhipu
+
+          for attempt in range(1, 4):
+              try:
+                  message = call_zhipu([{"role": "user", "content": "Reply with exactly: ZAI_SMOKE_OK"}])
+                  content = message.get("content")
+                  if isinstance(content, str):
+                      size = len(content.strip())
+                  elif isinstance(content, list):
+                      size = sum(len(str(item.get("text", ""))) for item in content if isinstance(item, dict))
+                  else:
+                      size = 0
+                  provider = message.get("_provider", "")
+                  model = os.environ.get("ZHIPU_MODEL", "glm-4.7-flash")
+                  if provider != "zhipu" or size == 0:
+                      print("RESULT=FAIL CATEGORY=EMPTY_OR_WRONG_PROVIDER")
+                      raise SystemExit(1)
+                  print(f"RESULT=PASS PROVIDER={provider} MODEL={model} CONTENT_LENGTH={size} ATTEMPT={attempt}")
+                  break
+              except Exception as exc:
+                  category = str(exc).split(":", 1)[0]
+                  temporary = "TEMPORARY" in category or "NETWORK" in category or "TIMEOUT" in category
+                  print(f"ATTEMPT={attempt} RESULT=RETRY CATEGORY={category}")
+                  if not temporary or attempt == 3:
+                      print(f"RESULT=FAIL CATEGORY={category}")
+                      raise SystemExit(1)
+                  time.sleep(2 ** attempt)
+          PY
