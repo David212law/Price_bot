@@ -137,7 +137,7 @@ def search_project_files(query: str) -> list[dict]:
 
     root = Path(PROJECT_ROOT).resolve(strict=True)
     results = []
-    for path in _iter_project_files()
+    for path in _iter_project_files():
         try:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
