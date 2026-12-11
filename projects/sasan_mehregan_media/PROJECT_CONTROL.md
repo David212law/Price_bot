@@ -741,3 +741,13 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - مدرک: commit `2e62313b5b4a16e0ad81046bfd271e1190d415f1`.
 - محدوده: فقط README پروژه رسانه در شاخه کاری؛ بدون تغییر main، workflow، اتصال حساب، انتشار یا هزینه.
 - وضعیت: PROJECT_INDEX_UPDATED; BRANCH_ONLY; NO_PUBLISH; NO_COST.
+
+
+### SM-ACT-20261212-034 — بازبینی وضعیت شاخه کاری پس از ادامه اسناد
+- عامل: دستیار ChatGPT با GitHub compare API.
+- علت: اطمینان از اینکه ادامه مستندسازی، وضعیت جداسازی و اختلاف شاخه با main را پنهان نکرده است.
+- نتیجه مقایسه `main...media/e0-isolated-scope-20261211`: وضعیت `diverged`؛ شاخه 65 commit جلوتر و 10 commit عقب‌تر؛ merge base برابر `6d9a01ba7c78ecdf5610ec4a002aa71af2a64213` و main در snapshot مقایسه `a51636c4bc42f0e3a861739695bc654137ba48b6`.
+- diff فعلی 12 فایل را نشان می‌دهد؛ فایل جدید دستورالعمل تحریریه نیز در محدوده اختصاصی رسانه است. فایل‌های محافظت‌شده gateway و Bale workflow در فهرست diff نیستند.
+- تصمیم: همگام‌سازی خودکار یا merge انجام نشد؛ چون شاخه از main عقب است و هرگونه بازپایه‌گذاری/ادغام نیازمند بررسی ریسک و مجوز جداگانه است.
+- محدودیت: این مقایسه snapshot وضعیت refs است؛ نتیجه نهایی PR یا review را اثبات نمی‌کند.
+- وضعیت: BRANCH_STATUS_RECHECKED; DIVERGED; NO_MERGE; MAIN_UNCHANGED.
