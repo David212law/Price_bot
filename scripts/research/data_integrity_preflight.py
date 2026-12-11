@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
@@ -15,13 +16,13 @@ from scripts.research.data_quality import (  # noqa: E402
     FOUR_HOURS_MS,
     aggregate_hourly_to_4h,
     extract_taker_fee,
-    normalize_ohlcv,
     parse_wallex_udf,
     validate_candles,
 )
+from scripts.research.automated_regime_paper import fetch_closed_candles
 
-CANDLE_LIMIT = 120
-MIN_CANDLES = 80
+CANDLE_LIMIT = 1500
+MIN_CANDLES = 300
 WALLEX_SYMBOLS = ("BTCTMN", "BTCUSDT")
 CCXT_VENUES = (
     ("aster", "perpetual"),
@@ -75,11 +76,14 @@ def check_ccxt_venue(exchange_id, market_type):
     timeframe = "4h"
     if timeframe not in (exchange.timeframes or {}):
         raise RuntimeError(f"4h timeframe is not advertised by {exchange_id}")
-    raw = exchange.fetch_ohlcv(symbol, timeframe, limit=CANDLE_LIMIT + 2)
-    candles, normalization = normalize_ohlcv(raw)
+    # Reuse the production PAPER loader, including pagination, closed-bar
+    # filtering, duplicate rejection and full 4h cadence validation.
+    candles = fetch_closed_candles(exchange, symbol)
     now_ms = int(time.time() * 1000)
-    # Discard the current, potentially incomplete 4h candle.
-    candles = [row for row in candles if row["t"] + FOUR_HOURS_MS <= now_ms]
+    normalization = {
+        "source": "production_fetch_closed_candles",
+        "valid_rows": len(candles),
+    }
     quality = validate_candles(candles, FOUR_HOURS_MS, now_ms=now_ms)
     fee, fee_source = extract_taker_fee(market)
     if fee is None:
@@ -120,12 +124,14 @@ def wallex_symbols():
     raise RuntimeError("Unrecognized Wallex markets response")
 
 
-def fetch_wallex_hourly(symbol, days=22):
+def fetch_wallex_hourly(symbol, days=None):
     import requests
 
+    if days is None:
+        days = math.ceil((CANDLE_LIMIT * 4 + 48) / 24)
     now_s = int(time.time())
     start_s = now_s - days * 86400
-    chunk_s = 7 * 86400
+    chunk_s = 14 * 86400
     by_time = {}
     diagnostics = {"requests": 0, "source_resolution": "60", "raw_rows": 0}
     cursor = start_s
@@ -143,6 +149,7 @@ def fetch_wallex_hourly(symbol, days=22):
         for candle in candles:
             by_time[candle["t"]] = candle
         cursor = end
+        time.sleep(0.20)
     hourly = [by_time[t] for t in sorted(by_time)]
     if not hourly:
         raise RuntimeError("Wallex returned no hourly candles")
@@ -153,6 +160,7 @@ def check_wallex_symbol(symbol, market_metadata):
     now_ms = int(time.time() * 1000)
     hourly, fetch_diagnostics = fetch_wallex_hourly(symbol)
     four_hour, aggregation = aggregate_hourly_to_4h(hourly, now_ms=now_ms)
+    four_hour = four_hour[-CANDLE_LIMIT:]
     quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
     if len(four_hour) < MIN_CANDLES:
         quality["status"] = "FAIL"
