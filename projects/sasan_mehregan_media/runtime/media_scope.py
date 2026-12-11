@@ -51,9 +51,9 @@ def _safe_relative_path(raw_path: str) -> PurePosixPath:
     return relative
 
 
-def _resolve_project_file(raw_path: str, project_root: Path = PROJECT_ROOT) -> Path:
+def _resolve_project_file(raw_path: str) -> Path:
     relative = _safe_relative_path(raw_path)
-    root = Path(project_root).resolve(strict=True)
+    root = Path(PROJECT_ROOT).resolve(strict=True)
     candidate = root.joinpath(*relative.parts)
 
     current = root
@@ -72,9 +72,9 @@ def _resolve_project_file(raw_path: str, project_root: Path = PROJECT_ROOT) -> P
     return resolved
 
 
-def read_project_file(raw_path: str, project_root: Path = PROJECT_ROOT) -> dict:
+def read_project_file(raw_path: str) -> dict:
     """Read one UTF-8 text file inside the media project; never writes."""
-    path = _resolve_project_file(raw_path, project_root)
+    path = _resolve_project_file(raw_path)
     try:
         content = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
@@ -87,7 +87,7 @@ def read_project_file(raw_path: str, project_root: Path = PROJECT_ROOT) -> dict:
     }
 
 
-def _iter_project_files(project_root: Path = PROJECT_ROOT) -> Iterable[Path]:
+def _iter_project_files() -> Iterable[Path]:
     root = Path(project_root).resolve(strict=True)
     count = 0
     for current, dirs, filenames in os.walk(root, followlinks=False):
@@ -118,13 +118,13 @@ def _iter_project_files(project_root: Path = PROJECT_ROOT) -> Iterable[Path]:
                 return
 
 
-def list_project_files(project_root: Path = PROJECT_ROOT) -> list[str]:
+def list_project_files() -> list[str]:
     """List only readable files within the media project."""
     root = Path(project_root).resolve(strict=True)
-    return sorted(path.relative_to(root).as_posix() for path in _iter_project_files(root))
+    return sorted(path.relative_to(root).as_posix() for path in _iter_project_files())
 
 
-def search_project_files(query: str, project_root: Path = PROJECT_ROOT) -> list[dict]:
+def search_project_files(query: str) -> list[dict]:
     """Search text only inside the media project; returns bounded snippets."""
     if not isinstance(query, str):
         raise ValueError("Search query must be text.")
@@ -137,7 +137,7 @@ def search_project_files(query: str, project_root: Path = PROJECT_ROOT) -> list[
 
     root = Path(project_root).resolve(strict=True)
     results = []
-    for path in _iter_project_files(root):
+    for path in _iter_project_files()
         try:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
