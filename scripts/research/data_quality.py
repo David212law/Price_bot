@@ -86,6 +86,15 @@ def validate_candles(candles, timeframe_ms=FOUR_HOURS_MS, now_ms=None,
         issues.append("non_increasing_timestamps")
     gaps = [d for d in deltas if d > timeframe_ms]
     irregular = [d for d in deltas if d != timeframe_ms]
+    gap_details = [
+        {
+            "previous_timestamp_ms": times[i],
+            "next_timestamp_ms": times[i + 1],
+            "gap_ms": deltas[i],
+            "missing_intervals": max(0, deltas[i] // timeframe_ms - 1),
+        }
+        for i in range(len(deltas)) if deltas[i] > timeframe_ms
+    ]
     if gaps:
         issues.append("missing_candle_intervals")
     if any(0 < d < timeframe_ms for d in deltas):
@@ -105,13 +114,39 @@ def validate_candles(candles, timeframe_ms=FOUR_HOURS_MS, now_ms=None,
         "first_timestamp_ms": times[0],
         "last_timestamp_ms": times[-1],
         "gap_count": len(gaps),
-        "largest_gap_ms": max(gaps) if gaps else 0,
+        "largest_gap_ms": max(gaps) if gaps else 0,\n        "gap_details": gap_details,
         "irregular_interval_count": len(irregular),
         "misaligned_count": misaligned,
         "staleness_ms": staleness,
         "issues": issues,
     }
 
+
+
+def latest_contiguous_segment(candles, timeframe_ms=FOUR_HOURS_MS):
+    """Keep only the newest gap-free segment; never synthesize missing bars."""
+    ordered = sorted(candles, key=lambda row: int(row["t"]))
+    last_break = 0
+    gap_details = []
+    for index in range(1, len(ordered)):
+        delta = int(ordered[index]["t"]) - int(ordered[index - 1]["t"])
+        if delta != timeframe_ms:
+            gap_details.append({
+                "previous_timestamp_ms": int(ordered[index - 1]["t"]),
+                "next_timestamp_ms": int(ordered[index]["t"]),
+                "gap_ms": delta,
+                "missing_intervals": max(0, delta // timeframe_ms - 1),
+            })
+            last_break = index
+    retained = ordered[last_break:]
+    return retained, {
+        "input_count": len(ordered),
+        "retained_count": len(retained),
+        "discarded_before_latest_gap": last_break,
+        "gap_count_before_trim": len(gap_details),
+        "latest_gap": gap_details[-1] if gap_details else None,
+        "policy": "keep_latest_contiguous_segment_no_synthetic_candles",
+    }
 
 def parse_wallex_udf(payload):
     """Parse UDF arrays strictly; volume must be present and aligned."""
