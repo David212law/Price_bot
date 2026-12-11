@@ -40,6 +40,7 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
         f"### {action_id} — پیش از اقدام\n"
         f"- زمان UTC: {stamp}\n- عامل: {actor}\n- اقدام: {action}\n"
         f"- هدف/علت: {reason[:500]}\n- مجوز: {permission}\n- محدوده: {scope[:300]}\n"
+        f"- ریسک/اثر: {risk[:300]}\\n"
         f"- وضعیت: RUNNING"
     )
     _append(path, entry)
