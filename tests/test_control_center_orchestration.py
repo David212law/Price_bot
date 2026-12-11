@@ -155,6 +155,11 @@ class LiveProviderDiagnosticTests(unittest.TestCase):
         answer, report = result
         self.assertIn("تشخیصی", answer)
         self.assertEqual(report, expected)
+        with mock.patch.object(control_center, "diagnose_providers", return_value=expected):
+            plain_status = control_center.run_explicit_sequence(
+                "فقط وضعیت اتصال و عملکرد مدل‌های Groq، Nabeghe و Z.ai را بررسی کن"
+            )
+        self.assertIsNotNone(plain_status)
 
 if __name__ == "__main__":
     unittest.main()
