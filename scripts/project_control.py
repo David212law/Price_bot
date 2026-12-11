@@ -30,7 +30,8 @@ def _append(path: pathlib.Path, text: str) -> None:
         handle.flush()
 
 def begin_action(actor: str, action: str, reason: str, permission: str,
-                 scope: str, path: pathlib.Path = CONTROL_PATH) -> str:
+                 scope: str, path: pathlib.Path = CONTROL_PATH,
+                 risk: str = "اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.") -> str:
     """Read the charter immediately before an action, then persist its pre-action record."""
     read_control_document(path)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
