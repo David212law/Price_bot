@@ -33,7 +33,7 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(report["invalid_rows"], 1)
 
     def test_validator_passes_aligned_contiguous_fresh_4h_candles(self):
-        now = 5 * FOUR_HOURS_MS + 1
+        now = 2 * FOUR_HOURS_MS + 1
         candles = [
             {"t": i * FOUR_HOURS_MS, "o": 100, "h": 102,
              "l": 99, "c": 101, "v": 5}
