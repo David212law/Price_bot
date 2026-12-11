@@ -20,7 +20,7 @@ from scripts.research.data_quality import (  # noqa: E402
     parse_wallex_udf,
     validate_candles,
 )
-from scripts.research.automated_regime_paper import fetch_closed_candles
+from scripts.research.automated_regime_paper import fetch_closed_candles, recover_wallex_gap_1m
 
 CANDLE_LIMIT = 1500
 MIN_CANDLES = 300
@@ -175,13 +175,30 @@ def check_wallex_symbol(symbol, market_metadata):
     hourly, fetch_diagnostics = fetch_wallex_hourly(symbol)
     four_hour, aggregation = aggregate_hourly_to_4h(hourly, now_ms=now_ms)
     four_hour = four_hour[-CANDLE_LIMIT:]
+    initial_quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
+    gap_recovery = []
+    for gap in initial_quality.get("gap_details", []):
+        for offset in range(gap["missing_intervals"]):
+            missing_open = gap["previous_timestamp_ms"] + (offset + 1) * FOUR_HOURS_MS
+            try:
+                recovered, recovery_report = recover_wallex_gap_1m(symbol, missing_open)
+                four_hour.append(recovered)
+                gap_recovery.append({"timestamp_ms": missing_open, **recovery_report})
+            except Exception as recovery_error:
+                gap_recovery.append({
+                    "timestamp_ms": missing_open, "status": "RECOVERY_FAILED",
+                    "error": f"{type(recovery_error).__name__}: {recovery_error}"[:250],
+                })
+    four_hour = sorted(four_hour, key=lambda row: row["t"])
     four_hour, history_trim = latest_contiguous_segment(four_hour, FOUR_HOURS_MS)
     quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
     if len(four_hour) < MIN_CANDLES:
         quality["status"] = "FAIL"
         quality["issues"].append("insufficient_complete_4h_candles")
+    recovered_count = sum(1 for row in gap_recovery if row.get("status") == "RECOVERED_FROM_COMPLETE_1M")
     data_status = ("PASS_WITH_HISTORY_TRIM"
                    if quality["status"] == "PASS" and history_trim["discarded_before_latest_gap"]
+                   else "PASS_WITH_GAP_RECOVERY" if quality["status"] == "PASS" and recovered_count
                    else quality["status"])
     stats = market_metadata.get("stats") or {}
     base_volume_24h = safe_float(stats.get("24h_volume"))
@@ -203,6 +220,7 @@ def check_wallex_symbol(symbol, market_metadata):
         "data_status": data_status,
         "quality": quality,
         "history_trim": history_trim,
+        "gap_recovery": gap_recovery,
         "fetch": fetch_diagnostics,
         "aggregation": aggregation,
         "fee_rate_per_side": fee,
@@ -258,6 +276,7 @@ def main():
 
     data_failures = [row for row in checks if row["data_status"] == "FAIL"]
     history_trims = [row for row in checks if row.get("history_trim", {}).get("discarded_before_latest_gap", 0) > 0]
+    gap_recoveries = [row for row in checks if any(item.get("status") == "RECOVERED_FROM_COMPLETE_1M" for item in row.get("gap_recovery", []))]
     unverified_fees = [row for row in checks if row["fee_status"] != "VERIFIED"]
     report = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -269,8 +288,9 @@ def main():
         "errors": errors,
         "data_failures": data_failures,
         "history_trims": history_trims,
+        "gap_recoveries": gap_recoveries,
         "unverified_fees": unverified_fees,
-        "status": ("PASS" if not errors and not data_failures and not unverified_fees and not history_trims else
+        "status": ("PASS" if not errors and not data_failures and not unverified_fees and not history_trims and not gap_recoveries else
                    "PASS_WITH_WARNINGS" if not errors and not data_failures else "DATA_BLOCKED"),
         "fee_verification_note": "The official Wallex fee endpoint requires authentication; this preflight intentionally avoids private endpoints and credentials.",
         "safety": "No private endpoints, API keys, order endpoints, transfers or live orders are used.",
@@ -296,6 +316,7 @@ def main():
             f"{row['data_status']} | {row['fee_status']} | {q['count']} | "
             f"{q['gap_count']} | "
             f"trimmed={row.get('history_trim', {}).get('discarded_before_latest_gap', 0)}; "
+            f"recovered={sum(1 for item in row.get('gap_recovery', []) if item.get('status') == 'RECOVERED_FROM_COMPLETE_1M')}; "
             f"{', '.join(q['issues']) or 'none'} |"
         )
     for row in errors:
@@ -308,6 +329,7 @@ def main():
         "data_failures": len(data_failures),
         "unverified_fees": len(unverified_fees),
         "history_trims": len(history_trims),
+        "gap_recoveries": len(gap_recoveries),
     }))
     return 0 if not errors and not data_failures else 2
 
