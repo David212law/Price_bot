@@ -459,3 +459,14 @@
 - مدرک: محتوای فایل‌های فعلی در main؛ تست محلی ماژول دفتر 2/2 موفق؛ run مربوط به CI روی HEAD بررسی‌شده وجود نداشت.
 - محدودیت: کامپایل کامل مدیر و اجرای مجموعه CI، و نیز اجرای واقعی مدیر برای اثبات commit دفتر، هنوز تأیید نشده است.
 - وضعیت: PASSED_WITH_EVIDENCE برای بررسی ایستا؛ اجرای عملیاتی NEEDS_USER_DECISION.
+
+
+### ACT-20261211-018 — بررسی اجرای اعلام‌شده توسط مالک
+- زمان: 2026-12-11 (UTC+03:30)
+- عامل: دستیار
+- هدف/علت: تشخیص اینکه اجرای گزارش‌شده مربوط به تست مدیر مرکزی است یا چرخه PAPER.
+- محدوده: فقط خواندن GitHub Actions run metadata و Jobهای run؛ بدون تغییر workflow یا اجرای مجدد.
+- نتیجه: run شماره `48847902288` با event برابر `workflow_dispatch`، نام `Automated Regime Research and Paper Replay` و workflow_id برابر `447361956` در وضعیت `in_progress` دیده شد. workflow مستقل `Control Center Tests` شناسه `447319601` دارد. بنابراین run مشاهده‌شده تست کنترل‌سنتر نیست.
+- مدرک: https://github.com/David212law/Price_bot/actions/runs/48847902288
+- اقدام بعدی: مالک باید Workflow با نام دقیق `Control Center Tests` را اجرا کند؛ سپس نتیجه Jobها و logها بررسی شود.
+- وضعیت: PASSED_WITH_EVIDENCE برای شناسایی run؛ تست کنترل‌سنتر هنوز تأیید نشده است.
