@@ -459,6 +459,9 @@ def _media_control_path():
     if MEDIA_PROJECT_ROOT.is_symlink():
         raise RuntimeError("Media project root must not be a symbolic link.")
     root = MEDIA_PROJECT_ROOT.resolve(strict=True)
+    repository_root = ROOT.resolve(strict=True)
+    if not root.is_relative_to(repository_root) or root == repository_root:
+        raise RuntimeError("Media project root is outside the repository scope.")
     if MEDIA_CONTROL_PATH.is_symlink():
         raise RuntimeError("Media control document must not be a symbolic link.")
     resolved = MEDIA_CONTROL_PATH.resolve(strict=True)
@@ -511,6 +514,9 @@ def _prepare_media_report_directory():
     if MEDIA_PROJECT_ROOT.is_symlink():
         raise RuntimeError("Media project root must not be a symbolic link.")
     root = MEDIA_PROJECT_ROOT.resolve(strict=True)
+    repository_root = ROOT.resolve(strict=True)
+    if not root.is_relative_to(repository_root) or root == repository_root:
+        raise RuntimeError("Media project root is outside the repository scope.")
     relative = MEDIA_REPORTS.relative_to(MEDIA_PROJECT_ROOT)
     candidate = root.joinpath(*relative.parts)
     current = root
