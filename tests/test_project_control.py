@@ -28,6 +28,7 @@ class ProjectControlTests(unittest.TestCase):
             before = path.read_text(encoding="utf-8")
             self.assertIn(action_id, before)
             self.assertIn("RUNNING", before)
+            self.assertIn("ریسک/اثر", before)
             finish_action(action_id, "PASSED_WITH_EVIDENCE", "read completed", "test evidence", path)
             after = path.read_text(encoding="utf-8")
             self.assertIn("پیش از اقدام", after)
