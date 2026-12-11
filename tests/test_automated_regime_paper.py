@@ -118,6 +118,15 @@ class RegimePaperEngineTests(unittest.TestCase):
         self.assertNotIn("bullish", selections)
         self.assertEqual(diagnostics["bullish"]["reason"],
                          "not_enough_independent_holdout_validated_members")
+        self.assertGreater(diagnostics["bullish"]["parameter_runs_with_regime_trades"], 0)
+        self.assertGreater(
+            diagnostics["bullish"]["rejection_counts"].get("insufficient_training_trades", 0)
+            + diagnostics["bullish"]["rejection_counts"].get("insufficient_holdout_trades", 0)
+            + diagnostics["bullish"]["rejection_counts"].get("training_net_return_not_positive", 0)
+            + diagnostics["bullish"]["rejection_counts"].get("holdout_net_return_not_positive", 0)
+            + diagnostics["bullish"]["rejection_counts"].get("insufficient_independent_families", 0),
+            0,
+        )
 
     def test_registry_loads_and_trade_helper_emits_execution_metadata(self):
         registry = engine.load_strategy_registry()
