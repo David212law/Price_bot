@@ -112,7 +112,8 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
 
     def test_analyze_routes_media_to_its_own_prompt_and_report_directory(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            report_dir = Path(temp_dir) / "media-reports"
+            root_dir = Path(temp_dir)
+            report_dir = root_dir / "projects" / "sasan_mehregan_media" / "reports" / "control_center"
             captured = {}
 
             def fake_call(model, api_key, messages, tools):
@@ -120,7 +121,8 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                 captured["tools"] = tools
                 return {"role": "assistant", "content": "media-only response", "_provider": "groq"}
 
-            with patch.object(control_center, "MEDIA_REPORTS", report_dir), \
+            with patch.object(control_center, "ROOT", root_dir), \
+                 patch.object(control_center, "MEDIA_REPORTS", report_dir), \
                  patch.object(control_center, "read_control_document", return_value="MEDIA_CHARTER") as read_doc, \
                  patch.object(control_center, "load_json", side_effect=AssertionError("global config must not be loaded")), \
                  patch.object(control_center, "call_groq", side_effect=fake_call), \
