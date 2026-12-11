@@ -268,7 +268,9 @@ def diagnose_providers():
 
 def run_explicit_sequence(task):
     lower=task.lower()
-    diagnostic_intent = ("تشخیصی" in lower and ("مدل" in lower or "provider" in lower)) or "diagnose providers" in lower
+    provider_named = any(name in lower for name in ("groq", "nabeghe", "z.ai", "zhipu"))
+    diagnostic_intent = (("تشخیصی" in lower and ("مدل" in lower or "provider" in lower)) or
+                         ("اتصال" in lower and provider_named) or "diagnose providers" in lower)
     if diagnostic_intent:
         return ("آزمایش تشخیصی مستقیم مدل‌ها و مسیرهای جایگزینی انجام شد. در آزمون مسیر جایگزینی، قطعی موقت مدل بالادستی شبیه‌سازی شده و API مدل مقصد به‌صورت زنده فراخوانی شده است.", diagnose_providers())
     # Deterministic safe PAPER path: no Groq request or oversized tool schema.
