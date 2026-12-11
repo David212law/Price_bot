@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
 from scripts.research.data_quality import (
-    FOUR_HOURS_MS, aggregate_hourly_to_4h, aggregate_fifteen_minute_to_4h, aggregate_five_minute_to_4h, aggregate_minute_to_4h, extract_taker_fee, latest_contiguous_segment,
+    FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee, latest_contiguous_segment,
     normalize_ohlcv, parse_wallex_udf, validate_candles,
 )
 
@@ -253,46 +253,6 @@ def fetch_wallex_hourly(symbol, days=None):
     return hourly
 
 
-def recover_wallex_gap(symbol, group_start_ms):
-    """Recover one missing 4h bar from two complete 2h windows of 1m data."""
-    import requests
-
-    minute_candles = []
-    chunk_ms = 2 * 60 * 60 * 1000
-    minute_ms = 60 * 1000
-    request_count = 0
-    for offset in range(0, FOUR_HOURS_MS, chunk_ms):
-        chunk_start = group_start_ms + offset
-        chunk_end = min(chunk_start + chunk_ms, group_start_ms + FOUR_HOURS_MS)
-        response = requests.get(
-            "https://api.wallex.ir/v1/udf/history",
-            params={
-                "symbol": symbol, "resolution": "1",
-                "from": chunk_start // 1000, "to": chunk_end // 1000,
-            },
-            timeout=20,
-        )
-        response.raise_for_status()
-        source_candles, _ = parse_wallex_udf(response.json())
-        source_candles = [
-            row for row in source_candles if chunk_start <= row["t"] < chunk_end
-        ]
-        expected = [chunk_start + i * minute_ms for i in range((chunk_end - chunk_start) // minute_ms)]
-        actual = [int(row["t"]) for row in source_candles]
-        if actual != expected:
-            missing = len(set(expected) - set(actual))
-            raise ValueError(
-                f"Incomplete 1m recovery chunk for {symbol}: "
-                f"expected {len(expected)}, got {len(actual)}, missing={missing}"
-            )
-        minute_candles.extend(source_candles)
-        request_count += 1
-    candle, recovery = aggregate_minute_to_4h(minute_candles, group_start_ms)
-    recovery["resolution"] = "1m_in_two_2h_chunks"
-    recovery["requests"] = request_count
-    return candle, recovery
-
-
 def load_wallex_markets():
     """Load configured Wallex spot symbols from complete 1h bars."""
     import requests
@@ -320,20 +280,15 @@ def load_wallex_markets():
             candles, aggregation = aggregate_hourly_to_4h(hourly, now_ms=int(time.time() * 1000))
             candles = candles[-CANDLE_LIMIT:]
             initial_quality = validate_candles(candles, FOUR_HOURS_MS)
-            gap_recovery = []
-            for gap in initial_quality.get("gap_details", []):
-                for offset in range(gap["missing_intervals"]):
-                    missing_open = gap["previous_timestamp_ms"] + (offset + 1) * FOUR_HOURS_MS
-                    try:
-                        recovered, recovery_report = recover_wallex_gap(symbol, missing_open)
-                        candles.append(recovered)
-                        gap_recovery.append({"timestamp_ms": missing_open, **recovery_report})
-                    except Exception as recovery_error:
-                        gap_recovery.append({
-                            "timestamp_ms": missing_open, "status": "RECOVERY_FAILED",
-                            "error": f"{type(recovery_error).__name__}: {recovery_error}"[:250],
-                        })
-            candles = sorted(candles, key=lambda row: row["t"])
+            gap_recovery = {
+                "status": "NOT_NEEDED" if not initial_quality.get("gap_details") else "NOT_RECOVERED",
+                "source_gap_details": initial_quality.get("gap_details", []),
+                "reason": (
+                    "Lower-timeframe UDF probes did not return a complete 4h window; "
+                    "the gap remains explicit and no synthetic candle is created."
+                    if initial_quality.get("gap_details") else None
+                ),
+            }
             candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
             if len(candles) < 300:
                 raise RuntimeError(
