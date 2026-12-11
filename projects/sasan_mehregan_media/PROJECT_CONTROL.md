@@ -394,4 +394,7 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - نتیجه: ابزارهای GitHub، Activepieces، Google Sheets، Windsor.ai، Instagram Insights، Meta Business Suite و ChatGPT با نقش‌های محدود و وضعیت فعلی در سند ابزارها تعریف شدند. Metricool و انتشار خودکار ثالث فعلاً انتخاب نشدند.
 - مدرک: `projects/sasan_mehregan_media/TOOLING_PLAN.md` و commitهای این اقدام.
 - محدودیت: اتصال Activepieces و Meta Business Suite، صحت‌سنجی آمار Windsor و اجرای تست‌های E0 هنوز انجام نشده‌اند.
-- وضعیت: ثبت مستندات پس از راستی‌آزمایی commitها تکمیل می‌شود؛ E0 همچنان باز است.
+- وضعیت: `PASSED_WITH_EVIDENCE`؛ هر سه فایل پس از commit دوباره از شاخه `main` خوانده و وجود تغییرات تأیید شد. E0 همچنان باز است.
+- commit سند ابزارها: `5ba849dcd415ab22c837ce98349ba43b73bd51eb`
+- commit دفتر اقدامات: `96bfdf29e9da6ef2b1a90ff5106490717141259c`
+- commit پیوند README: `7f37e7890a858ab5eb1ff8d1b6afdbe19b5fcadb`
