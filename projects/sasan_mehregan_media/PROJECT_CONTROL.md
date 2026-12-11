@@ -514,3 +514,32 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - مانع/مجوز لازم: تکمیل E0 به تغییر محدود و project-aware در `scripts/control_center.py` نیاز دارد؛ این فایل قبلاً خارج از محدوده تغییر مجاز قرار داده شده بود. هیچ تغییری بدون تأیید جداگانه مالک انجام نمی‌شود.
 - اجزای محافظت‌شده همچنان دست‌نخورده‌اند: `scripts/bale_gateway.py`، workflow بله، عامل مستقل، secrets و منطق Price_bot.
 - وضعیت: NEEDS_USER_DECISION؛ E0 باز است.
+
+
+### SM-ACT-20261211-017 — پیاده‌سازی مسیر مستقل رسانه در کنترل‌سنتر
+- عامل: دستیار ChatGPT با ابزارهای GitHub
+- مجوز: تأیید صریح مالک در همین گفتگو برای اصلاح محدود `scripts/control_center.py` در شاخه کاری؛ بدون merge.
+- علت: رفع اتصال نادرست `/media` به دفتر، prompt و ابزارهای عمومی Price_bot.
+- تغییرات: runtime مستقل `analyze_media`، دفتر رسانه با مسیر ثابت، ثبت اقدامات با path اختصاصی، prompt مستقل، سه ابزار فقط‌خواندنی رسانه، گزارش در پوشه رسانه، عدم بارگذاری پیکربندی سراسری Price_bot در مسیر رسانه، و کنترل symlink/خروج از ریشه برای دفتر و گزارش‌ها.
+- فایل‌های اجرایی تغییرکرده: فقط `scripts/control_center.py` در محدوده manager؛ فایل‌های تست رسانه و workflow تست مستقل نیز برای پوشش این مسیر به‌روزرسانی شدند.
+- حفاظت: `scripts/bale_gateway.py`، `.github/workflows/bale_chat.yml`، `scripts/project_control.py`، عامل محافظت‌شده و منطق معاملاتی Price_bot دست‌نخورده‌اند.
+- commit manager: `3f3e9dd8a60c6ce322e38b38d874edacbb672c0f` (پس از آن اصلاح مسیر charter در commit `1d037d7940cc07ee5f5a90fce9f1d03e70bbeb75` و guard نهایی در commit `3f3e9dd8a60c6ce322e38b38d874edacbb672c0f`).
+- وضعیت: IMPLEMENTED_BRANCH_ONLY; آزمون‌های جدید هنوز CI نشده‌اند.
+
+### SM-ACT-20261211-018 — گسترش تست‌های جداسازی مدیر رسانه
+- علت: اثبات اینکه مسیر رسانه prompt، دفتر، ابزارها و گزارش جداگانه دارد و نمی‌تواند از ابزارهای عمومی استفاده کند.
+- تغییر: افزودن 5 آزمون جدید به `projects/sasan_mehregan_media/tests/test_media_scope.py`؛ suite اکنون باید 14 تست را اجرا کند.
+- آزمون‌ها: allowlist فقط سه ابزار read-only، ثبت ابزار با دفتر رسانه، رد ابزار عمومی، prompt و report مستقل، و رد symlink برای مسیر گزارش.
+- وضعیت: TESTS_ADDED_CI_PENDING؛ نتیجه 9/9 قبلی به این نسخه تعمیم داده نمی‌شود.
+
+### SM-ACT-20261211-019 — به‌روزرسانی workflow مستقل تست رسانه
+- علت: compile کردن مدیر مشترک و adapter در CI رسانه و اجرای تست‌ها هنگام تغییر `scripts/control_center.py`.
+- تغییر: path filter شامل فایل کنترل‌سنتر شد؛ مرحله compile هر دو فایل manager و adapter را بررسی می‌کند.
+- فایل: فقط workflow جدید `.github/workflows/sasan_media_scope_tests.yml`؛ workflow محافظت‌شده Bale تغییر نکرد.
+- وضعیت: WORKFLOW_UPDATED_CI_PENDING.
+
+### SM-ACT-20261211-020 — ثبت مانع پایداری دفتر رسانه
+- علت: اطمینان از اینکه اقدامات مدیر واقعاً در دفتر باقی می‌مانند، نه فقط روی runner موقت.
+- یافته: workflow محافظت‌شده Bale فایل دفتر رسانه و گزارش‌های داخل پروژه را stage/commit نمی‌کند؛ تغییر آن ممنوع است.
+- تصمیم: هیچ راه‌حل دورزننده یا commit مستقیم به main اجرا نشد. سازوکار مستقل media-only برای ذخیره دائمی باید جداگانه طراحی و مجاز شود.
+- وضعیت: PERSISTENCE_BLOCKER; E0 باز است.
