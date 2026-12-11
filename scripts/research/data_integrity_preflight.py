@@ -186,7 +186,7 @@ def check_wallex_symbol(symbol, market_metadata):
         "fee_rate_per_side": fee,
         "fee_status": "VERIFIED" if fee is not None else "UNVERIFIED",
         "fee_source": fee_source,
-        "volume_unit": "base_asset_volume (sum of four hourly UDF bars)",
+        "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
         "endpoint_class": "public_market_data_only",
     }
 
