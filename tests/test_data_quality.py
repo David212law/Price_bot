@@ -16,6 +16,7 @@ from scripts.research.data_quality import (
     HOUR_MS,
     aggregate_hourly_to_4h,
     extract_taker_fee,
+    latest_contiguous_segment,
     normalize_ohlcv,
     parse_wallex_udf,
     validate_candles,
@@ -54,6 +55,20 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(report["gap_count"], 0)
         self.assertEqual(report["misaligned_count"], 0)
+
+    def test_latest_contiguous_segment_discards_older_history_without_filling_gap(self):
+        candles = [
+            {"t": i * FOUR_HOURS_MS, "o": 100, "h": 102,
+             "l": 99, "c": 101, "v": 5}
+            for i in (0, 1, 2, 4, 5, 6)
+        ]
+        latest, report = latest_contiguous_segment(candles, FOUR_HOURS_MS)
+        self.assertEqual([row["t"] for row in latest],
+                         [4*FOUR_HOURS_MS, 5*FOUR_HOURS_MS, 6*FOUR_HOURS_MS])
+        self.assertEqual(report["discarded_before_latest_gap"], 3)
+        self.assertEqual(report["gap_count_before_trim"], 1)
+        quality = validate_candles(latest, FOUR_HOURS_MS, now_ms=8*FOUR_HOURS_MS+1)
+        self.assertEqual(quality["status"], "PASS")
 
     def test_validator_fails_on_missing_intervals(self):
         now = 8 * FOUR_HOURS_MS + 1
