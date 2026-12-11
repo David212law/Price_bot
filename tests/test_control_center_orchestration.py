@@ -117,5 +117,45 @@ class ProviderFailoverTests(unittest.TestCase):
                     control_center.call_groq("groq-model", "groq-secret", [])
         provider.assert_called_once()
 
+
+
+class LiveProviderDiagnosticTests(unittest.TestCase):
+    def test_diagnostic_calls_each_provider_and_exercises_live_fallback_destinations(self):
+        def fake_completion(api_url, provider, model, api_key, messages, tools=None, extra_payload=None):
+            return {"role": "assistant", "content": "ok", "_provider": provider}
+
+        env = {
+            "GROQ_API_KEY": "groq-test-key",
+            "NABEGHE_API_KEY": "nabeghe-test-key",
+            "ZHIPU_API_KEY": "zhipu-test-key",
+            "GROQ_MODEL": "groq-test-model",
+            "NABEGHE_MODEL": "nabeghe-test-model",
+            "ZHIPU_MODEL": "zhipu-test-model",
+        }
+        with mock.patch.dict("os.environ", env, clear=True), \
+             mock.patch.object(control_center, "_provider_completion", side_effect=fake_completion):
+            report = control_center.diagnose_providers()
+
+        self.assertEqual([x["status"] for x in report["direct_provider_checks"]],
+                         ["PASS", "PASS", "PASS"])
+        self.assertEqual([x["provider"] for x in report["direct_provider_checks"]],
+                         ["groq", "nabeghe", "zhipu"])
+        self.assertEqual([x["status"] for x in report["fallback_path_checks"]],
+                         ["PASS", "PASS"])
+        self.assertEqual([x["provider"] for x in report["fallback_path_checks"]],
+                         ["nabeghe", "zhipu"])
+        self.assertIn("no_workflow_dispatch", report["safety"])
+
+    def test_bale_diagnostic_phrase_uses_deterministic_path_without_groq_tools(self):
+        expected = {"direct_provider_checks": [], "fallback_path_checks": []}
+        with mock.patch.object(control_center, "diagnose_providers", return_value=expected):
+            result = control_center.run_explicit_sequence(
+                "تست تشخیصی اتصال مدل‌های Groq، Nabeghe و Z.ai را انجام بده"
+            )
+        self.assertIsNotNone(result)
+        answer, report = result
+        self.assertIn("تشخیصی", answer)
+        self.assertEqual(report, expected)
+
 if __name__ == "__main__":
     unittest.main()
