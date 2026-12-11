@@ -209,6 +209,33 @@ def aggregate_hourly_to_4h(hourly_candles, now_ms=None):
     }
 
 
+
+def aggregate_minute_to_4h(minute_candles, group_start_ms):
+    """Build one 4h candle only when all 240 aligned 1m bars are present."""
+    minute_ms = 60 * 1000
+    expected = [group_start_ms + i * minute_ms for i in range(240)]
+    ordered = sorted(minute_candles, key=lambda row: int(row["t"]))
+    actual = [int(row["t"]) for row in ordered]
+    if actual != expected:
+        missing = sorted(set(expected) - set(actual))
+        extra = sorted(set(actual) - set(expected))
+        raise ValueError(
+            f"Incomplete 1m recovery window: expected 240 bars, got {len(actual)}; "
+            f"missing={len(missing)}, extra={len(extra)}"
+        )
+    return {
+        "t": group_start_ms,
+        "o": ordered[0]["o"],
+        "h": max(row["h"] for row in ordered),
+        "l": min(row["l"] for row in ordered),
+        "c": ordered[-1]["c"],
+        "v": sum(row["v"] for row in ordered),
+    }, {
+        "status": "RECOVERED_FROM_COMPLETE_1M",
+        "minute_rows": len(ordered),
+        "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
+    }
+
 def extract_taker_fee(market_metadata):
     """Extract only explicit fee metadata; do not silently substitute a proxy."""
     if not isinstance(market_metadata, dict):
