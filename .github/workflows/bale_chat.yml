@@ -96,5 +96,5 @@ jobs:
         run: |
           git config user.name "Bale Control Center"
           git config user.email "bale-control-center@users.noreply.github.com"
-          git add .bale_state.json reports/trade_reporting_agent/state.json reports/control_center/health_state.json
+          git add PROJECT_CONTROL.md .bale_state.json reports/trade_reporting_agent/state.json reports/control_center/health_state.json
           git diff --cached --quiet || (git commit -m "Update central Bale state [skip ci]" && git pull --rebase origin main && git push origin main)
