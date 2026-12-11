@@ -543,32 +543,53 @@ def select_regime_strategies(evaluated, cutoff):
 
     for regime in REGIMES:
         best_by_name = {}
+        rejection_counts = Counter()
+        evaluated_runs = 0
+        regime_trade_runs = 0
         for run in evaluated:
             name = run["strategy"]
+            evaluated_runs += 1
             if name in used_strategy_names:
+                rejection_counts["strategy_already_assigned_to_another_regime"] += 1
                 continue
+            regime_trades = [t for t in run["trades"] if t["entry_regime"] == regime]
+            if not regime_trades:
+                rejection_counts["no_trades_in_regime"] += 1
+                continue
+            regime_trade_runs += 1
             train = [
-                t for t in run["trades"]
-                if t["entry_regime"] == regime
-                and t["entry_index"] < cutoff
-                and t["exit_index"] < cutoff
+                t for t in regime_trades
+                if t["entry_index"] < cutoff and t["exit_index"] < cutoff
             ]
             train_stats = metrics(train)
-            if (train_stats["trades"] < MIN_TRAIN_TRADES
-                    or train_stats["total_return"] <= 0
-                    or train_stats["profit_factor"] <= 1.0
-                    or train_stats["max_drawdown"] < -MAX_TRAIN_DRAWDOWN):
+            if train_stats["trades"] < MIN_TRAIN_TRADES:
+                rejection_counts["insufficient_training_trades"] += 1
+                continue
+            if train_stats["total_return"] <= 0:
+                rejection_counts["training_net_return_not_positive"] += 1
+                continue
+            if train_stats["profit_factor"] <= 1.0:
+                rejection_counts["training_profit_factor_not_above_one"] += 1
+                continue
+            if train_stats["max_drawdown"] < -MAX_TRAIN_DRAWDOWN:
+                rejection_counts["training_drawdown_limit_exceeded"] += 1
                 continue
 
             test = [
-                t for t in run["trades"]
-                if t["entry_regime"] == regime and t["entry_index"] >= cutoff
+                t for t in regime_trades if t["entry_index"] >= cutoff
             ]
             test_stats = metrics(test)
-            if (test_stats["trades"] < MIN_TEST_TRADES
-                    or test_stats["total_return"] <= 0
-                    or test_stats["profit_factor"] <= 1.0
-                    or test_stats["max_drawdown"] < -MAX_TEST_DRAWDOWN):
+            if test_stats["trades"] < MIN_TEST_TRADES:
+                rejection_counts["insufficient_holdout_trades"] += 1
+                continue
+            if test_stats["total_return"] <= 0:
+                rejection_counts["holdout_net_return_not_positive"] += 1
+                continue
+            if test_stats["profit_factor"] <= 1.0:
+                rejection_counts["holdout_profit_factor_not_above_one"] += 1
+                continue
+            if test_stats["max_drawdown"] < -MAX_TEST_DRAWDOWN:
+                rejection_counts["holdout_drawdown_limit_exceeded"] += 1
                 continue
 
             score = (
@@ -608,9 +629,12 @@ def select_regime_strategies(evaluated, cutoff):
             diagnostics[regime] = {
                 "status": "inactive",
                 "reason": "not_enough_independent_holdout_validated_members",
+                "evaluated_parameter_runs": evaluated_runs,
+                "parameter_runs_with_regime_trades": regime_trade_runs,
                 "candidate_count": len(candidates),
                 "selected_member_count": len(selected),
                 "candidate_families": sorted({c["family"] for c in candidates}),
+                "rejection_counts": dict(sorted(rejection_counts.items())),
             }
             continue
 
@@ -632,6 +656,9 @@ def select_regime_strategies(evaluated, cutoff):
         families = [c["family"] for c in selected]
         diagnostics[regime] = {
             "status": "active" if accepted else "inactive",
+            "evaluated_parameter_runs": evaluated_runs,
+            "parameter_runs_with_regime_trades": regime_trade_runs,
+            "rejection_counts": dict(sorted(rejection_counts.items())),
             "strategies": names,
             "families": families,
             "member_scores": {c["run"]["strategy"]: c["score"] for c in selected},
@@ -704,6 +731,7 @@ def paper_replay(selections, cutoff):
         "executed_trades": len(accepted),
         "skipped_overlaps": skipped_overlap,
         "selected_strategies": sorted({t["strategy"] for t in accepted}),
+        "forced_regime_exits": sum(1 for t in accepted if t.get("forced_regime_exit")),
         "trades": accepted,
     }
 
@@ -729,6 +757,11 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "fee_model": {"source": fee_source, "taker_fee_per_side": fee_rate_per_side},
         "slippage_bps_per_side": SLIPPAGE_BPS_PER_SIDE,
         "funding_costs": "historical funding applied by side for perpetual venues; spot venues have no funding charge",
+        "regime_distribution": dict(Counter(classify_regimes(candles))),
+        "regime_transition_count": sum(
+            1 for left, right in zip(classify_regimes(candles), classify_regimes(candles)[1:])
+            if left != right
+        ),
         "selections": diagnostics, "paper": {k:v for k,v in paper.items() if k != "trades"},
         "safety": "No exchange order endpoints or live trading credentials are used.",
     }
