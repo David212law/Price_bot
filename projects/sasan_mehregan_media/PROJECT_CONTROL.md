@@ -763,3 +763,15 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدوده و ایمنی: فقط ثبت تصمیم و اصلاح برنامه در شاخه کاری رسانه؛ بدون تغییر main، بدون دست‌زدن به Price_bot، workflowهای محافظت‌شده یا عامل مستقل، بدون اتصال/credential جدید، هزینه، ذخیره نهایی طرح یا انتشار.
 - اقدام بعدی: ادامه تکمیل چرخه و بستن موانع با ابزارهای موجود و راهکارهای رایگان/بدون‌کد؛ هر مانع نیازمند اقدام مالک به‌صورت دقیق و حداقلی گزارش شود. انتخاب سوژه تا آن زمان متوقف می‌ماند.
 - وضعیت: EDITORIAL_SCOPE_CONFIRMED; TOPIC_SELECTION_DEFERRED; WORKFLOW_COMPLETION_FIRST; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-036 — بررسی مسیر رسمی انتشار و امکان کنترل بصری Canva
+- عامل: دستیار ChatGPT؛ ابزارهای Canva، جست‌وجوی وب و GitHub.
+- علت: بستن دو شکاف مهم چرخه پیش از انتخاب سوژه: پیش‌نمایش قابل اعتماد طرح و مسیر رسمی مدیریت/انتشار.
+- Canva: فهرست صفحات کاروسل DAHddQSH1kY دوباره خوانده شد؛ 5 صفحه، هرکدام 1080×1350 و thumbnail با ابعاد 400×500 موجود است. اما لینک‌های thumbnail در محیط این نشست قابل بازکردن/دریافت تصویری نبودند؛ بنابراین QC بصری هنوز انجام‌نشده محسوب می‌شود. هیچ تغییر یا ذخیره‌ای در transaction باز انجام نشد.
+- Meta Business Suite: راهنمای رسمی Meta می‌گوید برای شروع باید Facebook Page کسب‌وکار وجود داشته باشد؛ سپس از business.facebook.com یا اپ موبایل می‌توان Page و Instagram را متصل کرد. ابزار برای مدیریت، ایجاد پیش‌نویس، زمان‌بندی و مشاهده Insights معرفی شده است. منبع: https://www.secure.facebook.com/business/tools/meta-business-suite/get-started و https://secure.facebook.com/business/tools/meta-business-suite .
+- وضعیت حساب: طبق سوابق، مالک حساب Facebook را ساخته است؛ وجود Facebook Page و اتصال آن به Instagram در شواهد موجود تأیید نشده است. هیچ Page ساخته یا حسابی متصل نشد.
+- تصمیم: Meta Business Suite به‌عنوان مسیر رسمیِ نامزد انتشار حفظ می‌شود؛ پیش از استفاده باید وجود Page و اتصال حساب از داخل خود سرویس تأیید شود. حتی پس از اتصال، انتشار/زمان‌بندی فقط با تأیید صریح مالک انجام می‌شود.
+- محدوده: بررسی read-only و ثبت نتیجه؛ بدون ورود به حساب، ایجاد Page، اتصال جدید، انتشار، زمان‌بندی، هزینه یا دست‌کاری Canva.
+- اقدام بعدی: ادامه تکمیل چرخه با تمرکز بر راهکار پیش‌نمایش/کنترل بصری قابل اتکا و تعیین کمترین اقدام لازم برای تأیید دسترسی Meta Business Suite؛ انتخاب سوژه همچنان متوقف است.
+- وضعیت: META_PUBLISH_PATH_RESEARCHED; FACEBOOK_PAGE_NOT_VERIFIED; CANVA_THUMBNAIL_VISUAL_ACCESS_BLOCKED; NO_PUBLISH; NO_COST; BRANCH_ONLY.
