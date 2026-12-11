@@ -59,3 +59,13 @@ See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for known research limitations.
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+
+## پروژه‌های مستقل این ریپو
+
+این مخزن یک ریپوی چندپروژه‌ای است؛ هر پروژه محدوده فایل و دفتر کنترل مستقل دارد:
+
+- **Price_bot:** پروژه پژوهش معاملاتی PAPER؛ دفتر آن [PROJECT_CONTROL.md](PROJECT_CONTROL.md) است.
+- **ساسان مهرگان:** پروژه رسانه‌ای مستقل؛ نقطه ورود [projects/sasan_mehregan_media/README.md](projects/sasan_mehregan_media/README.md) و دفتر اهداف و برنامه [projects/sasan_mehregan_media/PROJECT_CONTROL.md](projects/sasan_mehregan_media/PROJECT_CONTROL.md) است.
+
+قواعد جداسازی: فایل‌ها، داده‌ها، گردش‌کارها و تصمیم‌های هر پروژه نباید با پروژه دیگر مخلوط شوند. مرکز فرماندهی مشترک صرفاً نقش هماهنگی دارد. اتصال اجرایی پروژه رسانه به مرکز فرماندهی هنوز جداگانه بررسی و تأیید نشده است.
