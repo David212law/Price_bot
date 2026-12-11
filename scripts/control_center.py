@@ -454,9 +454,23 @@ def execute_tool(name, arguments):
         finish_action(action_id, "FAILED", "اجرای ابزار ناموفق بود: " + str(exc), str(target))
         raise
 
+def _media_control_path():
+    """Resolve the media charter only if it is a regular, non-symlink file in scope."""
+    if MEDIA_PROJECT_ROOT.is_symlink():
+        raise RuntimeError("Media project root must not be a symbolic link.")
+    root = MEDIA_PROJECT_ROOT.resolve(strict=True)
+    if MEDIA_CONTROL_PATH.is_symlink():
+        raise RuntimeError("Media control document must not be a symbolic link.")
+    resolved = MEDIA_CONTROL_PATH.resolve(strict=True)
+    if not resolved.is_relative_to(root) or not resolved.is_file():
+        raise RuntimeError("Media control document is outside the project scope.")
+    return resolved
+
+
 def execute_media_tool(name, arguments):
     """Execute only the media project's three read-only adapter tools."""
-    read_control_document(path=MEDIA_CONTROL_PATH)
+    control_path = _media_control_path()
+    read_control_document(path=control_path)
     args = json.loads(arguments or "{}")
     allowed = {item["function"]["name"] for item in MEDIA_TOOL_SPECS}
     if name not in allowed:
@@ -468,7 +482,7 @@ def execute_media_tool(name, arguments):
         reason="فراخوانی ابزار فقط‌خواندنی در محدوده رسانه.",
         permission="درخواست مالک؛ ابزار فقط‌خواندنی و محدود به پوشه رسانه",
         scope=str(target),
-        path=MEDIA_CONTROL_PATH,
+        path=control_path,
     )
     try:
         if name == "media_list_files":
@@ -484,11 +498,11 @@ def execute_media_tool(name, arguments):
                    else f"نتایج جست‌وجو: {len(result.get('matches', []))}")
         finish_action(action_id, "PASSED_WITH_EVIDENCE", summary,
                       "خروجی ابزار در گزارش همان درخواست؛ بدون دسترسی خارج از پوشه رسانه",
-                      path=MEDIA_CONTROL_PATH)
+                      path=control_path)
         return result
     except Exception as exc:
         finish_action(action_id, "FAILED", "ابزار رسانه ناموفق بود: " + str(exc),
-                      str(target), path=MEDIA_CONTROL_PATH)
+                      str(target), path=control_path)
         raise
 
 
@@ -513,7 +527,7 @@ def _prepare_media_report_directory():
 
 def analyze_media(args):
     """Dedicated media runtime: its own charter, prompt, read-only tools and reports."""
-    control_document = read_control_document(path=MEDIA_CONTROL_PATH)
+    control_document = read_control_document(path=control_path)
     task = args.task.strip()
     if not task:
         raise ValueError("Task must not be empty.")
@@ -539,22 +553,22 @@ def analyze_media(args):
     used_tool_calls = 0
     providers_used = []
     while True:
-        read_control_document(path=MEDIA_CONTROL_PATH)
+        read_control_document(path=control_path)
         model_action_id = begin_action(
             "sasan_media_manager", "provider_model_request",
             "تحلیل درخواست رسانه با prompt و دفتر اختصاصی پروژه.",
             "درخواست مالک؛ بدون انتشار یا اقدام پولی",
             "ارائه‌دهنده مدل و prompt رسانه",
-            path=MEDIA_CONTROL_PATH,
+            path=control_path,
         )
         try:
             response = call_groq(model, api_key, messages, MEDIA_TOOL_SPECS)
             finish_action(model_action_id, "PASSED_WITH_EVIDENCE",
                           "پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.",
-                          "گزارش داخلی پروژه رسانه", path=MEDIA_CONTROL_PATH)
+                          "گزارش داخلی پروژه رسانه", path=control_path)
         except Exception as exc:
             finish_action(model_action_id, "FAILED", "درخواست مدل ناموفق: " + str(exc),
-                          "گزارش خطا", path=MEDIA_CONTROL_PATH)
+                          "گزارش خطا", path=control_path)
             raise
         provider_name = response.get("_provider", "groq")
         if provider_name not in providers_used:
@@ -601,16 +615,16 @@ def analyze_media(args):
         "ذخیره گزارش در پوشه اختصاصی پروژه برای ممیزی.",
         "درخواست مالک؛ گزارش داخلی بدون انتشار",
         "projects/sasan_mehregan_media/reports/control_center",
-        path=MEDIA_CONTROL_PATH,
+        path=control_path,
     )
     try:
         path.write_text(report, encoding="utf-8")
         finish_action(report_action, "PASSED_WITH_EVIDENCE",
                       "گزارش رسانه ذخیره شد.", str(path.relative_to(ROOT)),
-                      path=MEDIA_CONTROL_PATH)
+                      path=control_path)
     except Exception as exc:
         finish_action(report_action, "FAILED", "ذخیره گزارش رسانه ناموفق: " + str(exc),
-                      str(path), path=MEDIA_CONTROL_PATH)
+                      str(path), path=control_path)
         raise
     print("REPORT_PATH=" + str(path.relative_to(ROOT)))
     print(report)
