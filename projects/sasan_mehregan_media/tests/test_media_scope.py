@@ -3,6 +3,8 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
+from scripts import control_center
+
 from projects.sasan_mehregan_media.runtime.media_scope import (
     list_project_files,
     read_project_file,
@@ -81,6 +83,66 @@ class MediaScopeTests(unittest.TestCase):
     def test_search_does_not_read_sibling_project(self):
         matches = search_project_files("private control data")
         self.assertEqual(matches, [])
+
+
+class MediaControlCenterIsolationTests(unittest.TestCase):
+    def test_media_tool_allowlist_contains_only_scoped_read_only_tools(self):
+        names = {item["function"]["name"] for item in control_center.MEDIA_TOOL_SPECS}
+        self.assertEqual(names, {"media_list_files", "media_read_file", "media_search_files"})
+        self.assertFalse(names.intersection({
+            "read_repo_file", "search_repository", "dispatch_approved_test",
+            "get_workflow_status",
+        }))
+
+    def test_media_tool_execution_uses_media_charter_and_action_log(self):
+        with patch.object(control_center, "read_control_document", return_value="media charter") as read_doc, \
+             patch.object(control_center, "begin_action", return_value="MEDIA-ACT-1") as begin, \
+             patch.object(control_center, "finish_action") as finish, \
+             patch.object(control_center.media_scope, "list_project_files", return_value=["README.md"]):
+            result = control_center.execute_media_tool("media_list_files", "{}")
+        self.assertEqual(result["files"], ["README.md"])
+        read_doc.assert_called_once_with(path=control_center.MEDIA_CONTROL_PATH)
+        self.assertEqual(begin.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
+        self.assertEqual(finish.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
+
+    def test_media_tool_rejects_non_media_tools(self):
+        with patch.object(control_center, "read_control_document", return_value="media charter"):
+            with self.assertRaisesRegex(ValueError, "not permitted"):
+                control_center.execute_media_tool("search_repository", '{"query":"secret"}')
+
+    def test_analyze_routes_media_to_its_own_prompt_and_report_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            report_dir = Path(temp_dir) / "media-reports"
+            captured = {}
+
+            def fake_call(model, api_key, messages, tools):
+                captured["system"] = messages[0]["content"]
+                captured["tools"] = tools
+                return {"role": "assistant", "content": "media-only response", "_provider": "groq"}
+
+            with patch.object(control_center, "MEDIA_REPORTS", report_dir), \
+                 patch.object(control_center, "read_control_document", return_value="MEDIA_CHARTER") as read_doc, \
+                 patch.object(control_center, "load_json", side_effect=AssertionError("global config must not be loaded")), \
+                 patch.object(control_center, "call_groq", side_effect=fake_call), \
+                 patch.object(control_center, "begin_action", return_value="MEDIA-ACT-2"), \
+                 patch.object(control_center, "finish_action"), \
+                 patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True):
+                result = control_center.analyze(
+                    type("Args", (), {"project": "sasan_media", "task": "برنامه پروژه رسانه را بررسی کن"})()
+                )
+
+            self.assertEqual(result, 0)
+            self.assertEqual(read_doc.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
+            self.assertIn("MEDIA_CHARTER", captured["system"])
+            self.assertNotIn("فرمانده Price_bot", captured["system"])
+            self.assertEqual(
+                {x["function"]["name"] for x in captured["tools"]},
+                {"media_list_files", "media_read_file", "media_search_files"},
+            )
+            reports = list(report_dir.glob("*.md"))
+            self.assertEqual(len(reports), 1)
+            self.assertIn("media-only response", reports[0].read_text(encoding="utf-8"))
+
 
 
 if __name__ == "__main__":
