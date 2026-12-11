@@ -16,6 +16,7 @@ from scripts.research.data_quality import (  # noqa: E402
     FOUR_HOURS_MS,
     aggregate_hourly_to_4h,
     extract_taker_fee,
+    latest_contiguous_segment,
     parse_wallex_udf,
     validate_candles,
 )
@@ -86,13 +87,15 @@ def check_ccxt_venue(exchange_id, market_type):
         raise RuntimeError(f"4h timeframe is not advertised by {exchange_id}")
     # Reuse the production PAPER loader, including pagination, closed-bar
     # filtering, duplicate rejection and full 4h cadence validation.
-    candles = fetch_closed_candles(exchange, symbol)
+    candles, loader_diagnostics = fetch_closed_candles(exchange, symbol, return_diagnostics=True)
     now_ms = int(time.time() * 1000)
     normalization = {
         "source": "production_fetch_closed_candles",
         "valid_rows": len(candles),
     }
     quality = validate_candles(candles, FOUR_HOURS_MS, now_ms=now_ms)
+    history_trim = loader_diagnostics["history_trim"]
+    data_status = "PASS_WITH_HISTORY_TRIM" if history_trim["discarded_before_latest_gap"] else quality["status"]
     ticker = exchange.fetch_ticker(symbol)
     fee, fee_source = extract_taker_fee(market)
     if fee is None:
@@ -107,8 +110,9 @@ def check_ccxt_venue(exchange_id, market_type):
         "market_type": market_type,
         "symbol": symbol,
         "timeframe": "4h",
-        "data_status": quality["status"],
+        "data_status": data_status,
         "quality": quality,
+        "history_trim": history_trim,
         "normalization": normalization,
         "fee_rate_per_side": fee,
         "fee_status": "VERIFIED" if fee is not None else "UNVERIFIED",
@@ -171,10 +175,14 @@ def check_wallex_symbol(symbol, market_metadata):
     hourly, fetch_diagnostics = fetch_wallex_hourly(symbol)
     four_hour, aggregation = aggregate_hourly_to_4h(hourly, now_ms=now_ms)
     four_hour = four_hour[-CANDLE_LIMIT:]
+    four_hour, history_trim = latest_contiguous_segment(four_hour, FOUR_HOURS_MS)
     quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
     if len(four_hour) < MIN_CANDLES:
         quality["status"] = "FAIL"
         quality["issues"].append("insufficient_complete_4h_candles")
+    data_status = ("PASS_WITH_HISTORY_TRIM"
+                   if quality["status"] == "PASS" and history_trim["discarded_before_latest_gap"]
+                   else quality["status"])
     stats = market_metadata.get("stats") or {}
     base_volume_24h = safe_float(stats.get("24h_volume"))
     quote_volume_24h = safe_float(stats.get("24h_quoteVolume"))
@@ -192,8 +200,9 @@ def check_wallex_symbol(symbol, market_metadata):
         "market_type": "spot",
         "symbol": symbol,
         "timeframe": "4h",
-        "data_status": quality["status"],
+        "data_status": data_status,
         "quality": quality,
+        "history_trim": history_trim,
         "fetch": fetch_diagnostics,
         "aggregation": aggregation,
         "fee_rate_per_side": fee,
@@ -247,7 +256,8 @@ def main():
     except Exception as exc:
         errors.append({"venue": "wallex", "error": f"{type(exc).__name__}: {exc}"[:300]})
 
-    data_failures = [row for row in checks if row["data_status"] != "PASS"]
+    data_failures = [row for row in checks if row["data_status"] == "FAIL"]
+    history_trims = [row for row in checks if row.get("history_trim", {}).get("discarded_before_latest_gap", 0) > 0]
     unverified_fees = [row for row in checks if row["fee_status"] != "VERIFIED"]
     report = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -258,9 +268,10 @@ def main():
         "checks": checks,
         "errors": errors,
         "data_failures": data_failures,
+        "history_trims": history_trims,
         "unverified_fees": unverified_fees,
-        "status": ("PASS" if not errors and not data_failures and not unverified_fees else
-                   "PASS_WITH_FEE_WARNINGS" if not errors and not data_failures else "DATA_BLOCKED"),
+        "status": ("PASS" if not errors and not data_failures and not unverified_fees and not history_trims else
+                   "PASS_WITH_WARNINGS" if not errors and not data_failures else "DATA_BLOCKED"),
         "fee_verification_note": "The official Wallex fee endpoint requires authentication; this preflight intentionally avoids private endpoints and credentials.",
         "safety": "No private endpoints, API keys, order endpoints, transfers or live orders are used.",
     }
@@ -283,7 +294,9 @@ def main():
         lines.append(
             f"| {row['venue']} | {row['market_type']} | {row['symbol']} | "
             f"{row['data_status']} | {row['fee_status']} | {q['count']} | "
-            f"{q['gap_count']} | {', '.join(q['issues']) or 'none'} |"
+            f"{q['gap_count']} | "
+            f"trimmed={row.get('history_trim', {}).get('discarded_before_latest_gap', 0)}; "
+            f"{', '.join(q['issues']) or 'none'} |"
         )
     for row in errors:
         lines.append(f"- ERROR {row['venue']} {row.get('symbol','')}: {row['error']}")
@@ -294,6 +307,7 @@ def main():
         "errors": len(errors),
         "data_failures": len(data_failures),
         "unverified_fees": len(unverified_fees),
+        "history_trims": len(history_trims),
     }))
     return 0 if not errors and not data_failures else 2
 
