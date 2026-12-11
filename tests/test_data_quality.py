@@ -20,11 +20,12 @@ class DataQualityTests(unittest.TestCase):
         ]
 
     def test_normalizer_reports_invalid_and_duplicate_rows(self):
+        base = 1_700_000_000_000
         rows = [
-            [0, 100, 102, 99, 101, 2],
-            [0, 100, 103, 99, 102, 3],
-            [HOUR_MS, 101, 103, 100, 102, 2],
-            [2 * HOUR_MS, 101, 100, 99, 102, 2],  # invalid high/low
+            [base, 100, 102, 99, 101, 2],
+            [base, 100, 103, 99, 102, 3],
+            [base + HOUR_MS, 101, 103, 100, 102, 2],
+            [base + 2 * HOUR_MS, 101, 100, 99, 102, 2],  # invalid high/low
         ]
         candles, report = normalize_ohlcv(rows)
         self.assertEqual(len(candles), 2)
