@@ -290,3 +290,20 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 - درخواست 90 روزه به‌علت محدودیت trial رد شد؛ هیچ upgrade انجام نشد.
 - Google Drive/Sheets app در دسترس این اتصال نیست (DISABLED_BY_ADMIN)، پس ممیزی Sheet به ابزار/دسترسی جایگزین نیاز دارد.
 - این داده صرفاً baseline اولیه است؛ پیش از تحلیل روند، باید وضعیت دسترسی داده و بازه‌های قابل‌اتکا روشن شود.
+
+
+### ارزیابی ابزارها و stack آزمایشی رایگان — 2026-12-12
+| وظیفه | ابزار | وضعیت/هزینه اولیه | نقش و محدودیت |
+|---|---|---|---|
+| کشف موضوع | Google Trends | رایگان | علاقه جست‌وجو در زمان/مکان؛ نه اثبات صحت و نه سنجه مستقیم Instagram |
+| پایش منابع | Inoreader Free | رایگان؛ 150 RSS feeds در صفحه رسمی | گردآوری فیدهای عمومی؛ بدون scraping غیرمجاز |
+| تصویر/ویدئوی stock | Pexels | استفاده تجاری رایگان طبق مجوز | مجوز دارایی به معنی مجوز همه حقوق اشخاص/لوگوها نیست؛ نسخه خام را بازتوزیع نکن |
+| طراحی | Canva Free | US$0؛ AI و دارایی‌های ممتاز محدود | نامزد اول طراحی؛ app connection در ChatGPT نیازمند اقدام کاربر است |
+| زمان‌بندی/انتشار | Meta Business Suite | ابزار رسمی Meta | مدیریت/زمان‌بندی Instagram؛ هر انتشار همچنان با تأیید مالک |
+| تحلیل | Windsor.ai | متصل؛ trial در آزمون فقط 30 روز | baseline اولیه خوانده شد؛ 90 روز نیازمند پلن پولی است و ارتقا ممنوع تا تأیید مالک |
+
+**stack آزمایشی موقت:** Google Trends + Inoreader + Pexels + Canva Free + Meta Business Suite + Windsor.ai. این انتخاب اولیه است و با پایلوت و بررسی شرایط واقعی حساب نهایی می‌شود.
+
+**کنارگذاری فعلی:** Runway به‌دلیل احتمال مصرف اعتبار/هزینه؛ TinyFish تا روشن‌شدن انطباق و حریم خصوصی؛ Metricool تا زمان بررسی بعدی (پیشنهاد قبلی تکرار نشود)؛ Airtable فقط در صورت اثبات اینکه Google Sheet موجود قابل استفاده نیست.
+
+منابع رسمی: https://support.google.com/trends/answer/6248105 | https://www.inoreader.com/pricing | https://www.pexels.com/license/ | https://www.canva.com/pricing/ | https://www.secure.facebook.com/business/learn/lessons/introduction-meta-business-suite
