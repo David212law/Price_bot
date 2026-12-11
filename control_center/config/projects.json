@@ -25,7 +25,7 @@
     "sasan_media": {
       "display_name": "Sasan Mehregan Media",
       "repository": null,
-      "status": "registered_external_pending_connection",
+      "status": "registered_in_monorepo_planning_only",
       "allowed_initial_actions": [
         "plan",
         "analyze",
@@ -36,7 +36,7 @@
         "paid_actions_without_approval",
         "credential_readback"
       ],
-      "notes": "Existing Activepieces workspace is external and must be connected separately."
+      "notes": "Project files are isolated under projects/sasan_mehregan_media/. The shared control center has not been connected to this project execution scope; repository remains null intentionally so requests stay planning-only until a separately reviewed and approved scoped connector is implemented."
     }
   }
 }
