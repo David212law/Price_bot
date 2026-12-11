@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from scripts.research.data_quality import FOUR_HOURS_MS, validate_candles  # noqa: E402
+from scripts.research.data_quality import FOUR_HOURS_MS, extract_taker_fee, validate_candles  # noqa: E402
 from scripts.research.automated_regime_paper import fetch_closed_candles, load_wallex_markets
 
 CANDLE_LIMIT = 1500
