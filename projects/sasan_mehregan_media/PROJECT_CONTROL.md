@@ -398,3 +398,16 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - commit سند ابزارها: `5ba849dcd415ab22c837ce98349ba43b73bd51eb`
 - commit دفتر اقدامات: `96bfdf29e9da6ef2b1a90ff5106490717141259c`
 - commit پیوند README: `7f37e7890a858ab5eb1ff8d1b6afdbe19b5fcadb`
+
+
+### SM-ACT-20261211-009 — تکمیل ممیزی read-only مسیر /media و دفتر اقدامات مرکز فرماندهی
+- زمان UTC: 2026-12-11T18:50:53.466Z
+- عامل: دستیار ChatGPT با ابزار خواندن GitHub
+- محرک: ادامه بررسی فنی E0 برای اطمینان از اینکه پروژه رسانه واقعاً از پروژه معاملاتی جدا می‌ماند.
+- هدف/علت: بررسی اینکه route رسانه، سند کنترل، دفتر اقدامات، workflow و تست‌ها واقعاً از هم تفکیک شده‌اند یا خیر.
+- محدوده: فقط خواندن `scripts/bale_gateway.py`، `scripts/project_control.py`، `tests/test_control_center_orchestration.py`، `.github/workflows/bale_chat.yml` و `.github/workflows/control_center_tests.yml`؛ تکمیل سند `TOOLING_PLAN.md` و این دفتر.
+- مجوز: درخواست مالک برای شروع کار و ثبت اقدامات؛ این مرحله فقط read-only و مستندسازی بود.
+- ریسک/اثر: فقط تغییر مستندات پروژه رسانه؛ هیچ فایل اجرایی، workflow، درگاه polling بله، عامل مستقل، secret یا منطق معاملاتی تغییر نکرد.
+- نتیجه: مشخص شد مسیر /media به مدیر مشترک می‌رسد، اما `project_control.py` دفتر ریشه را می‌خواند و در همان دفتر ثبت می‌کند؛ جداسازی اجرایی رسانه اثبات نشده است. workflow مرکزی Bale نیز write access دارد و خارج از scope تغییر باقی می‌ماند.
+- مدرک: `TOOLING_PLAN.md` بخش 9؛ فایل‌های خوانده‌شده در محدوده فوق.
+- وضعیت: PASSED_WITH_EVIDENCE برای ممیزی؛ نقص جداسازی باز است و E0 بسته نشده است.
