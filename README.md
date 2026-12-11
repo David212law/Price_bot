@@ -2,6 +2,8 @@
 
 **Current purpose:** automated, regime-aware cryptocurrency research and **paper-only** portfolio replay.
 
+**Project control and action ledger:** [PROJECT_CONTROL.md](PROJECT_CONTROL.md) — mandatory project rules, execution plan, decisions, and the append-only action history. Read it before any project action.
+
 The current architecture uses one central Bale control-center workflow. It receives Bale commands, invokes the central AI manager, monitors approved GitHub workflows, and sends PAPER completion and daily reports. No separate reporting or watchdog workflow remains active.
 
 ## Current architecture
