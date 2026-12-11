@@ -553,3 +553,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - CI کنترل‌سنتر: run `48859919469`، job `150247730276`؛ تمام مراحل compile و test موفق؛ مجموع گزارش‌شده در suiteهای اجراشده **41 تست OK**.
 - نتیجه: آزمون کد manager و adapter موفق است؛ این مدرک، persistence در workflow Bale را اثبات نمی‌کند.
 - وضعیت: CODE_AND_TESTS_PASS; E0 همچنان به رفع persistence blocker و بازهمگام‌سازی شاخه وابسته است.
+
+
+### SM-ACT-20261211-022 — به‌روزرسانی شرح PR بر اساس محدوده واقعی و شواهد آزمون
+- عامل: دستیار ChatGPT با ابزار GitHub
+- علت: شرح اولیه PR از زمان شروع تغییرات به‌روز نشده بود و هنوز `scripts/control_center.py` را خارج از محدوده معرفی می‌کرد.
+- اقدام: شرح PR #30 با تغییرات واقعی مدیر رسانه، آزمون‌های موفق و محدودیت persistence به‌روزرسانی شد.
+- مدرک: https://github.com/David212law/Price_bot/pull/30
+- نتیجه: PR همچنان Draft و باز است؛ هیچ merge یا تغییر در main انجام نشد.
+
+### SM-ACT-20261211-023 — ثبت وضعیت همگام‌سازی و بازبینی PR
+- علت: جلوگیری از ادغام شاخه‌ای که از main عقب مانده یا بدون بازبینی مالک است.
+- مدرک: PR #30 در آخرین snapshot برابر 42 ahead / 8 behind؛ GitHub mergeable=true؛ هیچ review ثبت نشده؛ PR merged=false.
+- تصمیم: merge انجام نمی‌شود. ابتدا persistence blocker باید با راه‌حل مجاز رفع شود؛ سپس شاخه با main فعلی بازهمگام و بازبینی شود.
+- وضعیت: REVIEW_AND_SYNC_PENDING.
