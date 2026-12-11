@@ -167,7 +167,7 @@ def aggregate_hourly_to_4h(hourly_candles, now_ms=None):
         "hourly_rows": len(hourly_candles),
         "four_hour_rows": len(aggregated),
         "incomplete_groups_dropped": incomplete_groups,
-        "volume_unit": "base_asset_volume_sum",
+        "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
         "source_timeframe_ms": HOUR_MS,
         "target_timeframe_ms": FOUR_HOURS_MS,
     }
