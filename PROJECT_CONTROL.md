@@ -612,3 +612,19 @@
 - پیش‌نیاز: PROJECT_CONTROL.md و PROJECT_PLAN.md از main خوانده شدند. تعارض متن قدیمی تک‌استراتژی در PROJECT_CONTROL با DEC-20261211-004 و برنامه جدید ثبت شد و باید در گزارش به‌عنوان تعارض مستندات، نه تغییر سیاست، مدیریت شود.
 - وضعیت پیش از اقدام: P2 هنوز PASS_WITH_WARNINGS و باز است؛ این ممیزی P1 موازی است و وضعیت P2 یا آماده‌بودن موتور PAPER را تغییر نمی‌دهد.
 - وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261212-001 — ممیزی و انتخاب اولیه ابزارهای مستقل
+- زمان UTC: 2026-12-12
+- وضعیت نهایی: **COMPLETED_WITH_LIMITATIONS**؛ ممیزی منابع رسمی و انتخاب اولیه مستندات تکمیل شد؛ اتصال عملیاتی و benchmark هنوز انجام نشده‌اند.
+- انتخاب اولیه: (1) Activepieces Cloud Free برای orchestration سبک و webhook/HTTP؛ (2) APIهای عمومی رسمی هر venue به‌عنوان منبع اصلی داده؛ (3) CoinGecko Demo برای cross-check ثانویه؛ (4) GitHub/کنترل‌سنتر/Bale موجود برای دفتر، کنترل و گزارش.
+- رد/تعویق: QuantConnect به‌علت نیاز به الگوریتم سفارشی و نبود پوشش venueهای هدف؛ Cryptohopper به‌علت هزینه، spot-only و نبود پشتیبانی سه venue از چهار venue؛ CoinGlass API به‌علت نبود پلن رایگان؛ CoinAPI به‌علت نبود free tier دائمی؛ Dune به‌عنوان ابزار مکمل on-chain و API پولی؛ n8n Cloud به‌علت پولی بودن و self-host رایگان به‌علت نیاز به نگهداری. TradingView مکمل احتمالی تحلیل است، نه موتور چرخه.
+- یافته کلیدی: هیچ SaaS رایگانِ بررسی‌شده کل چرخه کشف/انتخاب سبد، رژیم، OOS، ریسک، اجرای PAPER، مدل هزینه و transition را برای Aster/Hyperliquid/KuCoin/Wallex یکجا پوشش نمی‌دهد. بنابراین انتخاب موتور مستقل پژوهش/اجرا هنوز OPEN است و جایگزینی کد ریپو فعلاً قابل ادعا نیست.
+- گزارش: [docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md](docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md) — commit `99b3dd3bfa3e0621f1def048b37f8e03704ce957`.
+- برنامه: بخش «انتخاب اولیه ابزارهای مستقل بیرون از ریپو» به PROJECT_PLAN.md افزوده شد — commit `6b98321f2e199307013d9af08216ead3c4cad073`.
+- منابع اصلی: صفحات رسمی Activepieces pricing/webhook، CoinGecko API pricing، QuantConnect pricing/crypto/paper/brokerages، Cryptohopper pricing/exchange list/spot limitation، CoinGlass pricing/plans، CoinAPI pricing، Dune pricing، n8n deployment/pricing و Aster API docs. نشانی‌ها در گزارش مستقل آمده‌اند.
+- تعارض مستندات: برخی بندهای تاریخی PROJECT_CONTROL.md هنوز متن تک‌استراتژی دارند. DEC-20261211-004 و برنامه جاری PROJECT_PLAN.md تصمیم معتبرند: چند استراتژی واجد شرایط در سبد هر رژیم مجاز است و فقط سبد رژیم جاری فعال می‌ماند. متن‌های قدیمی باید در به‌روزرسانی مستندات بعدی با برچسب «تاریخی/منسوخ» روشن شوند؛ این ممیزی سیاست را تغییر نداده است.
+- تغییرات واقعی: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md و گزارش ممیزی مستنداتی تغییر کردند. هیچ کد، workflow، dependency، secret، branch عملیاتی، تنظیم حساب یا اتصال ابزار تغییر نکرد؛ هیچ API key/حساب صرافی استفاده نشد؛ هیچ سفارش یا اجرای PAPER انجام نشد.
+- محدودیت‌ها: وضعیت قیمت/سهمیه براساس صفحات رسمی در 2026-12-12 است و ممکن است تغییر کند؛ پشتیبانی venue باید پیش از اتصال با endpoint واقعی و آزمون read-only اثبات شود. Activepieces سهمیه Free برابر 1,000 credits/month دارد و کفایت آن برای بار واقعی هنوز سنجیده نشده است.
+- اقدام بعدی پیشنهادی: با مجوز جداگانه مالک، فقط proof-of-connection read-only در Activepieces برای API عمومی چهار venue و cross-check با CoinGecko؛ سپس benchmark ابزارهای تخصصی regime/backtest/execution. خرید، نصب، اتصال حساب یا تغییر فنی مجوز جداگانه می‌خواهد.
+- وضعیت نهایی اقدام: **COMPLETED_WITH_LIMITATIONS**؛ مستندسازی و انتخاب اولیه شواهددار انجام شد؛ اتصال/عملکرد چرخه OPEN است.
