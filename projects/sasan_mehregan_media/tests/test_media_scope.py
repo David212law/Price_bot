@@ -86,6 +86,22 @@ class MediaScopeTests(unittest.TestCase):
 
 
 class MediaControlCenterIsolationTests(unittest.TestCase):
+    def test_media_report_directory_rejects_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            media_root = root / "projects" / "sasan_mehregan_media"
+            media_root.mkdir(parents=True)
+            outside = root / "outside"
+            outside.mkdir()
+            try:
+                (media_root / "reports").symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are unavailable on this runner.")
+            with patch.object(control_center, "MEDIA_PROJECT_ROOT", media_root), \
+                 patch.object(control_center, "MEDIA_REPORTS", media_root / "reports" / "control_center"):
+                with self.assertRaisesRegex(RuntimeError, "symbolic links"):
+                    control_center._prepare_media_report_directory()
+
     def test_media_tool_allowlist_contains_only_scoped_read_only_tools(self):
         names = {item["function"]["name"] for item in control_center.MEDIA_TOOL_SPECS}
         self.assertEqual(names, {"media_list_files", "media_read_file", "media_search_files"})
