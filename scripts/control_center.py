@@ -307,14 +307,23 @@ def run_explicit_sequence(task):
     return None
 
 def save_report(args,project,task,answer,results):
-    stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    REPORTS.mkdir(parents=True,exist_ok=True)
-    path=REPORTS/f"{stamp}_{args.project}.md"
-    report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
-    path.write_text(report,encoding="utf-8")
-    print("REPORT_PATH="+str(path.relative_to(ROOT)))
-    print(report)
-    return 0
+    read_control_document()
+    action_id = begin_action("central_manager", "save_manager_report",
+        "ذخیره نتیجه درخواست و خروجی ابزارها برای امکان بررسی مالک.",
+        "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی", "reports/control_center")
+    try:
+        stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        REPORTS.mkdir(parents=True,exist_ok=True)
+        path=REPORTS/f"{stamp}_{args.project}.md"
+        report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
+        path.write_text(report,encoding="utf-8")
+        finish_action(action_id, "PASSED_WITH_EVIDENCE", "گزارش درخواست ذخیره شد.", str(path.relative_to(ROOT)))
+        print("REPORT_PATH="+str(path.relative_to(ROOT)))
+        print(report)
+        return 0
+    except Exception as exc:
+        finish_action(action_id, "FAILED", "ذخیره گزارش ناموفق: " + str(exc), "گزارش خطا")
+        raise
 
 TOOL_SPECS = [
  {"type":"function","function":{"name":"search_repository","description":"Search repository paths; read-only.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}},
@@ -420,7 +429,13 @@ def execute_tool(name, arguments):
         elif name=="dispatch_approved_test": result=dispatch_approved_test(args.get("workflow",""))
         elif name=="get_workflow_status": result=get_workflow_status(args.get("workflow",""))
         else: raise ValueError("Tool not permitted.")
-        finish_action(action_id, "PASSED_WITH_EVIDENCE", "ابزار اجرا شد؛ جزئیات خروجی در گزارش همین درخواست ثبت شد.", str(target))
+        if name == "read_repo_file":
+            summary = f"فایل {target} خوانده شد؛ تعداد خطوط خروجی: {len(result.get('content', '').splitlines())}؛ محتوای فایل در دفتر کپی نشد."
+        elif name == "search_repository":
+            summary = f"جست‌وجو انجام شد؛ تعداد نتایج: {len(result) if isinstance(result, list) else len(result.get('matches', []))}."
+        else:
+            summary = json.dumps(result, ensure_ascii=False)[:900]
+        finish_action(action_id, "PASSED_WITH_EVIDENCE", summary, f"گزارش مرکز فرماندهی؛ هدف: {target}")
         return result
     except Exception as exc:
         finish_action(action_id, "FAILED", "اجرای ابزار ناموفق بود: " + str(exc), str(target))
