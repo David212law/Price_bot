@@ -123,7 +123,8 @@ class RegimePaperEngineTests(unittest.TestCase):
             diagnostics["bullish"]["rejection_counts"].get("insufficient_training_trades", 0)
             + diagnostics["bullish"]["rejection_counts"].get("insufficient_holdout_trades", 0)
             + diagnostics["bullish"]["rejection_counts"].get("training_net_return_not_positive", 0)
-            + diagnostics["bullish"]["rejection_counts"].get("holdout_net_return_not_positive", 0),
+            + diagnostics["bullish"]["rejection_counts"].get("holdout_net_return_not_positive", 0)
+            + diagnostics["bullish"]["rejection_counts"].get("insufficient_independent_families", 0),
             0,
         )
 
