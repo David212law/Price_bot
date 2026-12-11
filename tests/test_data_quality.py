@@ -1,0 +1,107 @@
+import unittest
+
+from scripts.research.data_quality import (
+    FOUR_HOURS_MS,
+    HOUR_MS,
+    aggregate_hourly_to_4h,
+    extract_taker_fee,
+    normalize_ohlcv,
+    parse_wallex_udf,
+    validate_candles,
+)
+
+
+class DataQualityTests(unittest.TestCase):
+    def hourly(self, stamps):
+        return [
+            {"t": t, "o": 100+i, "h": 102+i, "l": 99+i,
+             "c": 101+i, "v": 2.5}
+            for i, t in enumerate(stamps)
+        ]
+
+    def test_normalizer_reports_invalid_and_duplicate_rows(self):
+        rows = [
+            [0, 100, 102, 99, 101, 2],
+            [0, 100, 103, 99, 102, 3],
+            [HOUR_MS, 101, 103, 100, 102, 2],
+            [2 * HOUR_MS, 101, 100, 99, 102, 2],  # invalid high/low
+        ]
+        candles, report = normalize_ohlcv(rows)
+        self.assertEqual(len(candles), 2)
+        self.assertEqual(report["duplicate_rows"], 1)
+        self.assertEqual(report["invalid_rows"], 1)
+
+    def test_validator_passes_aligned_contiguous_fresh_4h_candles(self):
+        now = 5 * FOUR_HOURS_MS + 1
+        candles = [
+            {"t": i * FOUR_HOURS_MS, "o": 100, "h": 102,
+             "l": 99, "c": 101, "v": 5}
+            for i in range(2)
+        ]
+        report = validate_candles(candles, now_ms=now)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["gap_count"], 0)
+        self.assertEqual(report["misaligned_count"], 0)
+
+    def test_validator_fails_on_missing_intervals(self):
+        now = 8 * FOUR_HOURS_MS + 1
+        candles = [
+            {"t": 0, "o": 100, "h": 102, "l": 99, "c": 101, "v": 5},
+            {"t": 2 * FOUR_HOURS_MS, "o": 100, "h": 102, "l": 99, "c": 101, "v": 5},
+        ]
+        report = validate_candles(candles, now_ms=now)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("missing_candle_intervals", report["issues"])
+
+    def test_validator_fails_on_misaligned_timestamps_and_stale_data(self):
+        now = 20 * FOUR_HOURS_MS + 1
+        candles = [
+            {"t": 1, "o": 100, "h": 102, "l": 99, "c": 101, "v": 5},
+        ]
+        report = validate_candles(candles, now_ms=now)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("timestamps_not_utc_timeframe_aligned", report["issues"])
+        self.assertIn("stale_latest_candle", report["issues"])
+
+    def test_wallex_udf_requires_complete_arrays_and_volume(self):
+        payload = {
+            "s": "ok",
+            "t": [0, HOUR_MS // 1000],
+            "o": ["100", "101"], "h": ["102", "103"],
+            "l": ["99", "100"], "c": ["101", "102"],
+            "v": ["2", "3"],
+        }
+        candles, report = parse_wallex_udf(payload)
+        self.assertEqual(len(candles), 2)
+        self.assertEqual(report["invalid_rows"], 0)
+        del payload["v"]
+        with self.assertRaises(ValueError):
+            parse_wallex_udf(payload)
+
+    def test_hourly_resampler_uses_only_complete_utc_4h_buckets(self):
+        rows = self.hourly([0, HOUR_MS, 2*HOUR_MS, 3*HOUR_MS,
+                            4*HOUR_MS, 5*HOUR_MS, 7*HOUR_MS])
+        candles, report = aggregate_hourly_to_4h(rows, now_ms=8*HOUR_MS)
+        self.assertEqual(len(candles), 1)
+        self.assertEqual(candles[0]["t"], 0)
+        self.assertEqual(candles[0]["o"], 100)
+        self.assertEqual(candles[0]["c"], 104)
+        self.assertEqual(candles[0]["v"], 10.0)
+        self.assertEqual(report["incomplete_groups_dropped"], 1)
+
+    def test_hourly_resampler_excludes_open_4h_bucket(self):
+        rows = self.hourly([0, HOUR_MS, 2*HOUR_MS, 3*HOUR_MS,
+                            4*HOUR_MS, 5*HOUR_MS, 6*HOUR_MS, 7*HOUR_MS])
+        candles, _ = aggregate_hourly_to_4h(rows, now_ms=7*HOUR_MS)
+        self.assertEqual([row["t"] for row in candles], [0])
+
+    def test_fee_extraction_never_guesses(self):
+        self.assertEqual(extract_taker_fee({"takerFeeRate": "0.001"}),
+                         (0.001, "market_metadata:takerFeeRate"))
+        self.assertEqual(extract_taker_fee({}),
+                         (None, "unverified_fee_not_exposed"))
+        self.assertEqual(extract_taker_fee({"taker": "unknown"})[0], None)
+
+
+if __name__ == "__main__":
+    unittest.main()
