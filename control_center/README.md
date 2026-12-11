@@ -31,5 +31,5 @@
 
 
 ## پروژه رسانه ساسان مهرگان
-- دفتر اهداف، تصمیم‌ها و برنامه اجرایی: [`SASAN_MEDIA_CONTROL.md`](SASAN_MEDIA_CONTROL.md).
+- دفتر اهداف، تصمیم‌ها و برنامه اجرایی: [`projects/sasan_mehregan_media/PROJECT_CONTROL.md`](../projects/sasan_mehregan_media/PROJECT_CONTROL.md).
 - هر عامل پیش از اقدام رسانه‌ای باید این دفتر و سند کنترل مرکزی را مطالعه کند؛ هیچ انتشار یا اقدام تجاری بدون تأیید مالک مجاز نیست.
