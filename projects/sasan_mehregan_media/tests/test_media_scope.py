@@ -157,7 +157,7 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                 )
 
             self.assertEqual(result, 0)
-            self.assertEqual(read_doc.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
+            self.assertEqual(read_doc.call_args.kwargs["path"], media_control_path)
             self.assertIn("MEDIA_CHARTER", captured["system"])
             self.assertNotIn("فرمانده Price_bot", captured["system"])
             self.assertEqual(
