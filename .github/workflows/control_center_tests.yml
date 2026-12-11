@@ -11,6 +11,8 @@ on:
       - "tests/test_automated_regime_paper.py"
       - "tests/test_trade_reporting_agent.py"
       - "tests/test_groq_model_shadow_benchmark.py"
+      - "scripts/health_monitor.py"
+      - "tests/test_health_monitor.py"
       - "scripts/research/automated_regime_paper.py"
       - "recovered_strategies/library/**.py"
       - ".github/workflows/control_center_tests.yml"
@@ -41,3 +43,4 @@ jobs:
           python -m unittest discover -s tests -p "test_automated_regime_paper.py" -v
           python -m unittest discover -s tests -p "test_trade_reporting_agent.py" -v
           python -m unittest discover -s tests -p "test_groq_model_shadow_benchmark.py" -v
+          python -m unittest discover -s tests -p "test_health_monitor.py" -v
