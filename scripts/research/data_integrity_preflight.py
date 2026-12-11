@@ -20,7 +20,7 @@ from scripts.research.data_quality import (  # noqa: E402
     parse_wallex_udf,
     validate_candles,
 )
-from scripts.research.automated_regime_paper import fetch_closed_candles, recover_wallex_gap_1m
+from scripts.research.automated_regime_paper import fetch_closed_candles, recover_wallex_gap
 
 CANDLE_LIMIT = 1500
 MIN_CANDLES = 300
@@ -181,7 +181,7 @@ def check_wallex_symbol(symbol, market_metadata):
         for offset in range(gap["missing_intervals"]):
             missing_open = gap["previous_timestamp_ms"] + (offset + 1) * FOUR_HOURS_MS
             try:
-                recovered, recovery_report = recover_wallex_gap_1m(symbol, missing_open)
+                recovered, recovery_report = recover_wallex_gap(symbol, missing_open)
                 four_hour.append(recovered)
                 gap_recovery.append({"timestamp_ms": missing_open, **recovery_report})
             except Exception as recovery_error:
