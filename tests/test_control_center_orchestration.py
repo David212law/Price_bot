@@ -21,8 +21,7 @@ class DeterministicSequenceTests(unittest.TestCase):
         self.assertEqual(calls[0], ("dispatch", "automated_regime_paper.yml"))
         self.assertEqual(calls[1:], [
             ("status", "automated_regime_paper.yml"),
-            ("status", "trade_reporting_agent.yml"),
-            ("status", "control_center_watchdog.yml"),
+            ("status", "bale_chat.yml"),
         ])
         self.assertEqual(results[0]["status"], "accepted")
 
