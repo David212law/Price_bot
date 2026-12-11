@@ -288,10 +288,21 @@ def load_wallex_markets():
                     fee, fee_source, fee_verified = candidate, "wallex_explicit_environment_override", True
                 else:
                     fee, fee_source = 0.0006, "unverified_proxy_6bps_per_side"
+            stats = metadata.get("stats") or {}
+            try:
+                base_volume_24h = float(stats["24h_volume"]) if stats.get("24h_volume") is not None else None
+            except (TypeError, ValueError):
+                base_volume_24h = None
+            try:
+                quote_volume_24h = float(stats["24h_quoteVolume"]) if stats.get("24h_quoteVolume") is not None else None
+            except (TypeError, ValueError):
+                quote_volume_24h = None
             jobs.append({
                 "symbol": symbol, "candles": candles, "is_spot": True,
-                "quote_volume_24h": None, "fee_rate_per_side": fee,
-                "fee_source": fee_source, "fee_verified": fee_verified,
+                "quote_volume_24h": quote_volume_24h,
+                "base_volume_24h": base_volume_24h,
+                "fee_rate_per_side": fee, "fee_source": fee_source,
+                "fee_verified": fee_verified,
                 "data_quality": quality, "aggregation": aggregation,
             })
         except Exception as exc:
@@ -816,6 +827,9 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "short_selling_allowed": not is_spot,
         "candles": len(candles), "first_candle_utc": datetime.fromtimestamp(candles[0]["t"]/1000, timezone.utc).isoformat(),
         "last_candle_utc": datetime.fromtimestamp(candles[-1]["t"]/1000, timezone.utc).isoformat(),
+        "data_quality": validate_candles(candles, FOUR_HOURS_MS),
+        "volume_unit": ("wallex_udf_native_volume_sum_unverified_unit" if exchange_id == "wallex"
+                        else "ccxt_unified_ohlcv_native; not cross-venue normalized"),
         "funding_source": funding_source,
         "strategy_runs_with_trades": len(evaluated),
         "strategy_errors": len(errors), "incomplete_trade_records": incomplete,
@@ -913,6 +927,7 @@ def main():
                     "paper_trades": paper["executed_trades"],
                     "paper_return": paper["net_return"],
                     "quote_volume_24h": job.get("quote_volume_24h"),
+                    "base_volume_24h": job.get("base_volume_24h"),
                     "fee_rate_per_side": fee_rate, "fee_source": fee_source,
                     "fee_verified": job.get("fee_verified", not (fee_source.startswith("proxy") or fee_source.startswith("unverified"))),
                     "report": str(out.relative_to(ROOT)),
