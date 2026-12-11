@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
-import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -12,19 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from scripts.research.data_quality import (  # noqa: E402
-    FOUR_HOURS_MS,
-    aggregate_hourly_to_4h,
-    extract_taker_fee,
-    latest_contiguous_segment,
-    parse_wallex_udf,
-    validate_candles,
-)
-from scripts.research.automated_regime_paper import fetch_closed_candles
+from scripts.research.data_quality import FOUR_HOURS_MS, validate_candles  # noqa: E402
+from scripts.research.automated_regime_paper import fetch_closed_candles, load_wallex_markets
 
 CANDLE_LIMIT = 1500
 MIN_CANDLES = 300
-WALLEX_SYMBOLS = ("BTCTMN", "BTCUSDT")
 CCXT_VENUES = (
     ("aster", "perpetual"),
     ("hyperliquid", "perpetual"),
@@ -124,108 +114,6 @@ def check_ccxt_venue(exchange_id, market_type):
     }
 
 
-def wallex_symbols():
-    import requests
-
-    response = requests.get("https://api.wallex.ir/v1/markets", timeout=25)
-    response.raise_for_status()
-    payload = response.json()
-    symbols = (payload.get("result") or {}).get("symbols") or {}
-    if isinstance(symbols, dict):
-        return symbols
-    if isinstance(symbols, list):
-        return {str(item.get("symbol") or item.get("name")): item for item in symbols}
-    raise RuntimeError("Unrecognized Wallex markets response")
-
-
-def fetch_wallex_hourly(symbol, days=None):
-    import requests
-
-    if days is None:
-        days = math.ceil((CANDLE_LIMIT * 4 + 48) / 24)
-    now_s = int(time.time())
-    start_s = now_s - days * 86400
-    chunk_s = 14 * 86400
-    by_time = {}
-    diagnostics = {"requests": 0, "source_resolution": "60", "raw_rows": 0}
-    cursor = start_s
-    while cursor < now_s:
-        end = min(cursor + chunk_s, now_s)
-        response = requests.get(
-            "https://api.wallex.ir/v1/udf/history",
-            params={"symbol": symbol, "resolution": "60", "from": cursor, "to": end},
-            timeout=30,
-        )
-        response.raise_for_status()
-        candles, parsed = parse_wallex_udf(response.json())
-        diagnostics["requests"] += 1
-        diagnostics["raw_rows"] += parsed["input_rows"]
-        for candle in candles:
-            by_time[candle["t"]] = candle
-        cursor = end
-        time.sleep(0.20)
-    hourly = [by_time[t] for t in sorted(by_time)]
-    if not hourly:
-        raise RuntimeError("Wallex returned no hourly candles")
-    return hourly, diagnostics
-
-
-def check_wallex_symbol(symbol, market_metadata):
-    now_ms = int(time.time() * 1000)
-    hourly, fetch_diagnostics = fetch_wallex_hourly(symbol)
-    four_hour, aggregation = aggregate_hourly_to_4h(hourly, now_ms=now_ms)
-    four_hour = four_hour[-CANDLE_LIMIT:]
-    initial_quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
-    gap_recovery = {
-        "status": "NOT_NEEDED" if not initial_quality.get("gap_details") else "NOT_RECOVERED",
-        "source_gap_details": initial_quality.get("gap_details", []),
-        "reason": (
-            "Lower-timeframe UDF probes did not return a complete 4h window; "
-            "the gap remains explicit and no synthetic candle is created."
-            if initial_quality.get("gap_details") else None
-        ),
-    }
-    four_hour, history_trim = latest_contiguous_segment(four_hour, FOUR_HOURS_MS)
-    quality = validate_candles(four_hour, FOUR_HOURS_MS, now_ms=now_ms)
-    if len(four_hour) < MIN_CANDLES:
-        quality["status"] = "FAIL"
-        quality["issues"].append("insufficient_complete_4h_candles")
-    data_status = ("PASS_WITH_HISTORY_TRIM"
-                   if quality["status"] == "PASS" and history_trim["discarded_before_latest_gap"]
-                   else quality["status"])
-    stats = market_metadata.get("stats") or {}
-    base_volume_24h = safe_float(stats.get("24h_volume"))
-    quote_volume_24h = safe_float(stats.get("24h_quoteVolume"))
-    fee, fee_source = extract_taker_fee(market_metadata)
-    override = os.getenv("WALLEX_TAKER_FEE_RATE")
-    if fee is None and override:
-        try:
-            candidate = float(override)
-            if 0 <= candidate <= 0.05:
-                fee, fee_source = candidate, "explicit_environment_override"
-        except ValueError:
-            pass
-    return {
-        "venue": "wallex",
-        "market_type": "spot",
-        "symbol": symbol,
-        "timeframe": "4h",
-        "data_status": data_status,
-        "quality": quality,
-        "history_trim": history_trim,
-        "gap_recovery": gap_recovery,
-        "fetch": fetch_diagnostics,
-        "aggregation": aggregation,
-        "fee_rate_per_side": fee,
-        "fee_status": "VERIFIED" if fee is not None else "UNVERIFIED",
-        "fee_source": fee_source,
-        "volume_unit": "wallex_udf_native_volume_sum_unverified_unit",
-        "base_volume_24h": base_volume_24h,
-        "quote_volume_24h": quote_volume_24h,
-        "endpoint_class": "public_market_data_only",
-    }
-
-
 def main():
     checks = []
     errors = []
@@ -244,26 +132,40 @@ def main():
             print("DATA_CHECK_FAILED", json.dumps(errors[-1]))
 
     try:
-        available = wallex_symbols()
-        for symbol in WALLEX_SYMBOLS:
-            metadata = available.get(symbol)
-            if metadata is None:
-                errors.append({"venue": "wallex", "symbol": symbol,
-                               "error": "market_not_listed"})
-                continue
-            try:
-                result = check_wallex_symbol(symbol, metadata)
-                checks.append(result)
-                print("DATA_CHECK", json.dumps({
-                    "venue": "wallex", "symbol": symbol,
-                    "data_status": result["data_status"],
-                    "fee_status": result["fee_status"],
-                    "issues": result["quality"]["issues"],
-                }))
-            except Exception as exc:
-                errors.append({"venue": "wallex", "symbol": symbol,
-                               "error": f"{type(exc).__name__}: {exc}"[:300]})
-                print("DATA_CHECK_FAILED", json.dumps(errors[-1]))
+        wallex_jobs, wallex_errors = load_wallex_markets()
+        errors.extend(wallex_errors)
+        for job in wallex_jobs:
+            dq = job["data_quality"]
+            quality = dq["quality"]
+            history_trim = dq["history_trim"]
+            data_status = ("PASS_WITH_HISTORY_TRIM"
+                           if history_trim["discarded_before_latest_gap"] else quality["status"])
+            result = {
+                "venue": "wallex",
+                "market_type": "spot",
+                "symbol": job["symbol"],
+                "timeframe": "4h",
+                "data_status": data_status,
+                "quality": quality,
+                "history_trim": history_trim,
+                "gap_recovery": dq["gap_recovery"],
+                "fetch": {"hourly_rows": dq["aggregation"]["hourly_rows"]},
+                "aggregation": dq["aggregation"],
+                "fee_rate_per_side": job["fee_rate_per_side"],
+                "fee_status": "VERIFIED" if job["fee_verified"] else "UNVERIFIED",
+                "fee_source": job["fee_source"],
+                "volume_unit": dq["aggregation"]["volume_unit"],
+                "base_volume_24h": job.get("base_volume_24h"),
+                "quote_volume_24h": job.get("quote_volume_24h"),
+                "endpoint_class": "public_market_data_only",
+            }
+            checks.append(result)
+            print("DATA_CHECK", json.dumps({
+                "venue": "wallex", "symbol": job["symbol"],
+                "data_status": data_status,
+                "fee_status": result["fee_status"],
+                "issues": quality["issues"],
+            }))
     except Exception as exc:
         errors.append({"venue": "wallex", "error": f"{type(exc).__name__}: {exc}"[:300]})
 
