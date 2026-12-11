@@ -527,6 +527,7 @@ def _prepare_media_report_directory():
 
 def analyze_media(args):
     """Dedicated media runtime: its own charter, prompt, read-only tools and reports."""
+    control_path = _media_control_path()
     control_document = read_control_document(path=control_path)
     task = args.task.strip()
     if not task:
