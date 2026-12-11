@@ -88,7 +88,7 @@ def read_project_file(raw_path: str) -> dict:
 
 
 def _iter_project_files() -> Iterable[Path]:
-    root = Path(project_root).resolve(strict=True)
+    root = Path(PROJECT_ROOT).resolve(strict=True)
     count = 0
     for current, dirs, filenames in os.walk(root, followlinks=False):
         current_path = Path(current)
@@ -120,7 +120,7 @@ def _iter_project_files() -> Iterable[Path]:
 
 def list_project_files() -> list[str]:
     """List only readable files within the media project."""
-    root = Path(project_root).resolve(strict=True)
+    root = Path(PROJECT_ROOT).resolve(strict=True)
     return sorted(path.relative_to(root).as_posix() for path in _iter_project_files())
 
 
@@ -135,7 +135,7 @@ def search_project_files(query: str) -> list[dict]:
     if not terms:
         raise ValueError("Search query has no searchable terms.")
 
-    root = Path(project_root).resolve(strict=True)
+    root = Path(PROJECT_ROOT).resolve(strict=True)
     results = []
     for path in _iter_project_files()
         try:
