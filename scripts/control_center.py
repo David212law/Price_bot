@@ -492,6 +492,25 @@ def execute_media_tool(name, arguments):
         raise
 
 
+def _prepare_media_report_directory():
+    """Create the report directory only after proving it remains inside media scope."""
+    if MEDIA_PROJECT_ROOT.is_symlink():
+        raise RuntimeError("Media project root must not be a symbolic link.")
+    root = MEDIA_PROJECT_ROOT.resolve(strict=True)
+    relative = MEDIA_REPORTS.relative_to(MEDIA_PROJECT_ROOT)
+    candidate = root.joinpath(*relative.parts)
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise RuntimeError("Media report path must not contain symbolic links.")
+    candidate.mkdir(parents=True, exist_ok=True)
+    resolved = candidate.resolve(strict=True)
+    if not resolved.is_relative_to(root) or not resolved.is_dir():
+        raise RuntimeError("Media report directory escaped the project scope.")
+    return resolved
+
+
 def analyze_media(args):
     """Dedicated media runtime: its own charter, prompt, read-only tools and reports."""
     control_document = read_control_document(path=MEDIA_CONTROL_PATH)
@@ -565,8 +584,8 @@ def analyze_media(args):
             break
 
     timestamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    MEDIA_REPORTS.mkdir(parents=True, exist_ok=True)
-    path = MEDIA_REPORTS / f"{timestamp}_sasan_media.md"
+    report_directory = _prepare_media_report_directory()
+    path = report_directory / f"{timestamp}_sasan_media.md"
     report = (
         "# گزارش مدیر پروژه ساسان مهرگان\n\n"
         f"- زمان UTC: {timestamp}\n- پروژه: Sasan Mehregan Media\n"
