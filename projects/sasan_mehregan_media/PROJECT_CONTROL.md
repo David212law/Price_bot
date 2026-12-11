@@ -609,3 +609,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - کارهای انجام‌نشده: اتصال Canva (نیازمند اقدام کاربر)، استخراج واقعی Instagram Insights، ممیزی Sheet و Activepieces، آزمون ابزار کشف محتوا/حقوق محتوا، نهایی‌سازی stack و ساخت flow.
 - محدودیت/نتیجه: جست‌وجوی اپ‌ها به معنی نصب یا اتصال نیست. هیچ سرویس جدیدی متصل نشد، هیچ هزینه‌ای ایجاد نشد، هیچ محتوایی تولید یا منتشر نشد و هیچ کدی تغییر نکرد.
 - وضعیت: PLAN_RECORDED; TOOL_DISCOVERY_STARTED; EXECUTION_CONTINUES.
+
+
+### SM-ACT-20261212-025 — آغاز T0 و استخراج خط مبنای واقعی Instagram با Windsor.ai
+- عامل: دستیار ChatGPT با اتصال Windsor.ai.
+- علت: شروع اجرای واقعی برنامه ابزارمحور از ابزار موجود، پیش از هر اتصال یا کدنویسی جدید.
+- محدوده: خواندن فقط از connector instagram برای حساب sasan_mehregan_media؛ بدون نوشتن، انتشار، تغییر حساب یا دسترسی به رمز.
+- روش: ابتدا فهرست فیلدهای مجاز از get_fields دریافت شد؛ سپس حساب با get_connectors تأیید و داده‌ها با فیلدهای معتبر get_data خوانده شدند.
+- خط مبنای پروفایل در زمان خواندن: username sasan_mehregan_media؛ followers 34؛ following 27؛ media count 31؛ biography موجود؛ website ثبت نشده.
+- داده 30 روزه (2026-11-11 تا 2026-12-10؛ امروز در بازه لحاظ نشده): مجموع Views با جمع ردیف‌های روزانه 6؛ total_interactions 0؛ accounts_engaged 0؛ likes/comments/saves/shares 0. Reach در خروجی روزانه non-additive اعلام شده؛ مقدار aggregate نهایی 3 است و نباید روزانه جمع زده شود.
+- محتوای رسانه‌ای در محدوده 30 روز: یک محتوای تصویری با تاریخ 2026-12-03، 6 views، reach=3، saves=0، shares=0؛ مقادیر like/comment در خروجی media null بودند و به‌عنوان صفر فرض نمی‌شوند. لینک: https://www.instagram.com/p/DgeZaZaNGRG/
+- محدودیت اشتراک: درخواست 90 روزه رد شد؛ trial متصل فقط 30 روز سابقه را پوشش می‌دهد. هیچ ارتقای پولی انجام نشد.
+- محدودیت اتصال: Google Drive/Sheets app در فهرست فعلی به‌صورت DISABLED_BY_ADMIN و NOT_AVAILABLE دیده شد؛ بنابراین فایل Google Sheet موجود هنوز از این اتصال قابل ممیزی نیست. هیچ جایگزینی خودکار انتخاب نشد.
+- نتیجه: اتصال Windsor و خواندن واقعی داده تأیید شد؛ خط مبنای فعلی قابل ثبت است اما به‌دلیل یک محتوای قابل مشاهده و دامنه trial، برای تصمیم‌گیری رشد کافی نیست.
+- وضعیت: T0_PARTIAL_PASS; INSIGHTS_READ; SHEET_AUDIT_BLOCKED_BY_CONNECTOR; NO_PAID_UPGRADE.
