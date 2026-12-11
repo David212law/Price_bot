@@ -414,3 +414,27 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - commit تکمیل سند ابزارها: `4cb391b65b264ddf2e83ece417c24b67442b7f6e`
 - commit ثبت ممیزی: `114918cb36c57f9091198bbfa5fe097d50b945a3`
 - راستی‌آزمایی: هر دو فایل از `main` دوباره خوانده شدند؛ یافته‌های جدید در TOOLING_PLAN و رکورد اقدام 009 در دفتر موجود است.
+
+
+## 17) اجرای E0 در شاخه کاری
+
+### SM-ACT-20261211-010 — ایجاد آداپتور مستقل فقط‌خواندنی رسانه و آزمون‌های ایزوله
+- زمان UTC: 2026-12-11T18:55:36.456Z
+- عامل: دستیار ChatGPT با ابزارهای GitHub
+- محرک: تأیید صریح مالک برای اجرای تغییرات ضروری در شاخه جداگانه، بدون ادغام در main.
+- هدف/علت: ایجاد یک مرز اجرایی قابل‌آزمون برای خواندن اطلاعات رسانه، بدون استفاده از مدیر مشترکی که دسترسی repository-wide دارد.
+- شاخه کاری: `media/e0-isolated-scope-20261211`، مبتنی بر `main`.
+- محدوده تغییر: فقط افزودن فایل‌های زیر و به‌روزرسانی اسناد رسانه:
+  - `projects/sasan_mehregan_media/runtime/media_scope.py`
+  - `projects/sasan_mehregan_media/runtime/project_scope.json`
+  - `projects/sasan_mehregan_media/runtime/README.md`
+  - `projects/sasan_mehregan_media/runtime/__init__.py`
+  - `projects/sasan_mehregan_media/tests/test_media_scope.py`
+  - `.github/workflows/sasan_media_scope_tests.yml`
+- مجوز: تأیید مالک برای تغییرات ضروری و محدود در شاخه کاری؛ بدون مجوز merge.
+- ریسک/اثر: آداپتور فقط‌خواندنی است؛ عملیات شبکه، نوشتن، حذف، shell، dispatch، انتشار و خواندن credential ندارد. workflow جدید فقط `contents: read` دارد.
+- حفاظت: هیچ تغییری در `scripts/control_center.py`، `scripts/project_control.py`، `scripts/bale_gateway.py`، `.github/workflows/bale_chat.yml`، `.github/workflows/control_center_tests.yml`، عامل مستقل محافظت‌شده، secrets یا منطق Price_bot انجام نشد.
+- نتیجه فعلی: فایل‌های آداپتور، سیاست scope، مستندات، تست‌ها و workflow مستقل در شاخه ساخته شده‌اند. README و TOOLING_PLAN نیز به‌روزرسانی شده‌اند.
+- آزمون: هنوز در انتظار اجرای CI روی Pull Request؛ تا قبل از نتیجه CI هیچ ادعای قبولی تست نمی‌شود.
+- rollback: بستن/حذف شاخه کاری، بدون اثر بر main؛ هیچ merge انجام نشده است.
+- وضعیت: IMPLEMENTED_PENDING_TESTS؛ E0 بسته نشده است.
