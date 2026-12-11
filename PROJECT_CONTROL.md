@@ -189,3 +189,73 @@
 - نتیجه: سند مرجع در ریشه ریپو ایجاد شد.
 - مدرک: commit `0fbd65850d42d4e9be3086663f4aacadc4388d43`.
 - وضعیت: PASSED_WITH_EVIDENCE
+
+
+## 11) ممیزی اولیه ابزارهای مستقل — 2026-12-11
+
+> این بررسی صرفاً مستنداتی و read-only است؛ هیچ ابزار تازه‌ای نصب یا به مسیر عملیاتی متصل نشده است. پشتیبانی اعلام‌شده در مستندات با تست عملی روی داده/حساب/بازار هدف یکسان نیست.
+
+### ماتریس قابلیت و تناسب با چهار بازار هدف
+
+| ابزار | کار اصلیِ مستندشده | انطباق با Aster / Hyperliquid / KuCoin / Wallex | نقش پیشنهادی فعلی |
+|---|---|---|---|
+| CCXT | API یکپارچه داده و بازار، OHLCV، order book و عملیات صرافی‌ها | فهرست رسمی CCXT شامل Aster، Hyperliquid و KuCoin است؛ Wallex در فهرست فعلی دیده نشد. | لایه داده/اتصال برای سه بازار؛ Wallex با API رسمی خودش و adapter موجود/محدود |
+| Freqtrade | بک‌تست، Hyperopt، Dry-run، تحلیل lookahead | Hyperliquid در فهرست رسمی spot/futures است؛ KuCoin در مستندات «community tested» آمده، نه فهرست اصلی تضمین‌شده؛ Aster و Wallex در فهرست رسمی مشاهده نشدند. | آزمایش مستقل بک‌تست/بهینه‌سازی برای بازارهای سازگار؛ نه موتور واحد چهارصرافی |
+| NautilusTrader | موتور event-driven، backtest و شبیه‌سازی execution با fill model | Hyperliquid در فهرست رسمی adapterهاست؛ Aster، KuCoin و Wallex در فهرست فعلی رسمی مشاهده نشدند. | نامزد شبیه‌سازی اجرای واقع‌گرایانه روی Hyperliquid؛ برای بقیه adapter لازم و کدنویسی‌بر است |
+| Hummingbot | فریم‌ورک ربات معاملاتی و connector؛ تمرکز قوی بر market making | فهرست connectorها Hyperliquid و KuCoin را دارد؛ اما فهرست Paper Trade پیش‌فرض فقط Binance، KuCoin، Kraken و Gate را ذکر می‌کند؛ Aster و Wallex دیده نشدند. | ابزار تخصصی PAPER/market-making در KuCoin؛ برای چرخه رژیم‌محور عمومی جایگزین کامل نیست |
+| QuantDinger v5 | پلتفرم self-hosted برای AI research، ساخت Strategy API، backtest، paper/live و API/MCP | فهرست live crypto فعلی: Binance، Bitget، Bybit، OKX، Gate و HTX؛ چهار بازار هدف ما در این فهرست نیستند. AI research فرضیه/پیش‌نویس می‌دهد، ولی قواعد ورود/خروج، اعتبارسنجی مستقل و backtest همچنان لازم‌اند. | فعلاً نصب نشود؛ به‌دلیل عدم انطباق venue و سربار استقرار، فقط گزینه پژوهشی آتی |
+| Qlib | چارچوب پژوهش کمی، factor/model و workflow/backtest | adapter اجرایی برای چهار بازار هدف نیست و به تعریف داده/استراتژی نیاز دارد. | گزینه فرعی پژوهش عامل‌ها؛ نه اولویت شروع |
+| VectorBT / Optuna / Ruptures | تحلیل سریع برداری، بهینه‌سازی پارامتر، change-point | اتصال اجرایی و PAPER کامل برای چهار صرافی نیستند. | ابزارهای تک‌وظیفه‌ای؛ فقط در صورت داشتن آزمون مشخص و خروجی قابل سنجش |
+
+### نتیجه تصمیم‌گیری اولیه
+
+1. **هیچ ابزار واحدی در بررسی مستنداتی فعلی، کل چهار بازار Aster، Hyperliquid، KuCoin و Wallex را همراه با کشف استراتژی، رژیم، بک‌تست و PAPER پوشش نمی‌دهد.**
+2. CCXT برای Aster/Hyperliquid/KuCoin و API رسمی Wallex برای Wallex، نامزدهای لایه داده‌اند؛ پشتیبانی endpoint به endpoint و کیفیت داده باید جداگانه تست شود.
+3. Freqtrade برای Hyperliquid و به‌صورت community-tested برای KuCoin، نامزد آزمایش مستقل بک‌تست/Hyperopt/Dry-run است؛ Hyperopt پارامترهای یک استراتژی تعریف‌شده را بهینه می‌کند و کشف استراتژی از صفر نیست. مستندات Freqtrade همچنین هشدار می‌دهند بک‌تست فرض پرشدن سفارش‌ها را دارد و باید Dry-run مقایسه شود.
+4. NautilusTrader برای Hyperliquid نامزد قوی‌تر شبیه‌سازی event-driven و fill/slippage model است؛ ابزار کشف استراتژی نیست و adapterهای رسمی‌اش همه بازارهای هدف را پوشش نمی‌دهند.
+5. Hummingbot برای market making و PAPER در KuCoin مفید است، اما paper connectorهای پیش‌فرض آن به‌تنهایی همه connectorهای فهرست‌شده (از جمله Hyperliquid) را پوشش نمی‌دهند؛ پس آن را موتور عمومی رژیم‌محور فرض نمی‌کنیم.
+6. QuantDinger از نظر یکپارچگی پژوهش تا اجرا جذاب است، اما پوشش صرافی‌های فعلی‌اش با بازارهای هدف ما هم‌خوان نیست و استقرار self-hosted نیز منابع و نگهداری می‌خواهد؛ فعلاً نصب آن توجیه ندارد.
+7. مسیر پیشنهادی ابزارمحور: حفظ GitHub Actions/Bale به‌عنوان هماهنگ‌کننده؛ CCXT/Wallex برای داده؛ Freqtrade برای آزمایش مستقل استراتژی/پارامتر در venueهای سازگار؛ NautilusTrader برای شبیه‌سازی execution در Hyperliquid؛ Hummingbot فقط برای آزمون‌های market-making در KuCoin. برای Aster و Wallex، تا زمان اثبات ابزار سازگار، PAPER موجود حفظ شود و شکاف‌ها دقیقاً ثبت شوند.
+8. موتور فعلی فعلاً حذف یا بازنویسی نمی‌شود. هدف مرحله‌ای این است که نقش آن از «انجام همه کارها» به «هماهنگ‌سازی، انتخاب رژیم و جمع‌آوری خروجی ابزارهای تخصصی» کاهش یابد، فقط وقتی ابزارهای جایگزین در benchmark هم‌ارزی/برتری نشان دهند.
+
+### منابع مستنداتی بررسی‌شده
+
+- CCXT supported exchanges: https://docs.ccxt.com/docs/exchange-markets
+- CCXT Aster API methods: https://docs.ccxt.com/docs/exchanges/aster
+- Wallex official API: https://api-docs.wallex.ir/
+- Freqtrade exchange support: https://www.freqtrade.io/en/stable/
+- Freqtrade Hyperopt: https://www.freqtrade.io/en/stable/hyperopt/
+- Freqtrade lookahead analysis: https://www.freqtrade.io/en/latest/lookahead-analysis/
+- Freqtrade dry-run/backtest caveats: https://www.freqtrade.io/en/latest/strategy-101/
+- NautilusTrader integrations: https://nautilustrader.io/docs/latest/integrations/
+- NautilusTrader backtesting: https://nautilustrader.io/docs/latest/concepts/backtesting/
+- NautilusTrader fill models: https://nautilustrader.io/docs/latest/concepts/backtesting/fill-models/
+- Hummingbot exchange connectors: https://hummingbot.org/exchanges/
+- Hummingbot paper trade: https://hummingbot.org/client/global-configs/paper-trade/
+- QuantDinger AI Research: https://quantdinger.com/doc/product/AI_RESEARCH.html
+- QuantDinger compatibility: https://quantdinger.com/doc/deployment/COMPATIBILITY_MATRIX.html
+- QuantDinger current live boundaries: https://quantdinger.com/doc/trading/LIVE_TRADING_SAFETY.html
+- Qlib architecture overview: https://qlib.readthedocs.io/en/stable/introduction/introduction.html
+
+### برنامه اجرایی ابزارمحور پس از این ممیزی
+
+| مرحله | کار | معیار عبور | وضعیت |
+|---|---|---|---|
+| 0 | سند کنترل و ثبت اقدامات + الزام مدیر | CI و اجرای واقعی مدیر بدون نقص؛ ثبت پایدار | پیاده‌سازی شده، تأیید عملیاتی در انتظار |
+| 1 | ممیزی read-only چرخه فعلی و workflowها | نقشه هر مرحله، ورودی/خروجی و مدرک | در حال انجام؛ نیازمند تکمیل |
+| 2 | بررسی دقیق نسخه/endpoint/نوع بازار هر ابزار برای هر صرافی | ماتریس قابلیت با آزمون واقعی داده/سفارش شبیه‌سازی | تحقیق مستنداتی اولیه انجام شد |
+| 3 | تعریف benchmark مشترک و مجموعه داده مرجع | داده هم‌تراز، بازه ثابت، هزینه یکسان، OOS دست‌نخورده | در انتظار |
+| 4 | آزمایش Freqtrade و NautilusTrader در محیط ایزوله | گزارش مقایسه با موتور فعلی؛ بدون تغییر مسیر اصلی | در انتظار مجوز/طراحی دقیق |
+| 5 | آزمایش Hummingbot فقط برای market-making و KuCoin | Paper trade با گزارش fills و هزینه | گزینه فرعی؛ در انتظار |
+| 6 | تصمیم درباره adapters برای Aster/Wallex و شکاف‌های باقی‌مانده | کمترین adapter ممکن، فقط در صورت ضرورت | در انتظار |
+| 7 | انتقال مرحله‌ای نقش‌ها به ابزارها و کوچک‌سازی orchestrator | هم‌ارزی/برتری OOS، regression و PAPER پایدار | ممنوع تا عبور مراحل قبل |
+
+### ACT-20261211-007 — ممیزی مستنداتی ابزارهای مستقل
+- زمان UTC: 2026-12-11
+- عامل: دستیار
+- هدف/علت: یافتن مسیر عملی بازگشت به ابزارمحوری با کمترین کدنویسی و تطبیق با چهار صرافی هدف.
+- محدوده: مستندات رسمی CCXT، Wallex، Freqtrade، NautilusTrader، Hummingbot، QuantDinger و Qlib.
+- مجوز: درخواست صریح مالک برای بررسی ابزارها و ثبت مراحل.
+- نتیجه: ماتریس بالا تهیه شد؛ هیچ ابزار نصب یا به مسیر عملیاتی متصل نشد.
+- مدرک: پیوندهای رسمی بالا؛ یافته‌ها مستنداتی‌اند و هنوز با اجرای واقعی در ریپو تأیید نشده‌اند.
+- وضعیت: PASSED_WITH_EVIDENCE برای بررسی مستنداتی؛ ارزیابی عملی ابزارها OPEN است.
