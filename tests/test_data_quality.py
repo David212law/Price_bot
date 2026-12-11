@@ -15,6 +15,7 @@ from scripts.research.data_quality import (
     FOUR_HOURS_MS,
     HOUR_MS,
     aggregate_hourly_to_4h,
+    aggregate_minute_to_4h,
     extract_taker_fee,
     latest_contiguous_segment,
     normalize_ohlcv,
@@ -115,6 +116,21 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(candles[0]["c"], 104)
         self.assertEqual(candles[0]["v"], 10.0)
         self.assertEqual(report["incomplete_groups_dropped"], 1)
+
+    def test_minute_recovery_requires_all_240_bars(self):
+        base = (1_700_000_000_000 // FOUR_HOURS_MS) * FOUR_HOURS_MS
+        rows = [
+            {"t": base + i * 60_000, "o": 100+i/100, "h": 102+i/100,
+             "l": 99+i/100, "c": 101+i/100, "v": 1.0}
+            for i in range(240)
+        ]
+        candle, report = aggregate_minute_to_4h(rows, base)
+        self.assertEqual(candle["t"], base)
+        self.assertEqual(candle["o"], 100)
+        self.assertEqual(candle["v"], 240.0)
+        self.assertEqual(report["status"], "RECOVERED_FROM_COMPLETE_1M")
+        with self.assertRaises(ValueError):
+            aggregate_minute_to_4h(rows[:-1], base)
 
     def test_hourly_resampler_excludes_open_4h_bucket(self):
         rows = self.hourly([0, HOUR_MS, 2*HOUR_MS, 3*HOUR_MS,
