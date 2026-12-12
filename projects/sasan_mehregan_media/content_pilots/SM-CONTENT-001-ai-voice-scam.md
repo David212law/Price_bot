@@ -59,7 +59,7 @@
 ## منابع اولیه معتبر
 1. UK Government — Stop! Think Fraud, “How to spot phone fraud”: https://stopthinkfraud.campaign.gov.uk/how-to-spot-fraud/how-to-spot-phone-fraud/
 2. Police Scotland — “Voice cloning scams”: https://www.scotland.police.uk/advice/scams-and-frauds/voice-cloning-scams/
-3. European Banking Authority — “Online financial frauds and scams in an AI world” (factsheet): https://www.eba.europa.eu/sites/default/files/2026-01/fa63af9a-bafd-4821-baee-48c7c8fb6490/Online%20financial%20frauds%20and%20scams%20in%20an%20AI%20world_IE_EN.pdf
+3. European Supervisory Authorities (EBA/EIOPA/ESMA) — “Online financial frauds and scams in an Artificial Intelligence world” (Ireland English factsheet, 2026-04): https://www.eba.europa.eu/sites/default/files/2026-04/fa63af9a-bafd-4821-baee-48c7c8fb6490/AI%20and%20online%20financial%20fraud%20and%20scams%20factsheet_IE_EN.pdf
 4. Swiss National Cyber Security Centre — AI-generated interactive videos and scam prevention, 4 August 2026: https://www.bacs.admin.ch/en/26w31-en
 
 ## چک‌لیست پیش از انتشار
@@ -70,3 +70,11 @@
 - [ ] بررسی مجوز دارایی‌های بصری و نبود لوگو/تصویر غیرمجاز
 - [ ] تأیید صریح مالک
 - [ ] فقط پس از تأیید، بررسی روش انتشار رسمی و مجاز
+
+
+## یادداشت راستی‌آزمایی منابع — 2026-12-12
+- منبع دولت بریتانیا، Stop! Think Fraud، جعل شماره تماس، تقلید صدای آشنا با AI، فشار برای پرداخت/افشای اطلاعات، عدم اتکا به Caller ID، قطع تماس، تماس برگشتی با شماره معتبر و عبارت امن خانوادگی را پشتیبانی می‌کند.
+- Police Scotland تعریف جعل صدا با ابزارهای AI، سناریوی درخواست پول اضطراری و توصیه تماس با شماره معمول فرد و عبارت امن را پشتیبانی می‌کند.
+- نسخه انگلیسی ایرلند از برگه مشترک EBA/EIOPA/ESMA در آوریل 2026، صریحاً صدای AI، درخواست فوری پول/اطلاعات، PIN و security codes، مکث، راستی‌آزمایی از شماره شناخته‌شده و safe word خانوادگی را پوشش می‌دهد؛ پیوند قدیمی ژانویه با نسخه قابل‌دسترسی آوریل 2026 جایگزین شد.
+- Swiss NCSC در مطلب 4 August 2026 سناریوی تماس تعاملی با صدای شبیه فرد آشنا/رئیس و درخواست پرداخت فوری را شرح می‌دهد. متن پایلوت از عدد/آمار و ادعای شیوع استفاده نمی‌کند.
+- نتیجه: ادعای مرکزی و توصیه‌های حفاظتی متن با منابع رسمی بازبینی‌شده سازگارند. این بررسی صحت نگارش فارسی/طرح Canva یا حقوق نهایی هر دارایی را جایگزین QC بصری نمی‌کند.
