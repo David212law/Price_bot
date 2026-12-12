@@ -306,3 +306,51 @@
 
 ### وضعیت
 این اصلاح، تعریف مأموریت و ماتریس انتخاب قبلی را در موارد تعارض supersede می‌کند. هنوز هیچ ابزار جدیدی نصب، خریداری یا متصل نشده و هیچ حساب/کلید/Workflow تغییر نکرده است. T1 همچنان باز است؛ KryllOS نامزد اول برای proof-of-fit است، TradingView ابزار مکمل هشدار/تحلیل، TrendSpider نامزد پژوهش ثانویه، و سایر وظایف تا اثبات اتصال و پوشش باز می‌مانند.
+
+
+## برنامه اجرایی به‌روزشده: Android-first و اثبات اتصال ابزارها — 2026-12-13
+
+### اصول اجرایی
+- اولویت با ابزار مستقلِ تحت وب و قابل استفاده از Android است؛ ابزار نیازمند دسکتاپ/VPS یا self-hosting فقط وقتی بررسی می‌شود که گزینه وبی واجد شرایط نباشد و مالک جداگانه آن را تصویب کند.
+- ChatGPT باید بتواند واقعاً داده/نتیجه ابزار را در همین محیط بخواند یا از مسیر اتصال پشتیبانی‌شده دریافت کند. وجود API، MCP یا Agent Skill به‌تنهایی به معنی اتصال مستقیم به چت ChatGPT نیست.
+- نوع اتصال برای هر ابزار یکی از این موارد ثبت می‌شود: (الف) Connector مستقیم ChatGPT؛ (ب) API/Plugin واسط قابل فراخوانی از همین محیط؛ (ج) Agent/Codex-mediated؛ (د) فقط مرورگر/خروجی دستی؛ (هـ) غیرقابل اتصال. مسیرهای (ج) و (د) هرگز مستقیم معرفی نمی‌شوند.
+- ابزار orchestration فقط هماهنگ‌کننده است؛ ابزار تخصصی باید خودش وظیفه تحلیل، backtest، validation، risk یا PAPER را انجام دهد.
+- هر ابزار تا وقتی آزمون عملیاتی و خروجی قابل بازبینی ندارد «متصل/پذیرفته‌شده» محسوب نمی‌شود.
+- داده و دسترسی ابتدا عمومی/read-only؛ هیچ private endpoint، credential، معامله یا برداشت.
+- ابزارهایی که نیازمند دسکتاپ هستند یا چهار venue هدف را پوشش نمی‌دهند، به‌عنوان راه‌حل کامل انتخاب نمی‌شوند. KryllOS فعلاً به علت نیاز به محیط دسکتاپ/agent و پوشش ناقص venueها از مسیر اجرایی Android-first کنار گذاشته می‌شود؛ صرفاً گزینه مشروط آینده باقی می‌ماند.
+
+### اهداف و دامنه چرخه
+1. داده معتبر و cross-check مستقل برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جداگانه.
+2. تشخیص رژیم bullish/bearish/ranging و انتقال کنترل‌شده با hysteresis/cooldown.
+3. کشف/غربال چند استراتژی مستقل؛ ساخت سبد متنوع برای هر رژیم، کنترل correlation/overlap و فقط فعال بودن سبد رژیم جاری.
+4. اعتبارسنجی مستقل: train/validation/test، walk-forward، untouched final holdout، ضد leakage/data snooping و اصلاح multiple testing.
+5. شبیه‌سازی PAPER حرفه‌ای سفارش و پرشدن؛ fee، spread، slippage، funding، liquidity، impact، partial fill، reject، latency و هزینه انتقال رژیم.
+6. کنترل ریسک portfolio-level، گزارش جداگانه venue/market، پایش و اثبات عملکرد خالص پایدار پیش از هر بحث درباره live.
+7. GitHub فقط دفتر، کنترل، گزارش، نسخه‌بندی و glue code حداقلی؛ کد اختصاصی فقط برای شکاف اثبات‌شده و با مجوز جداگانه.
+
+### ترتیب اجرا و دروازه‌ها
+| مرحله | اقدام | معیار عبور |
+|---|---|---|
+| T1 | تکمیل ماتریس ابزارها برای هر وظیفه با قیمت، محدودیت، venue، Android usability و نوع اتصال ChatGPT | ابزار مرجع یا OPEN مستند برای هر وظیفه |
+| T2 | تصویب جداگانه سرویس، حساب، پلن و سطح دسترسی | تأیید صریح مالک؛ بدون خرید پیش‌فرض |
+| T3 | proof-of-connection عمومی/read-only برای APIهای چهار venue و cross-check | پاسخ معتبر، schema، timestamp، rate limit و gap ثبت‌شده |
+| T4 | اتصال ابزارهای مستقل research/backtest/regime/validation | اجرای قابل تکرار و خروجی قابل خواندن توسط ChatGPT |
+| T5 | اتصال portfolio/risk و کنترل سبدهای چنداستراتژی رژیم‌محور | correlation/overlap/exposure و قاعده تک‌سبد جاری آزموده شود |
+| T6 | PAPER engine و مدل کامل هزینه | سناریوهای fill/partial/reject/latency/funding/transition با مدرک |
+| T7 | چرخه یکپارچه PAPER چهار venue | هر venue و market type جداگانه PASS؛ هیچ live |
+| T8 | OOS/holdout و پایش بلندمدت | شواهد مستقل، قابل بازتولید و تصمیم مستند ادامه/توقف |
+
+### شروع اجرایی
+- اولین اتصال‌ها باید عمومی و read-only باشند؛ ابتدا API رسمی هر venue، سپس cross-check مستقل CoinGecko در حدی که endpoint/plan عمومی اجازه دهد.
+- در هر venue فقط endpointهای عمومی بازار؛ هیچ حساب کاربری یا کلید API لازم نیست. عدم پاسخ/محدودیت/ابهام ثبت می‌شود، نه اینکه با داده ساختگی پر شود.
+- بعد از اثبات داده، ابزارهای تحت وب و گوشی‌پسند برای سایر وظایف ارزیابی می‌شوند. TradingView مکمل نمودار/alert است، نه موتور چرخه؛ Activepieces فقط orchestration است.
+- ابزارهای self-hosted مانند Freqtrade/Hummingbot تنها در صورت نبود گزینه hosted واجد شرایط و پس از تصویب نصب/میزبانی بررسی می‌شوند.
+- هیچ‌یک از مراحل بعدی به‌صورت خودکار مجوز خرید، نصب، اتصال حساب، credential، تغییر Workflow یا سفارش ایجاد نمی‌کند.
+
+### وضعیت مبنا
+- KryllOS: فعلاً خارج از مسیر شروع Android-first؛ نیازمند دسکتاپ/agent و پوشش ناقص Aster/Wallex/KuCoin.
+- TradingView: مکمل نمودار/هشدار؛ اتصال مستقیم به ChatGPT و Webhook رایگان اثبات نشده.
+- Activepieces: فقط orchestration؛ proof-of-connection و سهمیه باید سنجیده شود.
+- APIهای رسمی چهار venue: اولین مسیر اجرایی عمومی/read-only.
+- CoinGecko: cross-check مکمل؛ جایگزین داده orderbook/fill/fee/funding نیست.
+- ابزار مستقل واجد شرایط برای regime detection، strategy discovery، statistical validation، portfolio/risk و PAPER چهار venue هنوز نهایی نشده و OPEN می‌ماند.
