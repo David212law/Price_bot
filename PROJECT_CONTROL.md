@@ -760,3 +760,15 @@
 - commit برنامه: 631c5e33b9f1eadb99a015ac3c3fceebe01e7dd6
 - محدودیت: هنوز اتصال خارجی یا تبادل داده واقعی در این اقدام انجام نشده؛ مرحله بعدی، آزمون عمومی/read-only APIهای venue و cross-check مستقل است. هیچ خرید، نصب، ثبت‌نام، اتصال حساب یا سفارش انجام نشده است.
 - وضعیت نهایی اقدام: **PASSED_WITH_EVIDENCE** برای ثبت مستندات؛ اتصال ابزارها همچنان **RUNNING / OPEN** تا دریافت شواهد مستقل.
+
+
+#### تکمیل تکمیلی ACT-20261213-001 — شروع proof-of-connection
+- زمان UTC: 2026-12-13
+- نتیجه تحقیق مستندات: endpointهای عمومی Aster Futures، Hyperliquid Info، KuCoin Spot و Wallex Spot شناسایی شدند؛ منابع رسمی در گزارش برنامه درج شده‌اند.
+- نتیجه آزمون: تلاش GET مستقیم از طریق web به endpointهای Aster/KuCoin/Wallex قابل دسترسی نبود؛ آزمون مستقل از runtime به علت DNS/network ناموفق بود. ابزار HTTP عمومی دلخواه برای GET/POST در محیط حاضر در دسترس نیست. پس هیچ اتصال زنده‌ای تأیید نشده است.
+- Plugin Directory: برای TradingView و اتصال تخصصی بازار/معاملات کریپتو، گزینه متصل مناسب پیدا نشد. در Windsor.ai connectorهای yahoo_finance_price و coinmarketcap موجودند؛ Yahoo فقط cross-check قیمت است و هنوز حساب آن متصل نشده؛ CoinMarketCap فرم credential حساس دارد و فعلاً استفاده نمی‌شود.
+- نامزدهای بعدی ثبت‌شده: Tradoor Terminal، Basis Strategy Builder، Kandle و Gainium؛ هیچ‌کدام هنوز نصب/متصل/پذیرفته نشده‌اند. محدودیت‌های مهم و وضعیت PAPER/venue/ChatGPT در PROJECT_PLAN ثبت شد.
+- محدودیت اجرایی: اتصال واقعی چهار venue در این محیط قابل تکمیل نبود؛ نباید ادعای اتصال یا PASS شود. برای ادامه لازم است یا یک مسیر HTTP/API واسط مجاز و در دسترس باشد، یا مالک یک connector آماده را از طریق لینک امن خودش authorize کند.
+- تغییر واقعی: فقط PROJECT_PLAN.md به‌روزرسانی شد؛ هیچ کد/Workflow/secret/حساب/کلید/سفارش/نصب/خریدی انجام نشد.
+- commit برنامه: bf3a5813fa8f139c68cbd20d3637bce0c69f7d07
+- وضعیت نهایی: **COMPLETED_WITH_LIMITATIONS**؛ ثبت برنامه PASS؛ اتصال چهار venue OPEN/BLOCKED تا فراهم شدن مسیر درخواست شبکه.
