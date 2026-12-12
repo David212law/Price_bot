@@ -255,3 +255,54 @@
 4. اولویت چهارم: ساخت چرخه PAPER یکپارچه و پایش بلندمدت؛ هیچ ادعای سودآوری پیش از شواهد G11.
 
 آخرین به‌روزرسانی این برنامه: 2026-12-12. این برنامه، اهداف G1–G11 و ترتیب P0–P8 را تغییر نمی‌دهد؛ جزئیات اجرایی و وضعیت ابزارها را تکمیل می‌کند.
+
+
+## اصلاح مبنای معماری ابزارمحور به درخواست مالک — 2026-12-12
+
+### تعریف صحیح هدف (این بخش بر انتخاب‌های مقدماتی قبلی اولویت دارد)
+هدف، ساخت موتور معاملاتی اختصاصی در GitHub نیست. تمام وظایف تخصصی باید تا حد امکان توسط پلتفرم‌ها/نرم‌افزارهای مستقل، حرفه‌ای و ترجیحاً رایگان انجام شوند. ChatGPT نقش هماهنگ‌کننده، تحلیلگر، ناظر و بازبین شواهد را دارد و باید از طریق اتصال مستقیمِ پشتیبانی‌شده (Connector/API/MCP/Agent Skill) یا واسط کم‌کد به ابزارها دسترسی داشته باشد. GitHub فقط مرکز کنترل، اتصال‌های ضروری، ثبت تصمیم/اقدام، مستندات، گزارش، نسخه‌بندی و glue code حداقلی است؛ نه محل بازسازی ابزارهای تخصصی.
+- اولویت A: سرویس مستقل میزبانی‌شده و رایگان/کم‌هزینه با اتصال امن و قابل استفاده توسط ChatGPT.
+- اولویت B: نرم‌افزار مستقل self-hosted فقط وقتی گزینه A واجد شرایط وجود ندارد و مزیت/هزینه نگهداری توجیه دارد.
+- اولویت C: کتابخانه یا کد درون Price_bot فقط برای adapter یا شکاف فنی اثبات‌شده، با مجوز جداگانه.
+- ابزار orchestration مثل Activepieces صرفاً اتصال‌دهنده است و نباید به‌عنوان موتور کشف استراتژی، بک‌تست، رژیم یا اجرای PAPER معرفی شود.
+- «قابل استفاده توسط Codex یا یک Agent Skill» با «اتصال مستقیم به پنجره چت ChatGPT» یکسان نیست؛ نوع اتصال باید صریحاً ثبت و آزمایش شود.
+- PAPER ONLY، عدم خرید/اشتراک/نصب/اتصال حساب/ساخت کلید یا تغییر فنی بدون مجوز جداگانه مالک برقرار است.
+
+### انتخاب‌ها و نامزدهای اصلاح‌شده (بر اساس شواهد رسمی موجود)
+| وظیفه | ابزار/گزینه | تصمیم و سطح اطمینان |
+|---|---|---|
+| نمودار، غربال‌گر، اندیکاتور و هشدار بازار | TradingView | انتخاب به‌عنوان ابزار مکمل تحلیل/هشدار؛ پلن رایگان محدود است و Webhook در پلن‌های پولی ارائه می‌شود. Webhook فقط پیام هشدار را POST می‌کند و خودش موتور PAPER چندصرافی یا API کنترل کامل استراتژی نیست. اتصال به GitHub/Activepieces از طریق endpoint امن قابل بررسی است؛ اتصال مستقیم به ChatGPT هنوز اثبات نشده. منابع: https://www.tradingview.com/pricing/ و https://www.tradingview.com/support/solutions/43000529348-how-to-configure-webhook-alerts/ |
+| ساخت بصری استراتژی، بک‌تست تاریخی و PAPER کریپتو | KryllOS | نامزد اول برای آزمایش عملی مستقل؛ نرم‌افزار self-hosted و در early access رایگان اعلام شده؛ دارای visual editor، backtest، multi-backtest و PAPER. KryllOS Skill با Codex/Agent Skills کار می‌کند، اما سایت تصریح می‌کند اتصال از طریق Codex/agent و دسترسی خصوصی به ماشین/VPS است، نه پنجره چت معمولی. صرافی‌های فعلی: Binance، Coinbase و Hyperliquid؛ KuCoin برنامه‌ریزی‌شده و Aster/Wallex پشتیبانی فعلی ندارند. Portfolio، impact simulator و برخی قابلیت‌ها هنوز در roadmap هستند. بنابراین برای آزمایش Hyperliquid و کیفیت موتور مناسبِ نامزد است، نه چرخه کامل چهار venue. دسترسی early access، نصب و هر اتصال منوط به تأیید مالک است. منابع: https://kryll.io/skill/ ، https://kryll.io/whitepaper/ ، https://kryll.io/ |
+| توسعه/کشف ایده و بک‌تست بدون کد، بازارهای متعدد از جمله crypto | TrendSpider Sidekick | نامزد ثانویه پژوهش و ایده‌سازی، نه ابزار اجرای اصلی؛ مستندات محصول می‌گویند Sidekick می‌تواند ایده بسازد، بک‌تست کند و اصلاح کند و Strategy Tester نتایج/معاملات را نشان می‌دهد. پلن/هزینه و API/اتصال مستقیم به ChatGPT و سازگاری دقیق با چهار venue باید جداگانه اثبات شود؛ در حال حاضر به‌عنوان ابزار متصل یا رایگان انتخاب قطعی نیست. منابع: https://trendspider.com/product/strategy-development-and-backtesting-tools/ و https://trendspider.com/pricing/ |
+| هماهنگی و اتصال بین ابزارها | Activepieces Cloud | فقط لایه orchestration/webhook/HTTP؛ نه موتور تحلیل یا معامله. انتخاب اولیه حفظ می‌شود، اما سهمیه و اتصال واقعی باید در proof-of-connection بررسی شود. |
+| داده اصلی | APIهای عمومی رسمی Aster، Hyperliquid، KuCoin و Wallex | منابع اولیه هر venue؛ فقط read-only و endpoint به endpoint، spot/perpetual جداگانه. |
+| cross-check مستقل داده | CoinGecko API Demo | مکمل قیمت/metadata؛ نه order book، fill، fee یا funding. |
+| اجرای PAPER و شبیه‌سازی سفارش | KryllOS برای Hyperliquid (مشروط)؛ Hummingbot به‌عنوان fallback نرم‌افزار مستقل self-hosted | هیچ گزینه‌ای پوشش کامل چهار venue و تمام مدل fill/latency/impact را اثبات نکرده؛ Hummingbot فقط benchmark مشروط است، نه انتخاب نهایی/اتصال‌شده. |
+| تشخیص رژیم، اعتبارسنجی آماری مستقل، portfolio/risk و مدل جامع هزینه | هنوز ابزار واجد شرایط تأیید نشده | OPEN؛ نباید با TradingView، Activepieces یا کتابخانه‌های داخل ریپو به‌صورت نادرست «تکمیل‌شده» اعلام شود. باید جست‌وجوی ابزار مستقل/متصل ادامه یابد؛ در صورت نبود گزینه مناسب، شکاف و گزینه حداقلی برای تصمیم مالک ارائه شود. |
+
+### ابزارهای بررسی‌شده و فعلاً انتخاب‌نشده
+- Composer: امکانات no-code، AI strategy ideas، backtest و API در پلن Pro دارد، اما محصول اصلی برای بازار سهام آمریکا است و برای چرخه کریپتوی چهار venue هدف مناسب تشخیص داده نشد. قیمت Starter رایگان است؛ API کامل در Pro پولی است. منبع: https://www.composer.trade/pricing
+- Cryptohopper: Strategy Designer، backtest و PAPER دارد، اما پلن دائمی رایگان ندارد (قیمت رسمی Explorer در بررسی جاری 29 دلار در ماه، یا 24.16 دلار با پرداخت سالانه)؛ پوشش چهار venue هدف کافی نیست. منبع: https://www.cryptohopper.com/pricing
+- Capitalise.ai: ساخت سناریو با زبان طبیعی و simulated trading دارد، اما فهرست brokerهای شروع رسمی CFI، FXCM، Fidelity و Interactive Brokers را نشان می‌دهد و چهار venue هدف را پوشش نمی‌دهد. منبع: https://capitalise.ai/getstarted/
+- QuantConnect: پلتفرم حرفه‌ای cloud و PAPER دارد، اما Free tier live/PAPER node ندارد و پلن پولی لازم است؛ فهرست data feeds/brokerages کریپتو Binance/Bybit/Coinbase/Kraken/Bitfinex و موارد دیگر است، نه چهار venue هدف. همچنین paper fill پیش‌فرض می‌تواند فوری/کامل باشد و slippage پیش‌فرض صفر باشد؛ برای شبیه‌سازی واقع‌گرایانه باید مدل‌ها جداگانه تنظیم شوند. منابع: https://www.quantconnect.com/pricing/ و https://www.quantconnect.com/docs/v2/cloud-platform/live-trading/brokerages/quantconnect-paper-trading و https://www.quantconnect.com/docs/v2/cloud-platform/datasets/quantconnect/crypto
+- StrategyQuant X: ابزار تولید و robustness قدرتمند اما تجاری و با مسیر خروجی/اتصال نامنطبق با چهار venue؛ فعلاً انتخاب نمی‌شود.
+- Freqtrade و Hummingbot: نرم‌افزارهای مستقل self-hosted هستند، نه سرویس میزبانی‌شده؛ فقط fallback/benchmark مشروط و نه انتخاب پیش‌فرض کاربر.
+
+### نقشه اجرایی اصلاح‌شده
+1. T1 — تکمیل انتخاب: برای هر قابلیت، گزینه مستقل، نوع اتصال به ChatGPT (مستقیم/Agent Skill/API واسط/ناممکن)، قیمت و محدودیت، venue و نوع بازار، سطح دسترسی، و مدرک رسمی ثبت شود. برای هر وظیفه یک ابزار مرجع انتخاب شود؛ اگر ابزار واجد شرایط نیست، OPEN بماند.
+2. T2 — تصویب مالک: انتخاب نهایی، ثبت‌نام/نصب، هزینه احتمالی، میزبان، نوع اتصال و دسترسی‌ها جداگانه تصویب شوند.
+3. T3 — اتصال نظارتی: اول اتصال read-only/عمومی و اثبات تبادل داده/خروجی؛ سپس webhookها و orchestration. هیچ کلید معامله/برداشت ساخته نشود.
+4. T4 — پژوهش مستقل: اتصال ابزارهای strategy discovery/backtest/regime/validation و ثبت گزارش خام و قابل بازتولید.
+5. T5 — سبد و ریسک: اتصال ابزار مستقل portfolio/risk؛ چند استراتژی واجد شرایط در هر رژیم با کنترل correlation/overlap و فقط سبد رژیم جاری فعال.
+6. T6 — execution/cost: PAPER engine و هزینه‌های fee/spread/slippage/funding/liquidity/impact/partial fill/latency و transition costs.
+7. T7 — چرخه PAPER چهار venue: ابتدا هر venue و market type جداگانه؛ تا وقتی Aster، Hyperliquid، KuCoin و Wallex با شواهد پوشش داده نشده‌اند، چرخه کامل اعلام نشود.
+8. T8 — اعتبارسنجی و پایش: OOS و final holdout دست‌نخورده، Walk-Forward، مقایسه مستقل، گزارش و توقف امن.
+
+### معیار پذیرش اتصال به ChatGPT
+- روش اتصال باید واقعاً از محیط در دسترس ChatGPT پشتیبانی شود؛ صرف داشتن API یا مهارت برای Codex، اتصال مستقیم به این چت محسوب نمی‌شود.
+- اگر اتصال فقط از طریق Codex/Agent Skill یا VPS باشد، به‌عنوان اتصال agent-mediated ثبت می‌شود و قبل از ادعای نظارت مستقیم، مسیر خواندن نتایج/لاگ‌ها توسط ChatGPT جداگانه آزمایش می‌شود.
+- هر ابزار باید خروجی ساختاریافته و قابل‌خواندن (API، webhook، فایل گزارش یا export) داشته باشد؛ دسترسی‌ها حداقلی و ترجیحاً read-only باشند.
+- نبود API مستقیم نباید با کدنویسی سنگین داخل Price_bot جبران شود؛ ابتدا ابزار واسط آماده و کم‌کد بررسی شود.
+
+### وضعیت
+این اصلاح، تعریف مأموریت و ماتریس انتخاب قبلی را در موارد تعارض supersede می‌کند. هنوز هیچ ابزار جدیدی نصب، خریداری یا متصل نشده و هیچ حساب/کلید/Workflow تغییر نکرده است. T1 همچنان باز است؛ KryllOS نامزد اول برای proof-of-fit است، TradingView ابزار مکمل هشدار/تحلیل، TrendSpider نامزد پژوهش ثانویه، و سایر وظایف تا اثبات اتصال و پوشش باز می‌مانند.
