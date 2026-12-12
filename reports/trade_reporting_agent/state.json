@@ -2,222 +2,223 @@
   "schema_version": 1,
   "initialized": true,
   "processed_trade_ids": [
-    "e1e33bb8b75dc0e80da86424ee41f5abcfc422e335575f8c8016ecb4ec5bff82",
-    "3cc99ed84bb06fce5fc6ca22583565b773b850539006f80ccb2982ce7cad7f2a",
-    "f1c5a4282d5828e496d9d12fbb927b17a76a6b5df82930f5e9c45d37bee73e4f",
-    "6bbc957ea3a5e2d1f2c9b4acd1cecff7989cd9467e67887a766ba5f40cf82a83",
-    "479b85ba7880d9ca82eb18f7cfe49c34519673eabb699c4454b920df719cb053",
-    "d1b5837b953e71293f747e1bce693a8574e02be64be09e4077f7ab528baf65ae",
-    "d3b18d908c0114b9e20b168bc6a34d9d97b85ae0d3c6f0c587e263b3aeaddacf",
-    "bffe1a64c13e1b04e4ee366e13a7a3ea14a82661bbe58d52f9dc605433ad1c03",
-    "bc9e490cfa879ca465f8f9d5520fb212796866609152c514515f8fa01ab7da29",
-    "c646cbaddd5f90e165e3cb79162ddc6342319370292109aacb6957b524a5d0a8",
-    "f7966d48d750e96d57eadf7e03093c0460c1b2d51e614bb331aae2b73d7667bc",
-    "e61abeb68811788e6f1a616cf559992f194b32c0dd740e70511f56b8a4aa87b4",
-    "9356e34d2751f8851bc2083a58d085626bc366dbcf0ec66679efe1235fb4de4b",
-    "581902a39e8fce6ecfe43d33a58b3d9bf8c6a3f6c0cbb63f4e9c6cc7bd67236b",
-    "b3a84f233f49c77174e1eb1688ef00caeaa75ddb09763fd7fd61c42be069d18b",
-    "09d3e76e89d42451a1287576b4ed3571e38298f8e45b5489407f9668405b8740",
-    "7946dfbab50be214445b9f42647ba79e9f9bc02961210cf443b9dc7ccb85a867",
-    "8ea5f57260cb5633e5c18fe820a62c011582e52576d138d63b08a71d9a3f2f6b",
-    "498c025e5c59ef5c678071ba5ac9cdc04272507c3d7b3645600319e8b9d3c85a",
-    "93f62bc171dae3f6c8f869008e1770c861b30b39b06290a1d66b08263169c85c",
-    "ee8c7adae18be55dbc0a560a2ed99856147b328ee03ba37a6902b001724897cd",
-    "f57e642583b5dcb2281c4abe7b2cfafa8cff9f819fec94525ef535afb98ce6eb",
-    "2691714ea73b3fb724515fbe7fcfb35441af0b5096763e3bcf0e68ab22506fce",
-    "bae165302913ca05099b0529551678a022f26c9cc432c4152103b27b87100f8b",
-    "7bcc32d687c5e287994197bca11c556f140afec08dc1053d622b5d2b17f94ef3",
-    "f579a3be98970a4268a47e7e98216fd95acf8c9f93fb85b751a8aa24808a7114",
-    "d2e9008cf731c164a299517b92f4690a3d60cf3a898cd1e3ec9fd5b7eaca8359",
-    "d44c48544406917095b87612a67a8efde235a917258a6aba7debcdcda7fde33d",
-    "a191b611331459b4ec03753ed8b081e928c36caf81ca80e7248c4f27b10a1178",
-    "9737662921670595957a692e04ec98b00a39d10a84f84154d1e37de2b0ab87ab",
-    "b79be0d295ea1b6d05513f59b382a901d8854ef655ffc65d9e9eb435361aa4e5",
-    "8a05f90163e97aaaa453fb18d8032468993e0ec7339085f79735ca1306231a6e",
-    "c132249fca6f0d09a2591b259bfba5333b4aa42cfb67878f5cdaf5bce0fc86cb",
-    "33787fc786987fa82cc031faac999a2f7330d744fee7beec6d07cc72b583ac2a",
-    "d8d3ae40322687b255345e16a196953182c4b3929db74f73309df6a62026f7a7",
-    "384361bd4d19a4ec895f8a1d186928fe4792ebe47a0d48efc758f43e6ff440a3",
-    "e49bce6cfed78b11545c714306ecae00a640f335c9ac8c407d463833b264f8f1",
-    "5ba6e9a79b4e563786dca745be62e0f7c6eecf4161df0fd130a3ba2b70636841",
-    "972f5b03a922293845d466373b10ee74c86680fe3f8a173fa62a13b778c83191",
-    "91053276ed9082000e972b27e44f01175d389e1327a8a36f3b2b7755c572f46f",
-    "113d00276bc24ce75775390dc71b75c2947b688d6a7e50c270421db4db0ba8c0",
-    "0c63f7027310f52602322cebc2db7103cbeb3752744a6a9c8f32b5d97c810b5e",
-    "79e68647bf4a31d21ed053da5c1dec7e757f7e60a8296346ed2fe5dabcd7b528",
-    "16d81ac57eba2f6196e708f50b38fd79ac9200d433853f7ee515364912d0598e",
-    "4c9c690cdc639f7e1e5165fd32bfadaa1a0f3815891d44834114423356ae8bb9",
-    "3f5684b9a557e1d4410c483a38d3f1b5406f1eb78386c6e9d759e810dca7ba75",
-    "10abfa3e4c983e30df14862ff928eb15c9aee71ebd76e8f63e7a099140a417d1",
-    "dbbf98cb786b91f02a61435b3cce8ac80de25591978faea30cf0ebd0dc7819fc",
-    "7523b8f29f8895495d0854f8523610731ee4b6fd8587199f684083c018d0a7ac",
-    "cd0ead22093bcac437b15001d50c682b278b0981670f44687a361bb627937a9c",
-    "7e7427d14f92b64a3e7b4502bb340fc1e6d4126150127086119a1534fec24382",
-    "6afcc039e1c5d3e2920e08b04378bec5006210e74bdc58024014229ddd7a2de1",
-    "a43a287a66e94807fba9170db2d01d6eb0d521aed119ef133b8b8b394aed6f32",
-    "b270da6211009805682d766f3aada817f4537914e53bb7e1ad3ebe1e89d1177c",
-    "6f968aad24379ef2716a71b3f17ba4856bc7f6baae7008918f905d4afb2ef2b9",
-    "d34a1a878cf88e081ff0ece5e50d1911f7e9be385d21404f0cf8c090bfbd45b0",
-    "e6b26e42fb68651e6bf21f632ad799a18abe08f9c1c99c9579fdce7299b47da7",
-    "4863b2b272d86cd0df2b0584092618d4af818d078796688245a0a255c5bdefd1",
-    "c97dd2e2145c23495de02d6747669030c14ad912b5e98b75df8c3337f7d02fd4",
-    "b62b09878adb038d34e7e08f8cb1e89996084a5976e307fe2c45e4982f021ba1",
-    "14fcf21fa90391095d0c571339c1560446a17cdb8701bb03d0457340b843e548",
-    "07b621cc0a8f1ec5b0462828013ae22f8959613a10e4d660755008e07d196f27",
-    "0ddd21f084486184bb20c24406fae3496e821df3115effc740bcbf34355dc16b",
-    "bb20abe395e46cc3467426b30371816983367105e3e8e4844fba9fd44948eb30",
-    "378e518595c69c464efb61b8c898923b32322ceb66b60a5fdc758cdd15acc909",
-    "fa91ed3a757fe8755a4b83991d9d4a5f3504a13a8535686bbd901f918f27600a",
-    "dc0f4ae5d9d14509d0e0f9e93e3e1ceeb3bc233aeacaa6be033ce73361522825",
-    "42b169840c3d46892fbc179086516056dafaffee604d45579ff0271a3d2ec547",
-    "3c161eda5db24b77f5c87f0cc4edde3737b66358bfea4b57a400a691ad87912e",
-    "6829b34ecf0356b74c5f2698f3a7c9f95c3d6764d8b52947419f271266aecad4",
-    "ef2815fce5462460e413dad02ebb6cfe1392f56f414cb9086722e29d02a28db3",
-    "edd58539715cc2b7de75c446e8c6cf64079d1698d006cbcf8039d1e076c37ebc",
-    "0eccdd0a0cf12b5fa0c439883106efc8c0f7fdbcbb9064d804a87b4c3c878548",
-    "ea45316b7a6986083d2a8a2f5082406944f61af13a42224dbf9e4ae339419495",
-    "8e08c764707d4cc04f543e1fa0c2fde355ecb7a3a8032c5a2d1db287e205db67",
-    "efcfaf5155089c2a016efed61e305fff32cde366764ac69e2e97ec612af531e6",
-    "a124e9447d9e5977c9abb400d292d34feacd046c6be9d5d5bb069fccfbc3bbdb",
-    "65fdd5b63132f63ce964065c1f2b1b7267e0f124811f3550a1ebb1f1d3ed16d0",
-    "1e980bdce65f3d0b510c0a4a62146b2d977d55d615a75b7a75b5e9600f4449c4",
-    "b5af9be054a51d57abd4ddf7807ef0866d78860d86ef841da13df0585bd6c0de",
-    "c9a8d952fbfb335f2e4a3a58ee9106339c8cadcb58e27801f036b93219b7709b",
-    "a25cb8a0aa635dec4feee2d428ca609692ec40d5fc62b84dda15dcfa53fcb489",
-    "d7716f7868476c9f231ac1f46b6a8019f48b4076081a227ce943d3c982e7ee9e",
-    "17c541f9b73ce5a06edfaf2b284256b65bbe8ba30e4b7bbf2a2a6e2a33e71d1b",
-    "8b55dc48b42a8cf5733ce2e8e1463038cef009986d7f6f82e498703475235de1",
-    "3539118f29482fb4f53d29923a5f995dfb919c6e49aee97ede77bc85336d80e1",
-    "014e39199ba9a6775e1e66354d0b7e9692708df3c8a29d96d9ccecd2d5415da9",
-    "4c8a1b292c255dd9e983c535e406cf72bd5c7657ce9e26f8ce957dedef76e8b6",
-    "d0d3d56c2c9124d1720995b33bea61597bf723913e1aff898ad7d09f15226256",
-    "c95563ae9647cc211555954dad9dabc1dc5f2b70e1689a28e8a51359dc7412b0",
-    "1f4cf0afaea8e2993b861c8118b5464f46efb671f550c795c9ce2c68939787e7",
-    "e21c89ae29304d170095d9c6def7d113b92692804ba0e01c6d148e5abc10c320",
-    "eb636a1728a49b099d5a34e9fd4a9f4ede1eb9eb0bda254455552f51f6d702c5",
     "7fdc451350b6f338b573daf27fa1408e67c5089801d6cfb16c155e00d1a2339b",
-    "b9c7a3e72545dc2133e49090ee6cc0100076eb30253abd19d10f19bd0213ff09",
-    "c8dde7c4f5f2f8ae7f23c4333646006ccb9f35392a3cfc2c4771ac5884bfac2a",
-    "b74e290605b426cf64411c2baf1af81f1530c4866e92a51671f2a798ac641591",
-    "1e9b302474d8b8bb0fc2732e6d005919089b5e148b612710007edea60ead6890",
-    "0222a7c6feaba1710e282ca995710633c13c8008edc801c829a1314ed7a1e9ee",
-    "4f76c450ddcd86924818e3a746008d2ceda07b1e5bf849ef046b54e5092d7944",
-    "050a63aadf5b8b056967c02080fbc70eed1b54881f9396aa69788c1f3427210c",
-    "28344cefebfdc3f76410040ae7f1274ff5b0c07d85368c4bcaa997a029ad6fc0",
-    "40d6185015ccee5f0a3de43d1f1835f7d629f87dae5221ab53d4648ac58dc1e0",
-    "99d47cf6912355e78e2388c21aa34eed7688347fc4ab2f78f99ebd65fa5e1d07",
-    "19ab5715242f917c87c1ec6d35efe43f4ea6873ce5e3f8aa4c4f6ad095a805d7",
-    "364d208819b48cd7883641b081fe1b0e1489d0004f15f9b39efc26c0701420c9",
-    "a6e8f0d132a23c2da1b04d670abdc2f92a8571fc21166c76059904fa9baf4643",
-    "4d23ef7c9f94a83ff725e798b8fb54f66da2077c829eb2ae1df8c4ae945255da",
-    "8f1bb6ca4d5ba8e76dae89cd227ba45c4130a8ef2758ca04e9f7c2becbb0d79a",
-    "4ac06c49aac8ed728ac84b684f9ef6f1daa8f05f50863a8467e439227456b85e",
-    "d10a1aac0576930be09a4650ee57657ded0746fb8bf4f0f88ccbb4c12ddd0aaa",
-    "186af66ca20195b94ef7a002bbf9a959abc1bc2529cf2d6c3bb3962041255e2d",
-    "1719a30f2918c1224da082d8a17ec1ed464609c75d2b003ef2a63c4621a8798b",
-    "a3703958865cf08a93ec2ffc727c761d54715ec4f6099166ac52891238285caf",
-    "99fe7935b5677247f3aa76aeb9312ceadad835a674b1a55efe11cbe71c588b0f",
-    "98c26401858894e619d049f4e09d0ff707cd2912c0b8e3d1378be7582aa5b032",
-    "cfed95e50a97b185ee58e75e53bfe3f6b535274e5b6bbdb45aadd2369f5bb40c",
-    "bf73bd3819bdca130cccf0849a2e4a966cf1107b988fe24e2f29c6adc20b9250",
-    "c28afaed190f9ae69967116066a7b2720babfe8049b802e60d281a5191de82d0",
-    "dc2fb55db99b64b612064befe580aafbb9d879e76015928787d9be22906d27b3",
-    "fe80652d85f4422a6d5cca4c1f5f0532be8a8836f0d9d96636de86b4ca1f0377",
-    "70cc7e6788a0a35ed7a50c7abd5f02779cb049ae57c2759f62d6199157db3f8d",
-    "47df5db1671f5c6891cf65cb1ab4fecdbed6ac2075470b38b42e722c5b160651",
-    "443349b5839b3bc45f2ab1665a70103bef6e384cc5fcf8f8a54c8d2b752d16fe",
-    "ff3d3695564013656f6f046dc341e709efd8af3bbbbb504f084efeaa8ad16edb",
-    "1ea92cce4173c9e6f5f337dac264f349bc7a0a5c7bb60acec13bc0aaf4b38541",
-    "c865487ce936f01d0672bbbc548a9b082865b2dd58f365558b41b8783781f467",
-    "04547a7dd1994cb0b296aaadb180a96a66d4cd0cc8112b2c786a690bbef63141",
-    "58420acbad5b9061a1af43f0c8959b2725f512e05f0d52c696a90585ccb16732",
-    "46a37dff9e153af90c7b1bfe2c00130b5ef86d4479468785d1a2db157ebc6af1",
-    "69fb02d52c19e811d9ab7e1ceaaf508fa4c755fbaee8856eedcd7062c60616b3",
-    "f92f817e1cd2c8dbc2b96187b48a3ac64e95b5f3dd6dcd6dddb34e786c0b6492",
-    "5a2369049ee28771e81ed7038be5d534ac79b043aaa60c2cf52a4455b440b958",
-    "3e9085bd765add5445280686c6aa02b37fc4fb189c5e50948c322426f007ca3b",
-    "d9ea59a1ebe0622349b9701dcc6b350b2aba41c1ff0d3eae3eafc46f8ad589b5",
-    "21e8a20a4387cba15cc8a5b9bbcbf5abb31e5578422716e8a480a832c6ddad98",
-    "21261aa10a4aede7c3705100abd9eb0fb1398ddd0916828cb6969e6da841fa16",
-    "98c05c816fd7bcc1bff41c40d7c5dd32f5b3b560bd67f90ca297175e992a45c8",
-    "f5c0b2f95cb5a1a538563d9028fac237cadce4f0c9d6379070054e58743d81d6",
-    "b2839240620de3c794c154e26aef2fc3d550d89e753381f4570a5b9ba422f41d",
-    "900c1208c49819651c4c7f23a3b424de888ca0b354506be8b9e0313a1866ab87",
-    "28e6adeb7cbe6137d110cd2c70f61e1b451f877411cd4fa93ec15a706276d3f2",
-    "c28ee9d96d3044ea895207e0516138022dac08cb48c93423ff3011d55b0eba98",
-    "b0b582197955e8b30566f30728772158e00cfc0fbb7cfa2cc5a75ae00ff4336c",
-    "7f71b87c4dd6789fd8428c62c383f1f480c2b59a175255af1d7e6efe508bc7d1",
-    "fffda4dc33acaa30783b0094cadf6bb73b3984482caec5bfc3778040f83d900b",
-    "94000efcf410623dac8a42c11beab60fc1b8b269634ebf9b320ecc4a0f513f36",
-    "038bd78c136780ffab057b4ae57b58eeb0c7562a47c32d6dee748300be04776a",
-    "b204c807ccb81e094ef134eb8ca6666ad02e32920226af2e3d9192579d299412",
-    "6f862e9c2644710d15c58ea7351d0a8fd3d3c5c60780f8abecd8f1b50dd1f5a3",
-    "7d54da31ee83f40b6818aad5be3206b0a6c2356da8029b15a4ed902e6735be98",
-    "26c73d0b77c55819c89094cba4de4ae00c341a52055089637ad7b3cc61c0372b",
-    "bc3aa488f8551eea5f530efcedd36681609aa5991e8e34ec606abb0edd912942",
-    "d98dc3ea9b347ee27be1dd179ab34d2efcf9b009c4c12afc15b6a6f3ee020ea2",
-    "4ef2789d238e0a737db897e6e0b9fd17e42b63251aac406cf6fd42cf584c9a44",
-    "b89e4d9abd97c3990ffac22e410b414481f2df067b009014baaca086bea4f20b",
-    "72a05c1213706e489b051c9d6d8cbd3eafe7d28a5c099dd091061f3b5f26d40b",
-    "8cf9391c61d7b9355ced3f6b51caf3592705b76038166d2c0d8d4049e36d2796",
-    "44bd0760eda25c13695be517c25becc6060b1520eda592b34344dc0e406e425b",
-    "da6a7fad1eef81be2aa7ab3ac42014fafe4280d28cda7380df342379086191a5",
-    "4de38ac665c66c9b4b781ebd83f5a4f1eb81f55366527c296d159cd5f8dd0749",
-    "0f2f0d6e97577ba69efb768d38fbfb72636fe37bd382bdb243eff5ca4c8dc86e",
-    "bd5c0e2ebb3820ba5ffa4e2824cb7138914ddcf0e9407787ca2d1e76490c849d",
-    "57514044f398dcfc9a52f671830be20f58da412e7e2f314904d9561e71f611c3",
-    "e2d0bb333df9c3b4241debad39edd800b17687026b0507a049c3b0bb5d78a06d",
-    "782aaeeab7e9024b73abcf983facc6bae6ee3642c4925929ed89078c28632f8c",
-    "91956bbc3cc03ec2b60bd88ecb7714c9743f6c32a5e76fc9abeb4fc2f09020f2",
-    "90e8474db849546e63d3b3051df1b96bcd4cd56b40268023fd332a699bfb9146",
-    "663f6f4d859f916b6574f5e52b1c36fbd1948045e5f530ecc25f64e553a43745",
-    "d649dc4153683398455341df7cf87bc489d6d647e4912bbb21165eb273cad73a",
-    "12f8073f96a70fc59e17fe0d7e7f4f84af09a90c0717cf8bc556583c5efd65b8",
-    "e5f4f08a3caa7ebab83dae5e1317e0dea182d9cb474bdbf3c04af048801c8c61",
-    "e2c1fed4d20e5973108cd06f77f0fb5fc8d5fef71eccbb0eaaa8b85bc53e7df3",
-    "5ee7f9f717f443dab3ad52c36c34a7ee73560d5a4e84d5bd3e0116250f58ab42",
-    "cbb9ae725d8d5b6c805db50036333be73c1a84c7683d7bfe05b43fe265f37c97",
-    "072f4ebb0ee26d1f02f603729f4f98397f61882bcd3d52b7f46645749a69cae2",
-    "cece1e2c188a3e92e935a61164ce35377d9b7c48e22c7775eb42c1ada3764239",
-    "aabc58c909b9c5a8448f68e7d36069388f783a277903e7cce1db54cbe8b6d140",
-    "d7eb344d5f88cc40eb4a2a0721f4aa507c6e0ec7f91e553259740c7f877640d9",
-    "22a32bad75ea09d66c9afe5b51810ffc7fd2f9a3cdc10c3ebad1e78e424112f1",
-    "fbe50b892a4044909c302ed0285973648f34dd5d507d1fa9252dc25b5804a4f8",
-    "26f2e2fb105be333561d93a30cd3eaf82e6d492e442a7a1ab27e53cccde8531b",
     "dbf4c94d739a991681042a056589db1d18542707955e52fdc3e6df388a666c68",
     "b81413c2078f84d3ca9e9415625e9180d45067669c6f67f284c42fd188432239",
-    "8e6e86efd89fae2de3926ec23eb661c4052a3e75d277961d05894115504924aa",
-    "fdc90060582bc68b9610cddaf2c71145f4a6792defd37d8bf39dc40a54f09dd4",
     "e7f3a13144d52ab1f8ffcd64cdd9afc0b9cb4a4a27069a7b980311ac6543fe5f",
-    "0d7652e51fe709fbecd0975c7e4a5c6455a80892b0f9fad40e593e6d6e3ae05d",
-    "b1bf0397decfaf329193c854ff3f3c670c33eb9d94dbd3891f1d1b96509d81c8",
-    "835228a2161899f5923db359a44ceb9c68133a67cef01e339c982632fd2da3f6",
-    "7aff7059ee987d032cc28ec0fd4fcd61afbcb1637c450fabffbf6a917b128a11",
-    "d7830cd8ab2cd0594c606deac6afea0056a5f492be6c7b21ecf456b226bc88c4",
-    "6c3e7f540a52210b1bfd47e1921127476dd199e817d84d1ac5af98cafbf88d16",
-    "fdd262b6c1b14e71f618cc9592fca13c2a5b40792fabcf7ac2fe2d0a47492316",
-    "5e3781392c691e4714fd18b11b0d684e554011544f6cb90a1190d654fb44b62d",
-    "fcdca4425d503c8f22152606766fbd26f6a94ced3cd3c1b3867f922d891bdd2f",
-    "f5f75f3f02df61341a714635a40546f33a954f8a2f35fbf2c1859a5ed5331db8",
-    "f36feb7a8af3d1216333a215110e3db977ebdaae97a1d6f149bdbb07a5ea308f",
-    "8f236f536857926d0ccb22226fe4ef197906b1e0fbebf4b40678e19a393199f9",
-    "35263422185fec0897f02d8802717847b6ac81786e253cb8c9f05b68791a60e2",
-    "aab5337217f2118330797eb2933dcec85600755445180d1c3d213aadbf6ce765",
-    "e4d058427bc77dc63f81f01bad78b811fba62b879a069c98af3325f186cd61a2",
+    "d0d3d56c2c9124d1720995b33bea61597bf723913e1aff898ad7d09f15226256",
     "0b1b102154788c6a09bd9fa9fbb41cbc825a09f3a302f1f5c3873959d6978ff3",
+    "f5f75f3f02df61341a714635a40546f33a954f8a2f35fbf2c1859a5ed5331db8",
+    "b89e4d9abd97c3990ffac22e410b414481f2df067b009014baaca086bea4f20b",
+    "835228a2161899f5923db359a44ceb9c68133a67cef01e339c982632fd2da3f6",
+    "dc0f4ae5d9d14509d0e0f9e93e3e1ceeb3bc233aeacaa6be033ce73361522825",
+    "8cf9391c61d7b9355ced3f6b51caf3592705b76038166d2c0d8d4049e36d2796",
+    "8e6e86efd89fae2de3926ec23eb661c4052a3e75d277961d05894115504924aa",
+    "aab5337217f2118330797eb2933dcec85600755445180d1c3d213aadbf6ce765",
+    "4de38ac665c66c9b4b781ebd83f5a4f1eb81f55366527c296d159cd5f8dd0749",
+    "90e8474db849546e63d3b3051df1b96bcd4cd56b40268023fd332a699bfb9146",
+    "bb20abe395e46cc3467426b30371816983367105e3e8e4844fba9fd44948eb30",
+    "364d208819b48cd7883641b081fe1b0e1489d0004f15f9b39efc26c0701420c9",
+    "900c1208c49819651c4c7f23a3b424de888ca0b354506be8b9e0313a1866ab87",
+    "b5af9be054a51d57abd4ddf7807ef0866d78860d86ef841da13df0585bd6c0de",
+    "5ee7f9f717f443dab3ad52c36c34a7ee73560d5a4e84d5bd3e0116250f58ab42",
+    "f36feb7a8af3d1216333a215110e3db977ebdaae97a1d6f149bdbb07a5ea308f",
+    "91956bbc3cc03ec2b60bd88ecb7714c9743f6c32a5e76fc9abeb4fc2f09020f2",
+    "c865487ce936f01d0672bbbc548a9b082865b2dd58f365558b41b8783781f467",
+    "79e68647bf4a31d21ed053da5c1dec7e757f7e60a8296346ed2fe5dabcd7b528",
+    "4f76c450ddcd86924818e3a746008d2ceda07b1e5bf849ef046b54e5092d7944",
+    "7d54da31ee83f40b6818aad5be3206b0a6c2356da8029b15a4ed902e6735be98",
+    "70cc7e6788a0a35ed7a50c7abd5f02779cb049ae57c2759f62d6199157db3f8d",
+    "6c3e7f540a52210b1bfd47e1921127476dd199e817d84d1ac5af98cafbf88d16",
+    "f7966d48d750e96d57eadf7e03093c0460c1b2d51e614bb331aae2b73d7667bc",
+    "6bbc957ea3a5e2d1f2c9b4acd1cecff7989cd9467e67887a766ba5f40cf82a83",
+    "113d00276bc24ce75775390dc71b75c2947b688d6a7e50c270421db4db0ba8c0",
+    "17c541f9b73ce5a06edfaf2b284256b65bbe8ba30e4b7bbf2a2a6e2a33e71d1b",
+    "c95563ae9647cc211555954dad9dabc1dc5f2b70e1689a28e8a51359dc7412b0",
+    "19ab5715242f917c87c1ec6d35efe43f4ea6873ce5e3f8aa4c4f6ad095a805d7",
+    "94000efcf410623dac8a42c11beab60fc1b8b269634ebf9b320ecc4a0f513f36",
+    "f92f817e1cd2c8dbc2b96187b48a3ac64e95b5f3dd6dcd6dddb34e786c0b6492",
+    "e5f4f08a3caa7ebab83dae5e1317e0dea182d9cb474bdbf3c04af048801c8c61",
+    "1e980bdce65f3d0b510c0a4a62146b2d977d55d615a75b7a75b5e9600f4449c4",
+    "16d81ac57eba2f6196e708f50b38fd79ac9200d433853f7ee515364912d0598e",
+    "d34a1a878cf88e081ff0ece5e50d1911f7e9be385d21404f0cf8c090bfbd45b0",
+    "384361bd4d19a4ec895f8a1d186928fe4792ebe47a0d48efc758f43e6ff440a3",
+    "04547a7dd1994cb0b296aaadb180a96a66d4cd0cc8112b2c786a690bbef63141",
+    "038bd78c136780ffab057b4ae57b58eeb0c7562a47c32d6dee748300be04776a",
+    "fdc90060582bc68b9610cddaf2c71145f4a6792defd37d8bf39dc40a54f09dd4",
+    "8f1bb6ca4d5ba8e76dae89cd227ba45c4130a8ef2758ca04e9f7c2becbb0d79a",
+    "47df5db1671f5c6891cf65cb1ab4fecdbed6ac2075470b38b42e722c5b160651",
+    "1f4cf0afaea8e2993b861c8118b5464f46efb671f550c795c9ce2c68939787e7",
+    "7bcc32d687c5e287994197bca11c556f140afec08dc1053d622b5d2b17f94ef3",
+    "bd5c0e2ebb3820ba5ffa4e2824cb7138914ddcf0e9407787ca2d1e76490c849d",
+    "a124e9447d9e5977c9abb400d292d34feacd046c6be9d5d5bb069fccfbc3bbdb",
+    "93f62bc171dae3f6c8f869008e1770c861b30b39b06290a1d66b08263169c85c",
+    "8a05f90163e97aaaa453fb18d8032468993e0ec7339085f79735ca1306231a6e",
+    "d44c48544406917095b87612a67a8efde235a917258a6aba7debcdcda7fde33d",
+    "663f6f4d859f916b6574f5e52b1c36fbd1948045e5f530ecc25f64e553a43745",
+    "e49bce6cfed78b11545c714306ecae00a640f335c9ac8c407d463833b264f8f1",
+    "0222a7c6feaba1710e282ca995710633c13c8008edc801c829a1314ed7a1e9ee",
+    "0ddd21f084486184bb20c24406fae3496e821df3115effc740bcbf34355dc16b",
+    "4d23ef7c9f94a83ff725e798b8fb54f66da2077c829eb2ae1df8c4ae945255da",
+    "c28afaed190f9ae69967116066a7b2720babfe8049b802e60d281a5191de82d0",
+    "f5c0b2f95cb5a1a538563d9028fac237cadce4f0c9d6379070054e58743d81d6",
+    "46a37dff9e153af90c7b1bfe2c00130b5ef86d4479468785d1a2db157ebc6af1",
+    "35263422185fec0897f02d8802717847b6ac81786e253cb8c9f05b68791a60e2",
+    "b3a84f233f49c77174e1eb1688ef00caeaa75ddb09763fd7fd61c42be069d18b",
+    "b79be0d295ea1b6d05513f59b382a901d8854ef655ffc65d9e9eb435361aa4e5",
+    "a6e8f0d132a23c2da1b04d670abdc2f92a8571fc21166c76059904fa9baf4643",
+    "fbe50b892a4044909c302ed0285973648f34dd5d507d1fa9252dc25b5804a4f8",
+    "a191b611331459b4ec03753ed8b081e928c36caf81ca80e7248c4f27b10a1178",
+    "07b621cc0a8f1ec5b0462828013ae22f8959613a10e4d660755008e07d196f27",
+    "b9c7a3e72545dc2133e49090ee6cc0100076eb30253abd19d10f19bd0213ff09",
+    "e21c89ae29304d170095d9c6def7d113b92692804ba0e01c6d148e5abc10c320",
+    "eb636a1728a49b099d5a34e9fd4a9f4ede1eb9eb0bda254455552f51f6d702c5",
+    "bffe1a64c13e1b04e4ee366e13a7a3ea14a82661bbe58d52f9dc605433ad1c03",
+    "efcfaf5155089c2a016efed61e305fff32cde366764ac69e2e97ec612af531e6",
+    "3cc99ed84bb06fce5fc6ca22583565b773b850539006f80ccb2982ce7cad7f2a",
+    "0c63f7027310f52602322cebc2db7103cbeb3752744a6a9c8f32b5d97c810b5e",
+    "42b169840c3d46892fbc179086516056dafaffee604d45579ff0271a3d2ec547",
+    "1719a30f2918c1224da082d8a17ec1ed464609c75d2b003ef2a63c4621a8798b",
+    "8f236f536857926d0ccb22226fe4ef197906b1e0fbebf4b40678e19a393199f9",
+    "bae165302913ca05099b0529551678a022f26c9cc432c4152103b27b87100f8b",
+    "a25cb8a0aa635dec4feee2d428ca609692ec40d5fc62b84dda15dcfa53fcb489",
+    "cece1e2c188a3e92e935a61164ce35377d9b7c48e22c7775eb42c1ada3764239",
+    "cfed95e50a97b185ee58e75e53bfe3f6b535274e5b6bbdb45aadd2369f5bb40c",
+    "6afcc039e1c5d3e2920e08b04378bec5006210e74bdc58024014229ddd7a2de1",
+    "cd0ead22093bcac437b15001d50c682b278b0981670f44687a361bb627937a9c",
+    "a3703958865cf08a93ec2ffc727c761d54715ec4f6099166ac52891238285caf",
+    "c97dd2e2145c23495de02d6747669030c14ad912b5e98b75df8c3337f7d02fd4",
+    "98c26401858894e619d049f4e09d0ff707cd2912c0b8e3d1378be7582aa5b032",
+    "5ba6e9a79b4e563786dca745be62e0f7c6eecf4161df0fd130a3ba2b70636841",
+    "98c05c816fd7bcc1bff41c40d7c5dd32f5b3b560bd67f90ca297175e992a45c8",
+    "186af66ca20195b94ef7a002bbf9a959abc1bc2529cf2d6c3bb3962041255e2d",
+    "050a63aadf5b8b056967c02080fbc70eed1b54881f9396aa69788c1f3427210c",
+    "c28ee9d96d3044ea895207e0516138022dac08cb48c93423ff3011d55b0eba98",
+    "072f4ebb0ee26d1f02f603729f4f98397f61882bcd3d52b7f46645749a69cae2",
+    "09d3e76e89d42451a1287576b4ed3571e38298f8e45b5489407f9668405b8740",
+    "b204c807ccb81e094ef134eb8ca6666ad02e32920226af2e3d9192579d299412",
+    "e2c1fed4d20e5973108cd06f77f0fb5fc8d5fef71eccbb0eaaa8b85bc53e7df3",
+    "d1b5837b953e71293f747e1bce693a8574e02be64be09e4077f7ab528baf65ae",
+    "498c025e5c59ef5c678071ba5ac9cdc04272507c3d7b3645600319e8b9d3c85a",
+    "7f71b87c4dd6789fd8428c62c383f1f480c2b59a175255af1d7e6efe508bc7d1",
+    "f57e642583b5dcb2281c4abe7b2cfafa8cff9f819fec94525ef535afb98ce6eb",
+    "28344cefebfdc3f76410040ae7f1274ff5b0c07d85368c4bcaa997a029ad6fc0",
+    "bc9e490cfa879ca465f8f9d5520fb212796866609152c514515f8fa01ab7da29",
+    "a43a287a66e94807fba9170db2d01d6eb0d521aed119ef133b8b8b394aed6f32",
+    "10abfa3e4c983e30df14862ff928eb15c9aee71ebd76e8f63e7a099140a417d1",
+    "1e9b302474d8b8bb0fc2732e6d005919089b5e148b612710007edea60ead6890",
+    "fa91ed3a757fe8755a4b83991d9d4a5f3504a13a8535686bbd901f918f27600a",
+    "99d47cf6912355e78e2388c21aa34eed7688347fc4ab2f78f99ebd65fa5e1d07",
+    "4863b2b272d86cd0df2b0584092618d4af818d078796688245a0a255c5bdefd1",
+    "443349b5839b3bc45f2ab1665a70103bef6e384cc5fcf8f8a54c8d2b752d16fe",
+    "4c8a1b292c255dd9e983c535e406cf72bd5c7657ce9e26f8ce957dedef76e8b6",
+    "fdd262b6c1b14e71f618cc9592fca13c2a5b40792fabcf7ac2fe2d0a47492316",
+    "dbbf98cb786b91f02a61435b3cce8ac80de25591978faea30cf0ebd0dc7819fc",
+    "e61abeb68811788e6f1a616cf559992f194b32c0dd740e70511f56b8a4aa87b4",
+    "4ac06c49aac8ed728ac84b684f9ef6f1daa8f05f50863a8467e439227456b85e",
+    "0d7652e51fe709fbecd0975c7e4a5c6455a80892b0f9fad40e593e6d6e3ae05d",
+    "e1e33bb8b75dc0e80da86424ee41f5abcfc422e335575f8c8016ecb4ec5bff82",
+    "479b85ba7880d9ca82eb18f7cfe49c34519673eabb699c4454b920df719cb053",
+    "d2e9008cf731c164a299517b92f4690a3d60cf3a898cd1e3ec9fd5b7eaca8359",
+    "b62b09878adb038d34e7e08f8cb1e89996084a5976e307fe2c45e4982f021ba1",
+    "d9ea59a1ebe0622349b9701dcc6b350b2aba41c1ff0d3eae3eafc46f8ad589b5",
+    "c646cbaddd5f90e165e3cb79162ddc6342319370292109aacb6957b524a5d0a8",
+    "28e6adeb7cbe6137d110cd2c70f61e1b451f877411cd4fa93ec15a706276d3f2",
+    "d7eb344d5f88cc40eb4a2a0721f4aa507c6e0ec7f91e553259740c7f877640d9",
+    "7aff7059ee987d032cc28ec0fd4fcd61afbcb1637c450fabffbf6a917b128a11",
+    "57514044f398dcfc9a52f671830be20f58da412e7e2f314904d9561e71f611c3",
+    "6829b34ecf0356b74c5f2698f3a7c9f95c3d6764d8b52947419f271266aecad4",
+    "3f5684b9a557e1d4410c483a38d3f1b5406f1eb78386c6e9d759e810dca7ba75",
+    "33787fc786987fa82cc031faac999a2f7330d744fee7beec6d07cc72b583ac2a",
+    "fe80652d85f4422a6d5cca4c1f5f0532be8a8836f0d9d96636de86b4ca1f0377",
+    "5a2369049ee28771e81ed7038be5d534ac79b043aaa60c2cf52a4455b440b958",
+    "65fdd5b63132f63ce964065c1f2b1b7267e0f124811f3550a1ebb1f1d3ed16d0",
+    "3c8c05894999ff6913eef2ad9bc2c1c9151f463b647901c6a6f165473471f8be",
+    "4ef2789d238e0a737db897e6e0b9fd17e42b63251aac406cf6fd42cf584c9a44",
+    "21e8a20a4387cba15cc8a5b9bbcbf5abb31e5578422716e8a480a832c6ddad98",
+    "5e3781392c691e4714fd18b11b0d684e554011544f6cb90a1190d654fb44b62d",
+    "9737662921670595957a692e04ec98b00a39d10a84f84154d1e37de2b0ab87ab",
+    "d8d3ae40322687b255345e16a196953182c4b3929db74f73309df6a62026f7a7",
+    "91053276ed9082000e972b27e44f01175d389e1327a8a36f3b2b7755c572f46f",
+    "58420acbad5b9061a1af43f0c8959b2725f512e05f0d52c696a90585ccb16732",
+    "21261aa10a4aede7c3705100abd9eb0fb1398ddd0916828cb6969e6da841fa16",
+    "cbb9ae725d8d5b6c805db50036333be73c1a84c7683d7bfe05b43fe265f37c97",
+    "e2d0bb333df9c3b4241debad39edd800b17687026b0507a049c3b0bb5d78a06d",
+    "c9a8d952fbfb335f2e4a3a58ee9106339c8cadcb58e27801f036b93219b7709b",
+    "12f8073f96a70fc59e17fe0d7e7f4f84af09a90c0717cf8bc556583c5efd65b8",
+    "40d6185015ccee5f0a3de43d1f1835f7d629f87dae5221ab53d4648ac58dc1e0",
+    "dc2fb55db99b64b612064befe580aafbb9d879e76015928787d9be22906d27b3",
+    "581902a39e8fce6ecfe43d33a58b3d9bf8c6a3f6c0cbb63f4e9c6cc7bd67236b",
+    "72a05c1213706e489b051c9d6d8cbd3eafe7d28a5c099dd091061f3b5f26d40b",
+    "c132249fca6f0d09a2591b259bfba5333b4aa42cfb67878f5cdaf5bce0fc86cb",
+    "7523b8f29f8895495d0854f8523610731ee4b6fd8587199f684083c018d0a7ac",
     "76c88f5d82cb90acd1ea8f9e082a3a160e82e2bcda1243a33b7007067b41a85b",
-    "3c8c05894999ff6913eef2ad9bc2c1c9151f463b647901c6a6f165473471f8be"
+    "d3b18d908c0114b9e20b168bc6a34d9d97b85ae0d3c6f0c587e263b3aeaddacf",
+    "d10a1aac0576930be09a4650ee57657ded0746fb8bf4f0f88ccbb4c12ddd0aaa",
+    "0eccdd0a0cf12b5fa0c439883106efc8c0f7fdbcbb9064d804a87b4c3c878548",
+    "69fb02d52c19e811d9ab7e1ceaaf508fa4c755fbaee8856eedcd7062c60616b3",
+    "ef2815fce5462460e413dad02ebb6cfe1392f56f414cb9086722e29d02a28db3",
+    "0f2f0d6e97577ba69efb768d38fbfb72636fe37bd382bdb243eff5ca4c8dc86e",
+    "7946dfbab50be214445b9f42647ba79e9f9bc02961210cf443b9dc7ccb85a867",
+    "378e518595c69c464efb61b8c898923b32322ceb66b60a5fdc758cdd15acc909",
+    "b74e290605b426cf64411c2baf1af81f1530c4866e92a51671f2a798ac641591",
+    "1ea92cce4173c9e6f5f337dac264f349bc7a0a5c7bb60acec13bc0aaf4b38541",
+    "26f2e2fb105be333561d93a30cd3eaf82e6d492e442a7a1ab27e53cccde8531b",
+    "8e08c764707d4cc04f543e1fa0c2fde355ecb7a3a8032c5a2d1db287e205db67",
+    "e6b26e42fb68651e6bf21f632ad799a18abe08f9c1c99c9579fdce7299b47da7",
+    "b0b582197955e8b30566f30728772158e00cfc0fbb7cfa2cc5a75ae00ff4336c",
+    "9356e34d2751f8851bc2083a58d085626bc366dbcf0ec66679efe1235fb4de4b",
+    "bf73bd3819bdca130cccf0849a2e4a966cf1107b988fe24e2f29c6adc20b9250",
+    "014e39199ba9a6775e1e66354d0b7e9692708df3c8a29d96d9ccecd2d5415da9",
+    "d98dc3ea9b347ee27be1dd179ab34d2efcf9b009c4c12afc15b6a6f3ee020ea2",
+    "f1c5a4282d5828e496d9d12fbb927b17a76a6b5df82930f5e9c45d37bee73e4f",
+    "7e7427d14f92b64a3e7b4502bb340fc1e6d4126150127086119a1534fec24382",
+    "f579a3be98970a4268a47e7e98216fd95acf8c9f93fb85b751a8aa24808a7114",
+    "3539118f29482fb4f53d29923a5f995dfb919c6e49aee97ede77bc85336d80e1",
+    "3e9085bd765add5445280686c6aa02b37fc4fb189c5e50948c322426f007ca3b",
+    "d7716f7868476c9f231ac1f46b6a8019f48b4076081a227ce943d3c982e7ee9e",
+    "c8dde7c4f5f2f8ae7f23c4333646006ccb9f35392a3cfc2c4771ac5884bfac2a",
+    "fcdca4425d503c8f22152606766fbd26f6a94ced3cd3c1b3867f922d891bdd2f",
+    "bc3aa488f8551eea5f530efcedd36681609aa5991e8e34ec606abb0edd912942",
+    "782aaeeab7e9024b73abcf983facc6bae6ee3642c4925929ed89078c28632f8c",
+    "b2839240620de3c794c154e26aef2fc3d550d89e753381f4570a5b9ba422f41d",
+    "6f862e9c2644710d15c58ea7351d0a8fd3d3c5c60780f8abecd8f1b50dd1f5a3",
+    "d7830cd8ab2cd0594c606deac6afea0056a5f492be6c7b21ecf456b226bc88c4",
+    "d649dc4153683398455341df7cf87bc489d6d647e4912bbb21165eb273cad73a",
+    "aabc58c909b9c5a8448f68e7d36069388f783a277903e7cce1db54cbe8b6d140",
+    "972f5b03a922293845d466373b10ee74c86680fe3f8a173fa62a13b778c83191",
+    "da6a7fad1eef81be2aa7ab3ac42014fafe4280d28cda7380df342379086191a5",
+    "ee8c7adae18be55dbc0a560a2ed99856147b328ee03ba37a6902b001724897cd",
+    "26c73d0b77c55819c89094cba4de4ae00c341a52055089637ad7b3cc61c0372b",
+    "ea45316b7a6986083d2a8a2f5082406944f61af13a42224dbf9e4ae339419495",
+    "2691714ea73b3fb724515fbe7fcfb35441af0b5096763e3bcf0e68ab22506fce",
+    "4c9c690cdc639f7e1e5165fd32bfadaa1a0f3815891d44834114423356ae8bb9",
+    "14fcf21fa90391095d0c571339c1560446a17cdb8701bb03d0457340b843e548",
+    "8b55dc48b42a8cf5733ce2e8e1463038cef009986d7f6f82e498703475235de1",
+    "e4d058427bc77dc63f81f01bad78b811fba62b879a069c98af3325f186cd61a2",
+    "99fe7935b5677247f3aa76aeb9312ceadad835a674b1a55efe11cbe71c588b0f",
+    "ea4fe82cc3d205ded9a1d7d1014d53f4aaaf7b78e3f5c09321a907dab70086df",
+    "b270da6211009805682d766f3aada817f4537914e53bb7e1ad3ebe1e89d1177c",
+    "22a32bad75ea09d66c9afe5b51810ffc7fd2f9a3cdc10c3ebad1e78e424112f1",
+    "3c161eda5db24b77f5c87f0cc4edde3737b66358bfea4b57a400a691ad87912e",
+    "edd58539715cc2b7de75c446e8c6cf64079d1698d006cbcf8039d1e076c37ebc",
+    "b1bf0397decfaf329193c854ff3f3c670c33eb9d94dbd3891f1d1b96509d81c8",
+    "fffda4dc33acaa30783b0094cadf6bb73b3984482caec5bfc3778040f83d900b",
+    "ff3d3695564013656f6f046dc341e709efd8af3bbbbb504f084efeaa8ad16edb",
+    "44bd0760eda25c13695be517c25becc6060b1520eda592b34344dc0e406e425b",
+    "8ea5f57260cb5633e5c18fe820a62c011582e52576d138d63b08a71d9a3f2f6b",
+    "6f968aad24379ef2716a71b3f17ba4856bc7f6baae7008918f905d4afb2ef2b9"
   ],
   "market_watermarks_ms": {
-    "aster|BTC/USDT:USDT": 1796990400000,
-    "hyperliquid|XYZ-XYZ100/USDC:USDC": 1796875200000,
-    "hyperliquid|ETH/USDC:USDC": 1796990400000,
-    "kucoin|BTC/USDT": 1796990400000,
-    "kucoin|ETH/USDT": 1796990400000,
-    "kucoin|XRP/USDT": 1796990400000,
-    "hyperliquid|BTC/USDC:USDC": 1796990400000,
-    "aster|B2/USDT:USDT": 1796990400000,
-    "wallex|BTCTMN": 1797012000000,
+    "aster|BTC/USDT:USDT": 1797019200000,
+    "hyperliquid|XYZ-XYZ100/USDC:USDC": 1797019200000,
+    "hyperliquid|ETH/USDC:USDC": 1797019200000,
+    "kucoin|BTC/USDT": 1797019200000,
+    "kucoin|ETH/USDT": 1797019200000,
+    "kucoin|XRP/USDT": 1797019200000,
+    "hyperliquid|BTC/USDC:USDC": 1797019200000,
+    "aster|B2/USDT:USDT": 1797019200000,
+    "wallex|BTCTMN": 1797037200000,
     "kucoin|ETH/USDC": 1796976000000,
     "hyperliquid|XYZ-SP500/USDC:USDC": 1796990400000
   },
@@ -251,10 +252,20 @@
       "symbol": "ETH/USDC:USDC",
       "strategy": "T_EMA21_PRICE",
       "regime": "bearish"
+    },
+    {
+      "trade_id": "ea4fe82cc3d205ded9a1d7d1014d53f4aaaf7b78e3f5c09321a907dab70086df",
+      "reported_at": "2026-12-12T01:35:01.493875+00:00",
+      "pnl": -1.3921699860793306,
+      "net_ret": -0.0012852900000000001,
+      "exchange": "aster",
+      "symbol": "B2/USDT:USDT",
+      "strategy": "PAIRS_RELATIVE",
+      "regime": "bullish"
     }
   ],
   "latest_summary": {
-    "created_utc": "2026-12-11T18:31:56.544484+00:00",
+    "created_utc": "2026-12-12T01:34:33.463411+00:00",
     "mode": "paper_only",
     "exchanges_requested": [
       "aster",
@@ -280,7 +291,7 @@
         "quote_volume_24h": 0.0,
         "fee_rate_per_side": 0.00035,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183021Z/aster/BTC_USDT_USDT",
+        "report": "reports/automated_regime_paper/20261212T013259Z/aster/BTC_USDT_USDT",
         "funding_source": "live_public_paginated+recovered_history"
       },
       {
@@ -299,12 +310,12 @@
           "PAIRS_RELATIVE",
           "T_AROON_UP_PRICE"
         ],
-        "paper_trades": 82,
-        "paper_return": 0.08315631964718495,
+        "paper_trades": 83,
+        "paper_return": 0.08301710264857709,
         "quote_volume_24h": 16.033334,
         "fee_rate_per_side": 0.00035,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183030Z/aster/B2_USDT_USDT",
+        "report": "reports/automated_regime_paper/20261212T013308Z/aster/B2_USDT_USDT",
         "funding_source": "live_public_paginated"
       },
       {
@@ -321,10 +332,10 @@
         ],
         "paper_trades": 35,
         "paper_return": 0.0072942423304749315,
-        "quote_volume_24h": 2698248817.458318,
+        "quote_volume_24h": 2772217110.443773,
         "fee_rate_per_side": 0.00045,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183108Z/hyperliquid/BTC_USDC_USDC",
+        "report": "reports/automated_regime_paper/20261212T013345Z/hyperliquid/BTC_USDC_USDC",
         "funding_source": "live_public_paginated+recovered_history"
       },
       {
@@ -337,30 +348,30 @@
         ],
         "selected_strategies": [
           "KELTNER_REV",
-          "T_EMA21_PRICE",
-          "WEEKLY_PIVOT"
+          "MOM_ELDER_30",
+          "T_EMA21_PRICE"
         ],
-        "paper_trades": 50,
-        "paper_return": 0.020894750552492125,
-        "quote_volume_24h": 778817100.46492,
+        "paper_trades": 66,
+        "paper_return": 0.028277045939154144,
+        "quote_volume_24h": 720005098.2973398,
         "fee_rate_per_side": 0.00045,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183123Z/hyperliquid/ETH_USDC_USDC",
+        "report": "reports/automated_regime_paper/20261212T013400Z/hyperliquid/ETH_USDC_USDC",
         "funding_source": "live_public_paginated"
       },
       {
         "exchange": "hyperliquid",
-        "symbol": "XYZ-SP500/USDC:USDC",
+        "symbol": "XYZ-XYZ100/USDC:USDC",
         "market_type": "perpetual",
         "candles": 1500,
         "selected_regimes": [],
         "selected_strategies": [],
         "paper_trades": 0,
         "paper_return": 0.0,
-        "quote_volume_24h": 559334739.5611998,
+        "quote_volume_24h": 588879720.2003008,
         "fee_rate_per_side": 0.00045,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183137Z/hyperliquid/XYZ-SP500_USDC_USDC",
+        "report": "reports/automated_regime_paper/20261212T013415Z/hyperliquid/XYZ-XYZ100_USDC_USDC",
         "funding_source": "live_public_paginated"
       },
       {
@@ -372,10 +383,10 @@
         "selected_strategies": [],
         "paper_trades": 0,
         "paper_return": 0.0,
-        "quote_volume_24h": 209717121.2244014,
+        "quote_volume_24h": 221213579.56127837,
         "fee_rate_per_side": 0.001,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183144Z/kucoin/BTC_USDT",
+        "report": "reports/automated_regime_paper/20261212T013421Z/kucoin/BTC_USDT",
         "funding_source": "not_applicable_spot"
       },
       {
@@ -387,10 +398,10 @@
         "selected_strategies": [],
         "paper_trades": 0,
         "paper_return": 0.0,
-        "quote_volume_24h": 84955917.95371279,
+        "quote_volume_24h": 86563605.26461546,
         "fee_rate_per_side": 0.001,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183147Z/kucoin/ETH_USDT",
+        "report": "reports/automated_regime_paper/20261212T013424Z/kucoin/ETH_USDT",
         "funding_source": "not_applicable_spot"
       },
       {
@@ -402,10 +413,10 @@
         "selected_strategies": [],
         "paper_trades": 0,
         "paper_return": 0.0,
-        "quote_volume_24h": 58334998.503616154,
+        "quote_volume_24h": 61215054.85305793,
         "fee_rate_per_side": 0.001,
         "fee_source": "ccxt_market_taker",
-        "report": "reports/automated_regime_paper/20261211T183150Z/kucoin/XRP_USDT",
+        "report": "reports/automated_regime_paper/20261212T013427Z/kucoin/XRP_USDT",
         "funding_source": "not_applicable_spot"
       },
       {
@@ -420,7 +431,7 @@
         "quote_volume_24h": null,
         "fee_rate_per_side": 0.0006,
         "fee_source": "wallex_fee_proxy_or_user_override",
-        "report": "reports/automated_regime_paper/20261211T183156Z/wallex/BTCTMN",
+        "report": "reports/automated_regime_paper/20261212T013433Z/wallex/BTCTMN",
         "funding_source": "not_applicable_spot"
       }
     ],
@@ -449,7 +460,7 @@
       },
       {
         "exchange": "hyperliquid",
-        "symbol": "XYZ-SP500/USDC:USDC"
+        "symbol": "XYZ-XYZ100/USDC:USDC"
       },
       {
         "exchange": "kucoin",
@@ -472,6 +483,170 @@
     "failures": [],
     "safety": "Research and paper simulation only; no live orders, withdrawals or secret readback.",
     "market_regime_status": [
+      {
+        "exchange": "aster",
+        "symbol": "B2/USDT:USDT",
+        "regimes": {
+          "bullish": {
+            "status": "active",
+            "strategies": [
+              "MR_CCI_25",
+              "PAIRS_RELATIVE"
+            ],
+            "params": null
+          },
+          "bearish": {
+            "status": "active",
+            "strategies": [
+              "KELTNER_REV",
+              "T_AROON_UP_PRICE",
+              "MOM_MACD_5_13"
+            ],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "hyperliquid",
+        "symbol": "XYZ-XYZ100/USDC:USDC",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "inactive",
+            "strategies": [
+              "ZSCORE",
+              "VOLUME_PROFILE"
+            ],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "hyperliquid",
+        "symbol": "BTC/USDC:USDC",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "active",
+            "strategies": [
+              "PSAR",
+              "KELTNER_REV"
+            ],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "hyperliquid",
+        "symbol": "ETH/USDC:USDC",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "active",
+            "strategies": [
+              "T_EMA21_PRICE",
+              "KELTNER_REV",
+              "MOM_ELDER_30"
+            ],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "kucoin",
+        "symbol": "BTC/USDT",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "kucoin",
+        "symbol": "XRP/USDT",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
+      {
+        "exchange": "wallex",
+        "symbol": "BTCTMN",
+        "regimes": {
+          "bullish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "bearish": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          },
+          "ranging": {
+            "status": "inactive",
+            "strategies": [],
+            "params": null
+          }
+        }
+      },
       {
         "exchange": "aster",
         "symbol": "BTC/USDT:USDT",
@@ -516,167 +691,6 @@
             "params": null
           }
         }
-      },
-      {
-        "exchange": "hyperliquid",
-        "symbol": "BTC/USDC:USDC",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "active",
-            "strategies": [
-              "PSAR",
-              "KELTNER_REV"
-            ],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "kucoin",
-        "symbol": "BTC/USDT",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "hyperliquid",
-        "symbol": "XYZ-SP500/USDC:USDC",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "wallex",
-        "symbol": "BTCTMN",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "hyperliquid",
-        "symbol": "ETH/USDC:USDC",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "active",
-            "strategies": [
-              "T_EMA21_PRICE",
-              "WEEKLY_PIVOT",
-              "KELTNER_REV"
-            ],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "kucoin",
-        "symbol": "XRP/USDT",
-        "regimes": {
-          "bullish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "bearish": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
-      },
-      {
-        "exchange": "aster",
-        "symbol": "B2/USDT:USDT",
-        "regimes": {
-          "bullish": {
-            "status": "active",
-            "strategies": [
-              "MR_CCI_25",
-              "PAIRS_RELATIVE"
-            ],
-            "params": null
-          },
-          "bearish": {
-            "status": "active",
-            "strategies": [
-              "KELTNER_REV",
-              "T_AROON_UP_PRICE",
-              "MOM_MACD_5_13"
-            ],
-            "params": null
-          },
-          "ranging": {
-            "status": "inactive",
-            "strategies": [],
-            "params": null
-          }
-        }
       }
     ]
   },
@@ -685,9 +699,10 @@
     "48724139860",
     "48781083865",
     "48783503118",
-    "48847902288"
+    "48847902288",
+    "48913484110"
   ],
   "last_daily_report_date": "2026-12-11",
   "baseline_trade_count": 202,
-  "last_trade_notification_count": 0
+  "last_trade_notification_count": 1
 }
