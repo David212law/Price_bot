@@ -842,3 +842,15 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدوده و ایمنی: فقط این دو سند در پوشه اختصاصی رسانه و شاخه کاری به‌روزرسانی می‌شوند؛ بدون تغییر main، بدون تغییر Canva، Sheet، Flow، حساب Instagram، Price_bot، workflowهای محافظت‌شده، بدون upload، publish، schedule یا هزینه.
 - اقدام بعدی: ادامه تکمیل چرخه از مسیرهای خواندنی و ابزارهای موجود؛ درخواست از مالک فقط برای گام‌هایی که به ورود/OAuth یا انتخاب فایل محلی نیاز دارند و هیچ مسیر مجاز ابزارمحور جایگزینی ندارد.
 - وضعیت: ACCELERATED_PLAN_RECORDED; CONNECTORS_RECHECKED; SHEETS_OAUTH_BLOCKED; ACTIVEPIECES_ACCESS_UNVERIFIED; BRANCH_ONLY; NO_MERGE; NO_UPLOAD; NO_PUBLISH; NO_COST.
+
+
+### SM-ACT-20261212-043 — آزمون عملی مسیر گزارش‌گیری هفت‌روزه Instagram
+- عامل: دستیار ChatGPT با Windsor.ai.
+- علت: شروع اجرای برنامه فشرده و اثبات اینکه گزارش‌گیری Instagram فقط یک اتصال اسمی نیست و داده واقعی قابل خواندن است.
+- روش: فهرست field IDهای معتبر با get_fields از connector اینستاگرام دریافت شد؛ سپس get_data برای حساب sasan_mehregan_media با بازه last_7d اجرا شد.
+- نتیجه روزانه 2026-12-05 تا 2026-12-11: views به‌ترتیب 2، 0، 0، 0، 1، 0، 0؛ total_interactions در تمام روزها 0؛ accounts_engaged در تمام روزها 0؛ reach_1d برای روزها 0، 0، 0، 0، 1، 0، 0.
+- محدودیت محاسبه: Windsor فیلد reach_1d را non-additive علامت زد؛ بنابراین جمع ردیف‌های روزانه به‌عنوان reach هفتگی گزارش نمی‌شود. خواندن بدون breakdown نیز مقدار تجمیعی reach=1 را در ردیف نهایی برگرداند؛ views هفت‌روزه برابر 3 است. داده بدون cache_age برگشت.
+- تفسیر: مسیر گزارش‌گیری زنده/خواندنی برای حساب متصل کار می‌کند؛ اما حجم تعامل فعلی پایین است و این نمونه کوتاه برای نتیجه‌گیری درباره کیفیت محتوا یا رشد کافی نیست. این گزارش فقط آزمون ابزار است، نه ارزیابی راهبرد محتوا.
+- محدوده و ایمنی: فقط خواندن داده؛ بدون تغییر پروفایل، پست، حساب، Sheet، Flow یا تنظیمات؛ بدون upload، publish، schedule یا هزینه.
+- اقدام بعدی: تثبیت قالب گزارش دوره‌ای و شاخص‌های غیرقابل‌جمع؛ سپس اتصال خروجی گزارش به دفتر/صف ثبت، فقط پس از حل دسترسی Google Sheets.
+- وضعیت: INSTAGRAM_REPORTING_PATH_VERIFIED; LAST_7D_READ_SUCCESS; NON_ADDITIVE_REACH_HANDLED; READ_ONLY; NO_UPLOAD; NO_PUBLISH; NO_COST; BRANCH_ONLY.
