@@ -854,3 +854,14 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدوده و ایمنی: فقط خواندن داده؛ بدون تغییر پروفایل، پست، حساب، Sheet، Flow یا تنظیمات؛ بدون upload، publish، schedule یا هزینه.
 - اقدام بعدی: تثبیت قالب گزارش دوره‌ای و شاخص‌های غیرقابل‌جمع؛ سپس اتصال خروجی گزارش به دفتر/صف ثبت، فقط پس از حل دسترسی Google Sheets.
 - وضعیت: INSTAGRAM_REPORTING_PATH_VERIFIED; LAST_7D_READ_SUCCESS; NON_ADDITIVE_REACH_HANDLED; READ_ONLY; NO_UPLOAD; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-044 — راستی‌آزمایی منابع و اصلاح ارجاع پایلوت موجود
+- عامل: دستیار ChatGPT؛ ابزارهای GitHub و وب.
+- علت: تکمیل مرحله بررسی منبع در خط لوله نمونه، بدون انتخاب سوژه تازه یا تولید محتوای جدید.
+- اقدام: سند پایلوت SM-CONTENT-001 بازخوانی شد. چهار منبع رسمی بررسی شدند: Stop! Think Fraud دولت بریتانیا، Police Scotland، برگه مشترک EBA/EIOPA/ESMA و Swiss NCSC. ادعاهای جعل صدای AI، تماس/شماره جعلی، درخواست فوری پول یا داده حساس، PIN/کد امنیتی، فشار زمانی، تماس برگشتی مستقل و عبارت امن خانوادگی با منابع رسمی همخوانی دارند.
+- اصلاح مستندات: پیوند برگه EBA از مسیر قدیمی/غیرقابل‌دسترسی به نسخه انگلیسی ایرلند در مسیر رسمی آوریل 2026 تغییر کرد؛ یادداشت راستی‌آزمایی با حدود پشتیبانی منابع به سند پایلوت افزوده شد.
+- محدودیت: این بررسی متن و پشتیبانی منابع را پوشش می‌دهد؛ QC بصری نسخه فعلی Canva، ذخیره transaction و تأیید مالک همچنان جداگانه لازم است. مطلب Swiss NCSC درباره تماس‌های تعاملی/صدای AI است؛ از آمار یا ادعای شیوع در پایلوت استفاده نشده است.
+- محدوده و ایمنی: فقط سند پایلوت در شاخه کاری رسانه به‌روزرسانی شد؛ هیچ طراحی Canva تغییر نکرد؛ هیچ Sheet/Flow/حساب/پست تغییر نکرد؛ بدون upload، publish، schedule یا هزینه.
+- مدارک: Stop! Think Fraud و Police Scotland صفحات راهنمای رسمی؛ EBA/EIOPA/ESMA factsheet انگلیسی آوریل 2026؛ Swiss NCSC مطلب 4 August 2026.
+- وضعیت: PILOT_SOURCE_CHECK_COMPLETED; EBA_SOURCE_LINK_REFRESHED; TEXT_CLAIMS_SUPPORTED; VISUAL_QC_PENDING; NO_UPLOAD; NO_PUBLISH; NO_COST; BRANCH_ONLY.
