@@ -676,3 +676,20 @@
 - ریسک/اثر: تغییر مستنداتی בלבד؛ تحقیق می‌تواند گزینه‌ای را رد یا مشروط کند. هیچ سرویس یا حسابی متصل نمی‌شود و هیچ معامله‌ای اجرا نمی‌شود.
 - وضعیت پیش از اقدام: P1 ممیزی اولیه انجام شده ولی انتخاب تخصصی چرخه ناقص؛ P2 PASS_WITH_WARNINGS و باز؛ P3-P8 باز؛ Activepieces/CoinGecko/APIهای رسمی فقط انتخاب اولیه محدود هستند.
 - وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261212-003 — برنامه انتخاب ابزار، اتصال و تکمیل چرخه
+- زمان UTC: 2026-12-12
+- نتیجه: **COMPLETED_WITH_LIMITATIONS**؛ برنامه اجرایی و ماتریس انتخاب اولیه ثبت شد؛ انتخاب نهایی چند وظیفه تخصصی و هرگونه اتصال/benchmark همچنان باز است.
+- منابع رسمی بررسی‌شده:
+  - StrategyQuant: https://strategyquant.com/features ، https://strategyquant.com/faq/ ، https://strategyquant.com/pricing/ — تولید خودکار، robustness، Walk-Forward و portfolio دارد؛ اما هزینه‌دار است و خروجی رسمی آن MT4/MT5/TradeStation/MultiCharts/JForex است؛ اتصال مستقیم به چهار venue هدف اثبات نشد، پس فعلاً انتخاب عملیاتی نشد.
+  - Hummingbot: https://hummingbot.org/exchanges/ ، https://hummingbot.org/client/global-configs/paper-trade/ ، https://hummingbot.org/exchanges/hyperliquid/ ، https://hummingbot.org/exchanges/kucoin/ — نامزد self-hosted برای execution/PAPER؛ Hyperliquid و KuCoin connectorهای spot/perp دارند، اما Paper mode محدودیت‌هایی دارد؛ KuCoin spot paper و perp testnet نیازمند API key است؛ پوشش Aster و Wallex اثبات نشد.
+  - Freqtrade: https://www.freqtrade.io/en/stable/ ، https://www.freqtrade.io/en/stable/strategy-101/ ، https://www.freqtrade.io/en/stable/backtesting/ — نامزد self-hosted برای backtest/optimization/dry-run؛ نیازمند استراتژی Python است، کشف خودکار بی‌کد انجام نمی‌دهد؛ Hyperliquid در فهرست پشتیبانی و KuCoin در community-tested دیده می‌شود؛ Aster/Wallex تأیید نشد.
+  - QuantConnect: https://www.quantconnect.com/docs/v2/cloud-platform/datasets/quantconnect/crypto — منابع داده کریپتو مستندشده Binance/Bitfinex/Bybit/Coinbase/Kraken هستند و چهار venue هدف را پوشش نمی‌دهند؛ انتخاب نشد.
+- تصمیم ابزار: Activepieces Cloud Free، API عمومی رسمی چهار venue، CoinGecko Demo و GitHub/کنترل‌سنتر/Bale انتخاب‌های اولیه محدود قبلی باقی می‌مانند. Freqtrade و Hummingbot فقط نامزد benchmark مشروط هستند، نه ابزار نصب/متصل/پذیرفته‌شده. StrategyQuant X در مسیر فعلی انتخاب نشد. برای کشف مستقل استراتژی، رژیم، اعتبارسنجی آماری و portfolio/risk هنوز ابزار نهایی واجد شرایط تأیید نشده است.
+- برنامه ثبت‌شده در PROJECT_PLAN.md: ترتیب T1 تکمیل انتخاب؛ T2 تصویب مالک؛ T3 اتصال read-only داده؛ T4 ابزارهای پژوهش/رژیم/اعتبارسنجی؛ T5 سبد/ریسک/اجرا؛ T6 مدل هزینه/transition؛ T7 PAPER چهار venue؛ T8 پایش و اثبات پایداری. وابستگی‌های P2 تا P8 و توقف امن نیز درج شد.
+- محدودیت‌های صریح: مستندات رسمی پشتیبانی connector به معنی آزمون عملیاتی، پشتیبانی PAPER کامل یا پوشش همه endpointها نیست. قیمت‌ها/پلن‌ها باید قبل از هر تصمیم خرید دوباره بررسی شوند. هیچ سرویس مستقل میزبانی‌شده‌ای برای تمام وظایف چرخه چهار venue در این بررسی تأیید نشد.
+- تغییرات واقعی: PROJECT_PLAN.md به‌روزرسانی شد؛ این رکورد در PROJECT_CONTROL.md تکمیل می‌شود. هیچ کد، Workflow، dependency، secret، branch عملیاتی، حساب صرافی یا تنظیم عملیاتی تغییر نکرد. هیچ ثبت‌نام، خرید، نصب، اتصال حساب، dispatch، سفارش PAPER یا live انجام نشد.
+- شواهد: برنامه در commit `e04a73c03236fcdd7f1576c7be35ddc401c3ba56` ثبت شد. دفتر کنترل پس از تکمیل این رکورد read-back خواهد شد.
+- گام بعد: ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط regime detection، statistical validation و portfolio/risk؛ سپس ارائه فهرست نهایی به مالک برای تصویب اتصال. تا آن زمان هیچ اتصال عملیاتی انجام نشود.
+- وضعیت نهایی اقدام: **COMPLETED_WITH_LIMITATIONS**.
