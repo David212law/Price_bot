@@ -865,3 +865,19 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدوده و ایمنی: فقط سند پایلوت در شاخه کاری رسانه به‌روزرسانی شد؛ هیچ طراحی Canva تغییر نکرد؛ هیچ Sheet/Flow/حساب/پست تغییر نکرد؛ بدون upload، publish، schedule یا هزینه.
 - مدارک: Stop! Think Fraud و Police Scotland صفحات راهنمای رسمی؛ EBA/EIOPA/ESMA factsheet انگلیسی آوریل 2026؛ Swiss NCSC مطلب 4 August 2026.
 - وضعیت: PILOT_SOURCE_CHECK_COMPLETED; EBA_SOURCE_LINK_REFRESHED; TEXT_CLAIMS_SUPPORTED; VISUAL_QC_PENDING; NO_UPLOAD; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-045 — بررسی بصری فایل کاروسل، اصلاحات پیش‌نویس و تعیین گام‌های مالک‌محور
+- عامل: دستیار ChatGPT؛ ابزارهای Files، Canva، Windsor.ai و GitHub.
+- علت: پیشبرد واقعی خط لوله محتوا و بستن موانع انتشار/گزارش‌گیری.
+- بررسی بصری: فایل PDF پنج‌صفحه‌ای که مالک در گفتگو بارگذاری کرده بود، با خواندن صفحات و تصاویر هر پنج صفحه بررسی شد. اندازه صفحات 1080×1350 و ترتیب 1 تا 5 تأیید شد. ساختار کلی و خوانایی موبایل در صفحات 1، 2 و 4 مناسب بود؛ صفحه 3 پنج نشانه را نمایش می‌دهد؛ صفحه 5 منابع را در پایین صفحه درج کرده است.
+- ایرادهای واقعی مشاهده‌شده در PDF: در صفحه 2 غلط «الطلاعات»؛ در صفحه 3 متن توضیحی دارای غلط تایپی «دبخواست»؛ در صفحه 5 «تأئید» و فاصله‌گذاری «راستی آزمایی». عنوان یکی از نشانه‌های صفحه 3 از نظر نگارش باید «شماره‌ای که آشنا به نظر می‌رسد» باشد. یادداشت صفحه 5 منابع را به‌صورت دقیق‌تر نام‌گذاری می‌کند.
+- اصلاحات در transaction باز Canva: متن صفحه 2 به «اطلاعات» اصلاح شد؛ متن صفحه 5 به «اول راستی‌آزمایی،» و «تأیید» اصلاح شد؛ نام منبع صفحه 5 به «Stop! Think Fraud؛ Police Scotland؛ EBA/EIOPA/ESMA» کوتاه و دقیق شد. متن جدید در خروجی ساختاری Canva تأیید شد.
+- محدودیت QC: Canva برای هر اصلاح thumbnail جدید برگرداند و دستور مقایسه بصری قبل/بعد داد؛ URLهای موقت thumbnail از محیط بررسی قابل دریافت/نمایش نبودند. بنابراین اصلاحات با وضعیت applied_unverified باقی ماندند. transaction هنوز ذخیره‌نشده و باز است؛ هیچ commit/finalize/save انجام نشد. برای جلوگیری از تغییرات کورکورانه، ویرایش بیشتر متوقف شد. QC بصری پس از اصلاح هنوز کامل نیست.
+- پیوندهای جاری طراحی در metadata Canva هنگام بازخوانی: صفحه ویرایش و مشاهده موجود است؛ پیوندهای موقت/اشتراکی باید از خروجی تازه Canva استفاده شوند و لینک قدیمی دفتر ممکن است تغییر کرده باشد.
+- Google Sheets: مقصد Windsor به‌صورت OAuth نیازمند اتصال حساب Google است؛ create_in_chat=false، existing_credentials خالی و هیچ destination task موجود نیست. setup_url معتبر برای صفحه OAuth به مالک ارائه می‌شود؛ هیچ OAuth یا Sheetی از طرف دستیار تغییر نکرد.
+- Activepieces: connector در Windsor و app قابل اتصال در فهرست ابزارهای این نشست پیدا نشد؛ دسترسی مستقیم به workspace/flowها تأیید نشد. هیچ Flow ایجاد/ویرایش/فعال یا حذف نشد.
+- مسیر انتشار: ابزار Windsor برای upload فایل تصویر و ایجاد کاروسل موجود است. Upload فقط فایل را به حساب متصل می‌فرستد و منتشر نمی‌کند، اما external state را تغییر می‌دهد؛ قبل از فراخوانی نیازمند تأیید intent مالک است. ابزار create_carousel_post انتشار فوری است و زمان‌بندی ندارد؛ تا تأیید نهایی مالک اجرا نمی‌شود.
+- وضعیت گزارش‌گیری: مسیر read-only Instagram پیش‌تر در اقدام 043 با موفقیت آزموده شد. این اقدام آن را دوباره تغییر نداد.
+- محدوده و ایمنی: فقط اسناد این اقدام در شاخه کاری رسانه به‌روزرسانی می‌شوند؛ transaction Canva باز و unsaved می‌ماند؛ بدون upload، publish، schedule، OAuth، Flow mutation، هزینه، merge یا تغییر Price_bot.
+- وضعیت: PDF_VISUAL_REVIEW_DONE_FOR_CURRENT_EXPORT; TYPO_REPAIRS_APPLIED_UNVERIFIED; CANVA_TRANSACTION_OPEN_UNSAVED; CANVA_AFTER_PREVIEW_ACCESS_BLOCKED; SHEETS_OAUTH_REQUIRED; NO_ACTIVEPIECES_ACCESS; UPLOAD_APPROVAL_REQUIRED; NO_PUBLISH; NO_COST; BRANCH_ONLY.
