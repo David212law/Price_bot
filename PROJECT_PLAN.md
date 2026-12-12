@@ -354,3 +354,39 @@
 - APIهای رسمی چهار venue: اولین مسیر اجرایی عمومی/read-only.
 - CoinGecko: cross-check مکمل؛ جایگزین داده orderbook/fill/fee/funding نیست.
 - ابزار مستقل واجد شرایط برای regime detection، strategy discovery، statistical validation، portfolio/risk و PAPER چهار venue هنوز نهایی نشده و OPEN می‌ماند.
+
+
+## نتیجه شروع اتصال ابزارها — 2026-12-13
+
+### مسیرهای داده عمومی بررسی‌شده
+- Aster Futures: مستند رسمی endpoint عمومی GET /fapi/v1/ticker/price و GET /fapi/v1/depth را ثبت می‌کند؛ public market data از شرط deposit برای authenticated business endpoints مستثناست.
+- Hyperliquid: مستند رسمی POST https://api.hyperliquid.xyz/info را برای allMids، l2Book و candleSnapshot ثبت می‌کند؛ اتصال آن به درخواست POST JSON نیاز دارد.
+- KuCoin Spot: endpoint عمومی GET /api/v1/market/orderbook/level1?symbol=BTC-USDT برای best bid/ask و last price مستند شده است.
+- Wallex Spot: endpoint عمومی GET /v1/markets برای فهرست بازارها، GET /v1/depth?symbol=... برای order book و GET /v1/udf/history برای کندل‌ها مستند شده‌اند. مستند Wallex تصریح می‌کند بعضی endpointهای حساب/قیمت OTC به API key نیاز دارند؛ از آنها استفاده نمی‌شود.
+- این موارد فقط تأیید مستندات رسمی endpointها هستند، نه تأیید پاسخ زنده یا کیفیت runtime.
+
+### آزمون واقعی و محدودیت محیط
+- درخواست GET مستقیم به endpointهای Aster، KuCoin و Wallex از طریق ابزار وب قابل دسترسی نبود.
+- آزمون مستقل GET به Wallex از محیط اجرای فعلی به علت خطای DNS/network (Temporary failure in name resolution) اجرا نشد.
+- در ابزارهای متصل فعلی، درخواست HTTP عمومی دلخواه برای GET/POST به چهار صرافی در دسترس نیست؛ بنابراین Hyperliquid POST نیز از این محیط قابل اجرا نیست.
+- جست‌وجوی Plugin Directory برای TradingView و crypto exchange market-data/trading connector، اتصال تخصصی سازگار پیدا نکرد. Windsor.ai موجود است اما connectorهای بازار کریپتو، داده مرجع بازار هستند نه اتصال معاملاتی venue.
+- نتیجه: هیچ endpoint زنده‌ای هنوز CONNECTED/PASS اعلام نمی‌شود؛ proof-of-connection چهار venue همچنان OPEN است. هیچ فایل اجرایی، credential، حساب یا سفارش ایجاد نشده است.
+
+### اتصال ChatGPT از طریق Windsor.ai — گزینه cross-check
+- connector موجود: yahoo_finance_price؛ نیازمند تنظیم ticker list، بدون فیلد حساس در فرم اتصال. فقط برای cross-check قیمت‌های مرجع مثل BTC-USD/ETH-USD؛ نه جایگزین قیمت/دفتر سفارش/کارمزد/funding صرافی.
+- connector موجود: coinmarketcap؛ فرم اتصال دستی دارد و فیلد API key را به‌عنوان sensitive می‌شناسد؛ تا تعیین نیاز و تأیید مالک، API key وارد یا درخواست نمی‌شود.
+- اتصال Yahoo Finance هنوز کامل نیست و نیازمند اقدام مالک در صفحه اتصال Windsor.ai است؛ پس از اتصال باید با get_connectors تأیید شود و سپس فیلدهای مجاز از get_fields گرفته شوند.
+- لینک امضاشده اتصال در دفتر ریپو ذخیره نمی‌شود؛ فقط در گفتگو به مالک ارائه می‌شود.
+
+### نامزدهای وبی برای ارزیابی بعدی (نه انتخاب/اتصال‌شده)
+- Tradoor Terminal: وب‌اپ touch/mobile و رایگان/متن‌باز؛ مستندات مخزن اعلام می‌کند داده بازار 26 venue از جمله Aster، Hyperliquid و KuCoin دارد، اما PAPER trading اعلام‌شده فقط Binance perpetuals است؛ نیاز به بررسی دقیق Wallex، داده تاریخی، روش میزبانی و نوع اتصال ChatGPT دارد.
+- Basis Strategy Builder: سازنده بدون‌کد رایگان با backtest و fee/slippage؛ coverage venueها، دسترسی به داده خام، API و اتصال ChatGPT هنوز اثبات نشده.
+- Kandle: نمودار و backtest در مرورگر؛ MCP آن برای Codex/Claude Code و چند Agent است و اتصال مستقیم به ChatGPT نیست؛ پوشش صرافی‌های آن نیز چهار venue هدف را کامل نمی‌کند.
+- Gainium: وبی و دارای backtest/PAPER و connector MCP، اما Free cloud plan/اجرای live با کلیدهای صرافی مطرح است و پوشش Aster/Wallex کامل نیست؛ به‌دلیل قید PAPER ONLY و عدم اتصال مستقیم اثبات‌شده، فعلاً اتصال حساب/کلید ممنوع و صرفاً نامزد تحقیق باقی می‌ماند.
+- Follow.finance و free-crypto-trading-bot در این مرحله کنار گذاشته می‌شوند: اولی نیازمند trade-only API key و امکان اجرای live است؛ دومی نرم‌افزار self-hosted با پنل وب است، نه سرویس مستقل میزبانی‌شده.
+
+### وضعیت مرحله
+- ثبت برنامه: انجام شد و read-back شد.
+- اتصال عمومی چهار venue: مسدود به علت نبود HTTP client دلخواه در محیط فعلی و عدم دسترسی شبکه از runtime.
+- اتصال Yahoo Finance cross-check از طریق Windsor.ai: آماده ارائه لینک؛ منتظر اقدام مالک برای تکمیل فرم.
+- هیچ اتصال حساب صرافی، کلید API، دسترسی معامله، خرید، نصب، تغییر کد/Workflow یا سفارش انجام نشده است.
