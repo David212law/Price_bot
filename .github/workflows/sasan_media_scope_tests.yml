@@ -1,0 +1,28 @@
+name: Sasan Mehregan Media Scope Tests
+
+on:
+  pull_request:
+    paths:
+      - "projects/sasan_mehregan_media/**"
+      - "scripts/control_center.py"
+      - ".github/workflows/sasan_media_scope_tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  media-scope-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile scoped media manager and adapter
+        run: python -m py_compile scripts/control_center.py projects/sasan_mehregan_media/runtime/media_scope.py
+      - name: Run media scope tests
+        run: python -m unittest discover -s projects/sasan_mehregan_media/tests -p "test_*.py" -v
