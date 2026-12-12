@@ -224,36 +224,6 @@
   },
   "daily_trade_events": [
     {
-      "trade_id": "1f4cf0afaea8e2993b861c8118b5464f46efb671f550c795c9ce2c68939787e7",
-      "reported_at": "2026-12-11T05:56:08.643884+00:00",
-      "pnl": -10.161679214672056,
-      "net_ret": -0.009354349875311809,
-      "exchange": "aster",
-      "symbol": "B2/USDT:USDT",
-      "strategy": "PAIRS_RELATIVE",
-      "regime": "bullish"
-    },
-    {
-      "trade_id": "3539118f29482fb4f53d29923a5f995dfb919c6e49aee97ede77bc85336d80e1",
-      "reported_at": "2026-12-11T05:56:09.624270+00:00",
-      "pnl": 44.82530758271096,
-      "net_ret": 0.044374047184825086,
-      "exchange": "hyperliquid",
-      "symbol": "ETH/USDC:USDC",
-      "strategy": "T_EMA21_PRICE",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "91053276ed9082000e972b27e44f01175d389e1327a8a36f3b2b7755c572f46f",
-      "reported_at": "2026-12-11T05:56:10.631362+00:00",
-      "pnl": 14.413312826327003,
-      "net_ret": 0.01420517858494321,
-      "exchange": "hyperliquid",
-      "symbol": "ETH/USDC:USDC",
-      "strategy": "T_EMA21_PRICE",
-      "regime": "bearish"
-    },
-    {
       "trade_id": "ea4fe82cc3d205ded9a1d7d1014d53f4aaaf7b78e3f5c09321a907dab70086df",
       "reported_at": "2026-12-12T01:35:01.493875+00:00",
       "pnl": -1.3921699860793306,
@@ -702,7 +672,7 @@
     "48847902288",
     "48913484110"
   ],
-  "last_daily_report_date": "2026-12-11",
+  "last_daily_report_date": "2026-12-12",
   "baseline_trade_count": 202,
   "last_trade_notification_count": 1
 }
