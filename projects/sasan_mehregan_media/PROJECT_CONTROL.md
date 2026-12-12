@@ -921,3 +921,18 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدوده و ایمنی: فقط خواندن وضعیت Windsor و بررسی تصویر ارسالی؛ هیچ انتشار Instagram، upload محتوا، تغییر پست، تغییر حساب، ایجاد task دوم، هزینه یا merge انجام نشد.
 - اقدام بعدی: از مالک درخواست شد در همان Sheet به سمت راست پیمایش کند و تصویر ستون‌های باقیمانده (بدون نمایش اطلاعات حساس) را ارائه کند؛ سپس مقادیر با گزارش مستقل ۷روزه Instagram تطبیق داده شوند. پس از تأیید صحت داده و رفتار زمان‌بندی، مرحله اتصال Google Sheets بسته می‌شود.
 - وضعیت: GOOGLE_SHEETS_OAUTH_PRESENT; INSTAGRAM_TO_SHEETS_TASK_62562_SUCCESS; DATA_ROWS_VISIBLY_WRITTEN; FULL_COLUMN_QA_PENDING; DAILY_SCHEDULE_ACTIVE; API_KEY_ROTATION_REQUIRED; BRANCH_ONLY; NO_PUBLISH; NO_COST.
+
+
+### SM-ACT-20261212-049 — تطبیق مستقل خروجی Google Sheets با داده خام Windsor
+- زمان UTC: 2026-12-12
+- عامل: دستیار ChatGPT؛ Windsor.ai (فراخوانی read-only)؛ مالک حساب (ارائه تصویر Sheet).
+- علت: تکمیل QA محتوای همه ستون‌ها و تعیین علت خالی بودن بعضی فیلدها پیش از بستن T1/T3.
+- اقدام: get_fields(connector=instagram) برای تأیید تعریف و جدول منبع فیلدها؛ get_connectors برای تأیید مجدد حساب sasan_mehregan_media؛ سپس get_data برای بازه 2026-12-05 تا 2026-12-11 با همان ۹ فیلد Sheet اجرا شد.
+- نتیجه مستقل get_data: ۷ ردیف؛ هر ۹ فیلد با داده Sheet تطبیق دارد. مقادیر روزانه: likes=0، saves=0، shares=0، comments=0؛ views در 2026-12-05 برابر 2 و در 2026-12-09 برابر 1 و سایر روزها صفر؛ reach در 2026-12-09 برابر 1 و سایر روزها صفر. Windsor پاسخ non_additive_fields=[reach] داد؛ بنابراین reach را در سطح روزانه جمع نمی‌زنیم.
+- توضیح فیلد خالی ۱: get_fields تعریف follower_count را alias برای New followers (1 day) معرفی می‌کند و تصریح می‌کند این فیلد برای حساب‌های زیر 100 دنبال‌کننده در دسترس نیست. حساب متصل 34 دنبال‌کننده دارد (پروفایل قبلاً خوانده‌شده)، پس null بودن follower_count در این خروجی مورد انتظار است، نه مقدار صفر.
+- توضیح فیلد خالی ۲: media_views در جدول media_insights قرار دارد، درحالی‌که date/views/likes/saves/shares/comments/reach در این درخواست به‌صورت daily account insights برگردانده شده‌اند. در این درخواست مقدار media_views برای هر ۷ ردیف null بود؛ برای گزارش سطح هر پست باید آن را در یک query/task مجزا با ابعاد رسانه‌ای (مانند media_id یا media_permalink و date مناسب) استخراج کرد، نه در همان سری روزانه حساب.
+- ارزیابی: تطبیق دقیق خروجی خام Windsor با تمام ۷ ردیف و ۹ ستون قابل‌مشاهده در Sheet انجام شد. بنابراین انتقال Instagram → Google Sheets از نظر داده و ردیف‌های فعلی موفق و مستقل تأیید شد.
+- محدودیت/پایش: این آزمون، صحت بازه ۷روزه و خروجی فعلی را اثبات می‌کند؛ رفتار اجرای روزانه آینده و عدم ایجاد تکرار باید در اجرای بعدی پایش شود. زمان‌بندی روزانه 20:18 UTC همچنان فعال است و به‌علت ذخیره قبلی مالک بدون تغییر باقی ماند.
+- امنیت: API key در تصاویر قبلی نمایان شده بود؛ مالک باید از پشتیبانی Windsor درخواست ابطال/تعویض کلید افشاشده کند. هیچ کلیدی در این دفتر درج نشده است.
+- محدوده: فقط read-only؛ هیچ تغییر دیگری در وظیفه، زمان‌بندی، Sheet، حساب Instagram یا محتوای منتشرشده انجام نشد. هیچ هزینه یا انتشار انجام نشد.
+- وضعیت: INSTAGRAM_TO_SHEETS_DATA_MATCH_CONFIRMED; DAILY_EXPORT_QA_PASS_FOR_2026-12-05_TO_2026-12-11; FOLLOWER_COUNT_UNAVAILABLE_UNDER_100_FOLLOWERS; MEDIA_VIEWS_REQUIRES_MEDIA_LEVEL_QUERY; DAILY_SCHEDULE_ACTIVE; NEXT_RUN_MONITORING_PENDING; API_KEY_ROTATION_REQUIRED; BRANCH_ONLY; NO_PUBLISH; NO_COST.
