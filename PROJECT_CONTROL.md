@@ -693,3 +693,38 @@
 - شواهد: برنامه در commit `e04a73c03236fcdd7f1576c7be35ddc401c3ba56` ثبت شد. دفتر کنترل پس از تکمیل این رکورد read-back خواهد شد.
 - گام بعد: ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط regime detection، statistical validation و portfolio/risk؛ سپس ارائه فهرست نهایی به مالک برای تصویب اتصال. تا آن زمان هیچ اتصال عملیاتی انجام نشود.
 - وضعیت نهایی اقدام: **COMPLETED_WITH_LIMITATIONS**.
+
+
+### ACT-20261212-004 — اصلاح تعریف هدف ابزارمحور و انتخاب shortlist ابزارهای مستقل
+- زمان UTC: 2026-12-12
+- عامل: دستیار ChatGPT
+- درخواست مالک: هدف را بر مبنای انجام همه وظایف توسط ابزارهای مستقل و حرفه‌ای، ترجیحاً رایگان و قابل اتصال به ChatGPT بازتعریف کند؛ ChatGPT ناظر/هماهنگ‌کننده باشد و GitHub مرکز کنترل/اتصال و کدنویسی ضروری بماند؛ اهداف و برنامه اجرایی در دفتر ثبت و ابزارهای مناسب انتخاب شوند.
+- هدف: اصلاح معماری و ماتریس انتخاب ابزار در T1؛ آماده‌سازی مسیر اتصال پس از تصویب.
+- علت: انتخاب قبلی Activepieces/APIهای venue/CoinGecko عمدتاً اتصال و داده را پوشش می‌داد و به‌اشتباه ممکن بود به‌عنوان پاسخ کامل به خواسته مالک تلقی شود. مالک روشن کرد که ابزار مستقل باید خودش وظیفه تخصصی را انجام دهد و ChatGPT فقط به آن متصل و ناظر باشد.
+- محدوده: مطالعه PROJECT_CONTROL.md و PROJECT_PLAN.md از main؛ تحقیق منابع رسمی سرویس‌ها؛ ثبت معماری، shortlist، گزینه‌های ردشده، نوع اتصال و محدودیت‌ها در PROJECT_PLAN.md و دفتر. هیچ ثبت‌نام، خرید، نصب، اتصال حساب/API key، اجرای PAPER، dispatch، تغییر کد/Workflow/تنظیمات یا دست‌کاری عامل محافظت‌شده انجام نمی‌شود.
+- مجوز مالک: درخواست صریح همین گفتگو برای انتخاب ابزارها، برنامه‌ریزی و ثبت در دفتر؛ مجوز فقط مستندسازی/تحقیق است و به نصب/خرید/اتصال عملیاتی یا تغییر فنی تسری ندارد.
+- اسناد پیش از اقدام: PROJECT_CONTROL.md و PROJECT_PLAN.md از main خوانده شدند. SHA دفتر قبل از اقدام: 855f80e275569f800c28550bbacecd8b7aac3647; SHA برنامه قبل از اقدام: 232b5302aee654c1cc9e3b9b6f79516956902cee.
+- وضعیت پیش از اقدام: تعریف کلی ابزارمحوری در اسناد وجود داشت، اما ماتریس قبلی هنوز چند ابزار orchestration/data را جلوتر از پلتفرم‌های تخصصی نشان می‌داد و روش اتصال واقعی به ChatGPT را تفکیک نمی‌کرد.
+- ریسک/اثر: مستنداتی בלבד؛ ریسک عملیاتی ندارد. خطر اصلی، بیش‌ادعایی درباره پوشش venue یا اتصال مستقیم است؛ با برچسب‌گذاری shortlist/مشروط/OPEN کنترل شد.
+- شواهد رسمی بررسی‌شده:
+  - TradingView: پلن رایگان محدود؛ webhook در پلن‌های پولی و ارسال HTTP POST هنگام alert؛ صرفاً مکمل نمودار/غربال/هشدار، نه موتور PAPER چهار venue. https://www.tradingview.com/pricing/ و https://www.tradingview.com/support/solutions/43000529348-how-to-configure-webhook-alerts/
+  - KryllOS: early access رایگان و self-hosted؛ visual editor، backtest، multi-backtest و PAPER؛ KryllOS Skill با Codex/Agent Skills کار می‌کند، نه پنجره چت عادی؛ صرافی‌های فعلی Binance/Coinbase/Hyperliquid، KuCoin planned، Aster/Wallex فعلاً پشتیبانی‌شده نیستند؛ portfolio و impact simulator در roadmap. https://kryll.io/skill/ و https://kryll.io/whitepaper/ و https://kryll.io/
+  - TrendSpider: Sidekick برای تولید/اصلاح ایده و بک‌تست؛ ابزار پژوهش ثانویه، اما هزینه و اتصال مستقیم/چهار venue هنوز تأیید نشده. https://trendspider.com/product/strategy-development-and-backtesting-tools/
+  - Composer: پلن Starter رایگان و no-code backtest/AI idea؛ API کامل Pro پولی و بازار هدف اصلی سهام آمریکا، پس برای چرخه کریپتو انتخاب نشد. https://www.composer.trade/pricing
+  - Cryptohopper: Strategy Designer/backtest/PAPER ولی پلن دائمی رایگان ندارد و Explorer در صفحه رسمی 29 دلار/ماه (24.16 دلار با پرداخت سالانه)؛ پوشش چهار venue کافی نیست. https://www.cryptohopper.com/pricing
+  - Capitalise.ai: text-based strategy/backtest/simulation اما brokerهای شروع رسمی CFI، FXCM، Fidelity و Interactive Brokers؛ چهار venue هدف را پوشش نمی‌دهد. https://capitalise.ai/getstarted/
+  - QuantConnect: PAPER و cloud، اما پلن Free فاقد live node است؛ crypto feeds/brokerages آن با چهار venue هدف تطبیق کامل ندارد و مدل paper پیش‌فرض می‌تواند slippage صفر/market fill فوری داشته باشد. https://www.quantconnect.com/pricing/ و https://www.quantconnect.com/docs/v2/cloud-platform/live-trading/brokerages/quantconnect-paper-trading و https://www.quantconnect.com/docs/v2/cloud-platform/datasets/quantconnect/crypto
+- انتخاب shortlist:
+  1. KryllOS: نامزد اول proof-of-fit برای visual strategy building/backtest/PAPER روی Hyperliquid؛ فقط اتصال agent-mediated از طریق Codex/Skill و محیط خودمیزبان؛ نه پوشش کامل چهار venue و نه اتصال مستقیم این چت اثبات نشده.
+  2. TradingView: ابزار مکمل نمودار/غربال/alert؛ اتصال webhook به واسط قابل بررسی، ولی webhook نیازمند plan پولی و خود alert مجوز/امنیت اجرای معامله نیست.
+  3. TrendSpider: نامزد پژوهش/ایده‌سازی و backtest ثانویه؛ هزینه/API/اتصال/پوشش دقیق هنوز باید اثبات شود.
+  4. Activepieces: فقط orchestration و bridge، نه موتور پژوهش/معامله.
+  5. APIهای رسمی چهار venue: داده اصلی read-only؛ CoinGecko Demo فقط cross-check.
+  6. Hummingbot/Freqtrade: fallback self-hosted مشروط برای benchmark؛ نه گزینه میزبانی‌شده و نه اتصال‌شده.
+  7. Regime detection، validation آماری مستقل، portfolio/risk و مدل جامع execution cost: هنوز ابزار واجد شرایط تأیید نشده و OPEN باقی می‌ماند.
+- گزینه‌های ردشده/غیرمرجع و علت در PROJECT_PLAN.md ثبت شد: Composer، Cryptohopper، Capitalise.ai، QuantConnect و StrategyQuant X.
+- برنامه اجرایی: T1 انتخاب نهایی؛ T2 تصویب مالک؛ T3 اتصال read-only/نظارتی؛ T4 پژوهش/رژیم/اعتبارسنجی؛ T5 portfolio/risk و execution؛ T6 هزینه‌ها؛ T7 PAPER چهار venue؛ T8 OOS/holdout و پایش بلندمدت. معیار پذیرش اتصال مستقیم ChatGPT از اتصال Agent Skill/Codex تفکیک شد.
+- تغییر واقعی: فقط PROJECT_PLAN.md و این رکورد در PROJECT_CONTROL.md. هیچ کد، Workflow، dependency، secret، حساب یا تنظیم عملیاتی تغییر نکرد. هیچ ابزار نصب/خرید/متصل نشده؛ هیچ معامله‌ای اجرا نشده.
+- commit برنامه: de7cbba8ea7e7e14cbbe0d0492ba4ac38b9b76d7. دفتر پس از تکمیل باید read-back شود.
+- محدودیت: تحقیق اولیه ابزارهاست، نه آزمون عملیاتی؛ shortlist هنوز نیازمند تأیید دسترسی، قیمت روز، proof-of-connection و benchmark است. KryllOS به دلیل عدم پشتیبانی Aster/Wallex و اتصال صرفاً agent-mediated فعلاً فقط نامزد محدود است.
+- وضعیت نهایی: COMPLETED_WITH_LIMITATIONS؛ T1 همچنان باز تا تکمیل شکاف‌های ابزار مستقل و ارائه گزینه نهایی.
