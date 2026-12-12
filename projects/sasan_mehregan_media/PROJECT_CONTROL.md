@@ -893,3 +893,16 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدودیت/تصمیم: وجود ابزار یا connector در فهرست، اتصال حساب را ثابت نمی‌کند. OAuth/ورود و انتخاب حساب باید توسط مالک در صفحه رسمی انجام شود. Activepieces و Meta Business Suite تا زمان اثبات دسترسی، عملیاتی فرض نمی‌شوند. ابزارهای اختیاری RSS/Pexels/Trends فعلاً به‌علت ضرورت‌نداشتن به فهرست اتصال اجباری افزوده نمی‌شوند.
 - محدوده و ایمنی: فقط دو سند پروژه در شاخه کاری رسانه به‌روزرسانی می‌شوند؛ بدون کدنویسی، تغییر حساب، OAuth، Flow mutation، upload، publish، schedule، هزینه، merge یا تغییر Price_bot و اجزای محافظت‌شده.
 - وضعیت: TOOL_FIRST_PLAN_RECORDED; CANVA_TOOLS_AVAILABLE; WINDSOR_INSTAGRAM_CONNECTED; SHEETS_OAUTH_REQUIRED; ACTIVEPIECES_ACCESS_UNVERIFIED; META_SUITE_ACCESS_UNVERIFIED; NO_CODE_CHANGE; BRANCH_ONLY; NO_PUBLISH; NO_COST.
+
+
+### SM-ACT-20261212-047 — راستی‌آزمایی اتصال Canva و تعیین مسیر رسمی Google Sheets
+- عامل: دستیار ChatGPT با ابزارهای Canva، Windsor.ai و Plugin Directory.
+- علت: اجرای فاز اتصال ابزارها طبق تصمیم مالک و تفکیک اتصال واقعی از صرف وجود نام ابزار.
+- Canva: جست‌وجوی read-only با موفقیت دو طراحی موجود پروژه را یافت: «پست اینستاگرام معرفی ساسان مهرگان» (یک صفحه) و «کاروسل اینستاگرام درباره کلاهبرداری با شبیه‌سازی صدا» (پنج صفحه). این نتیجه وجود دسترسی Canva را تأیید می‌کند. Brand Kit موجودی پیدا نشد. هیچ طراحی ویرایش، ذخیره، جابه‌جا یا منتشر نشد.
+- Windsor: get_connectors(include_not_yet_connected=true) نشان داد Instagram به حساب sasan_mehregan_media متصل است؛ connectorهای googlesheets، rss و pexels_api موجودند ولی حساب متصل ندارند.
+- Google Sheets: get_destinations و get_destination_setup_info مسیر مقصد Google Sheets را مشخص کردند: OAuth، بدون credential موجود و create_in_chat=false. لینک راه‌اندازی رسمی Windsor برای مالک صادر شد: https://onboard.windsor.ai/connect?client=CHATGPT&next=/app/destinations/overview%23googlesheets&user=MjE0OTM4MTk3OA.FBz9BMkY9ojMxXtCWkxOJIFJjEw . پس از OAuth، تنظیم مقصد/Sheet باید در داشبورد Windsor تکمیل شود. اتصال هنوز تأیید نشده است.
+- مسیر Google Sheets به‌عنوان source connector از نوع manual است و فیلد حساس oauth_token_id دارد؛ به‌دلیل عدم امکان تبادل امن توکن در چت، این روش انتخاب نشد.
+- Plugin Directory: Activepieces و اتصال مستقیم Meta Business Suite در نتایج موجود پیدا نشدند. هیچ Flow یا اتصال جدیدی ساخته نشد.
+- تصمیم بعدی: فقط مالک باید OAuth Google را در صفحه رسمی انجام دهد؛ سپس اتصال با get_destinations و آزمون داده تأیید می‌شود. ابزارهای RSS/Pexels و ابزارهای موازی تا اثبات نیاز اضافه نمی‌شوند.
+- محدوده و ایمنی: فقط اسناد پروژه در شاخه کاری به‌روزرسانی شدند؛ بدون کدنویسی، تغییر Canva، تغییر Sheet/Flow، upload، publish، schedule، هزینه یا merge.
+- وضعیت: CANVA_CONNECTION_VERIFIED_READ_ONLY; WINDSOR_INSTAGRAM_CONNECTED; GOOGLE_SHEETS_OAUTH_LINK_ISSUED_PENDING_OWNER; ACTIVEPIECES_UNVERIFIED; META_BUSINESS_SUITE_UNVERIFIED; NO_CODE_CHANGE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
