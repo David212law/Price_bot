@@ -881,3 +881,15 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - وضعیت گزارش‌گیری: مسیر read-only Instagram پیش‌تر در اقدام 043 با موفقیت آزموده شد. این اقدام آن را دوباره تغییر نداد.
 - محدوده و ایمنی: فقط اسناد این اقدام در شاخه کاری رسانه به‌روزرسانی می‌شوند؛ transaction Canva باز و unsaved می‌ماند؛ بدون upload، publish، schedule، OAuth، Flow mutation، هزینه، merge یا تغییر Price_bot.
 - وضعیت: PDF_VISUAL_REVIEW_DONE_FOR_CURRENT_EXPORT; TYPO_REPAIRS_APPLIED_UNVERIFIED; CANVA_TRANSACTION_OPEN_UNSAVED; CANVA_AFTER_PREVIEW_ACCESS_BLOCKED; SHEETS_OAUTH_REQUIRED; NO_ACTIVEPIECES_ACCESS; UPLOAD_APPROVAL_REQUIRED; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-046 — ثبت تصمیم مالک و برنامه اجرایی اتصال ابزارها پیش از تکمیل چرخه
+- زمان UTC: 2026-12-12
+- عامل: دستیار ChatGPT با ابزارهای GitHub، Windsor.ai، Canva و Plugin Directory.
+- محرک/مجوز: دستور صریح مالک: ابتدا اتصال ابزارها کامل شود، سپس چرخه محتوا تکمیل گردد؛ پروژه ابزارمحور است و کدنویسی باید به حد ضرورت محدود بماند.
+- علت: جلوگیری از تولید محتوای پراکنده پیش از آماده‌شدن زیرساخت و جلوگیری از پیچیدگی و کدنویسی غیرضروری.
+- تصمیم اجرایی: فاز T1/T2 اتصال و اثبات ابزارها؛ فاز T3 تکمیل چرخه محتوا؛ فاز T4 آزمون انتهابه‌انتها و سپس آماده‌سازی محتوای معرفی حساب و شروع فعالیت. جزئیات و معیارهای خروج در TOOLING_PLAN.md بخش 12 ثبت شد.
+- ممیزی آغازین: Canva در نشست ابزارهای متصل/قابل فراخوانی موجود است؛ Windsor.ai نصب و فعال است و connector Instagram حساب sasan_mehregan_media را با موفقیت نشان داد. connectorهای googlesheets، rss و pexels_api در فهرست Windsor وجود دارند اما حساب متصل برای آن‌ها دیده نشد. Google Drive در Plugin Directory به‌دلیل DISABLED_BY_ADMIN در دسترس نیست. جست‌وجوی Plugin Directory برای Activepieces نتیجه‌ای نداشت. اتصال مستقیم Meta Business Suite در ابزارهای این نشست تأیید نشد.
+- محدودیت/تصمیم: وجود ابزار یا connector در فهرست، اتصال حساب را ثابت نمی‌کند. OAuth/ورود و انتخاب حساب باید توسط مالک در صفحه رسمی انجام شود. Activepieces و Meta Business Suite تا زمان اثبات دسترسی، عملیاتی فرض نمی‌شوند. ابزارهای اختیاری RSS/Pexels/Trends فعلاً به‌علت ضرورت‌نداشتن به فهرست اتصال اجباری افزوده نمی‌شوند.
+- محدوده و ایمنی: فقط دو سند پروژه در شاخه کاری رسانه به‌روزرسانی می‌شوند؛ بدون کدنویسی، تغییر حساب، OAuth، Flow mutation، upload، publish، schedule، هزینه، merge یا تغییر Price_bot و اجزای محافظت‌شده.
+- وضعیت: TOOL_FIRST_PLAN_RECORDED; CANVA_TOOLS_AVAILABLE; WINDSOR_INSTAGRAM_CONNECTED; SHEETS_OAUTH_REQUIRED; ACTIVEPIECES_ACCESS_UNVERIFIED; META_SUITE_ACCESS_UNVERIFIED; NO_CODE_CHANGE; BRANCH_ONLY; NO_PUBLISH; NO_COST.
