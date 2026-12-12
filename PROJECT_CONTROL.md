@@ -749,3 +749,14 @@
   4. سپس بررسی ابزارهای browser/mobile-friendly برای research/backtest/regime/validation/portfolio/PAPER و نوع اتصال دقیق آنها.
   5. پس از هر اتصال، read-back و ثبت مدرک؛ هر مانع/عدم پشتیبانی OPEN باقی بماند.
 - وضعیت پیش‌ثبت: APPROVED
+
+
+#### تکمیل ACT-20261213-001 — ثبت برنامه Android-first
+- نتیجه: برنامه اجرایی جدید در PROJECT_PLAN.md ثبت شد؛ دفتر کنترل شامل پیش‌ثبت اقدام است.
+- اصلاحات ثبت‌شده: اولویت ابزارهای تحت وب و قابل استفاده از Android؛ تفکیک اتصال مستقیم ChatGPT از Agent/Codex و واسط API؛ تعریف معیار اثبات اتصال؛ شروع از APIهای عمومی/read-only چهار venue؛ حفظ سبد چنداستراتژی در هر رژیم و فقط فعال بودن سبد رژیم جاری؛ ثبت OPEN برای ابزارهای تخصصی فاقد شواهد.
+- تصمیم اجرایی: KryllOS فعلاً برای شروع Android-first متوقف/غیرمناسب است؛ TradingView فقط مکمل نمودار/هشدار؛ Activepieces فقط orchestration؛ CoinGecko فقط cross-check؛ هیچ‌کدام به‌عنوان موتور کامل چرخه پذیرفته نشده‌اند.
+- تغییرات واقعی: فقط PROJECT_CONTROL.md و PROJECT_PLAN.md؛ هیچ کد، Workflow، dependency، secret، حساب، credential، تنظیم عملیاتی یا branch کاری تغییر نکرد.
+- commit پیش‌ثبت دفتر: b3632d8dcacbc1405165cec6d37ea2922e2816d2
+- commit برنامه: 631c5e33b9f1eadb99a015ac3c3fceebe01e7dd6
+- محدودیت: هنوز اتصال خارجی یا تبادل داده واقعی در این اقدام انجام نشده؛ مرحله بعدی، آزمون عمومی/read-only APIهای venue و cross-check مستقل است. هیچ خرید، نصب، ثبت‌نام، اتصال حساب یا سفارش انجام نشده است.
+- وضعیت نهایی اقدام: **PASSED_WITH_EVIDENCE** برای ثبت مستندات؛ اتصال ابزارها همچنان **RUNNING / OPEN** تا دریافت شواهد مستقل.
