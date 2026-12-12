@@ -906,3 +906,18 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - تصمیم بعدی: فقط مالک باید OAuth Google را در صفحه رسمی انجام دهد؛ سپس اتصال با get_destinations و آزمون داده تأیید می‌شود. ابزارهای RSS/Pexels و ابزارهای موازی تا اثبات نیاز اضافه نمی‌شوند.
 - محدوده و ایمنی: فقط اسناد پروژه در شاخه کاری به‌روزرسانی شدند؛ بدون کدنویسی، تغییر Canva، تغییر Sheet/Flow، upload، publish، schedule، هزینه یا merge.
 - وضعیت: CANVA_CONNECTION_VERIFIED_READ_ONLY; WINDSOR_INSTAGRAM_CONNECTED; GOOGLE_SHEETS_OAUTH_LINK_ISSUED_PENDING_OWNER; ACTIVEPIECES_UNVERIFIED; META_BUSINESS_SUITE_UNVERIFIED; NO_CODE_CHANGE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261212-048 — اثبات انتقال واقعی داده Instagram به Google Sheets
+- زمان UTC: 2026-12-12 (زمان دقیق ثبت در ابزار GitHub؛ زمان نمایش‌شده در تصویر موبایل حدود 21:36)
+- عامل: دستیار ChatGPT؛ Windsor.ai؛ مالک حساب (انتخاب فایل و تکمیل فرم در داشبورد).
+- محرک/مجوز: ادامه برنامه T1-T3 برای تکمیل اتصال ابزارها و آزمون چرخه؛ مالک فرم مقصد موجود را اصلاح و ذخیره کرد و تصویر خروجی Sheet را ارائه داد.
+- علت: تمایز اتصال اسمی/ثبت task از انتقال واقعی داده به مقصد.
+- اقدام: وظیفه موجود Google Sheets با شناسه 62562 بررسی شد. get_destination_tasks مقدار connector=instagram، type=googlesheets، alias=Sasan media instagram sync، schedule_type=daily، schedule=20:18 و status=success را برگرداند. get_destinations دو OAuth credential برای Google Sheets نشان داد.
+- مدرک خروجی: تصویر ارسالی مالک از برگه «Sheet 1» در فایل SASAN MEHREGAN - Media manager، ردیف‌های تاریخ 2026-12-05 تا 2026-12-11 را نشان می‌دهد؛ ستون date و saves قابل خواندن است و مقادیر saves نمایش‌داده‌شده صفرند. ستون views در سمت راست صفحه آغاز شده است. این مدرک وجود داده نوشته‌شده در Sheet را تأیید می‌کند.
+- محدودیت‌ها: تصویر فعلی همه ستون‌ها و مقادیر را نشان نمی‌دهد؛ ستون اول با سرستون نامشخص و مقدارهای صفر دیده می‌شود. هنوز تطبیق کامل هر ۹ فیلد انتخابی، صحت همه مقادیر، نبود تکرار در اجرای روزانه، و تطبیق با get_data مستقل انجام نشده است. وضعیت success و Upload OK به‌تنهایی جایگزین کنترل محتوای همه ستون‌ها نیست.
+- زمان‌بندی: وظیفه روزانه 20:18 UTC ثبت است؛ چون مالک ذخیره را انجام داده، فعلاً تغییر یا توقف زمان‌بندی انجام نشد. بررسی اثر اجرای روزانه در مرحله پایش لازم است.
+- امنیت: در چند تصویر Connector URL و API key قابل مشاهده بوده‌اند. هیچ کلیدی در این دفتر بازنشر نمی‌شود. مالک باید از پشتیبانی Windsor درخواست ابطال/تعویض کلید افشاشده کند؛ کلید جدید فقط در رابط رسمی و خارج از چت استفاده شود.
+- محدوده و ایمنی: فقط خواندن وضعیت Windsor و بررسی تصویر ارسالی؛ هیچ انتشار Instagram، upload محتوا، تغییر پست، تغییر حساب، ایجاد task دوم، هزینه یا merge انجام نشد.
+- اقدام بعدی: از مالک درخواست شد در همان Sheet به سمت راست پیمایش کند و تصویر ستون‌های باقیمانده (بدون نمایش اطلاعات حساس) را ارائه کند؛ سپس مقادیر با گزارش مستقل ۷روزه Instagram تطبیق داده شوند. پس از تأیید صحت داده و رفتار زمان‌بندی، مرحله اتصال Google Sheets بسته می‌شود.
+- وضعیت: GOOGLE_SHEETS_OAUTH_PRESENT; INSTAGRAM_TO_SHEETS_TASK_62562_SUCCESS; DATA_ROWS_VISIBLY_WRITTEN; FULL_COLUMN_QA_PENDING; DAILY_SCHEDULE_ACTIVE; API_KEY_ROTATION_REQUIRED; BRANCH_ONLY; NO_PUBLISH; NO_COST.
