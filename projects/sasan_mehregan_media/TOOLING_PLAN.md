@@ -434,3 +434,11 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 - این آزمون، قابلیت خواندن گزارش را اثبات می‌کند؛ به‌تنهایی نشان‌دهنده روند یا عملکرد محتوایی نیست.
 - محدودیت‌ها: trial قبلاً برای تاریخچه بلندتر از 30 روز خطا داده است؛ گزارش‌های دوره‌ای باید بازه، timestamp و هر محدودیت/کش را همراه داشته باشند.
 - وضعیت: REPORT_READ_VERIFIED; READ_ONLY; NO_PUBLISH; NO_COST.
+
+
+### ممیزی بصری/ابزارها — 2026-12-12
+- PDF پنج‌صفحه‌ای مالک از نظر ترتیب و ابعاد 1080×1350 بررسی شد. ایرادهای تایپی صفحه 2 و 5 در transaction باز Canva اصلاح شده‌اند؛ اصلاح متن صفحه 3 در نسخه transaction نیز موجود است.
+- Canva وضعیت اصلاحات را applied_unverified برگرداند و خواستار مقایسه before/after thumbnail شد. لینک‌های موقت thumbnail از محیط بررسی قابل مشاهده نبودند؛ پس تغییرات ذخیره نشده و QC نهایی بصری بعد از اصلاح همچنان pending است. transaction باز بماند؛ finalize/commit نکنید تا مالک preview نهایی را ببیند و تأیید کند.
+- Google Sheets مقصد Windsor به OAuth در setup_url نیاز دارد؛ در نشست فعلی credentials وجود ندارد و هیچ destination task ثبت نشده است. هیچ Sheet یا task ساخته نشده.
+- Activepieces در connectors و app/pluginهای در دسترس نشست پیدا نشد؛ workspace/flows قابل ممیزی مستقیم نیستند.
+- Windsor upload action برای فایل‌های تصویر موجود است اما external state را تغییر می‌دهد و نیازمند تأیید intent مالک است؛ create_carousel_post انتشار فوری است و تا تأیید صریح ممنوع می‌ماند.
