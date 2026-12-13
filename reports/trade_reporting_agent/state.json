@@ -279,16 +279,6 @@
   },
   "daily_trade_events": [
     {
-      "trade_id": "ea4fe82cc3d205ded9a1d7d1014d53f4aaaf7b78e3f5c09321a907dab70086df",
-      "reported_at": "2026-12-12T01:35:01.493875+00:00",
-      "pnl": -1.3921699860793306,
-      "net_ret": -0.0012852900000000001,
-      "exchange": "aster",
-      "symbol": "B2/USDT:USDT",
-      "strategy": "PAIRS_RELATIVE",
-      "regime": "bullish"
-    },
-    {
       "trade_id": "f8880333ed3a80f4ec2d2b75f55ee4a5005de19da2baac5ca241148fcf3b8959",
       "reported_at": "2026-12-12T19:43:11.650964+00:00",
       "pnl": 11.287163373710829,
@@ -1242,7 +1232,7 @@
     "49017617308",
     "49087900112"
   ],
-  "last_daily_report_date": "2026-12-12",
+  "last_daily_report_date": "2026-12-13",
   "baseline_trade_count": 202,
   "last_trade_notification_count": 52,
   "last_alert_signature": "b68a175301f43c91d7ac28ce158beb8a093cc126954e97927bb8132ad368bdf9"
