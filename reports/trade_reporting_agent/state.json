@@ -279,26 +279,6 @@
   },
   "daily_trade_events": [
     {
-      "trade_id": "f8880333ed3a80f4ec2d2b75f55ee4a5005de19da2baac5ca241148fcf3b8959",
-      "reported_at": "2026-12-12T19:43:11.650964+00:00",
-      "pnl": 11.287163373710829,
-      "net_ret": 0.01118224004121369,
-      "exchange": "aster",
-      "symbol": "BTC/USDT:USDT",
-      "strategy": "PSAR",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "81405cd364d6dd1acc24c2209268326605dc23e82f568ca72acf358726b55989",
-      "reported_at": "2026-12-12T19:43:12.459824+00:00",
-      "pnl": 11.316309188609079,
-      "net_ret": 0.011234363022295926,
-      "exchange": "hyperliquid",
-      "symbol": "BTC/USDC:USDC",
-      "strategy": "PSAR",
-      "regime": "bearish"
-    },
-    {
       "trade_id": "44d5015cd6c98aa2e6548784da9d891b64ae579608a5723459a54a3e5481e349",
       "reported_at": "2026-12-13T08:37:40.842478+00:00",
       "pnl": 62.23171495587376,
@@ -1232,7 +1212,7 @@
     "49017617308",
     "49087900112"
   ],
-  "last_daily_report_date": "2026-12-13",
+  "last_daily_report_date": "2026-12-14",
   "baseline_trade_count": 202,
   "last_trade_notification_count": 52,
   "last_alert_signature": "b68a175301f43c91d7ac28ce158beb8a093cc126954e97927bb8132ad368bdf9"
