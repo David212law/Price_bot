@@ -791,3 +791,17 @@
 - محدودیت آزمون: هنوز آزمون عملیاتی fail-closed برای ChatGPT/Copilot/سایر agentها و رسید واقعی تحویل Bale انجام نشده؛ فایل راهنما به‌تنهایی تبعیت خودکار همه ابزارها را تضمین نمی‌کند.
 - مدرک PR: https://github.com/David212law/Price_bot/pull/31 (Draft، باز، بدون merge). فایل‌ها در branch `feat/state-management`; فایل‌های جدید: `docs/STATE.md`, `docs/PLAN.md`, `docs/CURRENT_TASK.md`, `docs/PRIME_PROMPT.txt`, `docs/STATE.json`, `docs/AGREEMENT.md`, `.github/copilot-instructions.md`. PR پس از ایجاد به این رکورد افزوده می‌شود.
 - وضعیت فعلی: PASSED_WITH_EVIDENCE برای ایجاد و بازخوانی مستندات و بازشدن PR شماره 31؛ بازبینی مالک، آزمون یکپارچه و پذیرش نهایی سیستم همچنان OPEN.
+
+
+### ACT-20261216-002 — رفع تعارض قواعد و تکمیل آزمون پذیرش
+- زمان UTC: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- درخواست: تکمیل سامانه ضدفراموشی پس از تأیید صریح مالک.
+- هدف: رفع تعارض متن تاریخی تک‌استراتژی در PROJECT_CONTROL با تصمیم جدید سبد چنداستراتژی؛ ثبت نتایج آزمون PR و وضعیت واقعی محدودیت‌ها.
+- علت: وجود دستورهای متناقض باعث می‌شود عامل‌ها از دفتر مرجع برداشت متفاوت داشته باشند.
+- محدوده: فقط مستندات در شاخه feat/state-management، اجرای بررسی read-only وضعیت PR/CI و read-back؛ بدون تغییر کد، Workflow، Secret، تنظیمات، حساب یا سفارش.
+- مجوز: تأیید صریح مالک در گفتگو در 2026-12-16 برای تکمیل این کار.
+- ریسک/اثر: تغییر مستنداتی؛ هیچ اثر معاملاتی یا حسابی ندارد. Merge فقط پس از تکمیل بازبینی و آزمون و با همین مجوز صریح انجام می‌شود.
+- اسناد مطالعه‌شده: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md از شاخه هدف.
+- وضعیت پیش از اقدام: PR #31 باز و Draft؛ CI مربوط به Control Center Tests با نتیجه success؛ متن قدیمی تک‌استراتژی هنوز در PROJECT_CONTROL وجود دارد.
+- وضعیت ثبت پیشینی: APPROVED.
