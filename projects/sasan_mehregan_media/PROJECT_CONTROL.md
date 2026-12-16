@@ -1086,3 +1086,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدودیت و ایمنی: این تصمیم ترتیب و هدف را اصلاح می‌کند، اما اولویت تکمیل ابزارها را لغو نمی‌کند. هیچ سوژه موضوعی جدید انتخاب نشد؛ هیچ طراحی تازه، ویرایش، ذخیره، export، upload، انتشار، هزینه یا تغییر حساب انجام نشد. Activepieces بدون تغییر و غیرفعال باقی می‌ماند؛ main، عامل Bale و Price_bot دست‌نخورده‌اند.
 - اقدام بعدی: بازنگری برنامه ابزارها تا مرحله بعد از آمادگی ابزارها صریحاً به کمپین معرفی حساب اختصاص یابد؛ سپس طراحی پیام/پیشنهاد معرفی بر پایه هویت تثبیت‌شده برند و امکانات تأییدشده.
 - وضعیت: OWNER_DIRECTION_APPROVED; ACCOUNT_INTRO_CAMPAIGN_PRIORITY; TOOLING_COMPLETION_FIRST; EXISTING_DESIGNS_PRESERVED; NO_CANVA_CHANGE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261216-062 — بررسی مجدد داده Instagram و آمادگی پایش نوبت بعدی Google Sheets
+- تاریخ: 2026-12-16
+- عامل: دستیار ChatGPT با ابزارهای Windsor.ai و GitHub؛ فقط خواندن و ثبت نتیجه.
+- محرک/مجوز: موافقت صریح مالک برای ادامه بررسی اجرای بعدی همگام‌سازی و تأیید داده مقصد.
+- محدوده: بازخوانی فهرست فیلدهای معتبر Instagram؛ دریافت گزارش با بازه last_7d و سپس last_7dT برای گنجاندن روز جاری؛ بررسی مجدد taskهای مقصد. هیچ اجرای دستی task، تغییر زمان‌بندی، اتصال، ویرایش Sheet یا انتشار انجام نشد.
+- نتیجه داده: درخواست last_7d هفت ردیف 2026-12-09 تا 2026-12-15 را برگرداند؛ درخواست last_7dT هفت ردیف 2026-12-10 تا 2026-12-16 را برگرداند. در داده شامل روز جاری (2026-12-16)، مقادیر views، total_interactions، accounts_engaged، likes، comments، saves، shares و reach_1d همگی صفر گزارش شدند.
+- تازگی داده: Windsor مقدار cache_age برابر 688 ثانیه برای Instagram گزارش کرد؛ بنابراین این خواندن، کاملاً بدون cache نبوده و باید با همین قید گزارش شود. reach_1d در non_additive_fields آمده و نباید بین روزها جمع شود.
+- وضعیت task: task شماره 62562 با alias «Sasan media instagram sync»، منبع Instagram و مقصد Google Sheets، همچنان با schedule روزانه 20:18 و status=success فهرست شد. خروجی ابزار منطقه زمانی schedule یا تاریخ/ساعت آخرین اجرای موفق را مشخص نکرد؛ بنابراین وقوع نوبت بعدی هنوز اثبات نشده و timezone نیز از همین پاسخ قابل تعیین نیست.
+- تطبیق مقصد: ابزار خواندن مستقیم Google Sheets در اتصال‌های در دسترس این نوبت پیدا نشد؛ در نتیجه محتوای زنده Sheet، تازگی آخرین ردیف‌ها و نبود duplicate هنوز تأیید نشده است. تطبیق نمونه تاریخی اقدام 058 جایگزین این کنترل زنده نیست.
+- گام بعدی: پس از عبور از زمان اجرای بعدی با منطقه زمانی مشخص‌شده در داشبورد Windsor، task و خروجی Google Sheets دوباره بررسی شوند. اگر دسترسی خواندن مستقیم Sheet همچنان در دسترس نبود، این مانع صریحاً باز بماند و هیچ ادعای تأیید مقصد مطرح نشود.
+- ایمنی: READ_ONLY؛ بدون rerun/dispatch، تغییر task یا مجوزها، ویرایش Sheet، انتشار، هزینه یا merge؛ فقط سند دفتر در شاخه کاری رسانه به‌روزرسانی شد.
+- وضعیت: INSTAGRAM_READ_COMPLETED_WITH_CACHE; CURRENT_DAY_METRICS_ZERO_AS_REPORTED; TASK_LISTED_SUCCESS_BUT_NEXT_RUN_NOT_VERIFIED; SCHEDULE_TIMEZONE_UNCONFIRMED; LIVE_SHEET_READ_UNAVAILABLE; DUPLICATE_CHECK_PENDING; READ_ONLY; BRANCH_ONLY.
