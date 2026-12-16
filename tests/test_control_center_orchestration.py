@@ -107,11 +107,30 @@ class MandatoryDocumentGateTests(unittest.TestCase):
         self.assertNotIn("تاریخچه قدیمی", context)
         self.assertIn("G1 — حاکمیت", context)
 
-    def test_project_context_over_budget_fails_before_provider_request(self):
+    def test_oversized_source_documents_are_compacted_within_global_budget(self):
         documents = self._valid_document_fixture()
         documents["docs/STATE.md"] += "وضعیت " * 5000
-        with self.assertRaisesRegex(RuntimeError, "exceeds the model request budget"):
-            control_center.format_model_project_context(documents)
+        documents["docs/PLAN.md"] += "برنامه " * 5000
+        documents["docs/CURRENT_TASK.md"] += "کار " * 5000
+
+        context = control_center.format_model_project_context(documents)
+
+        self.assertLessEqual(len(context), control_center.MODEL_PROJECT_CONTEXT_TARGET_CHARS)
+        self.assertLessEqual(len(context), control_center.MAX_MODEL_PROJECT_CONTEXT_CHARS)
+        self.assertIn("[EXCERPT BOUNDED: docs/STATE.md", context)
+        self.assertIn("[EXCERPT BOUNDED: docs/PLAN.md", context)
+        self.assertIn("[EXCERPT BOUNDED: docs/CURRENT_TASK.md", context)
+        self.assertIn("PROJECT_CONTROL.md", context)
+        self.assertIn("PROJECT_PLAN.md", context)
+
+    def test_model_brief_has_reserved_headroom_below_hard_limit(self):
+        documents = self._valid_document_fixture()
+        context = control_center.format_model_project_context(documents)
+
+        self.assertLessEqual(len(context), 18_000)
+        self.assertLessEqual(len(context), control_center.MAX_MODEL_PROJECT_CONTEXT_CHARS)
+        self.assertIn("## 2) قوانین غیرقابل‌مذاکره", context)
+        self.assertIn("## 3) اهداف کلان و معیارهای پذیرش", context)
 
 
 class DeterministicSequenceTests(unittest.TestCase):
