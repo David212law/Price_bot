@@ -132,7 +132,15 @@ def _extract_project_section(content, heading, max_chars):
 
 
 def format_project_documents(documents):
-    """Build a bounded study brief after the complete five-document read/validation gate."""
+    """Render all five complete documents without truncation for audit and compatibility."""
+    return "\n\n".join(
+        f"===== REQUIRED PROJECT DOCUMENT: {path} =====\n{documents[path]}"
+        for path in REQUIRED_PROJECT_DOCUMENTS
+    )
+
+
+def format_model_project_context(documents):
+    """Build a bounded model brief after the complete five-document read/validation gate."""
     sections = [
         ("docs/STATE.md", documents["docs/STATE.md"]),
         ("docs/PLAN.md", documents["docs/PLAN.md"]),
@@ -620,7 +628,7 @@ def analyze(args):
     # All five mandatory documents are loaded and validated before any manager work.
     project_documents = read_required_project_documents()
     control_document = project_documents["PROJECT_CONTROL.md"]
-    project_context = format_project_documents(project_documents)
+    project_context = format_model_project_context(project_documents)
     projects=load_json(CONFIG/"projects.json")["projects"]
     agents=load_json(CONFIG/"agents.json")
     policies=load_json(CONFIG/"policies.json")

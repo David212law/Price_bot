@@ -93,7 +93,7 @@ class MandatoryDocumentGateTests(unittest.TestCase):
 
     def test_project_documents_are_fully_validated_but_model_context_is_bounded(self):
         documents = self._valid_document_fixture()
-        context = control_center.format_project_documents(documents)
+        context = control_center.format_model_project_context(documents)
         self.assertLessEqual(len(context), control_center.MAX_MODEL_PROJECT_CONTEXT_CHARS)
         self.assertIn("docs/STATE.md", context)
         self.assertIn("docs/PLAN.md", context)
@@ -108,7 +108,7 @@ class MandatoryDocumentGateTests(unittest.TestCase):
         documents = self._valid_document_fixture()
         documents["docs/STATE.md"] += "وضعیت " * 5000
         with self.assertRaisesRegex(RuntimeError, "exceeds the model request budget"):
-            control_center.format_project_documents(documents)
+            control_center.format_model_project_context(documents)
 
 
 class DeterministicSequenceTests(unittest.TestCase):
