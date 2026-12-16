@@ -102,6 +102,7 @@ def read_required_project_documents(root=ROOT, today=None):
 
 
 MAX_MODEL_PROJECT_CONTEXT_CHARS = 20_000
+MAX_PROVIDER_REQUEST_BYTES = 64_000
 
 
 def _extract_project_section(content, heading, max_chars):
@@ -507,8 +508,13 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
+    encoded_payload = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    if len(encoded_payload) > MAX_PROVIDER_REQUEST_BYTES:
+        raise RuntimeError(
+            f"{provider}_REQUEST_TOO_LARGE_{len(encoded_payload)}_BYTES_LIMIT_{MAX_PROVIDER_REQUEST_BYTES}"
+        )
     req = urllib.request.Request(
-        api_url, data=json.dumps(payload, ensure_ascii=False).encode(),
+        api_url, data=encoded_payload,
         headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json",
                  "User-Agent": "PriceBot-ControlCenter/0.3"}, method="POST")
     try:
