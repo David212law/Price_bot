@@ -85,6 +85,74 @@ class MediaScopeTests(unittest.TestCase):
         self.assertEqual(matches, [])
 
 
+class MediaMandatoryContextTests(unittest.TestCase):
+    def _write_required_docs(self, root, updated_at):
+        (root / "PROJECT_CONTROL.md").write_text(
+            "## 1) مأموریت\\n## 2) قوانین غیرقابل‌مذاکره\\n"
+            "## 6) برنامه بازگشت به ابزارمحوری\\n## 7) قالب اجباری دفتر اقدامات\\n",
+            encoding="utf-8",
+        )
+        (root / "STATE.md").write_text(
+            f"updated_at: {updated_at}\\n"
+            "## مأموریت جاری\\nهدف رسانه\\n"
+            "## سه گام بعدی\\n۱، ۲، ۳\\n"
+            "## قواعد حیاتی\\nانتشار فقط با مجوز\\n",
+            encoding="utf-8",
+        )
+        (root / "TOOLING_PLAN.md").write_text(
+            "# برنامه ابزارها\\n" + ("ابزارمحور و read-only؛ " * 30), encoding="utf-8"
+        )
+        (root / "CURRENT_TASK.md").write_text(
+            "# وظیفه جاری\\nوضعیت: RUNNING\\nمحدوده: رسانه\\n"
+            "مجوز: فقط بررسی\\nگام بعدی: آزمون\\n",
+            encoding="utf-8",
+        )
+
+    def test_loads_all_four_mandatory_documents(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self._write_required_docs(root, "2026-12-16T12:00:00Z")
+            with patch.object(control_center, "ROOT", root), \
+                 patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
+                 patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"):
+                context = control_center.load_media_context(
+                    now=control_center.dt.datetime(2026, 12, 16, 13, 0, tzinfo=control_center.dt.timezone.utc)
+                )
+            self.assertIn("هدف رسانه", context["state"])
+            self.assertIn("ابزارمحور", context["tooling"])
+            self.assertIn("گام بعدی", context["current_task"])
+            self.assertIn("مأموریت", context["control"])
+
+    def test_expired_time_lock_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self._write_required_docs(root, "2026-12-10T00:00:00Z")
+            with patch.object(control_center, "ROOT", root), \
+                 patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
+                 patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"):
+                with self.assertRaisesRegex(RuntimeError, "expired"):
+                    control_center.load_media_context(
+                        now=control_center.dt.datetime(2026, 12, 16, 0, 0, tzinfo=control_center.dt.timezone.utc)
+                    )
+
+    def test_missing_state_blocks_before_provider_call(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "PROJECT_CONTROL.md").write_text(
+                "## 1) مأموریت\\n## 2) قوانین غیرقابل‌مذاکره\\n"
+                "## 6) برنامه بازگشت به ابزارمحوری\\n## 7) قالب اجباری دفتر اقدامات\\n",
+                encoding="utf-8",
+            )
+            with patch.object(control_center, "ROOT", root), \
+                 patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
+                 patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"), \
+                 patch.object(control_center, "call_groq") as provider:
+                args = type("Args", (), {"task": "بررسی اهداف رسانه"})()
+                with self.assertRaises((FileNotFoundError, RuntimeError)):
+                    control_center.analyze_media(args)
+                provider.assert_not_called()
+
+
 class MediaControlCenterIsolationTests(unittest.TestCase):
     def test_media_report_directory_rejects_symlink_escape(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -112,13 +180,13 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
         }))
 
     def test_media_tool_execution_uses_media_charter_and_action_log(self):
-        with patch.object(control_center, "read_control_document", return_value="media charter") as read_doc, \
+        with patch.object(control_center, "load_media_context", return_value={"control": "media charter"}) as load_context, \
              patch.object(control_center, "begin_action", return_value="MEDIA-ACT-1") as begin, \
              patch.object(control_center, "finish_action") as finish, \
              patch.object(control_center.media_scope, "list_project_files", return_value=["README.md"]):
             result = control_center.execute_media_tool("media_list_files", "{}")
         self.assertEqual(result["files"], ["README.md"])
-        read_doc.assert_called_once_with(path=control_center.MEDIA_CONTROL_PATH)
+        load_context.assert_called_once()
         self.assertEqual(begin.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
         self.assertEqual(finish.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
 
@@ -146,7 +214,13 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                  patch.object(control_center, "MEDIA_PROJECT_ROOT", media_project_root), \
                  patch.object(control_center, "MEDIA_CONTROL_PATH", media_control_path), \
                  patch.object(control_center, "MEDIA_REPORTS", report_dir), \
-                 patch.object(control_center, "read_control_document", return_value="MEDIA_CHARTER") as read_doc, \
+                 patch.object(control_center, "load_media_context", return_value={
+                     "control": "MEDIA_CHARTER",
+                     "state": "STATE_MEMORY",
+                     "current_task": "CURRENT_TASK_MEMORY",
+                     "tooling": "TOOLING_PLAN_MEMORY",
+                     "updated_at": "2026-12-16T00:00:00+00:00",
+                 }) as load_context, \
                  patch.object(control_center, "load_json", side_effect=AssertionError("global config must not be loaded")), \
                  patch.object(control_center, "call_groq", side_effect=fake_call), \
                  patch.object(control_center, "begin_action", return_value="MEDIA-ACT-2"), \
@@ -157,8 +231,11 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
                 )
 
             self.assertEqual(result, 0)
-            self.assertEqual(read_doc.call_args.kwargs["path"], media_control_path)
+            self.assertGreaterEqual(load_context.call_count, 2)
             self.assertIn("MEDIA_CHARTER", captured["system"])
+            self.assertIn("STATE_MEMORY", captured["system"])
+            self.assertIn("CURRENT_TASK_MEMORY", captured["system"])
+            self.assertIn("TOOLING_PLAN_MEMORY", captured["system"])
             self.assertNotIn("فرمانده Price_bot", captured["system"])
             self.assertEqual(
                 {x["function"]["name"] for x in captured["tools"]},
