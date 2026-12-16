@@ -1019,3 +1019,18 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - گام بعدی پیشنهادی: ابتدا پایش اجرای بعدی Windsor task و duplicateها؛ سپس در صورت نیاز و با مجوز جداگانه، آزمون ویرایش/ذخیره Canva و ساخت یک Automation آزمایشی صرفاً یادآوری/گزارش؛ پس از آن آزمون چرخه محتوا تا پیش‌نمایش/QC بدون انتشار.
 - محدودیت و ایمنی: فقط دو سند موجود در شاخه رسانه به‌روزرسانی شد. هیچ فایل جدید، کد، workflow، Automation، اتصال، dispatch، upload، انتشار، هزینه یا merge انجام نشد.
 - وضعیت: CONTENT_WORKFLOW_GAP_MATRIX_DOCUMENTED; FULL_END_TO_END_AUTOMATION_NOT_PROVEN; WINDSOR_NEXT_RUN_MONITORING_PENDING; CANVA_EDIT_SAVE_TEST_PENDING; CHATGPT_AUTOMATION_NOT_CREATED; HUMAN_APPROVAL_REQUIRED; DOCS_ONLY; BRANCH_ONLY.
+
+### SM-ACT-20261216-057 — ایجاد یادآوری روزانه آزمایشی در ChatGPT Automations
+- زمان UTC: 2026-12-16
+- عامل: دستیار با ابزار ChatGPT Automations
+- محرک: موافقت صریح مالک با ایجاد یادآوری روزانه محدود برای پایش گزارش Instagram و وظایف پروژه.
+- هدف/علت: ایجاد یک یادآوری تکرارشونده برای بررسی گزارش Windsor.ai/Google Sheets و وضعیت وظایف GitHub، بدون ادعای اجرای خودکار اتصال‌ها.
+- محدوده: ایجاد Automation با عنوان «بررسی روزانه رسانه»؛ زمان‌بندی روزانه ساعت 08:00 منطقه زمانی Europe/Berlin، نخستین نوبت 2026-12-17؛ حالت flexible_schedule و thread_mode=existing_chat.
+- شناسه Automation: `6b22aae6f0148191892ba6832f81d6f5`.
+- مجوز مالک: تأیید صریح در گفتگو؛ فقط یادآوری و گزارش وضعیت.
+- محدودیت‌های صریح در دستور Automation: اگر داده یا اجرای تازه در دسترس نیست، «نامشخص» اعلام شود و هیچ عددی حدس زده نشود؛ هیچ اتصال، تغییر فایل یا تنظیمات، اجرای Workflow، انتشار، بارگذاری، حذف یا هزینه‌ای انجام نشود.
+- نتیجه: ساخت Automation با موفقیت از ابزار گزارش شد. این زمان‌بندی یادآوری/درخواست گزارش است و به‌تنهایی تضمین نمی‌کند که Windsor.ai، Google Sheets یا GitHub به‌طور خودکار و مستقل فراخوانی یا تازه‌خوانی شوند.
+- شواهد: شناسه Automation بالا؛ زمان‌بندی ثبت‌شده `DTSTART;TZID=Europe/Berlin:20261217T080000` و `RRULE:FREQ=DAILY`.
+- وضعیت: `PASSED_WITH_EVIDENCE` برای ایجاد یادآوری؛ اجرای نخست و کیفیت گزارش هنوز تأیید نشده است.
+- اقدام بعدی: پس از نخستین نوبت، وقوع یادآوری و مفیدبودن آن بررسی شود؛ پایش واقعی task شماره 62562 همچنان باید جداگانه با ابزارهای Windsor/Sheets انجام شود.
+- ایمنی: بدون تغییر در GitHub workflowها، Activepieces، حساب Instagram، Canva، Price_bot یا عامل/درگاه محافظت‌شده؛ بدون انتشار، هزینه یا merge.
