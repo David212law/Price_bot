@@ -919,6 +919,6 @@
 - محافظ payload: پیش از هر درخواست provider، اندازه JSON نهایی UTF-8 محاسبه می‌شود؛ اگر بیش از 64,000 بایت باشد، درخواست پیش از فراخوانی شبکه با خطای کنترل‌شده رد می‌شود.
 - آزمون‌های افزوده: فشرده‌سازی context و حضور هر پنج سند، نشانگر excerpt، رد context بیش از سقف، و رد payload بزرگ پیش از urlopen. اجرای این آزمون‌ها روی runtime/CI هنوز انجام و اثبات نشده است.
 - همگام‌سازی CURRENT_TASK: وضعیت PR #33 به‌عنوان squash-merged با SHA 3ca51901bcfd83e43d93ddb2af752989d052b66d ثبت شد؛ خطای HTTP 413 و وضعیت PR #34 نیز درج شد.
-- PR بازبینی: #34، https://github.com/David212law/Price_bot/pull/34؛ شاخه fix/groq-context-budget-20261216؛ Ready for review، Open، not merged.
+- PR #34 با موافقت صریح مالک در 2026-12-16 به روش squash ادغام شد؛ merge commit: 0dd1be68af278cbdd22e533626c582c3a8dccaff؛ URL: https://github.com/David212law/Price_bot/pull/34.
 - read-back: هر چهار فایل تغییرکرده از شاخه PR بازخوانی شدند؛ compare با main چهار فایل تغییرکرده را نشان داد: PROJECT_CONTROL.md، docs/CURRENT_TASK.md، scripts/control_center.py، tests/test_control_center_orchestration.py.
-- وضعیت نهایی: PREPARED_FOR_REVIEW؛ بدون اجرای workflow/CI، PAPER، سفارش، تغییر secret، حساب، webhook یا gateway. ادغام و اجرای آزمون دستی نیازمند تأیید جداگانه مالک است.
+- وضعیت نهایی: MERGED; read-back پس از ادغام از main، SHA فایل‌های scripts/control_center.py و tests/test_control_center_orchestration.py را با محتوای HEAD ادغام‌شده تأیید کرد. وضعیت CI برای HEAD ادغام‌شده هنوز شواهد موفق ندارد؛ آزمون دستی Groq/Bale نیز اجرا نشده و باز است. هیچ workflow/CI دستی dispatch نشد؛ PAPER، سفارش، secret، حساب، webhook یا gateway تغییر نکرد.
