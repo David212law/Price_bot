@@ -861,9 +861,9 @@ def analyze(args):
         for relative_path in REQUIRED_PROJECT_DOCUMENTS:
             content=project_documents[relative_path]
             fingerprints.append(f"- {relative_path}: chars={len(content)} sha256={hashlib.sha256(content.encode('utf-8')).hexdigest()}")
-        report=("# گزارش READ_ONLY_CONTENT\\n\\n"+f"- زمان: {stamp}\\n- پروژه: {project['display_name']}\\n- مدل: {model}\\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\\n\\n"
-          "## اسناد خوانده‌شده و اثر انگشت محتوایی\\n\\n"+"\\n".join(fingerprints)+"\\n\\n## نتیجه مدیر هوشمند\\n\\n"+answer+"\\n\\n"
-          "## محدودیت این حالت\\n\\n- ابزارهای مخزن و Workflow غیرفعال بودند.\\n- دفتر کنترل و فایل گزارش در کنترل‌سنتر نوشته نشدند.\\n- درگاه Bale همچنان offset را طبق سازوکار فعلی ذخیره می‌کند؛ این حالت STRICT_READ_ONLY نیست.\\n")
+        report=("# گزارش READ_ONLY_CONTENT\n\n"+f"- زمان: {stamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\n\n"
+          "## اسناد خوانده‌شده و اثر انگشت محتوایی\n\n"+"\n".join(fingerprints)+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
+          "## محدودیت این حالت\n\n- ابزارهای مخزن و Workflow غیرفعال بودند.\n- دفتر کنترل و فایل گزارش در کنترل‌سنتر نوشته نشدند.\n- درگاه Bale همچنان offset را طبق سازوکار فعلی ذخیره می‌کند؛ این حالت STRICT_READ_ONLY نیست.\n")
         print(report)
         return 0
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
