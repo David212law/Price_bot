@@ -1003,4 +1003,11 @@
 - ریسک/اثر: فقط ساخت prompt/متادیتای امن و اسناد/تست‌ها؛ اسناد کامل همچنان محلی خوانده و اعتبارسنجی می‌شوند؛ هیچ متن محرمانه یا محتوای سند در خطا ثبت نمی‌شود.
 - ایمنی: PAPER ONLY؛ بدون dispatch، Workflow، PAPER، سفارش، حساب، Secret، credential، webhook، نصب، خرید، تغییر gateway یا ارسال پیام Bale.
 - وضعیت پیشینی: APPROVED; branch/PR only; no merge without separate owner approval.
-- نتیجه و مدرک پس از اجرا باید در همین رکورد تکمیل شود.
+- نتیجه پیاده‌سازی: `format_model_project_context` اکنون پس از خواندن/اعتبارسنجی کامل محلی هر پنج سند، هدف سراسری 18,000 و سقف سخت 20,000 کاراکتر دارد؛ سه سند جاری در صورت بزرگ‌شدن با حفظ ابتدای/انتهای متن excerpt می‌شوند؛ بخش‌های منتخب دو دفتر بر اساس بودجه باقی‌مانده اضافه می‌شوند؛ همه excerptها علامت‌گذاری می‌شوند؛ اگر هسته اجباری جا نشود، فقط اندازه‌ها/سقف‌ها گزارش و پیش از provider call fail-closed متوقف می‌شود.
+- آزمون‌ها: `test_oversized_source_documents_are_compacted_within_global_budget` و `test_model_brief_has_reserved_headroom_below_hard_limit` هر دو در CI موفق شدند؛ آزمون قبلی حفظ قرارداد خواندن کامل اسناد نیز دست‌نخورده باقی ماند.
+- CI: run `49885989340`، workflow `Control Center Tests`، job `unit-tests` شناسه `153733976504`، head `6f41036cdbf8d8fc2a0fe5df39a38933e13060af`، conclusion `success`. نصب وابستگی‌ها، compile کنترل‌سنتر، compile موتور PAPER و unittest موفق شدند؛ مجموعه orchestration شامل 24 تست و نتیجه `OK` بود.
+- blob SHA کد آزموده‌شده: `2e8142aaf012b3cf929bfa4ade2d928248c9b6cf`؛ blob SHA تست: `3164306f4deacddb5727d98a5488e09a70d3e4b4`.
+- PR #37: https://github.com/David212law/Price_bot/pull/37؛ شاخه `fix/robust-project-study-budget-20261216`؛ آماده بازبینی مالک؛ هنوز merge نشده است.
+- محدودیت: CI فقط آزمون خودکار را اثبات می‌کند؛ هنوز اثبات نمی‌کند runtime Bale فایل‌های main را می‌خواند یا خطای عملیاتی برطرف شده است. آزمون دستی بعد از merge و تأیید مالک لازم است.
+- ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
+- وضعیت نهایی مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_OWNER_REVIEW; no merge without separate owner approval.
