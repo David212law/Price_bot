@@ -513,7 +513,7 @@ def _safe_provider_diagnostic_token(value, default="none"):
     """Keep provider metadata compact and redact credential-like values."""
     raw = str(value or "")
     if re.search(
-        r"(?:sk|gsk|ghp|github_pat|xox[baprs]?)[-_][A-Za-z0-9_-]{8,}|bearer\\s+\\S+|api[_-]?key",
+        r"(?:sk|gsk|ghp|github_pat|xox[baprs]?)[-_][A-Za-z0-9_-]{8,}|bearer\s+\S+|api[_-]?key",
         raw,
         flags=re.IGNORECASE,
     ):
