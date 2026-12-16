@@ -1171,4 +1171,7 @@
 - طراحی محدود: فراداده allowlist‌شده شامل finish_reason، نام فیلدهای message، نوع/طول content، وجود/طول reasoning و refusal، تعداد tool_calls و شمارنده‌های usage؛ بدون متن reasoning، متن پاسخ، prompt، tool result، بدنه خام یا credential. پاسخ دارای tool_calls همچنان پاسخ معتبر برای چرخه ابزار عادی محسوب می‌شود. پاسخ بدون متن و بدون tool_calls به خطای طبقه‌بندی‌شده تبدیل و در دسته خطاهای قابل fallback قرار می‌گیرد.
 - ایمنی و عدم‌تغییر: هیچ fallback جدیدی در حالت دارای پاسخ متنی یا tool_calls رخ نمی‌دهد؛ هیچ ابزار/Workflow/PAPER، پیام Bale، Gateway، Secret، credential، حساب، webhook یا تنظیمات محیطی اجرا/تغییر نمی‌شود. آزمون‌ها صرفاً mock/unit هستند.
 - وضعیت پیشینی: APPROVED; branch/PR/CI only; no merge; no live Bale; no workflow dispatch; no PAPER; no order/exchange action.
-- نتیجه و شواهد: پس از پیاده‌سازی و CI تکمیل خواهد شد.
+- پیاده‌سازی در شاخه: `scripts/control_center.py` blob `9e57775bd675b6a7a7251684d61492553ccaf1ba`؛ تست‌ها blob `7479a1ef75b457c92facc71e67fa8a24c671a017`. سه تست جدید برای metadata امن، fallback و حفظ tool_calls افزوده شد.
+- PR #43: https://github.com/David212law/Price_bot/pull/43؛ head `e2c6250c80d1ee2f6928b4a2ea7dc1d6cd70c296`؛ سه فایل تغییرکرده؛ PR باز و آماده بازبینی؛ merge نشده.
+- CI: منتظر اجرا/شواهد نهایی؛ هیچ نتیجه‌ای پیش‌داوری نمی‌شود.
+- نتیجه و شواهد: پیاده‌سازی و PR ثبت شدند؛ CI هنوز تأیید نشده است.
