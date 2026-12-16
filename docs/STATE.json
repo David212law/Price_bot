@@ -7,7 +7,16 @@
     "docs/STATE.md"
   ],
   "project_stage": "T1 - complete independent-tool qualification matrix",
-  "roadmap": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+  "roadmap": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8"
+  ],
   "next_actions": [
     "Complete tool matrix including price, limitations, venue coverage, Android usability and ChatGPT connection method",
     "Obtain explicit owner approval for selected services, accounts, plans and access levels",
@@ -25,7 +34,10 @@
     "Live public-data connectivity to Aster, Hyperliquid, KuCoin and Wallex",
     "Independent research, regime, validation, portfolio-risk and four-venue paper tools",
     "End-to-end delivery receipt for a real Bale test message",
-    "Operational acceptance of VectorBT or other repository libraries"
+    "Operational acceptance of VectorBT or other repository libraries",
+    "Central manager is not yet enforced to read STATE, PLAN and CURRENT_TASK in addition to PROJECT_CONTROL.md and PROJECT_PLAN.md",
+    "Instruction loading for agents other than Copilot has not been configured and tested",
+    "Negative fail-closed tests for missing, stale or contradictory state documents"
   ],
   "not_approved_as_current_architecture": [
     "Phase 2 Secure Bridge with Cloudflare Worker, TradingView webhook and MarginPad"
@@ -40,5 +52,10 @@
     "No code, workflow, account or credential changes without separate owner approval",
     "Use work branches and pull requests; never merge without owner approval",
     "Multiple qualified strategies may form each regime portfolio; only the current regime portfolio may be active"
-  ]
+  ],
+  "anti_forgetting_status": {
+    "documentation": "Created and read back in PR #31; STATE is 47 lines; control-book multi-strategy conflict corrected.",
+    "ci": "Control Center Tests run 49857966453 passed on commit f2b380ec67791673e3894485ba9959a9b4fac455.",
+    "remaining": "Central manager still programmatically reads only PROJECT_CONTROL.md; non-Copilot agent setup, negative fail-closed tests and Bale delivery receipt remain open."
+  }
 }
