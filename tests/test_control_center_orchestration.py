@@ -490,5 +490,90 @@ class ProviderHttpErrorDiagnosticsTests(unittest.TestCase):
             "invalid_tool_choice",
         )
 
+class EmptyModelResponseDiagnosticsTests(unittest.TestCase):
+    def test_empty_content_reports_allowlisted_metadata_without_reasoning_or_prompt(self):
+        payload = {
+            "choices": [{
+                "index": 0,
+                "finish_reason": "length",
+                "message": {
+                    "role": "assistant",
+                    "content": "",
+                    "reasoning": "PRIVATE_REASONING_DO_NOT_LOG",
+                    "refusal": None,
+                },
+            }],
+            "usage": {"prompt_tokens": 123, "completion_tokens": 450, "total_tokens": 573},
+        }
+        http_response = mock.MagicMock()
+        http_response.__enter__.return_value.read.return_value = json.dumps(payload).encode("utf-8")
+
+        with mock.patch.object(control_center.urllib.request, "urlopen", return_value=http_response):
+            with self.assertRaisesRegex(RuntimeError, "groq_EMPTY_CONTENT_RESPONSE") as raised:
+                control_center._provider_completion(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    "groq",
+                    "test-model",
+                    "api-key-must-not-appear",
+                    [{"role": "user", "content": "PRIVATE_PROMPT_DO_NOT_LOG"}],
+                )
+
+        diagnostic = str(raised.exception)
+        self.assertIn("finish_reason=length", diagnostic)
+        self.assertIn("content_type=str", diagnostic)
+        self.assertIn("content_chars=0", diagnostic)
+        self.assertIn("reasoning_present=true", diagnostic)
+        self.assertIn("reasoning_chars=28", diagnostic)
+        self.assertIn("prompt_tokens=123", diagnostic)
+        self.assertIn("completion_tokens=450", diagnostic)
+        self.assertNotIn("PRIVATE_REASONING_DO_NOT_LOG", diagnostic)
+        self.assertNotIn("PRIVATE_PROMPT_DO_NOT_LOG", diagnostic)
+        self.assertNotIn("api-key-must-not-appear", diagnostic)
+
+    def test_empty_content_is_eligible_for_configured_provider_fallback(self):
+        expected = {"role": "assistant", "content": "fallback answer", "_provider": "nabeghe"}
+        with mock.patch.object(
+            control_center, "_provider_completion",
+            side_effect=[RuntimeError("groq_EMPTY_CONTENT_RESPONSE [finish_reason=length]"), expected],
+        ) as provider:
+            with mock.patch.dict("os.environ", {
+                "NABEGHE_API_KEY": "fallback-secret",
+                "NABEGHE_MODEL": "nabeghe/free",
+            }, clear=True):
+                result = control_center.call_groq(
+                    "groq-model", "groq-secret", [{"role": "user", "content": "test"}]
+                )
+
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "nabeghe")
+
+    def test_blank_content_with_tool_calls_is_not_misclassified_as_empty_answer(self):
+        payload = {
+            "choices": [{
+                "index": 0,
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [{"id": "call_1", "type": "function"}],
+                },
+            }],
+        }
+        http_response = mock.MagicMock()
+        http_response.__enter__.return_value.read.return_value = json.dumps(payload).encode("utf-8")
+
+        with mock.patch.object(control_center.urllib.request, "urlopen", return_value=http_response):
+            message = control_center._provider_completion(
+                "https://api.groq.com/openai/v1/chat/completions",
+                "groq",
+                "test-model",
+                "api-key",
+                [{"role": "user", "content": "test"}],
+            )
+
+        self.assertEqual(len(message["tool_calls"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

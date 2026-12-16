@@ -1152,3 +1152,28 @@
 - اصلاحات شاخه مستنداتی: docs/STATE.md به 44 خط و docs/CURRENT_TASK.md به 30 خط به‌روزرسانی شدند؛ هر دو اکنون PR #41 را ادغام‌شده ثبت و آزمون زنده Bale را به‌عنوان کار بازِ نیازمند مجوز جداگانه مشخص می‌کنند.
 - محدودیت: READ_ONLY_CONTENT گزارش غیرخالی قبلی داشت اما SHAهای آن مستقلاً تطبیق نشده‌اند و Gateway همچنان offset را می‌نویسد؛ STRICT_READ_ONLY نیست. CI به‌تنهایی اجرای زنده یا تبعیت ابزارهای خارجی را ثابت نمی‌کند.
 - وضعیت: DOCUMENTS_UPDATED_IN_BRANCH; PR_PENDING_REVIEW; NO_OPERATIONAL_ACTION.
+
+
+### ACT-20261217-001 — تشخیص امن پاسخ خالی مدل در READ_ONLY_CONTENT
+- زمان: 2026-12-17 UTC
+- محرک: آزمون زنده Bale پس از PR #42 با خطای `READ_ONLY_CONTENT_EMPTY_MODEL_RESPONSE` متوقف شد.
+- هدف و علت: تشخیص علت پاسخ خالی Groq، ثبت فراداده فنی امن و امکان fallback کنترل‌شده به ارائه‌دهنده جایگزین در صورت پاسخ بدون متن نهایی.
+- محدوده مجاز: فقط شاخه `fix/read-only-empty-response-diagnostics-20261217` و PR مستقل؛ فایل‌های `scripts/control_center.py`، `tests/test_control_center_orchestration.py` و همین دفتر اقدام؛ افزودن تست‌های واحد و اجرای CI.
+- مجوز: تأیید صریح مالک در 2026-12-17 برای اصلاح تشخیصی در شاخه و PR و CI؛ merge نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام از main خوانده شدند:
+  - PROJECT_CONTROL.md: `017e930d3c45b0d5e8c3e016bf19956c0dcfadd2`
+  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
+  - docs/STATE.md: `444d46b8e19b1910336c7a6a69e3544ba228e1e5`
+  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
+  - docs/CURRENT_TASK.md: `d80f035161812110543b71cf1345ac2f5a6a45e3`
+- مبنای کد و تست در main: control_center.py blob `c822013da7cb28c2c8aec4b47efe27701987fb10`؛ test_control_center_orchestration.py blob `3307436273cf3f00b5da41a3ebd053a989d3fdcc`.
+- یافته read-only: پاسخ دارای message object اما بدون متن content و بدون tool_calls از `_provider_completion` عبور می‌کرد؛ سپس READ_ONLY_CONTENT آن را به خطای عمومی EMPTY_MODEL_RESPONSE تبدیل می‌کرد. `call_groq` فقط خطاهای موقت مشخص را به fallback می‌فرستاد و پاسخ content خالی را پوشش نمی‌داد.
+- طراحی محدود: فراداده allowlist‌شده شامل finish_reason، نام فیلدهای message، نوع/طول content، وجود/طول reasoning و refusal، تعداد tool_calls و شمارنده‌های usage؛ بدون متن reasoning، متن پاسخ، prompt، tool result، بدنه خام یا credential. پاسخ دارای tool_calls همچنان پاسخ معتبر برای چرخه ابزار عادی محسوب می‌شود. پاسخ بدون متن و بدون tool_calls به خطای طبقه‌بندی‌شده تبدیل و در دسته خطاهای قابل fallback قرار می‌گیرد.
+- ایمنی و عدم‌تغییر: هیچ fallback جدیدی در حالت دارای پاسخ متنی یا tool_calls رخ نمی‌دهد؛ هیچ ابزار/Workflow/PAPER، پیام Bale، Gateway، Secret، credential، حساب، webhook یا تنظیمات محیطی اجرا/تغییر نمی‌شود. آزمون‌ها صرفاً mock/unit هستند.
+- وضعیت پیشینی: APPROVED; branch/PR/CI only; no merge; no live Bale; no workflow dispatch; no PAPER; no order/exchange action.
+- پیاده‌سازی در شاخه: `scripts/control_center.py` blob `9e57775bd675b6a7a7251684d61492553ccaf1ba`؛ تست‌ها blob `7479a1ef75b457c92facc71e67fa8a24c671a017`. سه تست جدید برای metadata امن، fallback و حفظ tool_calls افزوده شد.
+- PR #43: https://github.com/David212law/Price_bot/pull/43؛ head `e2c6250c80d1ee2f6928b4a2ea7dc1d6cd70c296`؛ سه فایل تغییرکرده؛ PR باز و آماده بازبینی؛ merge نشده.
+- CI نهایی روی آخرین head شاخه `417a06820b84ca92978c2f0765ee2b40fae57ee1` موفق شد: run `49899199492`، job `153781044719`، conclusion `success`؛ checkout، setup، نصب وابستگی‌های PAPER، compile و تمام شش مجموعه آزمون موفق.
+- لاگ آزمون‌ها: project-control=9، control-center-orchestration=30، automated-regime-paper=14، trade-reporting-agent=8، Groq shadow benchmark=3، health-monitor=5؛ مجموع 69 تست موفق. سه تست جدید این PR در orchestration هر سه `ok`.
+- شواهد: https://github.com/David212law/Price_bot/actions/runs/49899199492
+- نتیجه: CI PASS با شواهد؛ PR #43 باز و merge نشده؛ هیچ آزمون زنده Bale یا PAPER اجرا نشده است.
