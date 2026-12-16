@@ -1215,3 +1215,28 @@
 - ریسک/اثر: تغییر محدود به آماده‌سازی مسیر import در خود اسکریپت؛ هیچ Workflow، Gateway، Secret، credential، حساب، فایل وضعیت عملیاتی، PAPER، سفارش یا پیام Bale نباید تغییر/اجرا شود.
 - معیار پذیرش: اجرای `python scripts/health_monitor.py --help` از ریشه repo بدون خطای import؛ regression test موفق؛ CI روی head دقیق PR موفق؛ read-back و مقایسه فایل‌ها.
 - وضعیت پیشینی: APPROVED; BRANCH/PR/CI ONLY; NO MERGE; NO WORKFLOW DISPATCH; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
+- نتیجه: CI روی head `7d63fa9d122015413a689300e71adb6bef91d493` موفق شد؛ run `49903439449`، job `153796627856`؛ 61 تست در مجموعه‌های گزارش‌شده موفق؛ تست entrypoint مستقیم Health Monitor نیز موفق بود.
+- PR #45 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `13f4b9467a4565aa7f136d1d9b93e7741ea36a33`؛ PR وضعیت merged=true دارد.
+- read-back پس از ادغام: `scripts/health_monitor.py` blob `830e1cc7a0afacfb95a6b61dc335085733c21876`؛ `tests/test_health_monitor.py` blob `3909c1733ff75049d1c885dd97845f8f34e34330`؛ هر دو از main خوانده شدند.
+- نتیجه ایمنی: هیچ Workflow، Gateway، Secret، credential، حساب، پیام Bale، workflow dispatch، PAPER، سفارش یا عملیات صرافی اجرا/تغییر نشد.
+- وضعیت نهایی: MERGED_WITH_CI_EVIDENCE; OPERATIONAL_BALE_TEST_STILL_OPEN.
+
+
+### ACT-20261217-004 — همگام‌سازی اسناد پس از ادغام PR #45
+- زمان: 2026-12-17 UTC
+- هدف: ثبت نتیجه نهایی PR #45 در اسناد وضعیت و دفتر کنترل و جلوگیری از باقی‌ماندن CURRENT_TASK/STATE روی وضعیت قدیمی.
+- علت/ضرورت: PR #45 پس از CI موفق و تأیید جداگانه مالک ادغام شد؛ اسناد وضعیت هنوز PR #43 را آخرین تغییر ثبت کرده بودند.
+- محدوده مجاز: فقط اسناد؛ شاخه `docs/sync-pr45-merged-status-20261217`، به‌روزرسانی PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md، ساخت PR مستنداتی و CI/read-back در صورت اجرای خودکار. بدون تغییر کد، Workflow، Gateway، Secret، credential، تنظیمات، حساب یا فایل عملیاتی.
+- مجوز: تأیید صریح مالک در 2026-12-17 برای همگام‌سازی اسناد در شاخه جدا و ساخت PR؛ ادغام PR مستنداتی نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام مستقیماً از main خوانده شدند:
+  - PROJECT_CONTROL.md: 238d8425242a8f36a596d36b68a27794d1be0e41
+  - PROJECT_PLAN.md: 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18
+  - docs/STATE.md: 9e9238d1d83330dc64c0964d1557e3144681d331
+  - docs/PLAN.md: a612bd9ba4abac645d687199f2ef2294cc3428d5
+  - docs/CURRENT_TASK.md: 8c4c1ecd4ba933bff9239a789b3528b7f4ab54fb
+- مبنای شاخه: merge commit PR #45 در main، `13f4b9467a4565aa7f136d1d9b93e7741ea36a33`.
+- شواهد PR #45: head آزموده‌شده `7d63fa9d122015413a689300e71adb6bef91d493`؛ CI run `49903439449`، job `153796627856`، conclusion success؛ 61 تست گزارش‌شده موفق؛ تست اجرای مستقیم Health Monitor نیز موفق.
+- تغییرات مستنداتی مجاز: تکمیل نتیجه ACT-20261217-003؛ به‌روزرسانی STATE و CURRENT_TASK؛ docs/PLAN.md و PROJECT_PLAN.md بدون تغییر می‌مانند چون اهداف و قواعد آن‌ها تحت‌تأثیر این اصلاح محدود نیستند.
+- ریسک/اثر: فقط مستندات و دفتر اقدام؛ هیچ اثر عملیاتی بر Bale، Workflow، PAPER یا صرافی‌ها.
+- وضعیت پیش از اقدام: APPROVED; DOCUMENTATION BRANCH/PR ONLY; NO MERGE; NO LIVE BALE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE ACTION.
+- وضعیت نهایی: DOCUMENTS_UPDATED_IN_BRANCH; PR_PENDING_REVIEW; NO_OPERATIONAL_ACTION.
