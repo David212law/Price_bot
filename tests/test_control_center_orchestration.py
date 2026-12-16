@@ -5,6 +5,38 @@ from scripts import control_center
 from scripts import bale_gateway
 
 
+class MandatoryDocumentGateTests(unittest.TestCase):
+    def test_missing_documents_block_deterministic_dispatch_before_any_action(self):
+        with mock.patch.object(control_center, "read_required_project_documents",
+                               side_effect=RuntimeError("Required project document is missing")), \
+             mock.patch.object(control_center, "dispatch_approved_test") as dispatch, \
+             mock.patch.object(control_center, "begin_action") as begin:
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                control_center.run_explicit_sequence(
+                    "چرخه کامل پژوهش و شبیه‌سازی PAPER را روی main اجرا کن"
+                )
+        dispatch.assert_not_called()
+        begin.assert_not_called()
+
+    def test_missing_documents_block_model_tool_before_action_registration(self):
+        with mock.patch.object(control_center, "read_required_project_documents",
+                               side_effect=RuntimeError("Required project document is missing")), \
+             mock.patch.object(control_center, "begin_action") as begin:
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                control_center.execute_tool("get_workflow_status", '{"workflow":"bale_chat.yml"}')
+        begin.assert_not_called()
+
+    def test_missing_documents_block_report_before_action_registration(self):
+        args = mock.Mock(project="price_bot")
+        with mock.patch.object(control_center, "read_required_project_documents",
+                               side_effect=RuntimeError("Required project document is missing")), \
+             mock.patch.object(control_center, "begin_action") as begin:
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                control_center.save_report(args, {"display_name":"Price_bot"},
+                                           "status", "answer", [])
+        begin.assert_not_called()
+
+
 class DeterministicSequenceTests(unittest.TestCase):
     def test_explicit_paper_request_dispatches_without_groq(self):
         calls = []
