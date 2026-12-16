@@ -11,6 +11,8 @@ import pathlib
 import sys
 import urllib.request
 
+from scripts.project_control import read_required_project_documents
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
 EXPECTED_WORKFLOWS = {
@@ -109,6 +111,7 @@ def _send_bale(text: str) -> None:
 
 
 def run(root: pathlib.Path = ROOT, notify: bool = True) -> dict:
+    read_required_project_documents(root)
     result = inspect_repository(root)
     result["checked_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
     state_path = root / "reports" / "control_center" / "health_state.json"

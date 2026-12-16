@@ -5,6 +5,8 @@ import argparse, csv, hashlib, json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from scripts.project_control import read_required_project_documents
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE = ROOT / "reports" / "trade_reporting_agent" / "state.json"
 MAX_IDS = 50000
@@ -246,6 +248,7 @@ def daily_digest(state):
     return "\n".join(lines)
 
 def run(args):
+    read_required_project_documents(ROOT)
     state_path = Path(args.state_file)
     state = load_state(state_path)
     if args.event_type == "workflow_run":

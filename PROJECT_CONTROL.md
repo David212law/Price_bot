@@ -1109,3 +1109,30 @@
 - این PR فقط اسناد را تغییر می‌دهد؛ هیچ کد، تست، Workflow، gateway، Secret، credential، حساب، PAPER، سفارش یا پیام Bale اجرا/تغییر نشده است.
 - نتیجه و مدرک: دو سند خلاصه در شاخه کاری read-back شدند؛ بررسی پنج سند و مقایسه blobهای پیش از تغییر انجام شد. PR مستنداتی برای بازبینی ایجاد می‌شود؛ merge نیازمند تأیید مالک است.
 - وضعیت نهایی: DOCUMENTS_UPDATED; PR_PENDING_REVIEW; LIVE_BALE_TEST_AWAITING_SEPARATE_APPROVAL.
+
+
+### ACT-20261216-014 — گیت مشترک مطالعه پنج سند برای تمام مسیرهای اجرایی
+- زمان ثبت: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- هدف: جلوگیری از اجرای مسیرهای خودکار Price_bot بدون بازیابی و اعتبارسنجی پنج سند مرجع؛ همگام‌سازی اسناد وضعیت پس از PR #40؛ ثبت الزام شروع هر جلسه برای ChatGPT.
+- علت: ممیزی مستقیم main نشان داد گیت کامل پنج‌سندی فعلاً در کنترل‌سنتر متمرکز است؛ health_monitor.py، trade_reporting_agent.py و automated_regime_paper.py مسیرهای اجرایی مستقل دارند. همچنین docs/CURRENT_TASK.md هنوز PR #40 را pending و آزمون Bale را منتظر مجوز ثبت می‌کند، با وجود ادغام PR #40 و دریافت گزارش آزمون Bale.
+- محدوده مجاز: شاخه fix/universal-project-study-gate-20261216 و PR بازبینی؛ فایل‌های موجود scripts/project_control.py، scripts/control_center.py، scripts/health_monitor.py، scripts/trade_reporting_agent.py، scripts/research/automated_regime_paper.py، تست‌های متناظر، docs/STATE.md، docs/PLAN.md و docs/CURRENT_TASK.md؛ ثبت همین اقدام در PROJECT_CONTROL.md. هدف، استخراج یک تابع مشترک fail-closed، فراخوانی آن در هر entrypoint عملیاتی، آزمون واحد و همگام‌سازی وضعیت است.
+- مجوز: موافقت صریح مالک در گفتگو در 2026-12-16 برای رفع ریشه‌ای ضدفراموشی؛ فقط branch/PR و CI. ادغام PR نیازمند تأیید جداگانه مالک است.
+- پنج سند مرجع مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md (blob 47b38b947aaab6a07c733d60861e616c5bed5ab8)، PROJECT_PLAN.md (blob 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18)، docs/STATE.md (blob 8d9ef2bd63f7844f406718025c530499dbc202c5)، docs/PLAN.md (blob 740516dd5936f742073bd225817610daa6f53db8)، docs/CURRENT_TASK.md (blob bbdc2c549852e1a7db63f17c58442e7f95416824).
+- یافته‌های read-only: scripts/control_center.py گیت کامل پنج‌سندی را دارد؛ scripts/health_monitor.py فقط ساختار/نحو را می‌سنجد و state می‌نویسد؛ scripts/trade_reporting_agent.py مستقل گزارش Bale و state را مدیریت می‌کند؛ scripts/research/automated_regime_paper.py چرخه PAPER را از main اجرا می‌کند. workflow مرکزی Bale health_monitor را با continue-on-error اجرا می‌کند و سپس gateway و helper گزارش را اجرا می‌کند؛ workflow پژوهش نیز health_monitor را پیش‌پرواز می‌کند. هیچ‌یک از سه helper مستقل در وضعیت فعلی تابع گیت مشترک پنج‌سندی را صدا نمی‌زنند.
+- محدوده محافظت‌شده: scripts/bale_gateway.py، .github/workflows/bale_chat.yml، .github/workflows/automated_regime_paper.yml، Secrets، credentials، حساب‌ها، webhookها و تنظیمات محیطی تغییر نمی‌کنند. هیچ workflow dispatch، پیام Bale، PAPER run، سفارش یا عملیات صرافی اجرا نمی‌شود.
+- طراحی: منطق خواندن/اعتبارسنجی پنج سند در scripts/project_control.py به تابع مشترک منتقل می‌شود؛ control_center.py و سه entrypoint مستقل از همان تابع استفاده می‌کنند. نبود/خالی/منقضی/متناقض بودن سند باید قبل از اقدام خارجی یا نوشتن state/report موجب توقف شود. تست‌ها باید هر مسیر را با سند ناقص/منقضی fail-closed ثابت کنند.
+- وضعیت پیش از اقدام: PR #40 با merge commit dfbea76ba29cfe5b3f33495c2dec765a94d3c167 طبق سابقه گفتگو ادغام شده است؛ اما CURRENT_TASK و STATE هنوز وضعیت قدیمی دارند. گزارش READ_ONLY_CONTENT از Bale دریافت شده، ولی SHAهای آن هنوز با blobهای فعلی main تطبیق مستقل نشده‌اند.
+- وضعیت پیشینی: APPROVED; branch/PR/CI only; no merge; no live Bale, no workflow dispatch, no PAPER, no order, no gateway/workflow/secrets/account mutation.
+
+#### نتیجه ACT-20261216-014 — CI موفق با شواهد
+- پیاده‌سازی: منطق کامل خواندن/اعتبارسنجی پنج سند در `scripts/project_control.py` مشترک شد؛ `control_center.py` از آن استفاده می‌کند؛ `health_monitor.py` پیش از نوشتن health state، `trade_reporting_agent.py` پیش از ارسال/ذخیره گزارش و `automated_regime_paper.py` پیش از دسترسی بازار همان گیت را اجرا می‌کنند.
+- آزمون‌های fail-closed جدید: موتور PAPER پیش از فراخوانی بازار متوقف می‌شود؛ گزارش‌دهنده پیش از ارسال Bale یا ذخیره state متوقف می‌شود؛ health monitor پیش از نوشتن health state متوقف می‌شود.
+- CI: run `49896623223`، workflow `Control Center Tests`، job `unit-tests` شناسه `153771603552`، head آزموده‌شده `0b9ba34ab739ac63508bb9b4598fee7cc74edfb5`، conclusion `success`. نصب وابستگی‌ها، compile کنترل‌سنتر، compile موتور PAPER و تمام مجموعه‌های unittest موفق شدند: 9، 27، 14، 8، 3 و 5 تست؛ هر مجموعه `OK`.
+- blobهای کد آزموده‌شده: project_control.py `9b840c52e0bbe1f5efc235fe4db1559231801da7`؛ control_center.py `c822013da7cb28c2c8aec4b47efe27701987fb10`؛ health_monitor.py `f7c11e8f9c55bd6ae3087aa80d85cebd5466168b`؛ trade_reporting_agent.py `84806e4578098532b3510f7cbbd6c6278822ee6e`؛ automated_regime_paper.py `b40c48263ca159b6b471f861f5597805e3477056`.
+- blobهای تست افزوده‌شده: test_health_monitor.py `57200900aca4c70ff50fadc2153d88651a78c1e6`؛ test_trade_reporting_agent.py `7aa18cd7551577d8e9dd82f14319419c46ebeeca`؛ test_automated_regime_paper.py `52313285b74ea99df10b043120abbef4119eebe5`. تست‌های کنترل‌سنتر و دفتر پروژه نیز در CI موفق شدند.
+- PR #41: https://github.com/David212law/Price_bot/pull/41؛ شاخه `fix/universal-project-study-gate-20261216`؛ هنوز Draft/Open و merge نشده است. CI موفق، تأیید مالک برای merge همچنان لازم است.
+- read-back اسناد در شاخه کاری: STATE برابر 45 خط؛ PLAN و CURRENT_TASK حاوی قواعد جدید و وضعیت جاری هستند.
+- محدودیت: CI رفتار گیت در چهار entrypoint را در محیط تست ثابت می‌کند؛ اجرای زنده Bale، تبعیت ابزارهای خارجی ناشناخته و STRICT_READ_ONLY را ثابت نمی‌کند.
+- ایمنی: gateway و workflowها دست‌نخورده؛ هیچ Workflow dispatch، PAPER run، سفارش، عملیات صرافی، پیام Bale، Secret یا حساب اجرا/تغییر نشد.
+- وضعیت نهایی مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_DRAFT; MERGE_AWAITING_OWNER_APPROVAL.

@@ -2,12 +2,26 @@ import csv
 import json
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 from pathlib import Path
 
 from scripts import trade_reporting_agent as agent
 
 
 class ReportingAgentTests(unittest.TestCase):
+    def test_missing_project_documents_block_report_before_state_or_bale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "state.json"
+            args = SimpleNamespace(state_file=str(state_path), event_type="schedule")
+            with mock.patch.object(agent, "read_required_project_documents",
+                                   side_effect=RuntimeError("Required project document is missing")), \
+                 mock.patch.object(agent, "bale_send") as send:
+                with self.assertRaisesRegex(RuntimeError, "missing"):
+                    agent.run(args)
+            send.assert_not_called()
+            self.assertFalse(state_path.exists())
+
     def make_artifact(self, root, last_candle, trades):
         market = root / "20261209T000000Z" / "aster"
         market.mkdir(parents=True)
