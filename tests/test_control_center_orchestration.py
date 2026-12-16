@@ -103,6 +103,8 @@ class MandatoryDocumentGateTests(unittest.TestCase):
         self.assertIn("docs/CURRENT_TASK.md", context)
         self.assertIn("PROJECT_CONTROL.md", context)
         self.assertIn("PROJECT_PLAN.md", context)
+        self.assertIn("SAFE SOURCE DOCUMENT FINGERPRINTS", context)
+        self.assertEqual(context.count("content_sha256="), 5)
         self.assertIn("[EXCERPT BOUNDED", context)
         self.assertNotIn("تاریخچه قدیمی", context)
         self.assertIn("G1 — حاکمیت", context)
