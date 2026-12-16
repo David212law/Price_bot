@@ -1156,3 +1156,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - شناسه کار ساخت Canva: 9bc5871e-2791-4e9c-af2e-2ddd697f47e9؛ وضعیت زمان ثبت: pending. ویجت Canva در گفتگو نمایش داده شده و پیگیری ساخت را خودش انجام می‌دهد؛ تا دریافت نتیجه، design ID/link، تعداد صفحه و کیفیت بصری تأییدشده نیست.
 - محدودیت‌ها: هیچ‌کدام از طرح‌های قبلی ویرایش یا حذف نشدند. هیچ ذخیره نهایی/commit، export، upload یا انتشار انجام نشد. طرح تولیدشده تا بازبینی انسانی پیش‌نویس محسوب می‌شود.
 - وضعیت: CANVA_DRAFT_GENERATION_PENDING; ONE_ACCOUNT_PROMOTION_POST_REQUESTED; NO_PUBLISH; NO_EXPORT; NO_FINAL_SAVE_APPROVAL; BRANCH_ONLY.
+
+
+### SM-ACT-20261216-068 — پیاده‌سازی مطالعه اجباری اسناد و قفل زمانی برای جلوگیری از فراموشی
+- زمان UTC: 2026-12-16T17:01:52Z
+- عامل: دستیار؛ GitHub و GitHub Actions، با تأیید صریح مالک برای اجرای راهکار ضدفراموشی.
+- هدف: جلوگیری از گم‌شدن مأموریت، تصمیم‌ها، برنامه ابزارها و وظیفه جاری در مرکز فرماندهی پروژه رسانه.
+- اسناد ایجادشده: `STATE.md` (حداکثر 50 خط و اعتبار 72 ساعت)، `CURRENT_TASK.md`، `PRIME_PROMPT.txt` و `.github/instructions/sasan-media.instructions.md` با `applyTo` محدود به `projects/sasan_mehregan_media/**`. هیچ `PLAN.md` تکراری یا دستورالعمل Copilot سراسری ساخته نشد؛ `TOOLING_PLAN.md` مرجع برنامه باقی ماند.
+- تغییر فنی محدود: در `scripts/control_center.py` مسیر `analyze_media` و اجرای ابزارهای رسانه اکنون پیش از کار، هر چهار سند `STATE.md`، `CURRENT_TASK.md`، `TOOLING_PLAN.md` و `PROJECT_CONTROL.md` را می‌خوانند و اعتبارسنجی می‌کنند. در هر model call، متن تازه هر چهار سند دوباره به system context تزریق می‌شود. نقص/فقدان/خالی‌بودن سند، symlink یا خروج از محدوده، STATE بیش از 50 خط، زمان نامعتبر/آینده/منقضی یا محتوای ناقص باعث توقف امن پیش از provider/tool call می‌شود.
+- آزمون‌ها: workflow اختصاصی رسانه run `49853368032` با نتیجه success؛ 17 آزمون شامل بارگذاری چهار سند، انقضای 72 ساعته، توقف پیش از provider در صورت فقدان STATE و تست‌های مرز رسانه موفق شدند. workflow مرکز فرماندهی run `49853367913` نیز success شد. شواهد در jobهای `153618478644` و `153618476144` ثبت است.
+- مستندات به‌روزرسانی شد: README نقطه ورود، TOOLING_PLAN معماری ضدفراموشی، STATE وضعیت جاری و CURRENT_TASK وظیفه بعدی را منعکس می‌کنند.
+- commitهای شاخص: تست‌ها `d64d67920de4350d28df5b6d43ba4fcf63e9c4c9`؛ README `7a75d39ef9077518e3883eb2d91c6e29b9f32b4d`؛ TOOLING_PLAN `d46840117d6b1733fa84feb4b10231e866efd848`؛ STATE `0d8de9c8bf6b215a967333be9a1f428d4d8de575`؛ CURRENT_TASK `34a1553484dd990ce9f74602e4e905a2ef1802d4`؛ دستورالعمل مسیرمحور `63e45001aff2184a50db24e0f79c0876bc22df64`.
+- محدودیت/ایمنی: همه تغییرات فقط در شاخه `media/e0-isolated-scope-20261211` انجام شد. PR #30 همچنان Draft؛ merge یا تغییر main انجام نشد. هیچ تغییری در منطق معاملاتی/PAPER، Bale، Activepieces، حساب Instagram یا Canva انجام نشد؛ هیچ upload، انتشار، هزینه یا اجرای task خارجی رخ نداد.
+- نتیجه: `MANDATORY_MEDIA_CONTEXT_ENFORCED; FOUR_DOCS_RELOADED_EACH_MODEL_TURN; FAIL_CLOSED_ON_MISSING_OR_STALE_STATE; PATH_SCOPED_COPILOT_GUIDANCE; 17_MEDIA_TESTS_PASSED; CONTROL_CENTER_CI_PASSED; BRANCH_ONLY; NO_MERGE; NO_PUBLISH; NO_COST.`
+- گام بعدی: ادامه تکمیل چرخه ابزارها طبق `CURRENT_TASK.md`؛ پیگیری job Canva معرفی حساب و راستی‌آزمایی اجرای تازه Google Sheets بدون حدس یا انتشار.
