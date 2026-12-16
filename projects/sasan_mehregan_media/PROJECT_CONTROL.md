@@ -1137,3 +1137,12 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - بررسی دسترسی مکمل: جست‌وجوی Plugin Management برای Google Sheets/Drive نشان داد Google Drive app در سطح محیط DISABLED_BY_ADMIN و NOT_AVAILABLE است؛ این فقط نبود مسیر خواندن مستقیم Sheet از ChatGPT را توضیح می‌دهد و به‌تنهایی بر اتصال OAuth مقصد Windsor یا انتقال‌های تاریخیِ تأییدشده در اقدامات 048/049 اثر منفی اثبات‌شده‌ای ندارد.
 - نتیجه: WINDSOR_SHEETS_DESTINATION_HAS_TWO_OAUTH_CREDENTIALS; EXISTING_DAILY_TASK_LISTED_SUCCESS; NO_TASK_RUN_HISTORY_TOOL; NO_DIRECT_SHEET_READ_TOOL; HISTORICAL_EXPORT_STAYS_CONFIRMED; CURRENT_RUN_AND_DUPLICATES_UNVERIFIED; READ_ONLY; NO_TASK_EDIT/RERUN; NO_SHEET_WRITE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
 - گام بعدی برای اثبات دوره جدید: مشاهده Task/History در داشبورد Windsor با حساب مالک، یا فراهم‌شدن دسترسی خواندن همان Google Sheet. از لینک مدیریت خصوصی task در پاسخ یا دفتر عمومی کپی نشده است.
+
+
+### SM-ACT-20261216-066 — تکمیل ممیزی مسیر انتشار Instagram و آماده‌سازی دروازه اجرا
+- زمان UTC: 2026-12-16T15:48:34.204Z
+- عامل: دستیار؛ Windsor.ai و GitHub، فقط‌خواندنی.
+- بررسی: فهرست actionهای connector اینستاگرام با موفقیت دریافت شد. مسیرهای انتشار پست تصویری، کاروسل، Reel و Story در حساب متصل پشتیبانی می‌شوند. مسیر کاروسل برای 2 تا 10 تصویر عمومی با URL قابل دسترس است؛ upload_image نیز برای میزبانی موقت تصویر وجود دارد. همه این actionها انتشار/آپلود خارجی محسوب می‌شوند و برای اجرا نیازمند تأیید مالک‌اند.
+- مرزبندی: وجود API انتشار به‌معنی زمان‌بندی خودکار یا اجازه انتشار نیست. هیچ تصویر آپلود، پست منتشر، کامنت ثبت، یا تغییر حساب انجام نشد. task موجود Google Sheets فقط گزارش‌گیری است و جایگزین ابزار انتشار نیست.
+- وضعیت چرخه: INSTAGRAM_SOURCE_CONNECTED; HISTORICAL_SHEETS_TRANSFER_CONFIRMED; CANVA_CONNECTED; WINDSOR_INSTAGRAM_PUBLISH_ACTIONS_AVAILABLE; SCHEDULED_SHEETS_TASK_LISTED; TASK_RUN_HISTORY_AND_LIVE_SHEET_VERIFICATION_BLOCKED_BY_TOOL_ACCESS; NO_NEW_CAMPAIGN_ASSET_CREATED; NO_UPLOAD; NO_PUBLISH; HUMAN_APPROVAL_REQUIRED.
+- گام اجرایی بعدی: ساخت پیش‌نویس کمپین معرفی خود حساب در Canva، سپس بازبینی و تأیید مالک؛ بعد از آن آماده‌سازی متن/تصویر و درخواست تأیید جداگانه برای انتشار. طرح‌های قبلی دست‌نخورده می‌مانند.
