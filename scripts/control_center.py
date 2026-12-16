@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Safe AI control center with a small, allowlisted GitHub tool adapter."""
 from __future__ import annotations
-import argparse, base64, datetime as dt, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, datetime as dt, hashlib, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 try:
     from scripts.project_control import read_control_document, begin_action, finish_action
 except ModuleNotFoundError:
@@ -102,11 +102,29 @@ def read_required_project_documents(root=ROOT, today=None):
 
 
 MAX_MODEL_PROJECT_CONTEXT_CHARS = 20_000
+MODEL_PROJECT_CONTEXT_TARGET_CHARS = 18_000
 MAX_PROVIDER_REQUEST_BYTES = 64_000
 
 
+def _bounded_document_excerpt(content, path, max_chars):
+    """Bound a whole-document excerpt while retaining both its beginning and latest content."""
+    if len(content) <= max_chars:
+        return content
+    lines = content.splitlines()
+    marker = (
+        f"\n[EXCERPT BOUNDED: {path}; full source was read and validated locally; "
+        f"{len(lines)} source lines; use read_repo_file for omitted details.]\n"
+    )
+    available = max(0, max_chars - len(marker))
+    head_size = (available * 2) // 3
+    tail_size = available - head_size
+    head = content[:head_size]
+    tail = content[-tail_size:] if tail_size else ""
+    return head + marker + tail
+
+
 def _extract_project_section(content, heading, max_chars):
-    """Extract a named Markdown section, marking any bounded excerpt explicitly."""
+    """Extract a named Markdown section with an exact maximum output size."""
     lines = content.splitlines()
     heading_index = next((i for i, line in enumerate(lines) if line.strip() == heading), None)
     if heading_index is None:
@@ -123,12 +141,14 @@ def _extract_project_section(content, heading, max_chars):
     section = "\n".join(lines[heading_index:end_index]).strip()
     if len(section) <= max_chars:
         return section
-    excerpt = section[:max_chars].rsplit("\n", 1)[0]
-    return (
-        excerpt
-        + f"\n[EXCERPT BOUNDED: source section continues; fetch exact section from repository using read_repo_file. "
-        + f"Source lines {heading_index + 1}-{end_index}. No claim that omitted text was supplied to the model.]"
+    marker = (
+        f"\n[EXCERPT BOUNDED: source section continues; fetch exact section from repository "
+        f"using read_repo_file. Source lines {heading_index + 1}-{end_index}; "
+        f"omitted text was not supplied to the model.]"
     )
+    available = max(0, max_chars - len(marker))
+    excerpt = section[:available]
+    return excerpt + marker
 
 
 def format_project_documents(documents):
@@ -140,44 +160,73 @@ def format_project_documents(documents):
 
 
 def format_model_project_context(documents):
-    """Build a bounded model brief after the complete five-document read/validation gate."""
+    """Build a globally bounded brief after all five complete documents pass local validation."""
+    core_specs = [
+        ("docs/STATE.md", 4_000),
+        ("docs/PLAN.md", 4_500),
+        ("docs/CURRENT_TASK.md", 5_500),
+    ]
+    source_metadata = "\n".join(
+        f"{path}: chars={len(documents[path])}; content_sha256={hashlib.sha256(documents[path].encode('utf-8')).hexdigest()}"
+        for path in REQUIRED_PROJECT_DOCUMENTS
+    )
+    metadata_block = "===== SAFE SOURCE DOCUMENT FINGERPRINTS =====\n" + source_metadata
     sections = [
-        ("docs/STATE.md", documents["docs/STATE.md"]),
-        ("docs/PLAN.md", documents["docs/PLAN.md"]),
-        ("docs/CURRENT_TASK.md", documents["docs/CURRENT_TASK.md"]),
+        (path, _bounded_document_excerpt(documents[path], path, limit))
+        for path, limit in core_specs
     ]
-    control_sections = [
-        ("## 1) مأموریت", 450),
-        ("## 2) قوانین غیرقابل‌مذاکره", 450),
-        ("## 3) معیارهای پذیرش چرخه نهایی", 450),
-        ("## مرجع برنامه و اولویت فعلی", 450),
-        ("## 9) ممیزی عامل‌ها و الزام تبعیت", 450),
-    ]
-    plan_sections = [
-        ("## 1) مأموریت پروژه", 350),
-        ("## 2) اصول طراحی و تصمیم‌های قطعی", 600),
-        ("## 3) اهداف کلان و معیارهای پذیرش", 2600),
-        ("## 4) نقشه راه اجرایی", 800),
-        ("## 8) وضعیت‌ها و تصمیم‌های جاری", 600),
-    ]
-    control_excerpt = "\n\n".join(
-        _extract_project_section(documents["PROJECT_CONTROL.md"], heading, limit)
-        for heading, limit in control_sections
-    )
-    plan_excerpt = "\n\n".join(
-        _extract_project_section(documents["PROJECT_PLAN.md"], heading, limit)
-        for heading, limit in plan_sections
-    )
-    sections.extend([
-        ("PROJECT_CONTROL.md — selected authoritative sections", control_excerpt),
-        ("PROJECT_PLAN.md — mission, goals, roadmap and current decisions", plan_excerpt),
-    ])
-    context = "\n\n".join(
+    context = metadata_block + "\n\n" + "\n\n".join(
         f"===== {path} =====\n{content}" for path, content in sections
     )
-    if len(context) > MAX_MODEL_PROJECT_CONTEXT_CHARS:
+    if len(context) >= MODEL_PROJECT_CONTEXT_TARGET_CHARS:
+        source_sizes = ", ".join(f"{path}={len(documents[path])}" for path in REQUIRED_PROJECT_DOCUMENTS)
         raise RuntimeError(
-            "Compact mandatory project study brief exceeds the model request budget; manager action blocked before provider call."
+            "Mandatory core study brief exceeds the safe model budget; "
+            f"core_chars={len(context)}; target={MODEL_PROJECT_CONTEXT_TARGET_CHARS}; "
+            f"hard_limit={MAX_MODEL_PROJECT_CONTEXT_CHARS}; source_doc_chars=[{source_sizes}]; "
+            f"source_fingerprints=[{source_metadata}]. "
+            "Full documents were read locally; manager action blocked before provider call."
+        )
+
+    selected_sections = [
+        ("PROJECT_CONTROL.md", documents["PROJECT_CONTROL.md"], [
+            ("## 1) مأموریت", 450),
+            ("## 2) قوانین غیرقابل‌مذاکره", 450),
+            ("## 3) معیارهای پذیرش چرخه نهایی", 450),
+            ("## مرجع برنامه و اولویت فعلی", 450),
+            ("## 9) ممیزی عامل‌ها و الزام تبعیت", 450),
+        ]),
+        ("PROJECT_PLAN.md", documents["PROJECT_PLAN.md"], [
+            ("## 1) مأموریت پروژه", 350),
+            ("## 2) اصول طراحی و تصمیم‌های قطعی", 600),
+            ("## 3) اهداف کلان و معیارهای پذیرش", 2_600),
+            ("## 4) نقشه راه اجرایی", 800),
+            ("## 8) وضعیت‌ها و تصمیم‌های جاری", 600),
+        ]),
+    ]
+    for path, source, headings in selected_sections:
+        for heading, section_limit in headings:
+            label = f"===== {path} — {heading} =====\n"
+            remaining = MODEL_PROJECT_CONTEXT_TARGET_CHARS - len(context) - len(label) - 2
+            if remaining < 320:
+                continue
+            excerpt = _extract_project_section(source, heading, min(section_limit, remaining))
+            candidate = context + "\n\n" + label + excerpt
+            if len(candidate) > MODEL_PROJECT_CONTEXT_TARGET_CHARS:
+                raise RuntimeError(
+                    "Model study brief budget accounting failed; "
+                    f"brief_chars={len(candidate)}; target={MODEL_PROJECT_CONTEXT_TARGET_CHARS}; "
+                    f"hard_limit={MAX_MODEL_PROJECT_CONTEXT_CHARS}. "
+                    "Manager action blocked before provider call."
+                )
+            context = candidate
+
+    if len(context) > MODEL_PROJECT_CONTEXT_TARGET_CHARS:
+        raise RuntimeError(
+            "Model study brief exceeds the reserved target; "
+            f"brief_chars={len(context)}; target={MODEL_PROJECT_CONTEXT_TARGET_CHARS}; "
+            f"hard_limit={MAX_MODEL_PROJECT_CONTEXT_CHARS}. "
+            "Manager action blocked before provider call."
         )
     return context
 
