@@ -110,9 +110,11 @@ class MediaMandatoryContextTests(unittest.TestCase):
 
     def test_loads_all_four_mandatory_documents(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
+            base = Path(temp_dir)
+            root = base / "projects" / "sasan_mehregan_media"
+            root.mkdir(parents=True)
             self._write_required_docs(root, "2026-12-16T12:00:00Z")
-            with patch.object(control_center, "ROOT", root), \
+            with patch.object(control_center, "ROOT", base), \
                  patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
                  patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"):
                 context = control_center.load_media_context(
@@ -125,9 +127,11 @@ class MediaMandatoryContextTests(unittest.TestCase):
 
     def test_expired_time_lock_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
+            base = Path(temp_dir)
+            root = base / "projects" / "sasan_mehregan_media"
+            root.mkdir(parents=True)
             self._write_required_docs(root, "2026-12-10T00:00:00Z")
-            with patch.object(control_center, "ROOT", root), \
+            with patch.object(control_center, "ROOT", base), \
                  patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
                  patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"):
                 with self.assertRaisesRegex(RuntimeError, "expired"):
@@ -137,13 +141,15 @@ class MediaMandatoryContextTests(unittest.TestCase):
 
     def test_missing_state_blocks_before_provider_call(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
+            base = Path(temp_dir)
+            root = base / "projects" / "sasan_mehregan_media"
+            root.mkdir(parents=True)
             (root / "PROJECT_CONTROL.md").write_text(
                 "## 1) مأموریت\\n## 2) قوانین غیرقابل‌مذاکره\\n"
                 "## 6) برنامه بازگشت به ابزارمحوری\\n## 7) قالب اجباری دفتر اقدامات\\n",
                 encoding="utf-8",
             )
-            with patch.object(control_center, "ROOT", root), \
+            with patch.object(control_center, "ROOT", base), \
                  patch.object(control_center, "MEDIA_PROJECT_ROOT", root), \
                  patch.object(control_center, "MEDIA_CONTROL_PATH", root / "PROJECT_CONTROL.md"), \
                  patch.object(control_center, "call_groq") as provider:
