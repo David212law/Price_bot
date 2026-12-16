@@ -1260,4 +1260,25 @@
 - شواهد PR #46: CI run `49904205338` روی head `505ea5ba26bb5522f550538e59e83a0a2fbd826a` موفق؛ PR merged=true؛ merge commit `e7376f8ee91bb550e2d565ec19feff7d8f96eac1`.
 - ریسک/اثر: فقط مستندات؛ هیچ کد، Workflow، Gateway، Secret، credential، حساب یا فایل عملیاتی تغییر نمی‌کند؛ هیچ پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی اجرا نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED; DOCUMENTATION BRANCH/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE ACTION.
+- نتیجه: PR #47 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `25a7a4a51b08679d25a136bdb1b380bf3c93991d`؛ CI run `49904799826` روی head `d28804d4b79e1814581c2b97a51e5e154ff0a554` موفق؛ PR merged=true.
+- read-back پس از ادغام: پنج سند مرجع از main دوباره خوانده شدند؛ STATE برابر 50 خط است.
+- وضعیت نهایی: MERGED_WITH_CI_AND_READBACK; NO_OPERATIONAL_ACTION.
+
+
+### ACT-20261217-006 — همگام‌سازی اسناد پس از ادغام PR #47
+- زمان: 2026-12-16 UTC
+- هدف: ثبت نتیجه ادغام PR #47 در اسناد مرجع و تعیین کار جاری معتبر.
+- علت/ضرورت: PR #47 پس از CI موفق و تأیید جداگانه مالک با روش squash در main ادغام شد؛ اسناد باید وضعیت نهایی را منعکس کنند.
+- محدوده مجاز: فقط PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستنداتی جدا؛ ساخت PR، CI خودکار و read-back. PROJECT_PLAN.md و docs/PLAN.md بدون تغییر.
+- مجوز: تأیید صریح مالک در 2026-12-16 UTC (معادل تاریخ محلی 2026-12-17) برای تکمیل همگام‌سازی پس از ادغام PR #47؛ ادغام PR جدید نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام مستقیماً از main خوانده شدند:
+  - PROJECT_CONTROL.md: `b7e3841ebacdf1339bfd3bdafca7465dce3332a5`
+  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
+  - docs/STATE.md: `73caa20416a57e431d92f9bb350259ab1ceb6892`
+  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
+  - docs/CURRENT_TASK.md: `3c32436c2bd052f274ca9cc4e8290e9cf2d49605`
+- مبنای شاخه: main برابر `3dc87dab6fb730c79c9b19ad3a2b220be7ecad23`.
+- شواهد PR #47: CI run `49904799826` روی head `d28804d4b79e1814581c2b97a51e5e154ff0a554` موفق؛ squash merge `25a7a4a51b08679d25a136bdb1b380bf3c93991d`؛ read-back پنج سند پس از ادغام انجام شد.
+- ریسک/اثر: فقط مستندات؛ هیچ کد، Workflow، Gateway، Secret، credential، حساب یا فایل عملیاتی تغییر نمی‌کند؛ هیچ پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی اجرا نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED; DOCUMENTATION BRANCH/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE ACTION.
 - وضعیت نهایی: DOCS_UPDATED_IN_BRANCH; PR_AND_CI_PENDING; NO_OPERATIONAL_ACTION.
