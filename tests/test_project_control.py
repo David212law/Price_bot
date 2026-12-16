@@ -1,6 +1,7 @@
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts.project_control import begin_action, finish_action, read_control_document
 
@@ -152,7 +153,7 @@ PAPER ONLY
     def test_oversized_context_blocks_instead_of_truncating(self):
         from datetime import date
         from scripts import control_center
-        with unittest.mock.patch.object(control_center, "MAX_PROJECT_CONTEXT_CHARS", 20):
+        with mock.patch.object(control_center, "MAX_PROJECT_CONTEXT_CHARS", 20):
             with self.assertRaisesRegex(RuntimeError, "context budget"):
                 control_center.read_required_project_documents(self.root, today=date(2026, 12, 16))
 
