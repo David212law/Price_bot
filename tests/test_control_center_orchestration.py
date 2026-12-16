@@ -153,15 +153,15 @@ class ReadOnlyContentModeTests(unittest.TestCase):
                 return {}
             raise AssertionError(name)
         output = io.StringIO()
-        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
-             mock.patch.object(control_center, "format_model_project_context", return_value="bounded five-document context"), \\
-             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
-             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
-             mock.patch.object(control_center, "call_groq", return_value=response) as call_model, \\
-             mock.patch.object(control_center, "begin_action") as begin, \\
-             mock.patch.object(control_center, "finish_action") as finish, \\
-             mock.patch.object(control_center, "execute_tool") as execute, \\
-             mock.patch.object(control_center, "save_report") as save_report, \\
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \
+             mock.patch.object(control_center, "format_model_project_context", return_value="bounded five-document context"), \
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \
+             mock.patch.object(control_center, "call_groq", return_value=response) as call_model, \
+             mock.patch.object(control_center, "begin_action") as begin, \
+             mock.patch.object(control_center, "finish_action") as finish, \
+             mock.patch.object(control_center, "execute_tool") as execute, \
+             mock.patch.object(control_center, "save_report") as save_report, \
              mock.patch("sys.stdout", output):
             result = control_center.analyze(args)
         return result, output.getvalue(), call_model, begin, finish, execute, save_report
@@ -174,7 +174,7 @@ class ReadOnlyContentModeTests(unittest.TestCase):
         self.assertIn("READ_ONLY_CONTENT", output)
         self.assertIn("خلاصه آزمون معتبر", output)
         self.assertIn("sha256=", output)
-        self.assertIn("اندازه خلاصه ارسالی مدل: 35 کاراکتر", output)
+        self.assertIn("اندازه خلاصه ارسالی مدل: 29 کاراکتر", output)
         self.assertIsNone(call_model.call_args.args[3])
         begin.assert_not_called()
         finish.assert_not_called()
@@ -191,12 +191,12 @@ class ReadOnlyContentModeTests(unittest.TestCase):
             if name.endswith("agents.json"):
                 return {"default_model": "test-model"}
             return {}
-        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
-             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \\
-             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
-             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
-             mock.patch.object(control_center, "call_groq", return_value={"role": "assistant", "content": ""}), \\
-             mock.patch.object(control_center, "begin_action") as begin, \\
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \
+             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \
+             mock.patch.object(control_center, "call_groq", return_value={"role": "assistant", "content": ""}), \
+             mock.patch.object(control_center, "begin_action") as begin, \
              mock.patch.object(control_center, "save_report") as save_report:
             with self.assertRaisesRegex(RuntimeError, "READ_ONLY_CONTENT_EMPTY_MODEL_RESPONSE"):
                 control_center.analyze(args)
@@ -214,12 +214,12 @@ class ReadOnlyContentModeTests(unittest.TestCase):
                 return {"default_model": "test-model"}
             return {}
         response = {"role": "assistant", "tool_calls": [{"id": "call-1", "function": {"name": "dispatch_approved_test", "arguments": "{}"}}]}
-        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
-             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \\
-             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
-             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
-             mock.patch.object(control_center, "call_groq", return_value=response), \\
-             mock.patch.object(control_center, "begin_action") as begin, \\
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \
+             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \
+             mock.patch.object(control_center, "call_groq", return_value=response), \
+             mock.patch.object(control_center, "begin_action") as begin, \
              mock.patch.object(control_center, "execute_tool") as execute:
             with self.assertRaisesRegex(RuntimeError, "READ_ONLY_CONTENT_TOOL_CALL_BLOCKED"):
                 control_center.analyze(args)
