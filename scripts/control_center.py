@@ -3,9 +3,9 @@
 from __future__ import annotations
 import argparse, base64, datetime as dt, hashlib, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 try:
-    from scripts.project_control import read_control_document, begin_action, finish_action
+    from scripts.project_control import (read_control_document, begin_action, finish_action,\n        read_required_project_documents as _read_required_project_documents,\n        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
 except ModuleNotFoundError:
-    from project_control import read_control_document, begin_action, finish_action
+    from project_control import (read_control_document, begin_action, finish_action,\n        read_required_project_documents as _read_required_project_documents,\n        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "control_center" / "config"
@@ -15,91 +15,14 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "David212law/Price_bot")
 APPROVED_WORKFLOWS = {"control_center_tests.yml", "automated_regime_paper.yml"}
 MONITORED_WORKFLOWS = APPROVED_WORKFLOWS | {"bale_chat.yml"}
 
-REQUIRED_PROJECT_DOCUMENTS = (
-    "docs/STATE.md",
-    "docs/PLAN.md",
-    "docs/CURRENT_TASK.md",
-    "PROJECT_CONTROL.md",
-    "PROJECT_PLAN.md",
-)
-MAX_PROJECT_CONTEXT_CHARS = 200_000
 READ_ONLY_CONTENT_PREFIX = "[READ_ONLY_CONTENT]"
 
 
 def read_required_project_documents(root=ROOT, today=None):
-    """Read and validate every mandatory project document; fail closed on any gap."""
-    root = pathlib.Path(root)
-    documents = {}
-    for relative_path in REQUIRED_PROJECT_DOCUMENTS:
-        path = root / relative_path
-        if not path.is_file():
-            raise RuntimeError(f"Required project document is missing; manager action blocked: {relative_path}")
-        try:
-            content = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as exc:
-            raise RuntimeError(f"Required project document is unreadable; manager action blocked: {relative_path}") from exc
-        if not content.strip():
-            raise RuntimeError(f"Required project document is empty; manager action blocked: {relative_path}")
-        documents[relative_path] = content
-
-    total_chars = sum(len(content) for content in documents.values())
-    if total_chars > MAX_PROJECT_CONTEXT_CHARS:
-        raise RuntimeError("Mandatory project documents exceed the safe context budget; manager action blocked without truncation.")
-
-    state = documents["docs/STATE.md"]
-    if len(state.splitlines()) > 50:
-        raise RuntimeError("docs/STATE.md exceeds the 50-line limit; manager action blocked.")
-    updated_match = re.search(r"آخرین به‌روزرسانی:\s*(\d{4}-\d{2}-\d{2})", state)
-    expiry_match = re.search(r"اعتبار:.*?(\d{4}-\d{2}-\d{2})", state)
-    if not updated_match or not expiry_match:
-        raise RuntimeError("docs/STATE.md must declare a valid update date and expiry date; manager action blocked.")
-    try:
-        updated_date = dt.date.fromisoformat(updated_match.group(1))
-        expiry_date = dt.date.fromisoformat(expiry_match.group(1))
-    except ValueError as exc:
-        raise RuntimeError("docs/STATE.md contains an invalid date; manager action blocked.") from exc
-    current_date = today or dt.datetime.now(dt.timezone.utc).date()
-    if updated_date > current_date:
-        raise RuntimeError("docs/STATE.md update date is in the future; manager action blocked.")
-    if expiry_date < updated_date or current_date > expiry_date:
-        raise RuntimeError(f"docs/STATE.md is expired (expiry {expiry_date.isoformat()}); manager action blocked.")
-
-    required_markers = {
-        "docs/STATE.md": (
-            "مرجع نهایی:", "هیچ معامله واقعی مجاز نیست", "فقط سبد رژیم جاری فعال باشد",
-            "## فایل‌های اجباری برای مطالعه",
-        ),
-        "docs/PLAN.md": ("### A2. مطالعه اجباری", "fail-closed", "PAPER ONLY", "T1"),
-        # CURRENT_TASK describes the active task; safety policy is validated in the two authoritative project books.
-        "docs/CURRENT_TASK.md": ("## کار جاری", "## اقدام بعدی"),
-        "PROJECT_CONTROL.md": (
-            "## 1) مأموریت", "## 2) قوانین غیرقابل‌مذاکره",
-            "## 7) قالب اجباری دفتر اقدامات", "PAPER ONLY",
-        ),
-        "PROJECT_PLAN.md": (
-            "## 1) مأموریت پروژه", "## 2) اصول طراحی و تصمیم‌های قطعی",
-            "PAPER ONLY", "سبد چنداستراتژی",
-        ),
-    }
-    for relative_path, markers in required_markers.items():
-        missing = [marker for marker in markers if marker not in documents[relative_path]]
-        if missing:
-            raise RuntimeError(
-                f"Required project document is incomplete or contradictory; manager action blocked: {relative_path} ({', '.join(missing)})"
-            )
-
-    # The two authoritative books must agree on the non-negotiable portfolio and safety rules.
-    control = documents["PROJECT_CONTROL.md"]
-    plan = documents["PROJECT_PLAN.md"]
-    for label, content in (("PROJECT_CONTROL.md", control), ("PROJECT_PLAN.md", plan)):
-        if "سبد" not in content or not ("چنداستراتژی" in content or "چند استراتژی" in content):
-            raise RuntimeError(f"{label} lacks the approved multi-strategy portfolio rule; manager action blocked.")
-        if "PAPER ONLY" not in content:
-            raise RuntimeError(f"{label} lacks the PAPER-only safety rule; manager action blocked.")
-    if "PROJECT_CONTROL.md" not in state or "PROJECT_PLAN.md" not in state:
-        raise RuntimeError("docs/STATE.md does not identify both authoritative books; manager action blocked.")
-
-    return documents
+    """Compatibility wrapper around the shared project-wide fail-closed gate."""
+    return _read_required_project_documents(
+        root=root, today=today, max_context_chars=MAX_PROJECT_CONTEXT_CHARS
+    )
 
 
 MAX_MODEL_PROJECT_CONTEXT_CHARS = 20_000
