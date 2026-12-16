@@ -135,6 +135,98 @@ class MandatoryDocumentGateTests(unittest.TestCase):
         self.assertIn("## 3) اهداف کلان و معیارهای پذیرش", context)
 
 
+
+class ReadOnlyContentModeTests(unittest.TestCase):
+    def _run_read_only(self, response):
+        fixture = MandatoryDocumentGateTests()._valid_document_fixture()
+        args = mock.Mock(
+            project="price_bot",
+            task="[READ_ONLY_CONTENT] پنج سند را خلاصه کن و هیچ تغییری نده",
+        )
+        def fake_load_json(path):
+            name = str(path)
+            if name.endswith("projects.json"):
+                return {"projects": {"price_bot": {"display_name": "Price_bot", "status": "active"}}}
+            if name.endswith("agents.json"):
+                return {"default_model": "test-model"}
+            if name.endswith("policies.json"):
+                return {}
+            raise AssertionError(name)
+        output = io.StringIO()
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
+             mock.patch.object(control_center, "format_model_project_context", return_value="bounded five-document context"), \\
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
+             mock.patch.object(control_center, "call_groq", return_value=response) as call_model, \\
+             mock.patch.object(control_center, "begin_action") as begin, \\
+             mock.patch.object(control_center, "finish_action") as finish, \\
+             mock.patch.object(control_center, "execute_tool") as execute, \\
+             mock.patch.object(control_center, "save_report") as save_report, \\
+             mock.patch("sys.stdout", output):
+            result = control_center.analyze(args)
+        return result, output.getvalue(), call_model, begin, finish, execute, save_report
+
+    def test_read_only_content_reads_docs_and_prints_without_writes_or_tools(self):
+        result, output, call_model, begin, finish, execute, save_report = self._run_read_only(
+            {"role": "assistant", "content": "خلاصه آزمون معتبر"}
+        )
+        self.assertEqual(result, 0)
+        self.assertIn("READ_ONLY_CONTENT", output)
+        self.assertIn("خلاصه آزمون معتبر", output)
+        self.assertIn("sha256=", output)
+        self.assertIn("اندازه خلاصه ارسالی مدل: 35 کاراکتر", output)
+        self.assertIsNone(call_model.call_args.args[3])
+        begin.assert_not_called()
+        finish.assert_not_called()
+        execute.assert_not_called()
+        save_report.assert_not_called()
+
+    def test_read_only_content_rejects_empty_model_response_without_writing(self):
+        fixture = MandatoryDocumentGateTests()._valid_document_fixture()
+        args = mock.Mock(project="price_bot", task="[READ_ONLY_CONTENT] گزارش بده")
+        def fake_load_json(path):
+            name = str(path)
+            if name.endswith("projects.json"):
+                return {"projects": {"price_bot": {"display_name": "Price_bot", "status": "active"}}}
+            if name.endswith("agents.json"):
+                return {"default_model": "test-model"}
+            return {}
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
+             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \\
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
+             mock.patch.object(control_center, "call_groq", return_value={"role": "assistant", "content": ""}), \\
+             mock.patch.object(control_center, "begin_action") as begin, \\
+             mock.patch.object(control_center, "save_report") as save_report:
+            with self.assertRaisesRegex(RuntimeError, "READ_ONLY_CONTENT_EMPTY_MODEL_RESPONSE"):
+                control_center.analyze(args)
+        begin.assert_not_called()
+        save_report.assert_not_called()
+
+    def test_read_only_content_blocks_unexpected_model_tool_calls(self):
+        fixture = MandatoryDocumentGateTests()._valid_document_fixture()
+        args = mock.Mock(project="price_bot", task="[READ_ONLY_CONTENT] گزارش بده")
+        def fake_load_json(path):
+            name = str(path)
+            if name.endswith("projects.json"):
+                return {"projects": {"price_bot": {"display_name": "Price_bot", "status": "active"}}}
+            if name.endswith("agents.json"):
+                return {"default_model": "test-model"}
+            return {}
+        response = {"role": "assistant", "tool_calls": [{"id": "call-1", "function": {"name": "dispatch_approved_test", "arguments": "{}"}}]}
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=fixture), \\
+             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \\
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
+             mock.patch.object(control_center, "call_groq", return_value=response), \\
+             mock.patch.object(control_center, "begin_action") as begin, \\
+             mock.patch.object(control_center, "execute_tool") as execute:
+            with self.assertRaisesRegex(RuntimeError, "READ_ONLY_CONTENT_TOOL_CALL_BLOCKED"):
+                control_center.analyze(args)
+        begin.assert_not_called()
+        execute.assert_not_called()
+
+
 class DeterministicSequenceTests(unittest.TestCase):
     def test_explicit_paper_request_dispatches_without_groq(self):
         calls = []
