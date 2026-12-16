@@ -114,7 +114,7 @@ PAPER ONLY
         state_path.write_text("   ", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "empty"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
-        state_path.write_bytes(b"\\xff\\xfe")
+        state_path.write_bytes(b"\xff\xfe")
         with self.assertRaisesRegex(RuntimeError, "unreadable"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
 
@@ -137,7 +137,7 @@ PAPER ONLY
         from datetime import date
         from scripts.control_center import read_required_project_documents
         state_path = self.root / "docs/STATE.md"
-        state_path.write_text(self.docs["docs/STATE.md"] + ("\\nextra" * 50), encoding="utf-8")
+        state_path.write_text(self.docs["docs/STATE.md"] + ("\nextra" * 50), encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "50-line"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
 
