@@ -58,3 +58,17 @@
 - نتیجه: وضعیت PR #49 در STATE و CURRENT_TASK به‌روزرسانی شد؛ PR #49 merged=true و commit ادغام با GitHub تطبیق داده شد.
 - read-back شاخه: PROJECT_CONTROL.md `3ff88b4a30271411f521d634dd8efef79d221914` و PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18` بدون تغییر؛ docs/STATE.md `85c261c5720012dd100c326e55df05aaaf5b7c19` با 50 خط محتوایی؛ docs/PLAN.md `a612bd9ba4abac645d687199f2ef2294cc3428d5` بدون تغییر؛ docs/CURRENT_TASK.md `ac141a815bee84ec1976c584e62ef4648bb2c662`؛ دفتر اقدامات بازخوانی شد.
 - وضعیت نهایی: DOCS_SYNCED_IN_BRANCH; PR/CI STATUS TO BE VERIFIED; NO_OPERATIONAL_ACTION.
+
+
+### ACT-20261217-010 — همگام‌سازی وضعیت پس از PR #51
+- زمان: 2026-12-17 UTC
+- هدف: تکمیل همگام‌سازی اسناد موجود در PR #50 با وضعیت واقعی main پس از ادغام PR #51 و ثبت نتیجه آزمون تشخیصی Groq.
+- علت: STATE و CURRENT_TASK در شاخه main هنوز PR #49 را ادغام‌نشده اعلام می‌کنند و از PR #51 و اجرای تشخیصی اخیر خبر ندارند؛ PR #50 از قبل باز است و از ایجاد PR تکراری جلوگیری می‌شود.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و همین دفتر append-only در شاخه موجود PR #50؛ به‌روزرسانی توضیحات همان PR و read-back. بدون تغییر PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/PLAN.md، کد، Workflow یا تنظیمات.
+- مجوز: تأیید صریح مالک در گفتگو برای آماده‌سازی اصلاح محدود مستندات در قالب PR؛ این مجوز شامل merge یا اجرای Workflow/آزمون جدید نیست.
+- پنج سند مرجع پیش از اقدام از main خوانده شدند: PROJECT_CONTROL.md `3ff88b4a30271411f521d634dd8efef79d221914`; PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; docs/STATE.md `4aaa0a7ad38439d924ffc695530f5f69a071453d`; docs/PLAN.md `a612bd9ba4abac645d687199f2ef2294cc3428d5`; docs/CURRENT_TASK.md `df066a748adcca7e7fe6177b4966a0107d5e905e`.
+- وضعیت مبنا: main `1f2e160d4c92e6dd7606f77cb45b32a6eba20a14`; PR #50 باز، شاخه `docs/sync-pr49-merged-status-20261217`، head پیش از این اقدام `b0885f7772fbe2224bcb030cea823a77624ef081`.
+- شواهد: PR #49 merged در `1c8052db774902b41b2c2940e92290582114c05c`; PR #51 merged در `1f2e160d4c92e6dd7606f77cb45b32a6eba20a14`. Groq run `49915590856`؛ دو درخواست بدون tools/tool_choice با HTTP 403 و Cloudflare code 1010 رد شدند؛ علت قطعی از artifact معلوم نیست.
+- ریسک/اثر: فقط مستندات/دفتر در شاخه PR موجود؛ بدون تغییر main، کد، Workflow، Gateway، Secret، credential یا تنظیمات؛ بدون پیام Bale، dispatch جدید، PAPER، سفارش یا عملیات صرافی.
+- وضعیت پیش از اقدام: APPROVED; UPDATE EXISTING DOCS PR ONLY; NO MERGE; NO WORKFLOW RUN/CHANGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
+- وضعیت: RUNNING; این رکورد پیش از اصلاح دو سند ثبت شد.
