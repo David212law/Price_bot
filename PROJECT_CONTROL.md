@@ -43,7 +43,7 @@
 |---|---|---|
 | درگاه فرمان بله | `.github/workflows/bale_chat.yml` و `scripts/bale_gateway.py` | حفظ؛ تنها ورودی بله |
 | مدیر هوشمند مرکزی | `scripts/control_center.py` با Groq و fallbackهای پیکربندی‌شده | مدیر عملیاتی جاری؛ باید قبل از اقدام این سند را بخواند و دفتر را ثبت کند |
-| چرخه زمان‌بندی‌شده PAPER | `automated_regime_paper.yml` و `scripts/research/automated_regime_paper.py` | مسیر اصلی فعلی؛ کد فعلی 2 تا 3 عضو ensemble در هر رژیم می‌خواهد و با الزام تک‌استراتژی پروژه تعارض دارد |
+| چرخه زمان‌بندی‌شده PAPER | `automated_regime_paper.yml` و `scripts/research/automated_regime_paper.py` | مسیر اصلی فعلی؛ کد فعلی 2 تا 3 عضو ensemble در هر رژیم می‌خواهد؛ از نظر تعداد با تصمیم سبد چنداستراتژی هم‌راستاست، اما کیفیت انتخاب، تنوع، کنترل ریسک و انطباق کامل اجرا با سیاست جدید هنوز اثبات نشده است |
 | رجیستری استراتژی | `recovered_strategies/library/` | نگهداری؛ کیفیت با OOS ارزیابی شود |
 | ابزارهای آزمایشی | VectorBT، Backtrader، NautilusTrader، Freqtrade، Optuna، Ruptures و موارد دیگر در اسناد/آرشیو | عملیاتی فرض نشوند؛ هرکدام باید جداگانه ارزیابی شوند |
 | گزارش‌دهی و سلامت | helperها و تست‌های مرکزی | تحویل واقعی گزارش با run/log تأیید شود |
