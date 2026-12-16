@@ -1034,3 +1034,19 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - وضعیت: `PASSED_WITH_EVIDENCE` برای ایجاد یادآوری؛ اجرای نخست و کیفیت گزارش هنوز تأیید نشده است.
 - اقدام بعدی: پس از نخستین نوبت، وقوع یادآوری و مفیدبودن آن بررسی شود؛ پایش واقعی task شماره 62562 همچنان باید جداگانه با ابزارهای Windsor/Sheets انجام شود.
 - ایمنی: بدون تغییر در GitHub workflowها، Activepieces، حساب Instagram، Canva، Price_bot یا عامل/درگاه محافظت‌شده؛ بدون انتشار، هزینه یا merge.
+
+
+### SM-ACT-20261216-058 — پایش read-only وظیفه Windsor و تطبیق نمونه داده Instagram
+- زمان UTC: 2026-12-16؛ بررسی داده در همین تاریخ انجام شد.
+- عامل: دستیار ChatGPT با ابزارهای Windsor.ai؛ فقط خواندن.
+- محرک: موافقت مالک برای پایش وظیفه روزانه انتقال Instagram به Google Sheets.
+- محدوده: خواندن فهرست destination taskها، تأیید اتصال Instagram، دریافت فیلدهای مجاز و خواندن داده روزانه هفت روز اخیر؛ بدون تغییر تنظیمات یا اجرای مجدد task.
+- وضعیت task: شناسه 62562، alias برابر «Sasan media instagram sync»، منبع instagram، مقصد googlesheets، schedule_type=daily، schedule=20:18، status=success.
+- حساب منبع: sasan_mehregan_media؛ شناسه حساب در خروجی ابزار فقط برای انتخاب منبع استفاده شد و در این دفتر بازنشر نمی‌شود.
+- داده دریافت‌شده: 7 ردیف از 2026-12-09 تا 2026-12-15؛ پاسخ تازه بود و cache_age خالی گزارش شد. در 2026-12-09 مقدار views=1 و reach_1d=1؛ در روزهای 2026-12-10 تا 2026-12-15 مقادیر views و reach_1d صفر بود. سایر فیلدهای خوانده‌شده (total_interactions، accounts_engaged، likes، comments، saves، shares) در تمام این ردیف‌ها صفر بودند.
+- قید تفسیر: reach_1d به‌عنوان non-additive علامت‌گذاری شد؛ نباید روی روزها جمع زده شود.
+- تطبیق: داده‌های هم‌پوشان 2026-12-09 تا 2026-12-11 با نمونه Google Sheets که در بررسی قبلی در گفتگو ثبت شده بود، مطابق‌اند. در این نشست اتصال مستقیم خواندن Google Sheets در دسترس نبود؛ بنابراین Sheet به‌صورت زنده دوباره خوانده نشد و این تطبیق، کنترل نمونه تاریخی است نه اثبات تازگی Sheet فعلی یا نبود duplicate در کل صفحه.
+- محدودیت task: get_destination_tasks فقط تنظیم زمان‌بندی و status را برگرداند و زمان دقیق آخرین اجرای موفق/تاریخچه run را ارائه نکرد؛ status=success به‌تنهایی اجرای همین نوبت یا نبود ردیف تکراری را ثابت نمی‌کند.
+- زمان بعدی برنامه‌ریزی‌شده بر اساس schedule روزانه: 20:18 UTC در 2026-12-16؛ پس از آن باید task و داده مقصد دوباره بررسی شوند.
+- ایمنی: READ_ONLY؛ بدون dispatch/rerun، تغییر task، اتصال، ویرایش Sheet، انتشار، هزینه یا merge.
+- وضعیت: TASK_PRESENT_AND_SUCCESS_STATUS_REPORTED; FRESH_INSTAGRAM_READ_COMPLETED; HISTORICAL_OVERLAP_MATCHED; LIVE_SHEET_READ_UNAVAILABLE; RUN_HISTORY_AND_DUPLICATE_CHECK_PENDING; READ_ONLY; BRANCH_ONLY.
