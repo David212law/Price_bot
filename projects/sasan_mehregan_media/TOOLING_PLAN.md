@@ -555,3 +555,17 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 
 ### گام بعدی
 ممیزی read-only فهرست workflowهای موجود در شاخه رسانه و main (بدون dispatch)، دسته‌بندی آن‌ها به امن/نیازمند اصلاح/محافظت‌شده/نامرتبط، و سپس تهیه ماتریس پوشش مراحل چرخه محتوا. هر اصلاح workflow یا ساخت workflow جدید نیازمند مجوز جداگانه است.
+
+
+## نتیجه ممیزی GitHub Actions — 2026-12-16 (SM-ACT-055)
+- main: سه workflow فعال در ریشه دیده شد: automated_regime_paper.yml، bale_chat.yml و control_center_tests.yml.
+- شاخه media/e0-isolated-scope-20261211: سه مورد بالا به‌علاوه sasan_media_scope_tests.yml.
+- sasan_media_scope_tests.yml بهترین workflow موجود برای CI ایزوله رسانه است: pull_request و workflow_dispatch، فقط contents:read، compile و unit tests رسانه. این workflow چرخه محتوا را اجرا نمی‌کند.
+- control_center_tests.yml تست مشترک مخزن است و شامل فایل‌های مرکزی/Price_bot می‌شود؛ تغییر آن بدون ارزیابی ریسک ممنوع.
+- automated_regime_paper.yml متعلق به PAPER است، با schedule هر چهار ساعت و contents:read؛ خارج از دامنه رسانه و نباید دست‌کاری یا برای رسانه استفاده شود.
+- bale_chat.yml محافظت‌شده و خارج از محدوده ممیزی محتوایی/تغییر است.
+- پوشه _disabled در هر دو شاخه 20 فایل آرشیوی/غیرفعال دارد؛ هیچ‌کدام فعال تلقی یا اجرا نشدند.
+- در فایل‌های فعال بررسی‌شده workflow اختصاصی چرخه محتوایی یا schedule اختصاصی رسانه پیدا نشد.
+- طبق مستندات رسمی GitHub، schedule با cron حداقل فاصله پنج دقیقه دارد و روی آخرین commit شاخه پیش‌فرض اجرا می‌شود؛ پس شاخه کاری رسانه را نمی‌توان صرفاً با schedule به‌صورت ایمن زمان‌بندی کرد. انتقال به main/شاخه پیش‌فرض بدون مجوز جداگانه ممنوع است.
+- نتیجه: GitHub اکنون برای مدیریت وظایف/مستندات و CI ایزوله رسانه قابل استفاده است؛ نه هنوز به‌عنوان موتور کامل اتوماسیون محتوا.
+- وضعیت: READ_ONLY; NO_DISPATCH; NO_RERUN; NO_WORKFLOW_CHANGE; NO_PUBLISH; NO_COST.
