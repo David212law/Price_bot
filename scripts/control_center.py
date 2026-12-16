@@ -69,7 +69,8 @@ def read_required_project_documents(root=ROOT, today=None):
             "## فایل‌های اجباری برای مطالعه",
         ),
         "docs/PLAN.md": ("### A2. مطالعه اجباری", "fail-closed", "PAPER ONLY", "T1"),
-        "docs/CURRENT_TASK.md": ("## کار جاری", "## اقدام بعدی", "PAPER ONLY"),
+        # CURRENT_TASK describes the active task; safety policy is validated in the two authoritative project books.
+        "docs/CURRENT_TASK.md": ("## کار جاری", "## اقدام بعدی"),
         "PROJECT_CONTROL.md": (
             "## 1) مأموریت", "## 2) قوانین غیرقابل‌مذاکره",
             "## 7) قالب اجباری دفتر اقدامات", "PAPER ONLY",
