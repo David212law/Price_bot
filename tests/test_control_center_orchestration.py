@@ -37,6 +37,80 @@ class MandatoryDocumentGateTests(unittest.TestCase):
         begin.assert_not_called()
 
 
+    def _valid_document_fixture(self):
+        return {
+            "docs/STATE.md": """# وضعیت
+## مأموریت
+خلاصه وضعیت.""",
+            "docs/PLAN.md": """# برنامه
+## A2
+مطالعه اجباری.""",
+            "docs/CURRENT_TASK.md": """# کار جاری
+## کار جاری
+آزمون محدود.""",
+            "PROJECT_CONTROL.md": (
+                """# دفتر کنترل
+## 1) مأموریت
+""" + "مأموریت " * 120
+                + """
+## 2) قوانین غیرقابل‌مذاکره
+""" + "PAPER ONLY " * 120
+                + """
+## 3) معیارهای پذیرش چرخه نهایی
+""" + "معیار " * 120
+                + """
+## مرجع برنامه و اولویت فعلی
+""" + "اولویت " * 120
+                + """
+## 9) ممیزی عامل‌ها و الزام تبعیت
+""" + "عامل " * 120
+                + """
+## 10) سوابق تاریخی
+""" + "تاریخچه قدیمی " * 3000
+            ),
+            "PROJECT_PLAN.md": (
+                """# دفتر اهداف
+## 1) مأموریت پروژه
+""" + "ماموریت " * 120
+                + """
+## 2) اصول طراحی و تصمیم‌های قطعی
+""" + "ابزارمحور " * 120
+                + """
+## 3) اهداف کلان و معیارهای پذیرش
+### G1 — حاکمیت
+""" + "ایمنی " * 2000
+                + """
+## 4) نقشه راه اجرایی
+""" + "P0 تا P8 " * 200
+                + """
+## 8) وضعیت‌ها و تصمیم‌های جاری
+""" + "باز " * 120
+                + """
+## 9) تاریخچه
+""" + "قدیمی " * 3000
+            ),
+        }
+
+    def test_project_documents_are_fully_validated_but_model_context_is_bounded(self):
+        documents = self._valid_document_fixture()
+        context = control_center.format_project_documents(documents)
+        self.assertLessEqual(len(context), control_center.MAX_MODEL_PROJECT_CONTEXT_CHARS)
+        self.assertIn("docs/STATE.md", context)
+        self.assertIn("docs/PLAN.md", context)
+        self.assertIn("docs/CURRENT_TASK.md", context)
+        self.assertIn("PROJECT_CONTROL.md", context)
+        self.assertIn("PROJECT_PLAN.md", context)
+        self.assertIn("[EXCERPT BOUNDED", context)
+        self.assertNotIn("تاریخچه قدیمی", context)
+        self.assertIn("G1 — حاکمیت", context)
+
+    def test_project_context_over_budget_fails_before_provider_request(self):
+        documents = self._valid_document_fixture()
+        documents["docs/STATE.md"] += "وضعیت " * 5000
+        with self.assertRaisesRegex(RuntimeError, "exceeds the model request budget"):
+            control_center.format_project_documents(documents)
+
+
 class DeterministicSequenceTests(unittest.TestCase):
     def test_explicit_paper_request_dispatches_without_groq(self):
         calls = []
@@ -78,6 +152,20 @@ class DeterministicSequenceTests(unittest.TestCase):
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(len(chunk) <= 3000 for chunk in chunks))
         self.assertEqual("".join(chunks).replace("\n", ""), report.replace("\n", ""))
+
+
+class ProviderRequestSizeTests(unittest.TestCase):
+    def test_oversized_provider_payload_is_rejected_before_network_call(self):
+        with mock.patch.object(control_center.urllib.request, "urlopen") as urlopen:
+            with self.assertRaisesRegex(RuntimeError, "REQUEST_TOO_LARGE"):
+                control_center._provider_completion(
+                    "https://provider.invalid/chat/completions",
+                    "groq",
+                    "test-model",
+                    "test-key",
+                    [{"role": "user", "content": "x" * 70_000}],
+                )
+        urlopen.assert_not_called()
 
 
 class ProviderFailoverTests(unittest.TestCase):
