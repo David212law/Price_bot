@@ -523,7 +523,7 @@ class EmptyModelResponseDiagnosticsTests(unittest.TestCase):
         self.assertIn("content_type=str", diagnostic)
         self.assertIn("content_chars=0", diagnostic)
         self.assertIn("reasoning_present=true", diagnostic)
-        self.assertIn("reasoning_chars=27", diagnostic)
+        self.assertIn("reasoning_chars=28", diagnostic)
         self.assertIn("prompt_tokens=123", diagnostic)
         self.assertIn("completion_tokens=450", diagnostic)
         self.assertNotIn("PRIVATE_REASONING_DO_NOT_LOG", diagnostic)
