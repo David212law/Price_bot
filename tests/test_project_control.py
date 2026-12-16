@@ -1,6 +1,7 @@
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts.project_control import begin_action, finish_action, read_control_document
 
@@ -35,6 +36,127 @@ class ProjectControlTests(unittest.TestCase):
             self.assertIn("تکمیل " + action_id, after)
             self.assertIn("PASSED_WITH_EVIDENCE", after)
             self.assertGreater(len(after), len(before))
+
+
+class RequiredProjectDocumentsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.temp.name)
+        self.docs = {
+            "docs/STATE.md": """# STATE
+> آخرین به‌روزرسانی: 2026-12-16
+> اعتبار: اگر تاریخ جاری پس از 2026-12-18 است، وضعیت منقضی است.
+مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md
+هیچ معامله واقعی مجاز نیست؛ فقط PAPER.
+فقط سبد رژیم جاری فعال باشد.
+## فایل‌های اجباری برای مطالعه
+""",
+            "docs/PLAN.md": """### A2. مطالعه اجباری
+اگر سند مفقود شد fail-closed.
+PAPER ONLY
+T1 تا T8
+""",
+            "docs/CURRENT_TASK.md": """## کار جاری
+شرح کار جاری
+## اقدام بعدی
+آزمون
+""",
+            "PROJECT_CONTROL.md": """## 1) مأموریت
+## 2) قوانین غیرقابل‌مذاکره
+## 7) قالب اجباری دفتر اقدامات
+PAPER ONLY
+سبد چنداستراتژی در هر رژیم
+""",
+            "PROJECT_PLAN.md": """## 1) مأموریت پروژه
+## 2) اصول طراحی و تصمیم‌های قطعی
+PAPER ONLY
+سبد چنداستراتژی در هر رژیم
+""",
+        }
+        for relative, content in self.docs.items():
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_reads_all_five_complete_documents(self):
+        from datetime import date
+        from scripts.control_center import (
+            REQUIRED_PROJECT_DOCUMENTS, format_project_documents,
+            read_required_project_documents,
+        )
+        documents = read_required_project_documents(self.root, today=date(2026, 12, 16))
+        self.assertEqual(tuple(documents), REQUIRED_PROJECT_DOCUMENTS)
+        rendered = format_project_documents(documents)
+        for relative in REQUIRED_PROJECT_DOCUMENTS:
+            self.assertIn("===== REQUIRED PROJECT DOCUMENT: " + relative + " =====", rendered)
+            self.assertIn(self.docs[relative].strip(), rendered)
+        self.assertEqual(sum(len(x) for x in documents.values()),
+                         sum(len(x) for x in self.docs.values()))
+
+    def test_each_missing_document_blocks(self):
+        from datetime import date
+        from scripts.control_center import REQUIRED_PROJECT_DOCUMENTS, read_required_project_documents
+        for relative in REQUIRED_PROJECT_DOCUMENTS:
+            with self.subTest(relative=relative):
+                path = self.root / relative
+                saved = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(RuntimeError, "missing"):
+                    read_required_project_documents(self.root, today=date(2026, 12, 16))
+                path.write_bytes(saved)
+
+    def test_empty_and_invalid_utf8_documents_block(self):
+        from datetime import date
+        from scripts.control_center import read_required_project_documents
+        state_path = self.root / "docs/STATE.md"
+        state_path.write_text("   ", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "empty"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+        state_path.write_bytes(b"\xff\xfe")
+        with self.assertRaisesRegex(RuntimeError, "unreadable"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_stale_future_and_invalid_state_dates_block(self):
+        from datetime import date
+        from scripts.control_center import read_required_project_documents
+        state_path = self.root / "docs/STATE.md"
+        original = self.docs["docs/STATE.md"]
+        state_path.write_text(original.replace("2026-12-18", "2026-12-15"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "expired"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+        state_path.write_text(original.replace("2026-12-16", "2026-12-17"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "future"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+        state_path.write_text(original.replace("2026-12-18", "2026-99-99"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "invalid date"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_state_over_50_lines_blocks(self):
+        from datetime import date
+        from scripts.control_center import read_required_project_documents
+        state_path = self.root / "docs/STATE.md"
+        state_path.write_text(self.docs["docs/STATE.md"] + ("\nextra" * 50), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "50-line"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_conflicting_authoritative_portfolio_rule_blocks(self):
+        from datetime import date
+        from scripts.control_center import read_required_project_documents
+        path = self.root / "PROJECT_PLAN.md"
+        path.write_text(self.docs["PROJECT_PLAN.md"].replace("سبد چنداستراتژی", "سبد تک‌استراتژی"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "incomplete or contradictory|multi-strategy"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_oversized_context_blocks_instead_of_truncating(self):
+        from datetime import date
+        from scripts import control_center
+        with mock.patch.object(control_center, "MAX_PROJECT_CONTEXT_CHARS", 20):
+            with self.assertRaisesRegex(RuntimeError, "context budget"):
+                control_center.read_required_project_documents(self.root, today=date(2026, 12, 16))
+
 
 if __name__ == "__main__":
     unittest.main()
