@@ -88,23 +88,23 @@ class MediaScopeTests(unittest.TestCase):
 class MediaMandatoryContextTests(unittest.TestCase):
     def _write_required_docs(self, root, updated_at):
         (root / "PROJECT_CONTROL.md").write_text(
-            "## 1) مأموریت\\n## 2) قوانین غیرقابل‌مذاکره\\n"
-            "## 6) برنامه بازگشت به ابزارمحوری\\n## 7) قالب اجباری دفتر اقدامات\\n",
+            "## 1) مأموریت\n## 2) قوانین غیرقابل‌مذاکره\n"
+            "## 6) برنامه بازگشت به ابزارمحوری\n## 7) قالب اجباری دفتر اقدامات\n",
             encoding="utf-8",
         )
         (root / "STATE.md").write_text(
-            f"updated_at: {updated_at}\\n"
-            "## مأموریت جاری\\nهدف رسانه\\n"
-            "## سه گام بعدی\\n۱، ۲، ۳\\n"
-            "## قواعد حیاتی\\nانتشار فقط با مجوز\\n",
+            f"updated_at: {updated_at}\n"
+            "## مأموریت جاری\nهدف رسانه\n"
+            "## سه گام بعدی\n۱، ۲، ۳\n"
+            "## قواعد حیاتی\nانتشار فقط با مجوز\n",
             encoding="utf-8",
         )
         (root / "TOOLING_PLAN.md").write_text(
-            "# برنامه ابزارها\\n" + ("ابزارمحور و read-only؛ " * 30), encoding="utf-8"
+            "# برنامه ابزارها\n" + ("ابزارمحور و read-only؛ " * 30), encoding="utf-8"
         )
         (root / "CURRENT_TASK.md").write_text(
-            "# وظیفه جاری\\nوضعیت: RUNNING\\nمحدوده: رسانه\\n"
-            "مجوز: فقط بررسی\\nگام بعدی: آزمون\\n",
+            "# وظیفه جاری\nوضعیت: RUNNING\nمحدوده: رسانه\n"
+            "مجوز: فقط بررسی\nگام بعدی: آزمون\n",
             encoding="utf-8",
         )
 
@@ -145,8 +145,8 @@ class MediaMandatoryContextTests(unittest.TestCase):
             root = base / "projects" / "sasan_mehregan_media"
             root.mkdir(parents=True)
             (root / "PROJECT_CONTROL.md").write_text(
-                "## 1) مأموریت\\n## 2) قوانین غیرقابل‌مذاکره\\n"
-                "## 6) برنامه بازگشت به ابزارمحوری\\n## 7) قالب اجباری دفتر اقدامات\\n",
+                "## 1) مأموریت\n## 2) قوانین غیرقابل‌مذاکره\n"
+                "## 6) برنامه بازگشت به ابزارمحوری\n## 7) قالب اجباری دفتر اقدامات\n",
                 encoding="utf-8",
             )
             with patch.object(control_center, "ROOT", base), \
@@ -197,7 +197,7 @@ class MediaControlCenterIsolationTests(unittest.TestCase):
         self.assertEqual(finish.call_args.kwargs["path"], control_center.MEDIA_CONTROL_PATH)
 
     def test_media_tool_rejects_non_media_tools(self):
-        with patch.object(control_center, "read_control_document", return_value="media charter"):
+        with patch.object(control_center, "load_media_context", return_value={"control": "media charter"}):
             with self.assertRaisesRegex(ValueError, "not permitted"):
                 control_center.execute_media_tool("search_repository", '{"query":"secret"}')
 
