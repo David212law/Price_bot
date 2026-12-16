@@ -40,3 +40,16 @@
 - تست: CI run `49907128181`، job `153809911852`، head `f7bc70b027d20501b453ed8ee1da7de6ebb24fc5`؛ نتیجه success؛ 71 تست (10+30+14+8+3+6) و هر دو compile step موفق.
 - read-back: پنج سند غیرخالی؛ حجم کل 197,462 کاراکتر؛ STATE برابر 50 خط.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #49 باز و ادغام‌نشده؛ ادغام فقط با تأیید جداگانه مالک. هیچ پیام Bale، dispatch عملیاتی، PAPER، سفارش یا عملیات صرافی انجام نشد.
+
+
+### ACT-20261217-009 — همگام‌سازی اسناد پس از ادغام PR #49
+- زمان: 2026-12-16 UTC
+- هدف: ثبت نتیجه ادغام PR #49 در وضعیت جاری و دفتر پایدار.
+- علت: PR #49 با squash در main ادغام شده و وضعیت اسناد باید با شواهد واقعی هماهنگ شود.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md در شاخه مستنداتی؛ PR، CI و read-back. چهارچوب اهداف و PROJECT_CONTROL.md تغییر نمی‌کند.
+- مجوز: تأیید صریح مالک برای همگام‌سازی مستندات پس از ادغام PR #49؛ ادغام PR مستنداتی جدید نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام از main خوانده شدند: PROJECT_CONTROL.md `3ff88b4a30271411f521d634dd8efef79d221914`; PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; docs/STATE.md `4aaa0a7ad38439d924ffc695530f5f69a071453d`; docs/PLAN.md `a612bd9ba4abac645d687199f2ef2294cc3428d5`; docs/CURRENT_TASK.md `df066a748adcca7e7fe6177b4966a0107d5e905e`.
+- شواهد ادغام: PR #49؛ merge commit `1c8052db774902b41b2c2940e92290582114c05c`; CI run `49907128181` روی head `f7bc70b027d20501b453ed8ee1da7de6ebb24fc5` موفق؛ 71 تست.
+- ریسک/اثر: فقط مستندات و دفتر اقدام؛ بدون تغییر کد/Workflow/Gateway/Secret/credential؛ بدون پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی.
+- وضعیت پیش از اقدام: APPROVED; DOCS/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
+- وضعیت جاری: RUNNING; این رکورد پیش از به‌روزرسانی مستندات ثبت شد.
