@@ -1094,8 +1094,8 @@
 - تصحیح وضعیت تاریخی: ACT-012 و PR #39 اکنون MERGED هستند؛ عبارت «PR #39 OPEN» وضعیت پیش از ادغام بوده و با merge commit بالا superseded می‌شود.
 - ایمنی: هیچ فایل دیگری، کد، تست، Workflow، gateway، Secret، credential، حساب، سفارش، PAPER یا پیام Bale اجرا/تغییر نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED; docs-only; branch/PR review; no merge without separate owner approval.
-- نتیجه و مدرک: در انتظار read-back و CI احتمالی PR مستنداتی.
-- وضعیت نهایی: RUNNING.
+- نتیجه و مدرک: STATE و CURRENT_TASK به‌روزرسانی و از شاخه کاری read-back شدند؛ STATE دقیقاً 50 خط است. نتیجه در PR مستنداتی برای بازبینی ارائه می‌شود.
+- وضعیت نهایی این مرحله: DOCUMENTS_UPDATED; PR_PENDING_REVIEW; LIVE_BALE_TEST_AWAITING_SEPARATE_APPROVAL.
 
 
 #### تکمیل ACT-20261216-013 — تصحیح وضعیت و همگام‌سازی اسناد
