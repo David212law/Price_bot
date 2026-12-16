@@ -564,6 +564,31 @@ def _safe_provider_http_error_details(exc, payload, payload_bytes):
     return " ".join(f"{key}={value}" for key, value in details.items())
 
 
+def _safe_empty_response_details(choice, message, usage):
+    """Expose only bounded response metadata; never expose reasoning or message text."""
+    content = message.get("content")
+    reasoning = message.get("reasoning") or message.get("reasoning_content")
+    refusal = message.get("refusal")
+    tool_calls = message.get("tool_calls") or []
+    details = {
+        "finish_reason": _safe_provider_diagnostic_token(choice.get("finish_reason")),
+        "choice_index": _safe_provider_diagnostic_token(choice.get("index")),
+        "message_keys": ",".join(sorted(
+            _safe_provider_diagnostic_token(key) for key in message.keys()
+        ))[:240] or "none",
+        "content_type": _safe_provider_diagnostic_token(type(content).__name__),
+        "content_chars": len(content) if isinstance(content, str) else 0,
+        "reasoning_present": str(bool(reasoning)).lower(),
+        "reasoning_chars": len(reasoning) if isinstance(reasoning, str) else 0,
+        "refusal_present": str(bool(refusal)).lower(),
+        "tool_call_count": len(tool_calls),
+        "prompt_tokens": _safe_provider_diagnostic_token((usage or {}).get("prompt_tokens")),
+        "completion_tokens": _safe_provider_diagnostic_token((usage or {}).get("completion_tokens")),
+        "total_tokens": _safe_provider_diagnostic_token((usage or {}).get("total_tokens")),
+    }
+    return " ".join(f"{key}={value}" for key, value in details.items())
+
+
 def _provider_completion(api_url, provider, model, api_key, messages, tools=None, extra_payload=None):
     payload = {"model": model, "temperature": 0.1, "max_tokens": 450, "messages": messages}
     if extra_payload:
@@ -595,6 +620,13 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
     if not choices or not isinstance(choices[0].get("message"), dict):
         raise RuntimeError(f"{provider}_EMPTY_RESPONSE")
     message = choices[0]["message"]
+    if not (message.get("tool_calls") or []):
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            details = _safe_empty_response_details(
+                choices[0], message, result.get("usage") or {}
+            )
+            raise RuntimeError(f"{provider}_EMPTY_CONTENT_RESPONSE [{details}]")
     message["_provider"] = provider
     return message
 
@@ -602,7 +634,7 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
 def _is_temporary_provider_error(error):
     reason = str(error)
     return any(marker in reason for marker in
-               ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE"))
+               ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE", "_EMPTY_CONTENT_RESPONSE"))
 
 
 def call_zhipu(messages, tools=None):
