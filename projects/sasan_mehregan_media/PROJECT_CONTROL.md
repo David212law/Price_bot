@@ -1114,3 +1114,15 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - نتیجه: اتصال منبع Instagram و وجود task انتقال تأیید شد؛ اما «اجرای تازه task»، «تأیید ردیف‌های واقعی Sheet و نبود duplicate» و «آزمون کامل ویرایش/ذخیره/export Canva» هنوز PASSED_WITH_EVIDENCE نیستند. چرخه کامل end-to-end در این مرحله قابل اعلام نیست.
 - وضعیت: READ_ONLY; TASK_LISTED_SUCCESS; SHEETS_DESTINATION_NOT_DIRECTLY_VERIFIABLE; GOOGLE_DRIVE_PLUGIN_DISABLED_BY_ADMIN; CANVA_BRAND_KIT_NONE; NO_DESIGN_CHANGE; NO_TASK_RERUN; NO_PUBLISH; NO_COST; BRANCH_ONLY.
 - اقدام بعدی لازم: دسترسی Google Drive/Sheets باید توسط مدیر محیط فعال شود یا راه خواندن مستقیم Sheet به‌صورت مجاز فراهم گردد؛ سپس task بعد از نوبت زمان‌بندی‌شده دوباره بررسی و ردیف‌ها/duplicate تطبیق داده شوند. آزمون ویرایش/ذخیره/export Canva باید با مجوز مشخص مالک و بدون انتشار انجام شود.
+
+
+### SM-ACT-20261216-064 — اصلاح برداشت از تأیید قبلی Google Sheets و بررسی تازه منبع Instagram
+- زمان تقریبی UTC: 2026-12-16T15:43Z
+- عامل: دستیار؛ Windsor.ai و GitHub.
+- محرک: مالک یادآوری کرد انتقال داده به Google Sheets قبلاً تأیید شده است.
+- اصلاح مستند: اقدامات SM-ACT-20261212-048 و 049 قبلاً انتقال واقعی نمونه داده به Google Sheets و تطبیق مستقل نمونه خروجی با داده خام Windsor را تأیید کرده‌اند. بنابراین نباید اتصال/انتقال تاریخی را انجام‌نشده یا ناموفق توصیف کرد. محدودیت فعلی صرفاً نبود دسترسی مستقیم از ابزارهای متصل فعلی به خواندن Sheet زنده و بررسی نوبت جدید/duplicate است؛ غیرفعال‌بودن افزونه Google Drive در ChatGPT، به‌تنهایی اختلال در مقصد Windsor را ثابت نمی‌کند.
+- بررسی تازه فقط‌خواندنی: task شماره 62562 همچنان در فهرست Windsor با alias «Sasan media instagram sync»، connector=instagram، destination=googlesheets، schedule روزانه 20:18 و status=success ظاهر شد. فهرست taskها زمان آخرین اجرا یا run history نمی‌دهد؛ بنابراین اجرای مشخص نوبت بعدی اثبات نشد.
+- داده منبع: درخواست Instagram با fields شامل date و data_fetched_at برای 2026-12-10 تا 2026-12-16، 7 ردیف برگرداند. هر هفت ردیف مقادیر صفر برای views، total_interactions، accounts_engaged، likes، comments، saves، shares و reach_1d داشتند. data_fetched_at ردیف‌های 10 تا 15 دسامبر برابر 2026-12-16T15:20:20 و ردیف 16 دسامبر برابر 2026-12-16T15:31:47 بود؛ cache_age گزارش‌شده 1466 ثانیه. اینها داده منبع Instagram هستند، نه شاهد نوشتن همین داده‌ها در Sheet. reach_1d non-additive است.
+- محدودیت: ابزار مستقیم خواندن Google Sheets در اتصال‌های فعلی یافت نشد؛ بنابراین Sheet زنده و duplicateها در این بررسی قابل بازخوانی نبودند. نمونه تاریخی اقدام 048/049 همچنان معتبر است و با این محدودیت جدید نقض نمی‌شود.
+- نتیجه: HISTORICAL_SHEETS_TRANSFER_CONFIRMED; CURRENT_TASK_LISTED_SUCCESS; NEXT_RUN_NOT_PROVEN; CURRENT_SHEET_ROWS_AND_DUPLICATES_NOT_RECHECKED; INSTAGRAM_SOURCE_ROWS_ZERO_AS_RETURNED; READ_ONLY; NO_TASK_RERUN; NO_SHEET_WRITE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+- اقدام بعدی: از امکان خواندن مقصد/تاریخچه task در Windsor dashboard یا اتصال مجاز Sheet برای بررسی نوبت جدید استفاده شود؛ در صورت عدم وجود ابزار read، خروجی تازه Sheet توسط مالک فراهم یا مسیر دسترسی مناسب فعال شود. تا آن زمان انتقال تاریخی را تأییدشده نگه می‌داریم و فقط تأیید دوره جدید را باز می‌گذاریم.
