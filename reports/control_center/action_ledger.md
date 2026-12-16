@@ -39,7 +39,7 @@
 - پایداری: مرحله commit موجود در bale_chat.yml اکنون ledger جداگانه را نیز ثبت می‌کند؛ هیچ poll/routing/message/secret یا زمان‌بندی تغییر نکرد.
 - تست: CI run `49907128181`، job `153809911852`، head `f7bc70b027d20501b453ed8ee1da7de6ebb24fc5`؛ نتیجه success؛ 71 تست (10+30+14+8+3+6) و هر دو compile step موفق.
 - read-back: پنج سند غیرخالی؛ حجم کل 197,462 کاراکتر؛ STATE برابر 50 خط.
-- وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #49 باز و ادغام‌نشده؛ ادغام فقط با تأیید جداگانه مالک. هیچ پیام Bale، dispatch عملیاتی، PAPER، سفارش یا عملیات صرافی انجام نشد.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #49 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `1c8052db774902b41b2c2940e92290582114c05c`. هیچ پیام Bale، dispatch عملیاتی، PAPER، سفارش یا عملیات صرافی انجام نشد.
 
 
 ### ACT-20261217-009 — همگام‌سازی اسناد پس از ادغام PR #49
@@ -53,3 +53,8 @@
 - ریسک/اثر: فقط مستندات و دفتر اقدام؛ بدون تغییر کد/Workflow/Gateway/Secret/credential؛ بدون پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی.
 - وضعیت پیش از اقدام: APPROVED; DOCS/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
 - وضعیت جاری: RUNNING; این رکورد پیش از به‌روزرسانی مستندات ثبت شد.
+
+#### تکمیل ACT-20261217-009
+- نتیجه: وضعیت PR #49 در STATE و CURRENT_TASK به‌روزرسانی شد؛ PR #49 merged=true و commit ادغام با GitHub تطبیق داده شد.
+- read-back شاخه: PROJECT_CONTROL.md `3ff88b4a30271411f521d634dd8efef79d221914` و PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18` بدون تغییر؛ docs/STATE.md `85c261c5720012dd100c326e55df05aaaf5b7c19` با 50 خط محتوایی؛ docs/PLAN.md `a612bd9ba4abac645d687199f2ef2294cc3428d5` بدون تغییر؛ docs/CURRENT_TASK.md `ac141a815bee84ec1976c584e62ef4648bb2c662`؛ دفتر اقدامات بازخوانی شد.
+- وضعیت نهایی: DOCS_SYNCED_IN_BRANCH; PR/CI STATUS TO BE VERIFIED; NO_OPERATIONAL_ACTION.
