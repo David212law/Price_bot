@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
+from scripts.project_control import read_required_project_documents
+
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 1500
 try:
@@ -784,6 +786,7 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
 
 
 def main():
+    read_required_project_documents(ROOT)
     all_summaries, failures, markets_requested = [], [], []
     for exchange_id in EXCHANGES:
         if exchange_id == "wallex":
