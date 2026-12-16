@@ -1096,3 +1096,14 @@
 - وضعیت پیش از اقدام: APPROVED; docs-only; branch/PR review; no merge without separate owner approval.
 - نتیجه و مدرک: در انتظار read-back و CI احتمالی PR مستنداتی.
 - وضعیت نهایی: RUNNING.
+
+
+#### تکمیل ACT-20261216-013 — تصحیح وضعیت و همگام‌سازی اسناد
+- PR #39 در main ادغام شده است: `ccec4756a2d7fe18dc7edf12679589c7df9cd2f2`; CI run `49890236610` موفق و کد/تست با نسخه آزموده‌شده برابرند.
+- تصحیح ACT-011: PR #38 ادغام شده بود (merge commit `2c14797254f638601792821f32d17b02e51e5dcf`). وضعیت `DOCUMENT_SYNC_PENDING_PR` در متن تاریخی فقط وضعیت زمان ثبت بود؛ نتیجه نهایی این اقدام با این یادداشت `DOCUMENT_SYNCED_WITH_EVIDENCE` است.
+- تصحیح ACT-012: PR #39 ادغام شده است؛ وضعیت `PR #39 OPEN` در متن تاریخی وضعیت پیش از ادغام بود و اکنون با merge commit `ccec4756a2d7fe18dc7edf12679589c7df9cd2f2` اصلاح می‌شود.
+- `docs/STATE.md` به‌روزرسانی شد و با 50 خط در سقف تعیین‌شده باقی ماند؛ blob SHA: `b068bc74be187537389d7109ab791dc70aac43b5`.
+- `docs/CURRENT_TASK.md` به‌روزرسانی شد تا آزمون زنده Bale با پیشوند `[READ_ONLY_CONTENT]` را به‌عنوان کار بعدیِ نیازمند مجوز جداگانه ثبت کند؛ blob SHA: `bbdc2c549852e1a7db63f17c58442e7f95416824`.
+- این PR فقط اسناد را تغییر می‌دهد؛ هیچ کد، تست، Workflow، gateway، Secret، credential، حساب، PAPER، سفارش یا پیام Bale اجرا/تغییر نشده است.
+- نتیجه و مدرک: دو سند خلاصه در شاخه کاری read-back شدند؛ بررسی پنج سند و مقایسه blobهای پیش از تغییر انجام شد. PR مستنداتی برای بازبینی ایجاد می‌شود؛ merge نیازمند تأیید مالک است.
+- وضعیت نهایی: DOCUMENTS_UPDATED; PR_PENDING_REVIEW; LIVE_BALE_TEST_AWAITING_SEPARATE_APPROVAL.
