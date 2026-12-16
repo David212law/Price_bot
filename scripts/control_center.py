@@ -23,6 +23,7 @@ REQUIRED_PROJECT_DOCUMENTS = (
     "PROJECT_PLAN.md",
 )
 MAX_PROJECT_CONTEXT_CHARS = 200_000
+READ_ONLY_CONTENT_PREFIX = "[READ_ONLY_CONTENT]"
 
 
 def read_required_project_documents(root=ROOT, today=None):
@@ -762,6 +763,12 @@ def analyze(args):
     policies=load_json(CONFIG/"policies.json")
     if args.project not in projects: raise ValueError("Unknown project.")
     project=projects[args.project]
+    task=args.task.strip()
+    read_only_content = task.startswith(READ_ONLY_CONTENT_PREFIX)
+    if read_only_content:
+        task = task[len(READ_ONLY_CONTENT_PREFIX):].strip()
+    if not task:
+        raise ValueError("Task must not be empty.")
     if project.get("status")=="registered_external_pending_connection":
         context=f"Project: {project['display_name']}. No repository or execution connector is connected. Planning only; do not claim access."
         enabled_tools=[]
@@ -776,9 +783,9 @@ def analyze(args):
             enabled_tools = [x for x in TOOL_SPECS if x["function"]["name"] in ("search_repository", "read_repo_file")]
         else:
             enabled_tools = [x for x in TOOL_SPECS if x["function"]["name"] in ("read_repo_file", "get_workflow_status")]
-    task=args.task.strip()
-    if not task: raise ValueError("Task must not be empty.")
-    sequence=run_explicit_sequence(task) if args.project=="price_bot" else None
+    if read_only_content:
+        enabled_tools=[]
+    sequence=run_explicit_sequence(task) if args.project=="price_bot" and not read_only_content else None
     if sequence is not None:
         answer,results=sequence
         return save_report(args,project,task,answer,results)
@@ -809,19 +816,26 @@ def analyze(args):
     providers_used=[]
     while True:
         read_required_project_documents()
-        model_action_id = begin_action("central_manager", "provider_model_request", "تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.", "درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح", "ارائه‌دهنده مدل و prompt کنترل‌شده")
-        try:
-            response=call_groq(model,api_key,messages,enabled_tools)
-            finish_action(model_action_id, "PASSED_WITH_EVIDENCE", "پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.", "گزارش مرکز فرماندهی")
-        except Exception as exc:
-            finish_action(model_action_id, "FAILED", "درخواست مدل ناموفق: " + str(exc), "گزارش خطا")
-            raise
+        if read_only_content:
+            response=call_groq(model,api_key,messages,None)
+        else:
+            model_action_id = begin_action("central_manager", "provider_model_request", "تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.", "درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح", "ارائه‌دهنده مدل و prompt کنترل‌شده")
+            try:
+                response=call_groq(model,api_key,messages,enabled_tools)
+                finish_action(model_action_id, "PASSED_WITH_EVIDENCE", "پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.", "گزارش مرکز فرماندهی")
+            except Exception as exc:
+                finish_action(model_action_id, "FAILED", "درخواست مدل ناموفق: " + str(exc), "گزارش خطا")
+                raise
         provider_name=response.get("_provider", "groq")
         if provider_name not in providers_used: providers_used.append(provider_name)
         response.pop("_provider", None)
         calls=response.get("tool_calls") or []
+        if read_only_content and calls:
+            raise RuntimeError("READ_ONLY_CONTENT_TOOL_CALL_BLOCKED")
         if not calls:
             answer=(response.get("content") or "").strip()
+            if read_only_content and not answer:
+                raise RuntimeError("READ_ONLY_CONTENT_EMPTY_MODEL_RESPONSE")
             break
         messages.append(response)
         limit_reached=False
@@ -840,6 +854,18 @@ def analyze(args):
         if limit_reached or used_tool_calls >= max_tool_calls:
             answer="سقف سه فراخوانی ابزار در این درخواست تکمیل شد. نتایج ابزارهای اجراشده در بخش گزارش ابزارها ثبت شده‌اند."
             break
+    if read_only_content:
+        read_required_project_documents()
+        stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        fingerprints=[]
+        for relative_path in REQUIRED_PROJECT_DOCUMENTS:
+            content=project_documents[relative_path]
+            fingerprints.append(f"- {relative_path}: chars={len(content)} sha256={hashlib.sha256(content.encode('utf-8')).hexdigest()}")
+        report=("# گزارش READ_ONLY_CONTENT\\n\\n"+f"- زمان: {stamp}\\n- پروژه: {project['display_name']}\\n- مدل: {model}\\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\\n\\n"
+          "## اسناد خوانده‌شده و اثر انگشت محتوایی\\n\\n"+"\\n".join(fingerprints)+"\\n\\n## نتیجه مدیر هوشمند\\n\\n"+answer+"\\n\\n"
+          "## محدودیت این حالت\\n\\n- ابزارهای مخزن و Workflow غیرفعال بودند.\\n- دفتر کنترل و فایل گزارش در کنترل‌سنتر نوشته نشدند.\\n- درگاه Bale همچنان offset را طبق سازوکار فعلی ذخیره می‌کند؛ این حالت STRICT_READ_ONLY نیست.\\n")
+        print(report)
+        return 0
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     read_required_project_documents()
     report_action_id = begin_action(
