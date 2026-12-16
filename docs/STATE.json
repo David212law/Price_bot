@@ -54,7 +54,7 @@
   ],
   "anti_forgetting_status": {
     "documentation": "Created and read back in PR #31; STATE is 47 lines; control-book multi-strategy conflict corrected.",
-    "ci": "Control Center Tests run 49857966453 passed on commit f2b380ec67791673e3894485ba9959a9b4fac455.",
+    "ci": "Control Center Tests run 49858439513 passed on commit c454fe2816a64abee0966bef257ea605b1b10b8b.",
     "remaining": "Central manager still programmatically reads only PROJECT_CONTROL.md; non-Copilot agent setup, negative fail-closed tests and Bale delivery receipt remain open."
   },
   "state_file_role": "docs/STATE.md is a concise operational summary; docs/STATE.json mirrors it and is not an independent source of truth."
