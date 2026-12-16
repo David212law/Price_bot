@@ -1126,3 +1126,14 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - محدودیت: ابزار مستقیم خواندن Google Sheets در اتصال‌های فعلی یافت نشد؛ بنابراین Sheet زنده و duplicateها در این بررسی قابل بازخوانی نبودند. نمونه تاریخی اقدام 048/049 همچنان معتبر است و با این محدودیت جدید نقض نمی‌شود.
 - نتیجه: HISTORICAL_SHEETS_TRANSFER_CONFIRMED; CURRENT_TASK_LISTED_SUCCESS; NEXT_RUN_NOT_PROVEN; CURRENT_SHEET_ROWS_AND_DUPLICATES_NOT_RECHECKED; INSTAGRAM_SOURCE_ROWS_ZERO_AS_RETURNED; READ_ONLY; NO_TASK_RERUN; NO_SHEET_WRITE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
 - اقدام بعدی: از امکان خواندن مقصد/تاریخچه task در Windsor dashboard یا اتصال مجاز Sheet برای بررسی نوبت جدید استفاده شود؛ در صورت عدم وجود ابزار read، خروجی تازه Sheet توسط مالک فراهم یا مسیر دسترسی مناسب فعال شود. تا آن زمان انتقال تاریخی را تأییدشده نگه می‌داریم و فقط تأیید دوره جدید را باز می‌گذاریم.
+
+
+### SM-ACT-20261216-065 — بررسی مسیر مدیریت Windsor و شناسایی محدودیت تاریخچه اجرای Google Sheets
+- زمان UTC: 2026-12-16T15:46:35.951Z
+- عامل: دستیار؛ Windsor.ai و GitHub، فقط‌خواندنی.
+- هدف: پیگیری موافقت مالک برای بررسی مسیر مدیریت/تاریخچه task همگام‌سازی موجود.
+- یافته‌های مقصد: get_destinations، Google Sheets را به‌عنوان مقصد فعال Windsor با دو OAuth credential موجود (OAuth connection 1 و OAuth connection 2) نشان داد. get_destination_setup_info نیز auth_type=oauth، create_in_chat=false و فیلدهای مقصد sheet_name و sheet_id را به‌عنوان فیلدهای ضروری نشان داد. بنابراین دو اتصال OAuth مقصد در Windsor موجودند؛ هیچ نشانه‌ای از نیاز به ساخت اتصال تازه یا از دست‌رفتن مجوزها در این فهرست دیده نشد.
+- یافته‌های task: get_destination_tasks فقط یک task مرتبط با نام «Sasan media instagram sync»، شناسه 62562، مقصد googlesheets، منبع instagram، schedule روزانه 20:18 و status=success برمی‌گرداند. در ابزارهای متصل فعلی هیچ عملیات مستقلی برای مشاهده run history، آخرین اجرا، گزارش خطا، یا بازکردن محتوای Sheet پیدا نشد. status=success فقط وضعیت task در فهرست است و زمان اجرای مشخص/نوشتن جدید را ثابت نمی‌کند.
+- بررسی دسترسی مکمل: جست‌وجوی Plugin Management برای Google Sheets/Drive نشان داد Google Drive app در سطح محیط DISABLED_BY_ADMIN و NOT_AVAILABLE است؛ این فقط نبود مسیر خواندن مستقیم Sheet از ChatGPT را توضیح می‌دهد و به‌تنهایی بر اتصال OAuth مقصد Windsor یا انتقال‌های تاریخیِ تأییدشده در اقدامات 048/049 اثر منفی اثبات‌شده‌ای ندارد.
+- نتیجه: WINDSOR_SHEETS_DESTINATION_HAS_TWO_OAUTH_CREDENTIALS; EXISTING_DAILY_TASK_LISTED_SUCCESS; NO_TASK_RUN_HISTORY_TOOL; NO_DIRECT_SHEET_READ_TOOL; HISTORICAL_EXPORT_STAYS_CONFIRMED; CURRENT_RUN_AND_DUPLICATES_UNVERIFIED; READ_ONLY; NO_TASK_EDIT/RERUN; NO_SHEET_WRITE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+- گام بعدی برای اثبات دوره جدید: مشاهده Task/History در داشبورد Windsor با حساب مالک، یا فراهم‌شدن دسترسی خواندن همان Google Sheet. از لینک مدیریت خصوصی task در پاسخ یا دفتر عمومی کپی نشده است.
