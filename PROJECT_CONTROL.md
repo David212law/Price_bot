@@ -841,3 +841,11 @@
 - محدودیت/ریسک باز: CI نهایی پس از آخرین به‌روزرسانی اسناد باید دوباره بررسی شود؛ تبعیت عامل‌های غیر از Copilot و رسید تحویل Bale هنوز آزموده نشده؛ اجرای عملی read-only کنترل‌سنتر پس از merge و با آزمون ایزوله باقی است.
 - ایمنی: فقط کنترل‌سنتر، دو فایل آزمون و اسناد وضعیت تغییر کرده‌اند؛ هیچ Workflow، Bale gateway، Secret، تنظیمات، حساب/کلید صرافی، موتور PAPER یا سفارش تغییر نکرده است. PAPER ONLY حفظ شد.
 - وضعیت فعلی: PASSED_WITH_EVIDENCE برای پیاده‌سازی و CI روی کد؛ AWAITING_REVIEW برای PR #32؛ پذیرش عملیاتی کامل تا آزمون محیطی و سایر عامل‌ها OPEN است.
+
+
+### پیگیری ACT-20261216-003 — اصلاح شکست CI روی HEAD جدید
+- بررسی run قبلی: CI روی commit `4a66732563aa2fa29988c10568bb8c9064e72be3` موفق بود، اما run `49873252071` روی HEAD بعدی `f96dec1d6ef6a2f1a48995fb363352d3916175b1` شکست خورد.
+- علت دقیق از log: سه آزمون orchestration در `run_explicit_sequence` به‌علت الزام بی‌مورد عبارت `PAPER ONLY` در `docs/CURRENT_TASK.md` متوقف شدند؛ اسناد مرجع سیاستی همچنان PAPER ONLY را دارند.
+- اصلاح محدود با commitهای `fbdc5453c4a5e6c26f779990fa5a221e78ebdac4` و `78827c61e66bd8a890a394719d6083459afae32d`: شرط تکراری از CURRENT_TASK برداشته شد و fixture آزمون نیز بدون marker تکراری تنظیم شد. کنترل PAPER ONLY همچنان در PROJECT_CONTROL.md و PROJECT_PLAN.md اجباری است.
+- محدوده: فقط `scripts/control_center.py` و `tests/test_project_control.py`؛ بدون تغییر workflow، gateway، secret، حساب یا موتور PAPER.
+- وضعیت: اصلاح ثبت شد؛ CI جدید روی HEAD فعلی باید PASS شود. PR #32 باز و بدون merge.
