@@ -1079,3 +1079,33 @@
 - محدودیت اثبات: CI فقط رفتار آزمون‌شده کنترل‌سنتر را اثبات می‌کند؛ هنوز اجرای واقعی Bale انجام نشده و فایل offset همچنان در gateway تغییر می‌کند. بنابراین STRICT_READ_ONLY اثبات یا پیاده‌سازی نشده است.
 - ایمنی: gateway و Workflow دست‌نخورده؛ هیچ Workflow معاملاتی/PAPER، سفارش، حساب، Secret، credential یا پیام Bale اجرا/تغییر نشد.
 - وضعیت نهایی: CI_PASS_WITH_EVIDENCE; PR #39 OPEN; منتظر بازبینی و تأیید جداگانه مالک برای merge؛ live Bale verification OPEN.
+
+
+### ACT-20261216-013 — همگام‌سازی اسناد پس از ادغام PR #39
+- زمان ثبت: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- هدف: همگام‌سازی STATE و CURRENT_TASK با ادغام PR #39 و تصحیح وضعیت نهایی ACT-011 و ACT-012.
+- علت: PR #39 با موفقیت در main ادغام شده، اما اسناد خلاصه هنوز آن را منعکس نمی‌کنند و وضعیت‌های تاریخی ACT-011/012 به‌روز نشده‌اند.
+- محدوده مجاز: فقط PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستقل `docs/sync-readonly-content-merge-status-20261216` و ایجاد PR برای بازبینی؛ بدون تغییر کد، تست، Workflow، gateway، تنظیمات یا عملیات بیرونی.
+- مجوز: تأیید صریح مالک برای همگام‌سازی اسناد پس از ادغام PR #39؛ merge این PR مستنداتی نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام مستقیماً از main خوانده شدند: PROJECT_CONTROL.md (blob `e58bbb5ad2d64af4c56046311dfdea824cb6de23`)، PROJECT_PLAN.md (blob `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`)، docs/STATE.md (blob `be4aa8bee4d23fcfeed46aa4c386fc1b9d10ac7a`)، docs/PLAN.md (blob `740516dd5936f742073bd225817610daa6f53db8`)، docs/CURRENT_TASK.md (blob `b5cbb2c917a6dc153dca56e12246a7b0f3c0eb63`).
+- مرجع PR #39: merge commit `ccec4756a2d7fe18dc7edf12679589c7df9cd2f2`; CI run `49890236610` با conclusion=success؛ کد و تست در main با blobهای آزموده‌شده `6c38f0e42b648c233287c78e9216d043b7d5a60e` و `3307436273cf3f00b5da41a3ebd053a989d3fdcc` برابرند.
+- تصحیح وضعیت تاریخی: PR #38 پیش‌تر با merge commit `2c14797254f638601792821f32d17b02e51e5dcf` ادغام شده بود؛ وضعیت «DOCUMENT_SYNC_PENDING_PR» در ACT-011 فقط وضعیت زمان ثبت بود و اکنون با این یادداشت تکمیلی به DOCUMENT_SYNCED_WITH_EVIDENCE اصلاح می‌شود.
+- تصحیح وضعیت تاریخی: ACT-012 و PR #39 اکنون MERGED هستند؛ عبارت «PR #39 OPEN» وضعیت پیش از ادغام بوده و با merge commit بالا superseded می‌شود.
+- ایمنی: هیچ فایل دیگری، کد، تست، Workflow، gateway، Secret، credential، حساب، سفارش، PAPER یا پیام Bale اجرا/تغییر نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED; docs-only; branch/PR review; no merge without separate owner approval.
+- CI اولیه PR #40: run `49892734047` شکست خورد؛ سه تست orchestration به علت حذف دو marker اجباری در STATE متوقف شدند. این یک نقص مستنداتی بود، نه تغییر کد.
+- اصلاح: هر دو marker دقیق در همان خط سیاست ایمنی STATE بازگردانده شدند؛ STATE همچنان دقیقاً 50 خط است؛ blob SHA اصلاح‌شده `8d9ef2bd63f7844f406718025c530499dbc202c5`.
+- نتیجه و مدرک: STATE و CURRENT_TASK از شاخه کاری read-back شدند؛ منتظر CI مجدد روی head اصلاح‌شده هستیم.
+- وضعیت نهایی این مرحله: DOCUMENTS_UPDATED; CI_RERUN_PENDING; MERGE_BLOCKED_UNTIL_CI_SUCCESS; LIVE_BALE_TEST_AWAITING_SEPARATE_APPROVAL.
+
+
+#### تکمیل ACT-20261216-013 — تصحیح وضعیت و همگام‌سازی اسناد
+- PR #39 در main ادغام شده است: `ccec4756a2d7fe18dc7edf12679589c7df9cd2f2`; CI run `49890236610` موفق و کد/تست با نسخه آزموده‌شده برابرند.
+- تصحیح ACT-011: PR #38 ادغام شده بود (merge commit `2c14797254f638601792821f32d17b02e51e5dcf`). وضعیت `DOCUMENT_SYNC_PENDING_PR` در متن تاریخی فقط وضعیت زمان ثبت بود؛ نتیجه نهایی این اقدام با این یادداشت `DOCUMENT_SYNCED_WITH_EVIDENCE` است.
+- تصحیح ACT-012: PR #39 ادغام شده است؛ وضعیت `PR #39 OPEN` در متن تاریخی وضعیت پیش از ادغام بود و اکنون با merge commit `ccec4756a2d7fe18dc7edf12679589c7df9cd2f2` اصلاح می‌شود.
+- `docs/STATE.md` به‌روزرسانی شد و با 50 خط در سقف تعیین‌شده باقی ماند؛ blob SHA: `8d9ef2bd63f7844f406718025c530499dbc202c5` (نسخه اصلاح‌شده؛ دو marker اجباری کنترل‌سنتر حفظ شده‌اند).
+- `docs/CURRENT_TASK.md` به‌روزرسانی شد تا آزمون زنده Bale با پیشوند `[READ_ONLY_CONTENT]` را به‌عنوان کار بعدیِ نیازمند مجوز جداگانه ثبت کند؛ blob SHA: `bbdc2c549852e1a7db63f17c58442e7f95416824`.
+- این PR فقط اسناد را تغییر می‌دهد؛ هیچ کد، تست، Workflow، gateway، Secret، credential، حساب، PAPER، سفارش یا پیام Bale اجرا/تغییر نشده است.
+- نتیجه و مدرک: دو سند خلاصه در شاخه کاری read-back شدند؛ بررسی پنج سند و مقایسه blobهای پیش از تغییر انجام شد. PR مستنداتی برای بازبینی ایجاد می‌شود؛ merge نیازمند تأیید مالک است.
+- وضعیت نهایی: DOCUMENTS_UPDATED; PR_PENDING_REVIEW; LIVE_BALE_TEST_AWAITING_SEPARATE_APPROVAL.
