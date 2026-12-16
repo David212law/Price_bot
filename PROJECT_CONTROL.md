@@ -984,7 +984,8 @@
 - آزمون‌های جدید: `test_http_400_reports_safe_stage_metadata_without_raw_provider_text`، `test_provider_error_hint_classifies_without_returning_message` و `test_provider_diagnostic_token_redacts_credential_like_values` هر سه در CI موفق شدند.
 - PR #36: https://github.com/David212law/Price_bot/pull/36؛ شاخه `fix/groq-http400-diagnostics-20261216`؛ آماده بازبینی مالک، هنوز ادغام نشده.
 - CI: run `49883166045`، job `unit-tests` با شناسه `153723959120`، head SHA `bf37c7ad8a7faa3bee37e73adfc81a2154aa09a2`، نتیجه `success`. گام‌های نصب وابستگی، compile کنترل‌سنتر، compile موتور PAPER و unittest موفق بودند. مجموعه آزمون orchestration شامل 23 تست بود؛ هر سه تست جدید در log با نتیجه `ok` دیده شدند.
-- read-back: کد `scripts/control_center.py` با blob SHA `337e68c726ce54efd2366c7b01f8ba4083a44968` و تست‌ها با blob SHA `7b56e1029e1bfea1133069cea59e2a59f58d418c` روی head آزموده‌شده قرار دارند.
+- read-back نهایی روی head `21327c3dfd3fb11310754d5c606640783cd36235`: کد `scripts/control_center.py` با blob SHA `19890ddb1e1b4fb92888c7b153a4565a9753d5d7` و تست‌ها با blob SHA `6ffc36cd3d0ec5fed73e2f758c4f1a6190449f24`؛ این SHAها محتوای نهایی آزموده‌شده در CI را مشخص می‌کنند.
+- CI نهایی پس از همگام‌سازی اسناد: run `49883433995`، job `153724901758`، head SHA `21327c3dfd3fb11310754d5c606640783cd36235`، conclusion `success`. تمام گام‌های job موفق شدند؛ در log هر سه آزمون جدید `ok` و مجموعه orchestration با 23 تست `OK` ثبت شده است. این run آخرین head PR #36 را آزمود.
 - محدودیت: این CI فقط آزمون‌های خودکار است؛ نه علت واقعی خطای Groq را تعیین می‌کند، نه اتصال زنده Groq/Bale یا خواندن پنج سند در همان درخواست کاربر را اثبات می‌کند. آزمون دستی بعد از merge و تأیید مالک لازم است.
 - ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
 - وضعیت نهایی این مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_OWNER_REVIEW; no merge without separate owner approval.
