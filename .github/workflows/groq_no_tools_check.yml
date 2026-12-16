@@ -1,0 +1,148 @@
+name: Groq No-Tools Compatibility Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: groq-no-tools-compatibility
+  cancel-in-progress: false
+
+jobs:
+  groq-no-tools-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run two direct Groq requests without tool fields
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: openai/gpt-oss-120b
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          api_key = os.environ.get("GROQ_API_KEY", "").strip()
+          model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b").strip()
+          if not api_key:
+              raise SystemExit("GROQ_API_KEY secret is missing; no request was sent.")
+
+          endpoint = "https://api.groq.com/openai/v1/chat/completions"
+          small_prompt = "پاسخ کوتاه بده: آیا درخواست متنی را دریافت کردی؟"
+          filler = "Diagnostic context for a no-tools compatibility check. "
+          large_prompt = (filler * ((30000 // len(filler)) + 1))[:30000]
+          large_prompt += "\nپاسخ کوتاه بده: آیا درخواست متنی را دریافت کردی؟"
+
+          report = {
+              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "provider": "Groq",
+              "model": model,
+              "method": "direct chat completion; tools and tool_choice fields omitted",
+              "production_settings_changed": False,
+              "tests": [],
+          }
+
+          for test_id, prompt in (("small", small_prompt), ("large_30kb", large_prompt)):
+              payload = {
+                  "model": model,
+                  "temperature": 0,
+                  "max_tokens": 64,
+                  "messages": [{"role": "user", "content": prompt}],
+              }
+              encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+              row = {
+                  "test": test_id,
+                  "prompt_chars": len(prompt),
+                  "prompt_bytes": len(prompt.encode("utf-8")),
+                  "request_bytes": len(encoded),
+                  "tools_field_present": "tools" in payload,
+                  "tool_choice_field_present": "tool_choice" in payload,
+              }
+              request = urllib.request.Request(
+                  endpoint,
+                  data=encoded,
+                  headers={
+                      "Authorization": "Bearer " + api_key,
+                      "Content-Type": "application/json",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as response:
+                      data = json.loads(response.read().decode("utf-8"))
+                  choices = data.get("choices") or []
+                  message = (choices[0].get("message") or {}) if choices else {}
+                  row.update({
+                      "http_status": 200,
+                      "passed": bool(choices) and isinstance(message.get("content"), str),
+                      "finish_reason": choices[0].get("finish_reason") if choices else None,
+                      "response_chars": len(message.get("content") or ""),
+                      "prompt_tokens": (data.get("usage") or {}).get("prompt_tokens"),
+                      "completion_tokens": (data.get("usage") or {}).get("completion_tokens"),
+                  })
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", errors="replace")[:500]
+                  row.update({
+                      "http_status": exc.code,
+                      "passed": False,
+                      "error": detail,
+                  })
+              except Exception as exc:
+                  row.update({
+                      "passed": False,
+                      "error": type(exc).__name__ + ": " + str(exc)[:300],
+                  })
+              report["tests"].append(row)
+
+          Path("groq-no-tools-report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          summary = [
+              "# Groq no-tools compatibility check",
+              "",
+              f"- UTC: {report['created_utc']}",
+              f"- Model: {model}",
+              "- Request fields: `tools` and `tool_choice` omitted",
+              "- Production settings changed: no",
+              "",
+              "| Test | Prompt bytes | HTTP | Result |",
+              "|---|---:|---:|---|",
+          ]
+          for row in report["tests"]:
+              summary.append(
+                  f"| {row['test']} | {row['prompt_bytes']} | "
+                  f"{row.get('http_status', '—')} | "
+                  f"{'PASS' if row['passed'] else 'FAIL'} |"
+              )
+              if row.get("error"):
+                  summary.append(f"\nError: `{row['error']}`")
+          summary += [
+              "",
+              "This check sends two direct API requests only. It does not call Bale,",
+              "execute tools, dispatch other workflows, write repository files, or place orders.",
+          ]
+          summary_text = "\n".join(summary) + "\n"
+          print(summary_text)
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as handle:
+                  handle.write(summary_text)
+
+          if not all(row["passed"] for row in report["tests"]):
+              raise SystemExit(1)
+          PY
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: groq-no-tools-report-${{ github.run_id }}
+          path: groq-no-tools-report.json
+          if-no-files-found: warn
+          retention-days: 14
