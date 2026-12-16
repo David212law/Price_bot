@@ -3,9 +3,13 @@
 from __future__ import annotations
 import argparse, base64, datetime as dt, hashlib, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 try:
-    from scripts.project_control import (read_control_document, begin_action, finish_action,\n        read_required_project_documents as _read_required_project_documents,\n        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
+    from scripts.project_control import (read_control_document, begin_action, finish_action,
+        read_required_project_documents as _read_required_project_documents,
+        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
 except ModuleNotFoundError:
-    from project_control import (read_control_document, begin_action, finish_action,\n        read_required_project_documents as _read_required_project_documents,\n        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
+    from project_control import (read_control_document, begin_action, finish_action,
+        read_required_project_documents as _read_required_project_documents,
+        REQUIRED_PROJECT_DOCUMENTS, MAX_PROJECT_CONTEXT_CHARS)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "control_center" / "config"
