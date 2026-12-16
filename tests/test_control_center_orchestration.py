@@ -154,6 +154,20 @@ class DeterministicSequenceTests(unittest.TestCase):
         self.assertEqual("".join(chunks).replace("\n", ""), report.replace("\n", ""))
 
 
+class ProviderRequestSizeTests(unittest.TestCase):
+    def test_oversized_provider_payload_is_rejected_before_network_call(self):
+        with mock.patch.object(control_center.urllib.request, "urlopen") as urlopen:
+            with self.assertRaisesRegex(RuntimeError, "REQUEST_TOO_LARGE"):
+                control_center._provider_completion(
+                    "https://provider.invalid/chat/completions",
+                    "groq",
+                    "test-model",
+                    "test-key",
+                    [{"role": "user", "content": "x" * 70_000}],
+                )
+        urlopen.assert_not_called()
+
+
 class ProviderFailoverTests(unittest.TestCase):
     def test_groq_success_keeps_nabeghe_unused(self):
         expected = {"role": "assistant", "content": "ok"}
