@@ -12,6 +12,15 @@ spec.loader.exec_module(engine)
 
 
 class RegimePaperEngineTests(unittest.TestCase):
+    def test_missing_project_documents_block_before_market_access(self):
+        from unittest.mock import patch
+        with patch.object(engine, "read_required_project_documents",
+                          side_effect=RuntimeError("Required project document is missing")), \
+             patch.object(engine, "load_ccxt_markets") as load_markets:
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                engine.main()
+        load_markets.assert_not_called()
+
     def make_candles(self, count=80):
         return [
             {"t": 1_700_000_000_000 + i * 14_400_000, "o": 100+i, "h": 102+i,
