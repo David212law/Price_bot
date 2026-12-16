@@ -1173,5 +1173,7 @@
 - وضعیت پیشینی: APPROVED; branch/PR/CI only; no merge; no live Bale; no workflow dispatch; no PAPER; no order/exchange action.
 - پیاده‌سازی در شاخه: `scripts/control_center.py` blob `9e57775bd675b6a7a7251684d61492553ccaf1ba`؛ تست‌ها blob `7479a1ef75b457c92facc71e67fa8a24c671a017`. سه تست جدید برای metadata امن، fallback و حفظ tool_calls افزوده شد.
 - PR #43: https://github.com/David212law/Price_bot/pull/43؛ head `e2c6250c80d1ee2f6928b4a2ea7dc1d6cd70c296`؛ سه فایل تغییرکرده؛ PR باز و آماده بازبینی؛ merge نشده.
-- CI: منتظر اجرا/شواهد نهایی؛ هیچ نتیجه‌ای پیش‌داوری نمی‌شود.
-- نتیجه و شواهد: پیاده‌سازی و PR ثبت شدند؛ CI هنوز تأیید نشده است.
+- CI نهایی روی آخرین head شاخه `417a06820b84ca92978c2f0765ee2b40fae57ee1` موفق شد: run `49899199492`، job `153781044719`، conclusion `success`؛ checkout، setup، نصب وابستگی‌های PAPER، compile و تمام شش مجموعه آزمون موفق.
+- لاگ آزمون‌ها: project-control=9، control-center-orchestration=30، automated-regime-paper=14، trade-reporting-agent=8، Groq shadow benchmark=3، health-monitor=5؛ مجموع 69 تست موفق. سه تست جدید این PR در orchestration هر سه `ok`.
+- شواهد: https://github.com/David212law/Price_bot/actions/runs/49899199492
+- نتیجه: CI PASS با شواهد؛ PR #43 باز و merge نشده؛ هیچ آزمون زنده Bale یا PAPER اجرا نشده است.
