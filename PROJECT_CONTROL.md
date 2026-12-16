@@ -1136,3 +1136,19 @@
 - محدودیت: CI رفتار گیت در چهار entrypoint را در محیط تست ثابت می‌کند؛ اجرای زنده Bale، تبعیت ابزارهای خارجی ناشناخته و STRICT_READ_ONLY را ثابت نمی‌کند.
 - ایمنی: gateway و workflowها دست‌نخورده؛ هیچ Workflow dispatch، PAPER run، سفارش، عملیات صرافی، پیام Bale، Secret یا حساب اجرا/تغییر نشد.
 - وضعیت نهایی مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_DRAFT; MERGE_AWAITING_OWNER_APPROVAL.
+
+
+### ACT-20261216-015 — همگام‌سازی اسناد پس از ادغام PR #41
+- زمان: 2026-12-16 UTC
+- هدف: اصلاح وضعیت تاریخیِ pending در STATE و CURRENT_TASK پس از ادغام PR #41 و ثبت مرحله بعدی واقعی.
+- مجوز: تأیید صریح مالک در گفتگو؛ فقط اسناد و دفتر اقدام در شاخه مستنداتی؛ بدون تغییر کد/Workflow/Gateway، بدون پیام Bale، dispatch، PAPER یا سفارش.
+- پیش از اقدام، هر پنج سند از main خوانده شدند:
+  - PROJECT_CONTROL.md: `75bd1cf7538338cd37762bfb7df664adb038583e`
+  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
+  - docs/STATE.md: `4e8d90e07fd6b138597e6814a7b7e43c80657ec1`
+  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
+  - docs/CURRENT_TASK.md: `a2d47ff2cda950b9fcbdc08e29c50c8da80c6339`
+- تأیید merge PR #41: merge commit `3d88e16a87f57f9d4a325151a27b7df36b63d3c6`; CI run `49896848654` موفق؛ شش مجموعه آزمون با مجموع 66 تست موفق.
+- اصلاحات شاخه مستنداتی: docs/STATE.md به 44 خط و docs/CURRENT_TASK.md به 30 خط به‌روزرسانی شدند؛ هر دو اکنون PR #41 را ادغام‌شده ثبت و آزمون زنده Bale را به‌عنوان کار بازِ نیازمند مجوز جداگانه مشخص می‌کنند.
+- محدودیت: READ_ONLY_CONTENT گزارش غیرخالی قبلی داشت اما SHAهای آن مستقلاً تطبیق نشده‌اند و Gateway همچنان offset را می‌نویسد؛ STRICT_READ_ONLY نیست. CI به‌تنهایی اجرای زنده یا تبعیت ابزارهای خارجی را ثابت نمی‌کند.
+- وضعیت: DOCUMENTS_UPDATED_IN_BRANCH; PR_PENDING_REVIEW; NO_OPERATIONAL_ACTION.
