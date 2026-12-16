@@ -982,10 +982,25 @@
 - پیاده‌سازی: خطای غیرموقت HTTP اکنون فقط متادیتای allowlist‌شده را گزارش می‌کند: شناسه درخواست، error type/code/param پالایش‌شده، hint دسته‌بندی‌شده، مرحله تقریبی درخواست، اندازه payload، تعداد پیام‌ها/ابزارها، نقش آخرین پیام، وجود tool call، tool_choice و نام مدل.
 - حفاظت داده: بدنه خام پاسخ provider و متن خام پیام خطا به خروجی/دفتر اضافه نمی‌شود؛ مقادیر شبیه کلید API و Bearer token به redacted تبدیل می‌شوند. آزمون نشت متن ساختگی محرمانه و کلید را رد کرد.
 - آزمون‌های جدید: `test_http_400_reports_safe_stage_metadata_without_raw_provider_text`، `test_provider_error_hint_classifies_without_returning_message` و `test_provider_diagnostic_token_redacts_credential_like_values` هر سه در CI موفق شدند.
-- PR #36: https://github.com/David212law/Price_bot/pull/36؛ شاخه `fix/groq-http400-diagnostics-20261216`؛ آماده بازبینی مالک، هنوز ادغام نشده.
+- PR #36: https://github.com/David212law/Price_bot/pull/36؛ با روش Squash در `main` ادغام شد؛ merge commit: `e45b78f4b49bbacbb04520d47378201faf90fb2a`.
 - CI: run `49883166045`، job `unit-tests` با شناسه `153723959120`، head SHA `bf37c7ad8a7faa3bee37e73adfc81a2154aa09a2`، نتیجه `success`. گام‌های نصب وابستگی، compile کنترل‌سنتر، compile موتور PAPER و unittest موفق بودند. مجموعه آزمون orchestration شامل 23 تست بود؛ هر سه تست جدید در log با نتیجه `ok` دیده شدند.
 - read-back نهایی روی head `21327c3dfd3fb11310754d5c606640783cd36235`: کد `scripts/control_center.py` با blob SHA `19890ddb1e1b4fb92888c7b153a4565a9753d5d7` و تست‌ها با blob SHA `6ffc36cd3d0ec5fed73e2f758c4f1a6190449f24`؛ این SHAها محتوای نهایی آزموده‌شده در CI را مشخص می‌کنند.
 - CI نهایی پس از همگام‌سازی اسناد: run `49883433995`، job `153724901758`، head SHA `21327c3dfd3fb11310754d5c606640783cd36235`، conclusion `success`. تمام گام‌های job موفق شدند؛ در log هر سه آزمون جدید `ok` و مجموعه orchestration با 23 تست `OK` ثبت شده است. این run آخرین head PR #36 را آزمود.
 - محدودیت: این CI فقط آزمون‌های خودکار است؛ نه علت واقعی خطای Groq را تعیین می‌کند، نه اتصال زنده Groq/Bale یا خواندن پنج سند در همان درخواست کاربر را اثبات می‌کند. آزمون دستی بعد از merge و تأیید مالک لازم است.
 - ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
-- وضعیت نهایی این مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_OWNER_REVIEW; no merge without separate owner approval.
+- وضعیت نهایی این مرحله: CI_PASS_WITH_EVIDENCE; PR_MERGED; merge commit `e45b78f4b49bbacbb04520d47378201faf90fb2a`; live Bale/Groq verification OPEN.
+
+
+### ACT-20261216-010 — مقاوم‌سازی بودجه خلاصه مطالعه پنج سند و همگام‌سازی PR #36
+- زمان ثبت: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- هدف: جلوگیری از توقف غیرضروری مدیر به علت عبور خلاصه مدل از سقف کاراکتر؛ حفظ خواندن و اعتبارسنجی کامل پنج سند به‌صورت محلی؛ فراهم‌کردن بودجه کلی و پویا برای گزیده مدل و تشخیص امن اندازه ورودی.
+- علت: آزمون دستی Bale با خطای `Compact mandatory project study brief exceeds the model request budget` پیش از تماس با Groq متوقف شد. محاسبه مستقل روی نسخه فعلی main خلاصه‌ای حدود 17,872 کاراکتری در برابر سقف 20,000 نشان داد؛ بنابراین تفاوت نسخه/اندازه فایل‌های محلی Bale یا عدم تخصیص سراسری بودجه محتمل است و علت دقیق runtime هنوز اثبات نشده است.
+- محدوده مجاز: فقط `PROJECT_CONTROL.md`، `PROJECT_PLAN.md` (در صورت نیاز صرفاً ثبت همگام‌سازی)، `docs/STATE.md`، `docs/CURRENT_TASK.md`، `scripts/control_center.py` و `tests/test_control_center_orchestration.py`؛ شاخه کاری و PR؛ بدون merge مگر تأیید جداگانه.
+- مجوز: موافقت صریح مالک در گفتگو در 2026-12-16 برای اصلاح محدود بودجه خلاصه و همگام‌سازی وضعیت ادغام PR #36؛ مجوز شامل merge، اجرای Workflow/PAPER، پیام Bale، تغییر gateway، حساب یا Secret نیست.
+- پنج سند مرجع مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md (blob `152d39fef7162e3f0abfb662f823c1d7d0356ceb`)، PROJECT_PLAN.md (blob `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`)، docs/STATE.md (blob `891c2835f6c3fb04d76b353c568ff638e0c784df`)، docs/PLAN.md (blob `740516dd5936f742073bd225817610daa6f53db8`)، docs/CURRENT_TASK.md (blob `3c39336abab9e4f05d32d85a33f7f9a5ca50eed9`).
+- وضعیت پیش از اقدام: PR #36 ادغام شده است؛ آزمون دستی جدید در Bale به علت بودجه خلاصه پیش از provider call متوقف شد؛ هیچ درخواست Groq در این اجرای ناموفق ارسال نشد.
+- ریسک/اثر: فقط ساخت prompt/متادیتای امن و اسناد/تست‌ها؛ اسناد کامل همچنان محلی خوانده و اعتبارسنجی می‌شوند؛ هیچ متن محرمانه یا محتوای سند در خطا ثبت نمی‌شود.
+- ایمنی: PAPER ONLY؛ بدون dispatch، Workflow، PAPER، سفارش، حساب، Secret، credential، webhook، نصب، خرید، تغییر gateway یا ارسال پیام Bale.
+- وضعیت پیشینی: APPROVED; branch/PR only; no merge without separate owner approval.
+- نتیجه و مدرک پس از اجرا باید در همین رکورد تکمیل شود.
