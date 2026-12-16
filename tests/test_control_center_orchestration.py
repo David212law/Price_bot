@@ -355,5 +355,19 @@ class ProviderHttpErrorDiagnosticsTests(unittest.TestCase):
             "unspecified",
         )
 
+    def test_provider_diagnostic_token_redacts_credential_like_values(self):
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("sk-test-secret"),
+            "redacted",
+        )
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("gsk_0123456789abcdef"),
+            "redacted",
+        )
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("invalid_tool_choice"),
+            "invalid_tool_choice",
+        )
+
 if __name__ == "__main__":
     unittest.main()
