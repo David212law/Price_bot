@@ -1196,3 +1196,22 @@
 - read-back پس از merge: control_center.py blob `9e57775bd675b6a7a7251684d61492553ccaf1ba` و test_control_center_orchestration.py blob `7479a1ef75b457c92facc71e67fa8a24c671a017`؛ منطبق با نسخه CI-tested.
 - نتیجه: PR #43 ادغام‌شده؛ آزمون زنده Bale، workflow dispatch، PAPER، سفارش و عملیات صرافی اجرا نشده‌اند.
 - وضعیت این اقدام: DOCUMENTATION_BRANCH_CREATED; DOCS_UPDATED; PR/CI_PENDING.
+
+
+### ACT-20261217-003 — اصلاح مسیر import در اجرای مستقیم Health Monitor
+- زمان ثبت: 2026-12-17 UTC
+- محرک: بررسی read-only اجرای GitHub run `49898203572` نشان داد اجرای مستقیم `python scripts/health_monitor.py` با `ModuleNotFoundError: No module named 'scripts'` شکست می‌خورد؛ مرحله به‌علت `continue-on-error: true` در Workflow مانع سبز شدن کل job نمی‌شود.
+- هدف: رفع import در اجرای مستقیم اسکریپت و افزودن regression test برای همان entrypoint؛ بدون تغییر Workflow یا Gateway.
+- علت/ضرورت: Health Monitor یکی از entrypointهای تحت گیت پنج‌سندی است؛ شکست import مانع اجرای گیت و پایش سلامت می‌شود.
+- محدوده مجاز: شاخه `fix/health-monitor-script-import-20261217` و یک PR مستقل؛ فقط `scripts/health_monitor.py`، `tests/test_health_monitor.py` و ثبت همین ACT در `PROJECT_CONTROL.md`؛ اجرای CI و ارائه PR برای بازبینی.
+- مجوز: تأیید صریح مالک در 2026-12-17 برای اصلاح محدود در شاخه جدا، تست CI و ارائه PR؛ ادغام نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام از main خوانده شدند:
+  - PROJECT_CONTROL.md: `6eb44fce91df5c3806a09c34710c2f39a6f4f760`
+  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
+  - docs/STATE.md: `9e9238d1d83330dc64c0964d1557e3144681d331`
+  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
+  - docs/CURRENT_TASK.md: `8c4c1ecd4ba933bff9239a789b3528b7f4ab54fb`
+- وضعیت پیش از اقدام: main برابر `992439a6911756ce1122a1b66bc9618cff4474b8`؛ اجرای Health Monitor در run مذکور شکست خورده بود؛ Gateway و مراحل دیگر در آن run وضعیت جداگانه داشتند.
+- ریسک/اثر: تغییر محدود به آماده‌سازی مسیر import در خود اسکریپت؛ هیچ Workflow، Gateway، Secret، credential، حساب، فایل وضعیت عملیاتی، PAPER، سفارش یا پیام Bale نباید تغییر/اجرا شود.
+- معیار پذیرش: اجرای `python scripts/health_monitor.py --help` از ریشه repo بدون خطای import؛ regression test موفق؛ CI روی head دقیق PR موفق؛ read-back و مقایسه فایل‌ها.
+- وضعیت پیشینی: APPROVED; BRANCH/PR/CI ONLY; NO MERGE; NO WORKFLOW DISPATCH; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.

@@ -1,4 +1,6 @@
 import pathlib
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -6,6 +8,19 @@ from scripts import health_monitor
 
 
 class RepositoryHealthTests(unittest.TestCase):
+    def test_direct_script_entrypoint_resolves_project_control_import(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        completed = subprocess.run(
+            [sys.executable, "scripts/health_monitor.py", "--help"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("usage:", completed.stdout.lower())
+        self.assertNotIn("ModuleNotFoundError", completed.stderr)
+
     def make_repo(self, root):
         for relative in health_monitor.CRITICAL_FILES:
             path = root / relative
