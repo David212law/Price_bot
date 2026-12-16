@@ -975,3 +975,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - قیدهای اجرایی: شروع رایگان؛ بدون اشتراک/هزینه، بدون کدنویسی یا فایل جدید، بدون تغییر اتصال‌ها و مجوزها، بدون انتشار/آپلود، بدون اجرای Flow، بدون حذف Activepieces و بدون merge. انتشار محتوای رسانه همچنان منوط به تأیید صریح انسانی است.
 - نتیجه و محدودیت: تصمیم موقت ثبت شد؛ قابلیت زمان‌بندی ChatGPT برای وظایف روزانه/هفتگی/ماهانه موجود است، اما جایگزین کامل زمان‌بندی دقیقه‌ای و موتور گردش‌کار رویدادمحور Activepieces نیست. هیچ Automation زمان‌بندی‌شده‌ای هنوز ساخته نشده است.
 - وضعیت: ACTIVEPIECES_PARKED_NOT_DELETED; CHATGPT_AUTOMATIONS_AVAILABLE_ZERO_EXISTING_TASKS; DAILY_WEEKLY_MONTHLY_SUPPORTED; HOURLY_AND_MINUTE_CADENCE_UNAVAILABLE_IN_CHATGPT_AUTOMATIONS; CANVA_READ_PREVIEW_AVAILABLE; WINDSOR_INSTAGRAM_AND_SHEETS_PIPELINE_PREVIOUSLY_VERIFIED; NO_FLOW_CHANGE; NO_NEW_AUTOMATION; NO_CODE; NO_COST; NO_PUBLISH; BRANCH_ONLY.
+
+
+### SM-ACT-20261216-054 — راستی‌آزمایی دوباره ابزارهای در دسترس و تعیین گام بعدی
+- تاریخ: 2026-12-16
+- عامل: دستیار ChatGPT؛ ابزارهای Automations، Windsor.ai، Canva و GitHub.
+- محرک: ادامه تصمیم مالک برای کنارگذاشتن موقت Activepieces از چرخه اصلی و ارزیابی ابزارهای متصل فعلی و قابلیت‌های ChatGPT پیش از تکمیل چرخه محتوا.
+- آزمون Automations: فراخوانی read-only ابزار peek بدون شناسه، نتیجه «Found 0 automations» را برگرداند؛ در حال حاضر هیچ وظیفه زمان‌بندی‌شده ChatGPT ثبت نشده است. هیچ Automation جدیدی ساخته یا فعال نشد.
+- آزمون Windsor.ai: get_connectors با فیلتر حساب‌های متصل، حساب Instagram با نام sasan_mehregan_media را نشان داد. حساب‌های دیگر نمایش‌داده‌شده در این خروجی خارج از دامنه پروژه رسانه‌اند و استفاده نشدند.
+- آزمون مقصد Google Sheets: get_destination_tasks وظیفه موجود با شناسه 62562، نام Sasan media instagram sync، منبع instagram، مقصد googlesheets، زمان‌بندی daily و status=success را دوباره نشان داد. این پاسخ وجود task و آخرین وضعیت گزارش‌شده را تأیید می‌کند، نه اجرای تازه در همین لحظه یا نبود duplicate؛ پایش اجرای بعدی همچنان لازم است.
+- آزمون Canva: search_designs با جست‌وجوی ساسان مهرگان دو طرح موجود را برگرداند: «پست اینستاگرام معرفی ساسان مهرگان» با یک صفحه و «کاروسل اینستاگرام درباره کلاهبرداری با شبیه‌سازی صدا» با پنج صفحه. این آزمون فقط وجود و قابلیت جست‌وجوی طرح‌ها را دوباره تأیید می‌کند؛ هیچ طراحی خوانده/ویرایش/ذخیره/منتشر نشد.
+- نتیجه معماری: ابزارهای فعلی برای گزارش‌گیری Instagram، انتقال زمان‌بندی‌شده داده به Google Sheets، و دسترسی Canva در سطح جست‌وجو در دسترس‌اند. ChatGPT Automations برای زمان‌بندی وظایف دوره‌ای قابل استفاده است، اما جایگزین اجرای ساعتی/دقیقه‌ای یا یک موتور کامل گردش‌کار چندمرحله‌ای نیست. هیچ مدرکی در این آزمون نشان نمی‌دهد کل چرخه محتوا اکنون خودکار و انتهابه‌انتها قابل اجراست.
+- گام بعدی: تکمیل ماتریس قابلیت‌ها و شکاف‌ها برای هر مرحله چرخه؛ سپس در صورت تأیید مالک، طراحی یک آزمون محدود و بی‌خطر برای زمان‌بندی روزانه/هفتگی ChatGPT، بدون انتشار، آپلود، هزینه یا تغییر حساب. ایجاد Automation به تأیید جداگانه نیاز دارد.
+- محدوده و ایمنی: فقط فراخوانی‌های read-only؛ بدون ایجاد/تغییر Automation، بدون اجرای Flow، بدون OAuth، بدون تغییر اتصال/مجوز، بدون تولید یا انتشار محتوا، بدون هزینه، بدون کدنویسی و بدون merge.
+- وضعیت: CHATGPT_AUTOMATIONS_ZERO_TASKS_CONFIRMED; WINDSOR_INSTAGRAM_CONNECTED_RECONFIRMED; GOOGLE_SHEETS_DAILY_TASK_62562_STATUS_SUCCESS_RECONFIRMED; CANVA_TWO_DESIGNS_SEARCHABLE; FULL_CONTENT_AUTOMATION_NOT_YET_PROVEN; READ_ONLY; NO_NEW_AUTOMATION; NO_PUBLISH; NO_COST; BRANCH_ONLY.
