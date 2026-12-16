@@ -57,7 +57,7 @@ PAPER ONLY
 T1 تا T8
 """,
             "docs/CURRENT_TASK.md": """## کار جاری
-PAPER ONLY
+شرح کار جاری
 ## اقدام بعدی
 آزمون
 """,
