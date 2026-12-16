@@ -1073,5 +1073,9 @@
 - طراحی محدود: فعال‌سازی فقط با پیشوند صریح `[READ_ONLY_CONTENT]` در متن درخواست؛ مطالعه/اعتبارسنجی پنج سند و فراخوانی مدل بدون ابزار؛ رد پاسخ مدل خالی؛ چاپ پاسخ به stdout بدون ذخیره گزارش یا ثبت اقدام کنترل‌سنتر. gateway همچنان offset را طبق رفتار فعلی می‌نویسد؛ بنابراین این حالت فقط READ_ONLY_CONTENT است و STRICT_READ_ONLY نیست.
 - ایمنی: بدون تغییر gateway یا Workflow، بدون secrets/credentials، بدون پیام Bale، بدون dispatch، PAPER یا سفارش.
 - وضعیت پیشینی: APPROVED; branch-only; PR review permitted; no merge without separate owner approval.
-- نتیجه و شواهد: در انتظار پیاده‌سازی و آزمون CI.
-- وضعیت نهایی: RUNNING.
+- نتیجه پیاده‌سازی: پیشوند صریح `[READ_ONLY_CONTENT]` فقط در کنترل‌سنتر فعال می‌شود؛ پنج سند کامل خوانده/اعتبارسنجی می‌شوند؛ ابزارها و dispatch غیرفعال‌اند؛ تماس مدل بدون tool schema انجام می‌شود؛ پاسخ خالی و tool call غیرمنتظره fail-closed رد می‌شوند؛ خروجی مستقیم چاپ می‌شود و مسیر نوشتن دفتر/گزارش اجرا نمی‌شود.
+- آزمون CI: run `49890236610`، workflow `Control Center Tests`، job `unit-tests` شناسه `153748961925`، head آزموده‌شده `2ca58a770f5f43fde6a5ab529d032556c96274b9`، conclusion `success`. نصب وابستگی‌ها، compile کنترل‌سنتر، compile موتور PAPER و تمام unittestهای workflow موفق شدند.
+- blob SHA کد آزموده‌شده: `6c38f0e42b648c233287c78e9216d043b7d5a60e`؛ blob SHA تست: `3307436273cf3f00b5da41a3ebd053a989d3fdcc`.
+- محدودیت اثبات: CI فقط رفتار آزمون‌شده کنترل‌سنتر را اثبات می‌کند؛ هنوز اجرای واقعی Bale انجام نشده و فایل offset همچنان در gateway تغییر می‌کند. بنابراین STRICT_READ_ONLY اثبات یا پیاده‌سازی نشده است.
+- ایمنی: gateway و Workflow دست‌نخورده؛ هیچ Workflow معاملاتی/PAPER، سفارش، حساب، Secret، credential یا پیام Bale اجرا/تغییر نشد.
+- وضعیت نهایی: CI_PASS_WITH_EVIDENCE; PR #39 OPEN; منتظر بازبینی و تأیید جداگانه مالک برای merge؛ live Bale verification OPEN.
