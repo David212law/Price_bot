@@ -922,3 +922,16 @@
 - PR #34 با موافقت صریح مالک در 2026-12-16 به روش squash ادغام شد؛ merge commit: 0dd1be68af278cbdd22e533626c582c3a8dccaff؛ URL: https://github.com/David212law/Price_bot/pull/34.
 - read-back: هر چهار فایل تغییرکرده از شاخه PR بازخوانی شدند؛ compare با main چهار فایل تغییرکرده را نشان داد: PROJECT_CONTROL.md، docs/CURRENT_TASK.md، scripts/control_center.py، tests/test_control_center_orchestration.py.
 - وضعیت نهایی: MERGED; read-back پس از ادغام از main، SHA فایل‌های scripts/control_center.py و tests/test_control_center_orchestration.py را با محتوای HEAD ادغام‌شده تأیید کرد. وضعیت CI برای HEAD ادغام‌شده هنوز شواهد موفق ندارد؛ آزمون دستی Groq/Bale نیز اجرا نشده و باز است. هیچ workflow/CI دستی dispatch نشد؛ PAPER، سفارش، secret، حساب، webhook یا gateway تغییر نکرد.
+
+
+### ACT-20261216-008 — حفظ قرارداد تابع نمایش کامل اسناد پس از شکست CI
+- زمان ثبت: 2026-12-16
+- هدف: رفع ناسازگاری کشف‌شده در CI پس از PR #34؛ تابع عمومی format_project_documents باید همچنان متن کامل پنج سند را برای مصرف‌کنندگان/آزمون‌های موجود برگرداند و تابع مجزایی فقط برای prompt محدود مدل استفاده شود.
+- علت: CI run 49880132164 در test_reads_all_five_complete_documents شکست خورد؛ آزمون ثابت کرد تغییر معنای تابع موجود به خلاصه‌سازی، سازگاری قبلی را شکسته است.
+- محدوده: فقط scripts/control_center.py و tests/test_control_center_orchestration.py در شاخه کاری؛ تابع کامل حفظ شود، تابع جداگانه bounded model context اضافه شود و مسیر analyze به تابع جدید متصل گردد. ثبت این اقدام در همین دفتر.
+- مجوز: ادامه بررسی و آزمون نسخه جدید طبق موافقت مالک؛ این اقدام صرفاً اصلاح سازگاری ناشی از آزمون است. فقط branch/PR برای بازبینی؛ merge نیازمند تأیید جداگانه.
+- ریسک/اثر: تغییر مسیر تولید context مدل؛ با حفظ API قبلی، آزمون‌های regression و عدم تغییر گیت کامل پنج سند محدود می‌شود.
+- ایمنی: PAPER ONLY؛ هیچ Workflow dispatch، PAPER، سفارش، secret، حساب، webhook، Bale gateway یا محیط عملیاتی تغییر نمی‌کند.
+- اسناد مرجع خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md (acd60aa2763aaaf4dd06ab1f3e1d059d15e1d30e)، PROJECT_PLAN.md (1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18)، docs/STATE.md (bd6cf4601f6bd1a6d05798b6aa74572982d2cc73)، docs/PLAN.md (740516dd5936f742073bd225817610daa6f53db8)، docs/CURRENT_TASK.md (711ebec9b49061ee8266b180a25fd77390b53267).
+- شواهد: CI run 49880132164، job 153713181841؛ compile موفق، unittest شکست در test_reads_all_five_complete_documents به علت Required project context section is missing.
+- وضعیت: APPROVED_FOR_BRANCH_FIX; no merge without separate owner approval.
