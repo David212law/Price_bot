@@ -493,9 +493,9 @@ def load_media_context(now=None):
     control_path = _media_control_path()
     root = MEDIA_PROJECT_ROOT.resolve(strict=True)
     control = read_control_document(path=control_path)
-    state = _read_media_context_file(MEDIA_STATE_PATH, root, "STATE.md")
-    tooling = _read_media_context_file(MEDIA_TOOLING_PATH, root, "TOOLING_PLAN.md")
-    current_task = _read_media_context_file(MEDIA_TASK_PATH, root, "CURRENT_TASK.md")
+    state = _read_media_context_file(root / "STATE.md", root, "STATE.md")
+    tooling = _read_media_context_file(root / "TOOLING_PLAN.md", root, "TOOLING_PLAN.md")
+    current_task = _read_media_context_file(root / "CURRENT_TASK.md", root, "CURRENT_TASK.md")
 
     if len(state.splitlines()) > 50:
         raise RuntimeError("STATE.md exceeds the 50-line limit; media manager blocked.")
