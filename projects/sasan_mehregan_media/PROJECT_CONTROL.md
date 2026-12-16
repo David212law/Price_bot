@@ -989,3 +989,21 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - گام بعدی: تکمیل ماتریس قابلیت‌ها و شکاف‌ها برای هر مرحله چرخه؛ سپس در صورت تأیید مالک، طراحی یک آزمون محدود و بی‌خطر برای زمان‌بندی روزانه/هفتگی ChatGPT، بدون انتشار، آپلود، هزینه یا تغییر حساب. ایجاد Automation به تأیید جداگانه نیاز دارد.
 - محدوده و ایمنی: فقط فراخوانی‌های read-only؛ بدون ایجاد/تغییر Automation، بدون اجرای Flow، بدون OAuth، بدون تغییر اتصال/مجوز، بدون تولید یا انتشار محتوا، بدون هزینه، بدون کدنویسی و بدون merge.
 - وضعیت: CHATGPT_AUTOMATIONS_ZERO_TASKS_CONFIRMED; WINDSOR_INSTAGRAM_CONNECTED_RECONFIRMED; GOOGLE_SHEETS_DAILY_TASK_62562_STATUS_SUCCESS_RECONFIRMED; CANVA_TWO_DESIGNS_SEARCHABLE; FULL_CONTENT_AUTOMATION_NOT_YET_PROVEN; READ_ONLY; NO_NEW_AUTOMATION; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+
+
+### SM-ACT-20261216-055 — ممیزی خواندنی GitHub Actions و تفکیک دامنه رسانه
+- تاریخ: 2026-12-16
+- عامل: دستیار ChatGPT با اتصال GitHub؛ فقط خواندن محتویات و فهرست پوشه‌ها.
+- محدوده: شاخه main و شاخه media/e0-isolated-scope-20261211؛ بدون dispatch، rerun، فعال/غیرفعال‌سازی یا تغییر فایل.
+- یافته ساختار فعال در main: سه فایل در ریشه .github/workflows مشاهده شد: automated_regime_paper.yml، bale_chat.yml و control_center_tests.yml.
+- یافته شاخه رسانه: همان سه مورد به‌علاوه sasan_media_scope_tests.yml وجود دارد.
+- مورد محافظت‌شده: bale_chat.yml عمداً از این ممیزی محتوایی کنار گذاشته شد؛ طبق سیاست پروژه خارج از محدوده تغییر است.
+- automated_regime_paper.yml: دارای workflow_dispatch و schedule با cron برابر 17 */4 * * *؛ permissions فقط contents: read؛ اجراکننده آن اسکریپت automated_regime_paper.py و وابستگی‌های PAPER را نصب و اجرا می‌کند و گزارش را به‌صورت artifact بارگذاری می‌کند. این workflow متعلق به Price_bot/PAPER است، نه رسانه؛ زمان‌بندی و اجرا نباید برای رسانه استفاده شود.
+- control_center_tests.yml: با pull_request و workflow_dispatch اجرا می‌شود؛ contents: read؛ کامپایل ماژول‌های کنترل و PAPER و اجرای تست‌های واحد را انجام می‌دهد. این workflow آزمون مخزن است، نه موتور محتوایی. چون به فایل‌های مرکزی و مسیر محافظت‌شده اشاره دارد، نباید بدون بررسی اثرات روی Price_bot تغییر کند.
+- sasan_media_scope_tests.yml در شاخه رسانه: با pull_request روی مسیرهای پروژه رسانه/کنترل‌سنتر و workflow_dispatch اجرا می‌شود؛ contents: read؛ فقط compile و unit tests مربوط به media_scope را اجرا می‌کند؛ timeout پنج دقیقه. مناسب‌ترین workflow موجود برای اعتبارسنجی ایزوله رسانه است، اما وظیفه محتوایی، جمع‌آوری سوژه یا انتشار نیست.
+- پوشه .github/workflows/_disabled در هر دو شاخه شامل 20 فایل workflow غیرفعال/آرشیوی است؛ صرف حضور فایل‌ها در این پوشه به معنی فعال بودن آن‌ها نیست. هیچ فایلی از آن پوشه اجرا یا تغییر داده نشد.
+- نتیجه: در حال حاضر GitHub Actions برای کنترل نسخه، CI و آزمون‌های ایمنی رسانه قابل استفاده است؛ اما workflow فعال اختصاصی برای چرخه محتوایی (کشف سوژه، بررسی منابع/حقوق، تولید محتوا، QC، تأیید و انتشار) وجود ندارد. هیچ schedule اختصاصی رسانه‌ای در فایل‌های فعال بررسی‌شده مشاهده نشد.
+- محدودیت زمان‌بندی GitHub Actions طبق مستندات رسمی: schedule از cron پشتیبانی می‌کند و حداقل فاصله مجاز پنج دقیقه است، اما اجرای schedule روی آخرین commit شاخه پیش‌فرض انجام می‌شود؛ بنابراین زمان‌بندی workflow رسانه روی شاخه کاری فعلی با اتکا به schedule عملی نیست، مگر پس از تصمیم معماری/انتقال کنترل‌شده به شاخه پیش‌فرض. این کار اکنون مجاز نیست.
+- طبقه‌بندی: sasan_media_scope_tests.yml = مناسب برای CI read-only رسانه؛ control_center_tests.yml = آزمون مشترک با احتیاط؛ automated_regime_paper.yml = نامرتبط با رسانه/محافظت از دامنه PAPER؛ bale_chat.yml = محافظت‌شده؛ 20 فایل _disabled = آرشیوی/غیرفعال.
+- گام بعدی: ساخت ماتریس شکاف‌های چرخه رسانه و ارزیابی اینکه آیا کارهای محتوایی می‌توانند با ابزارهای متصل (Windsor/Canva/ChatGPT) و ثبت وضعیت در GitHub انجام شوند؛ هر workflow زمان‌بندی‌شده جدید، هر dispatch و هر تغییر در workflow نیازمند مجوز جداگانه است.
+- وضعیت: READ_ONLY_AUDIT; NO_DISPATCH; NO_RERUN; NO_WORKFLOW_CHANGE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
