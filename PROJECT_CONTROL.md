@@ -935,3 +935,13 @@
 - اسناد مرجع خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md (acd60aa2763aaaf4dd06ab1f3e1d059d15e1d30e)، PROJECT_PLAN.md (1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18)، docs/STATE.md (bd6cf4601f6bd1a6d05798b6aa74572982d2cc73)، docs/PLAN.md (740516dd5936f742073bd225817610daa6f53db8)، docs/CURRENT_TASK.md (711ebec9b49061ee8266b180a25fd77390b53267).
 - شواهد: CI run 49880132164، job 153713181841؛ compile موفق، unittest شکست در test_reads_all_five_complete_documents به علت Required project context section is missing.
 - وضعیت: APPROVED_FOR_BRANCH_FIX; no merge without separate owner approval.
+
+
+#### نتیجه ACT-20261216-008
+- علت CI قبلی تأیید شد: run 49880132164 / job 153713181841 به دلیل تغییر ناخواسته قرارداد format_project_documents شکست خورد؛ آزمون test_reads_all_five_complete_documents خطای Required project context section is missing داد.
+- اصلاح: format_project_documents به نمایش کامل و بدون truncation پنج سند بازگردانده شد؛ format_model_project_context جداگانه برای prompt محدود مدل ساخته شد؛ مسیر analyze از تابع جدید استفاده می‌کند.
+- آزمون CI اصلاح‌شده: run 49880872300، job 153715808697، نتیجه success. کامپایل ماژول‌های کنترل و موتور PAPER موفق؛ آزمون کامل‌خوانی پنج سند موفق؛ آزمون bounded context و payload-size guard موفق؛ تمام مجموعه‌های unittest اجراشده موفق.
+- PR #35: https://github.com/David212law/Price_bot/pull/35؛ شاخه fix/preserve-full-doc-rendering-20261216؛ Open و هنوز merge نشده. ادغام نیازمند تأیید جداگانه مالک است.
+- محدودیت: CI روی merge commit شبیه‌سازی‌شده PR اجرا شد، نه روی main؛ پس از ادغام، read-back و CI روی نسخه main باید دوباره تأیید شود. آزمون دستی Groq/Bale هنوز انجام نشده است.
+- ایمنی: هیچ Workflow معاملاتی/PAPER dispatch، سفارش، secret، حساب، webhook یا gateway تغییر نکرد.
+- وضعیت: CI_PASS_WITH_EVIDENCE; PR_PENDING_OWNER_APPROVAL.
