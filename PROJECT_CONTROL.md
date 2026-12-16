@@ -976,3 +976,15 @@
 - وضعیت پیش از اقدام: PR #35 قبلاً در main ادغام شده است؛ آزمون دستی بعد از ادغام با خطای HTTP 400 گزارش شده؛ علت دقیق هنوز نامشخص است؛ آزمون end-to-end و تبعیت سایر عامل‌ها همچنان اثبات‌نشده‌اند.
 - طرح فنی: فقط error type/code/param مجاز، شناسه درخواست provider، اندازه payload و ساختار کلی پیام‌ها/ابزارها و یک hint دسته‌بندی‌شده از پیام خطا ثبت شود؛ هیچ متن خام خطا/درخواست/پاسخ، headerهای عمومی، secret یا محتوای پیام ثبت نشود. آزمون باید نشت متن ساختگی محرمانه را رد کند.
 - وضعیت پیشینی: APPROVED; branch/PR only; no merge without separate owner approval.
+
+
+#### نتیجه ACT-20261216-009
+- پیاده‌سازی: خطای غیرموقت HTTP اکنون فقط متادیتای allowlist‌شده را گزارش می‌کند: شناسه درخواست، error type/code/param پالایش‌شده، hint دسته‌بندی‌شده، مرحله تقریبی درخواست، اندازه payload، تعداد پیام‌ها/ابزارها، نقش آخرین پیام، وجود tool call، tool_choice و نام مدل.
+- حفاظت داده: بدنه خام پاسخ provider و متن خام پیام خطا به خروجی/دفتر اضافه نمی‌شود؛ مقادیر شبیه کلید API و Bearer token به redacted تبدیل می‌شوند. آزمون نشت متن ساختگی محرمانه و کلید را رد کرد.
+- آزمون‌های جدید: `test_http_400_reports_safe_stage_metadata_without_raw_provider_text`، `test_provider_error_hint_classifies_without_returning_message` و `test_provider_diagnostic_token_redacts_credential_like_values` هر سه در CI موفق شدند.
+- PR #36: https://github.com/David212law/Price_bot/pull/36؛ شاخه `fix/groq-http400-diagnostics-20261216`؛ آماده بازبینی مالک، هنوز ادغام نشده.
+- CI: run `49883166045`، job `unit-tests` با شناسه `153723959120`، head SHA `bf37c7ad8a7faa3bee37e73adfc81a2154aa09a2`، نتیجه `success`. گام‌های نصب وابستگی، compile کنترل‌سنتر، compile موتور PAPER و unittest موفق بودند. مجموعه آزمون orchestration شامل 23 تست بود؛ هر سه تست جدید در log با نتیجه `ok` دیده شدند.
+- read-back: کد `scripts/control_center.py` با blob SHA `337e68c726ce54efd2366c7b01f8ba4083a44968` و تست‌ها با blob SHA `7b56e1029e1bfea1133069cea59e2a59f58d418c` روی head آزموده‌شده قرار دارند.
+- محدودیت: این CI فقط آزمون‌های خودکار است؛ نه علت واقعی خطای Groq را تعیین می‌کند، نه اتصال زنده Groq/Bale یا خواندن پنج سند در همان درخواست کاربر را اثبات می‌کند. آزمون دستی بعد از merge و تأیید مالک لازم است.
+- ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
+- وضعیت نهایی این مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_OWNER_REVIEW; no merge without separate owner approval.
