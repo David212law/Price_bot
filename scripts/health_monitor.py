@@ -11,9 +11,13 @@ import pathlib
 import sys
 import urllib.request
 
-from scripts.project_control import read_required_project_documents
-
+# Direct execution sets sys.path[0] to scripts/, not the repository root.
+# Add the root before importing the shared project-control package.
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
 EXPECTED_WORKFLOWS = {
     "bale_chat.yml",
