@@ -14,6 +14,7 @@ MAX_PROJECT_CONTEXT_CHARS = 200_000
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTROL_PATH = ROOT / "PROJECT_CONTROL.md"
+ACTION_LEDGER_PATH = ROOT / "reports" / "control_center" / "action_ledger.md"
 REQUIRED_SECTIONS = (
     "## 1) مأموریت",
     "## 2) قوانین غیرقابل‌مذاکره",
@@ -94,15 +95,31 @@ def read_control_document(path: pathlib.Path = CONTROL_PATH) -> str:
     return content
 
 def _append(path: pathlib.Path, text: str) -> None:
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         handle.write("\n" + text.rstrip() + "\n")
         handle.flush()
 
+def _action_paths(path: pathlib.Path | None, ledger_path: pathlib.Path | None):
+    """Keep the governance charter separate from the append-only execution ledger."""
+    control_path = pathlib.Path(path) if path is not None else CONTROL_PATH
+    if ledger_path is not None:
+        destination = pathlib.Path(ledger_path)
+    elif path is not None:
+        # Preserve the explicit custom-path contract used by isolated callers/tests.
+        destination = control_path
+    else:
+        destination = ACTION_LEDGER_PATH
+    return control_path, destination
+
 def begin_action(actor: str, action: str, reason: str, permission: str,
-                 scope: str, path: pathlib.Path = CONTROL_PATH,
-                 risk: str = "اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.") -> str:
-    """Read the charter immediately before an action, then persist its pre-action record."""
-    read_control_document(path)
+                 scope: str, path: pathlib.Path | None = None,
+                 risk: str = "اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.",
+                 ledger_path: pathlib.Path | None = None) -> str:
+    """Validate the governance charter, then append the pre-action record to its ledger."""
+    control_path, destination = _action_paths(path, ledger_path)
+    read_control_document(control_path)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     action_id = f"ACT-{stamp}-{uuid.uuid4().hex[:6].upper()}"
     entry = (
@@ -112,16 +129,18 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
         f"- ریسک/اثر: {risk[:300]}\n"
         f"- وضعیت: RUNNING"
     )
-    _append(path, entry)
+    _append(destination, entry)
     return action_id
 
 def finish_action(action_id: str, status: str, result: str,
                   evidence: str = "خروجی در گزارش همان اجرا ثبت شد.",
-                  path: pathlib.Path = CONTROL_PATH) -> None:
-    """Re-read the charter and append the outcome; never overwrite prior records."""
-    read_control_document(path)
+                  path: pathlib.Path | None = None,
+                  ledger_path: pathlib.Path | None = None) -> None:
+    """Re-read the governance charter and append the outcome to the same ledger."""
+    control_path, destination = _action_paths(path, ledger_path)
+    read_control_document(control_path)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    _append(path, (
+    _append(destination, (
         f"#### تکمیل {action_id}\n- زمان UTC: {stamp}\n- وضعیت نهایی: {status}\n"
         f"- نتیجه: {result[:1000]}\n- مدرک: {evidence[:500]}"
     ))
