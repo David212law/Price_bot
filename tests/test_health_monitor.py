@@ -11,6 +11,39 @@ class RepositoryHealthTests(unittest.TestCase):
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("# placeholder\n", encoding="utf-8")
+        docs = {
+            "docs/STATE.md": """# STATE
+> آخرین به‌روزرسانی: 2026-12-16
+> اعتبار: 2027-01-16
+مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md
+هیچ معامله واقعی مجاز نیست؛ فقط PAPER.
+فقط سبد رژیم جاری فعال باشد.
+## فایل‌های اجباری برای مطالعه
+""",
+            "docs/PLAN.md": """### A2. مطالعه اجباری
+fail-closed
+PAPER ONLY
+T1
+""",
+            "docs/CURRENT_TASK.md": """## کار جاری
+## اقدام بعدی
+""",
+            "PROJECT_CONTROL.md": """## 1) مأموریت
+## 2) قوانین غیرقابل‌مذاکره
+## 7) قالب اجباری دفتر اقدامات
+PAPER ONLY
+سبد چنداستراتژی
+""",
+            "PROJECT_PLAN.md": """## 1) مأموریت پروژه
+## 2) اصول طراحی و تصمیم‌های قطعی
+PAPER ONLY
+سبد چنداستراتژی
+""",
+        }
+        for relative, content in docs.items():
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
         workflow = root / ".github/workflows/automated_regime_paper.yml"
         workflow.write_text(
             "name: Automated Regime Research and Paper Replay\n"
@@ -52,6 +85,15 @@ class RepositoryHealthTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertTrue(any("python_syntax_error:scripts/control_center.py" in x
                             for x in result["problems"]))
+
+    def test_missing_project_document_blocks_before_health_state_write(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self.make_repo(root)
+            (root / "docs/CURRENT_TASK.md").unlink()
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                health_monitor.run(root, notify=False)
+            self.assertFalse((root / "reports/control_center/health_state.json").exists())
 
     def test_monitor_does_not_notify_when_state_is_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
