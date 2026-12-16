@@ -46,8 +46,8 @@ def read_required_project_documents(root: pathlib.Path = ROOT, today=None,
     state = documents["docs/STATE.md"]
     if len(state.splitlines()) > 50:
         raise RuntimeError("docs/STATE.md exceeds the 50-line limit; manager action blocked.")
-    updated_match = re.search(r"آخرین به‌روزرسانی:\\s*(\\d{4}-\\d{2}-\\d{2})", state)
-    expiry_match = re.search(r"اعتبار:.*?(\\d{4}-\\d{2}-\\d{2})", state)
+    updated_match = re.search(r"آخرین به‌روزرسانی:\s*(\d{4}-\d{2}-\d{2})", state)
+    expiry_match = re.search(r"اعتبار:.*?(\d{4}-\d{2}-\d{2})", state)
     if not updated_match or not expiry_match:
         raise RuntimeError("docs/STATE.md must declare a valid update date and expiry date; manager action blocked.")
     try:
