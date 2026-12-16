@@ -509,6 +509,84 @@ TOOL_SPECS = [
  {"type":"function","function":{"name":"get_workflow_status","description":"Read GitHub Actions run status; cannot dispatch Bale ingress.","parameters":{"type":"object","properties":{"workflow":{"type":"string","enum":sorted(MONITORED_WORKFLOWS)}},"required":["workflow"]}}}
 ]
 
+def _safe_provider_diagnostic_token(value, default="none"):
+    """Keep provider metadata compact and redact credential-like values."""
+    raw = str(value or "")
+    if re.search(
+        r"(?:sk|gsk|ghp|github_pat|xox[baprs]?)[-_][A-Za-z0-9_-]{8,}|bearer\s+\S+|api[_-]?key",
+        raw,
+        flags=re.IGNORECASE,
+    ):
+        return "redacted"
+    token = re.sub(r"[^A-Za-z0-9_.:-]", "_", raw)[:80]
+    return token or default
+
+
+def _provider_error_hint(message):
+    """Classify a provider message without returning or storing its contents."""
+    lowered = str(message or "").lower()
+    if "tool choice" in lowered or "tool_choice" in lowered:
+        return "tool_choice_conflict"
+    if "tool_calls" in lowered or "tool call" in lowered:
+        return "tool_call_schema"
+    if "context length" in lowered or "maximum context" in lowered:
+        return "context_length"
+    if "token" in lowered and ("limit" in lowered or "maximum" in lowered):
+        return "token_limit"
+    if "model" in lowered and any(word in lowered for word in ("not found", "unsupported", "invalid")):
+        return "model_parameter"
+    if "json" in lowered or "schema" in lowered or "messages" in lowered:
+        return "request_schema"
+    return "unspecified"
+
+
+def _safe_provider_http_error_details(exc, payload, payload_bytes):
+    """Return allowlisted diagnostics only; never return raw provider body or request text."""
+    raw_body = b""
+    try:
+        raw_body = exc.read(16_384)
+    except Exception:
+        pass
+    error = {}
+    try:
+        parsed = json.loads(raw_body.decode("utf-8", errors="replace"))
+        candidate = parsed.get("error", {}) if isinstance(parsed, dict) else {}
+        if isinstance(candidate, dict):
+            error = candidate
+    except (ValueError, TypeError):
+        pass
+
+    headers = getattr(exc, "headers", None)
+    request_id = None
+    if headers is not None:
+        request_id = headers.get("x-request-id") or headers.get("request-id")
+    messages = payload.get("messages") or []
+    last_role = messages[-1].get("role", "unknown") if messages and isinstance(messages[-1], dict) else "unknown"
+    has_assistant_tool_calls = any(
+        isinstance(item, dict) and item.get("role") == "assistant" and bool(item.get("tool_calls"))
+        for item in messages
+    )
+    stage = "after_tool_result" if last_role == "tool" else (
+        "after_tool_call" if has_assistant_tool_calls else "initial_or_non_tool_followup"
+    )
+    details = {
+        "request_id": _safe_provider_diagnostic_token(request_id),
+        "error_type": _safe_provider_diagnostic_token(error.get("type")),
+        "error_code": _safe_provider_diagnostic_token(error.get("code")),
+        "error_param": _safe_provider_diagnostic_token(error.get("param")),
+        "hint": _provider_error_hint(error.get("message")),
+        "stage": stage,
+        "payload_bytes": int(payload_bytes),
+        "message_count": len(messages),
+        "tool_count": len(payload.get("tools") or []),
+        "last_role": _safe_provider_diagnostic_token(last_role),
+        "assistant_tool_calls": str(bool(has_assistant_tool_calls)).lower(),
+        "tool_choice": _safe_provider_diagnostic_token(payload.get("tool_choice")),
+        "model": _safe_provider_diagnostic_token(payload.get("model")),
+    }
+    return " ".join(f"{key}={value}" for key, value in details.items())
+
+
 def _provider_completion(api_url, provider, model, api_key, messages, tools=None, extra_payload=None):
     payload = {"model": model, "temperature": 0.1, "max_tokens": 450, "messages": messages}
     if extra_payload:
@@ -529,10 +607,11 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
         with urllib.request.urlopen(req, timeout=75) as response:
             result = json.loads(response.read().decode())
     except urllib.error.HTTPError as exc:
-        # Never expose provider response bodies; they can contain echoed request data.
+        # Provider bodies are parsed only for allowlisted metadata; raw text is never surfaced.
         if exc.code == 429 or exc.code >= 500:
             raise RuntimeError(f"{provider}_TEMPORARY_HTTP_{exc.code}") from None
-        raise RuntimeError(f"{provider}_HTTP_{exc.code}") from None
+        details = _safe_provider_http_error_details(exc, payload, len(encoded_payload))
+        raise RuntimeError(f"{provider}_HTTP_{exc.code} [{details}]") from None
     except (urllib.error.URLError, TimeoutError):
         raise RuntimeError(f"{provider}_NETWORK_ERROR") from None
     choices = result.get("choices") or []

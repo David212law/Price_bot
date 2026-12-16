@@ -1,4 +1,7 @@
+import io
+import json
 import unittest
+from urllib.error import HTTPError
 from unittest import mock
 
 from scripts import control_center
@@ -280,6 +283,95 @@ class LiveProviderDiagnosticTests(unittest.TestCase):
                 "فقط وضعیت اتصال و عملکرد مدل‌های Groq، Nabeghe و Z.ai را بررسی کن"
             )
         self.assertIsNotNone(plain_status)
+
+
+class ProviderHttpErrorDiagnosticsTests(unittest.TestCase):
+    def test_http_400_reports_safe_stage_metadata_without_raw_provider_text(self):
+        raw_body = json.dumps({
+            "error": {
+                "type": "invalid_request_error",
+                "code": "invalid_tool_choice",
+                "param": "tool_choice",
+                "message": (
+                    "Tool choice is none, but model called a tool. "
+                    "secret=sk-test-secret and private prompt: NEVER-LEAK-THIS"
+                ),
+            }
+        }).encode("utf-8")
+        error = HTTPError(
+            "https://api.groq.com/openai/v1/chat/completions",
+            400,
+            "Bad Request",
+            {"x-request-id": "req-safe-123"},
+            io.BytesIO(raw_body),
+        )
+        messages = [
+            {"role": "user", "content": "private prompt NEVER-LEAK-THIS"},
+            {"role": "assistant", "tool_calls": [{"id": "call_1"}]},
+            {"role": "tool", "tool_call_id": "call_1", "content": "private tool result"},
+        ]
+        tools = [{"type": "function", "function": {"name": "get_workflow_status"}}]
+
+        with mock.patch.object(control_center.urllib.request, "urlopen", side_effect=error):
+            with self.assertRaisesRegex(RuntimeError, "groq_HTTP_400") as raised:
+                control_center._provider_completion(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    "groq",
+                    "test-model",
+                    "api-key-must-not-appear",
+                    messages,
+                    tools,
+                )
+
+        diagnostic = str(raised.exception)
+        self.assertIn("request_id=req-safe-123", diagnostic)
+        self.assertIn("error_type=invalid_request_error", diagnostic)
+        self.assertIn("error_code=invalid_tool_choice", diagnostic)
+        self.assertIn("error_param=tool_choice", diagnostic)
+        self.assertIn("hint=tool_choice_conflict", diagnostic)
+        self.assertIn("stage=after_tool_result", diagnostic)
+        self.assertIn("message_count=3", diagnostic)
+        self.assertIn("tool_count=1", diagnostic)
+        self.assertIn("last_role=tool", diagnostic)
+        self.assertIn("assistant_tool_calls=true", diagnostic)
+        self.assertIn("tool_choice=auto", diagnostic)
+        self.assertNotIn("sk-test-secret", diagnostic)
+        self.assertNotIn("api-key-must-not-appear", diagnostic)
+        self.assertNotIn("NEVER-LEAK-THIS", diagnostic)
+        self.assertNotIn("Tool choice is none", diagnostic)
+        self.assertNotIn("private tool result", diagnostic)
+
+    def test_provider_error_hint_classifies_without_returning_message(self):
+        self.assertEqual(
+            control_center._provider_error_hint("Invalid messages schema in request"),
+            "request_schema",
+        )
+        self.assertEqual(
+            control_center._provider_error_hint("The model was not found"),
+            "model_parameter",
+        )
+        self.assertEqual(
+            control_center._provider_error_hint("unrecognized provider detail"),
+            "unspecified",
+        )
+
+    def test_provider_diagnostic_token_redacts_credential_like_values(self):
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("sk-test-secret"),
+            "redacted",
+        )
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("gsk_0123456789abcdef"),
+            "redacted",
+        )
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("Bearer sensitive-token-value"),
+            "redacted",
+        )
+        self.assertEqual(
+            control_center._safe_provider_diagnostic_token("invalid_tool_choice"),
+            "invalid_tool_choice",
+        )
 
 if __name__ == "__main__":
     unittest.main()
