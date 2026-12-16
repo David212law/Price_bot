@@ -162,12 +162,14 @@ class ReadOnlyContentModeTests(unittest.TestCase):
              mock.patch.object(control_center, "finish_action") as finish, \
              mock.patch.object(control_center, "execute_tool") as execute, \
              mock.patch.object(control_center, "save_report") as save_report, \
+             mock.patch("pathlib.Path.write_text") as write_text, \
+             mock.patch("pathlib.Path.mkdir") as mkdir, \
              mock.patch("sys.stdout", output):
             result = control_center.analyze(args)
-        return result, output.getvalue(), call_model, begin, finish, execute, save_report
+        return result, output.getvalue(), call_model, begin, finish, execute, save_report, write_text, mkdir
 
     def test_read_only_content_reads_docs_and_prints_without_writes_or_tools(self):
-        result, output, call_model, begin, finish, execute, save_report = self._run_read_only(
+        result, output, call_model, begin, finish, execute, save_report, write_text, mkdir = self._run_read_only(
             {"role": "assistant", "content": "خلاصه آزمون معتبر"}
         )
         self.assertEqual(result, 0)
@@ -180,6 +182,8 @@ class ReadOnlyContentModeTests(unittest.TestCase):
         finish.assert_not_called()
         execute.assert_not_called()
         save_report.assert_not_called()
+        write_text.assert_not_called()
+        mkdir.assert_not_called()
 
     def test_read_only_content_rejects_empty_model_response_without_writing(self):
         fixture = MandatoryDocumentGateTests()._valid_document_fixture()
