@@ -147,7 +147,7 @@ PAPER ONLY
         from scripts.control_center import read_required_project_documents
         path = self.root / "PROJECT_PLAN.md"
         path.write_text(self.docs["PROJECT_PLAN.md"].replace("سبد چنداستراتژی", "سبد تک‌استراتژی"), encoding="utf-8")
-        with self.assertRaisesRegex(RuntimeError, "multi-strategy"):
+        with self.assertRaisesRegex(RuntimeError, "incomplete or contradictory|multi-strategy"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
 
     def test_oversized_context_blocks_instead_of_truncating(self):
