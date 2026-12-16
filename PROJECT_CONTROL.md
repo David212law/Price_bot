@@ -1058,3 +1058,24 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش نهایی ذخیره شد.
 - مدرک: reports/control_center/20261216T194122Z_price_bot.md
+
+
+### ACT-20261216-012 — پیاده‌سازی محدود READ_ONLY_CONTENT
+- زمان ثبت: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- هدف: افزودن مسیر صریح و قابل‌آزمون برای خواندن و خلاصه‌سازی پنج سند بدون نوشتن دفتر کنترل یا گزارش در مخزن.
+- علت: آزمون دستی Bale پاسخ خالی داد و مسیر عادی کنترل‌سنتر حتی برای درخواست گزارش، دفتر اقدام و فایل گزارش ایجاد می‌کند؛ این رفتار با درخواست تشخیصی بدون تغییر محتوای پروژه سازگار نیست.
+- محدوده مجاز: فقط `PROJECT_CONTROL.md` برای ثبت اقدام، `scripts/control_center.py` و `tests/test_control_center_orchestration.py` در شاخه مستقل `feat/read-only-content-mode-20261216`؛ ایجاد PR برای بازبینی مجاز است، ادغام نیازمند تأیید جداگانه است.
+- مجوز: تأیید صریح مالک در گفتگو برای آماده‌سازی تغییرات محدود مرحله اول READ_ONLY_CONTENT در شاخه مستقل؛ شامل merge، تغییر gateway/Workflow، آزمون زنده Bale، dispatch یا PAPER نیست.
+- پنج سند مرجع پیش از اقدام مستقیماً از main خوانده شدند: PROJECT_CONTROL.md (blob `a0826a7f6ee6c4d47f31058e75af08e3e6ee80d8`)، PROJECT_PLAN.md (blob `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`)، docs/STATE.md (blob `be4aa8bee4d23fcfeed46aa4c386fc1b9d10ac7a`)، docs/PLAN.md (blob `740516dd5936f742073bd225817610daa6f53db8`)، docs/CURRENT_TASK.md (blob `b5cbb2c917a6dc153dca56e12246a7b0f3c0eb63`).
+- فایل‌های مسیر Bale برای بررسی read-only خوانده شدند؛ در این مرحله `scripts/bale_gateway.py` و `.github/workflows/bale_chat.yml` عمداً خارج از محدوده تغییر باقی می‌مانند.
+- وضعیت پیش از اقدام: درخواست‌های عادی کنترل‌سنتر می‌توانند در دفتر اقدام و reports/control_center بنویسند؛ gateway در هر اجرا offset را در `.bale_state.json` ذخیره می‌کند؛ Workflow مرکزی می‌تواند state/report را commit و push کند.
+- طراحی محدود: فعال‌سازی فقط با پیشوند صریح `[READ_ONLY_CONTENT]` در متن درخواست؛ مطالعه/اعتبارسنجی پنج سند و فراخوانی مدل بدون ابزار؛ رد پاسخ مدل خالی؛ چاپ پاسخ به stdout بدون ذخیره گزارش یا ثبت اقدام کنترل‌سنتر. gateway همچنان offset را طبق رفتار فعلی می‌نویسد؛ بنابراین این حالت فقط READ_ONLY_CONTENT است و STRICT_READ_ONLY نیست.
+- ایمنی: بدون تغییر gateway یا Workflow، بدون secrets/credentials، بدون پیام Bale، بدون dispatch، PAPER یا سفارش.
+- وضعیت پیشینی: APPROVED; branch-only; PR review permitted; no merge without separate owner approval.
+- نتیجه پیاده‌سازی: پیشوند صریح `[READ_ONLY_CONTENT]` فقط در کنترل‌سنتر فعال می‌شود؛ پنج سند کامل خوانده/اعتبارسنجی می‌شوند؛ ابزارها و dispatch غیرفعال‌اند؛ تماس مدل بدون tool schema انجام می‌شود؛ پاسخ خالی و tool call غیرمنتظره fail-closed رد می‌شوند؛ خروجی مستقیم چاپ می‌شود و مسیر نوشتن دفتر/گزارش اجرا نمی‌شود.
+- آزمون CI: run `49890236610`، workflow `Control Center Tests`، job `unit-tests` شناسه `153748961925`، head آزموده‌شده `2ca58a770f5f43fde6a5ab529d032556c96274b9`، conclusion `success`. نصب وابستگی‌ها، compile کنترل‌سنتر، compile موتور PAPER و تمام unittestهای workflow موفق شدند.
+- blob SHA کد آزموده‌شده: `6c38f0e42b648c233287c78e9216d043b7d5a60e`؛ blob SHA تست: `3307436273cf3f00b5da41a3ebd053a989d3fdcc`.
+- محدودیت اثبات: CI فقط رفتار آزمون‌شده کنترل‌سنتر را اثبات می‌کند؛ هنوز اجرای واقعی Bale انجام نشده و فایل offset همچنان در gateway تغییر می‌کند. بنابراین STRICT_READ_ONLY اثبات یا پیاده‌سازی نشده است.
+- ایمنی: gateway و Workflow دست‌نخورده؛ هیچ Workflow معاملاتی/PAPER، سفارش، حساب، Secret، credential یا پیام Bale اجرا/تغییر نشد.
+- وضعیت نهایی: CI_PASS_WITH_EVIDENCE; PR #39 OPEN; منتظر بازبینی و تأیید جداگانه مالک برای merge؛ live Bale verification OPEN.
