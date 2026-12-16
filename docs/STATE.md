@@ -22,7 +22,7 @@
 ## شواهد و موارد باز
 - موجود: دفترهای PROJECT_CONTROL و PROJECT_PLAN، کنترل‌سنتر و درگاه Bale؛ وجود فایل/کتابخانه به‌تنهایی اثبات عملکرد تخصصی نیست.
 - اثبات‌شده در این محیط: Binance connector فقط read-only؛ اتصال زنده چهار venue هدف هنوز اثبات نشده است.
-- سامانه ضدفراموشی: PR #31 و PR #32 هر دو در main ادغام شده‌اند. PR #32 با squash در commit `cf3dbca963596453624abd4b29a613cb19cd3d66` ادغام شد؛ CI روی HEAD نهایی `4cab9ae6e8a6d9f8bb23c4514b2b8ed59c4e5d3e` موفق بود (run `49874322208`, unit-tests). آزمون عملی fail-closed کنترل‌سنتر هنوز انجام نشده؛ تبعیت سایر عامل‌ها و رسید تحویل Bale نیز OPEN است.
+- سامانه ضدفراموشی: PR #31 و PR #32 در main ادغام شده‌اند؛ PR #32 با squash در `cf3dbca963596453624abd4b29a613cb19cd3d66` و CI موفق روی HEAD نهایی (run `49874322208`, unit-tests). بررسی ایستای گیت پنج‌سندی: 5 سند حاضر، STATE=47 خط، context=142680 کاراکتر و مسیرهای fail-closed در کد دیده شد. اجرای unittest واقعی به‌علت DNS failure هنگام clone ممکن نشد؛ fail-closed عملیاتی همچنان OPEN است. تبعیت سایر عامل‌ها و رسید تحویل Bale نیز OPEN است.
 - Bale: مسیر و workflow موجودند؛ تحویل پیام آزمایشی واقعی نیازمند رسید مستقل است.
 - VectorBT و ابزارهای دیگر در repo/اسناد دیده شده‌اند؛ پذیرش عملیاتی آنها هنوز نیازمند benchmark است.
 - MarginPad، Cloudflare Worker و TradingView webhook به‌عنوان اجزای متصل/تأییدشده ثبت نشده‌اند.
