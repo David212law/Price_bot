@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "project_id": "sasan_media",
+  "scope_root": "projects/sasan_mehregan_media",
+  "mode": "read_only",
+  "allowed_operations": ["list_project_files", "read_project_file", "search_project_files"],
+  "allowed_extensions": [".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".toml", ".py"],
+  "limits": {
+    "max_file_bytes": 262144,
+    "max_files_scanned": 300,
+    "max_search_matches": 50,
+    "max_query_characters": 160
+  },
+  "denied_capabilities": [
+    "repository_wide_read",
+    "repository_wide_search",
+    "write",
+    "delete",
+    "workflow_dispatch",
+    "shell_execution",
+    "credential_readback",
+    "instagram_publish",
+    "paid_actions"
+  ],
+  "owner_approval_required_for": [
+    "publishing",
+    "scheduling",
+    "deleting",
+    "paid_actions",
+    "external_account_permission_changes"
+  ]
+}
