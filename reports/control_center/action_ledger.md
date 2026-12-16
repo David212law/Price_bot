@@ -72,3 +72,9 @@
 - ریسک/اثر: فقط مستندات/دفتر در شاخه PR موجود؛ بدون تغییر main، کد، Workflow، Gateway، Secret، credential یا تنظیمات؛ بدون پیام Bale، dispatch جدید، PAPER، سفارش یا عملیات صرافی.
 - وضعیت پیش از اقدام: APPROVED; UPDATE EXISTING DOCS PR ONLY; NO MERGE; NO WORKFLOW RUN/CHANGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
 - وضعیت: RUNNING; این رکورد پیش از اصلاح دو سند ثبت شد.
+
+
+#### تکمیل ACT-20261217-010
+- نتیجه: STATE و CURRENT_TASK در شاخه PR #50 با وضعیت PR #49 و #51 و نتیجه run `49915590856` همگام شدند؛ هیچ نتیجه موفقیت برای آزمون Groq ادعا نشد.
+- read-back نهایی: پنج سند مرجع در main پیش از اقدام خوانده شدند؛ STATE در شاخه PR برابر 50 خط است. فقط docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md تغییر داده شدند؛ PROJECT_CONTROL.md، PROJECT_PLAN.md و docs/PLAN.md بدون تغییر باقی ماندند.
+- وضعیت نهایی: DOCS_UPDATED_IN_EXISTING_PR; PR/DIFF REVIEW PENDING; NO MERGE; NO WORKFLOW CHANGE/RERUN; NO OPERATIONAL ACTION.
