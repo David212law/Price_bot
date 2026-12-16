@@ -202,7 +202,7 @@ def format_model_project_context(documents):
         for heading, section_limit in headings:
             label = f"===== {path} — {heading} =====\n"
             remaining = MODEL_PROJECT_CONTEXT_TARGET_CHARS - len(context) - len(label) - 2
-            if remaining < 160:
+            if remaining < 320:
                 continue
             excerpt = _extract_project_section(source, heading, min(section_limit, remaining))
             candidate = context + "\n\n" + label + excerpt
