@@ -365,6 +365,10 @@ class ProviderHttpErrorDiagnosticsTests(unittest.TestCase):
             "redacted",
         )
         self.assertEqual(
+            control_center._safe_provider_diagnostic_token("Bearer sensitive-token-value"),
+            "redacted",
+        )
+        self.assertEqual(
             control_center._safe_provider_diagnostic_token("invalid_tool_choice"),
             "invalid_tool_choice",
         )
