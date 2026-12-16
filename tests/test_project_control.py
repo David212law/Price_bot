@@ -37,6 +37,22 @@ class ProjectControlTests(unittest.TestCase):
             self.assertIn("PASSED_WITH_EVIDENCE", after)
             self.assertGreater(len(after), len(before))
 
+    def test_default_actions_use_separate_persistent_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            charter = pathlib.Path(tmp) / "PROJECT_CONTROL.md"
+            ledger = pathlib.Path(tmp) / "reports" / "control_center" / "action_ledger.md"
+            charter.write_text(VALID, encoding="utf-8")
+            with mock.patch("scripts.project_control.CONTROL_PATH", charter), \
+                 mock.patch("scripts.project_control.ACTION_LEDGER_PATH", ledger):
+                action_id = begin_action("test-agent", "inspect", "separate ledger", "owner approval", "tests")
+                finish_action(action_id, "PASSED_WITH_EVIDENCE", "verified", "unit test")
+            self.assertEqual(charter.read_text(encoding="utf-8"), VALID)
+            logged = ledger.read_text(encoding="utf-8")
+            self.assertIn(action_id, logged)
+            self.assertIn("RUNNING", logged)
+            self.assertIn("تکمیل " + action_id, logged)
+            self.assertIn("PASSED_WITH_EVIDENCE", logged)
+
 
 class RequiredProjectDocumentsTests(unittest.TestCase):
     def setUp(self):

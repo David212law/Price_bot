@@ -1,0 +1,42 @@
+# دفتر پایدار اقدامات مرکز فرماندهی
+
+> این فایل دفتر append-only است و از پنج سند اجباری مطالعه جدا نگه داشته می‌شود. سوابق تاریخی منتقل‌شده حذف نشده‌اند.
+
+### ACT-20261217-007 — همگام‌سازی اسناد پس از ادغام PR #48
+- زمان: 2026-12-16 UTC
+- هدف: ثبت نتیجه ادغام PR #48 در دفتر کنترل و تعیین کار جاری معتبر.
+- علت: PR #48 پس از CI موفق و تأیید جداگانه مالک با روش squash در main ادغام شد.
+- محدوده: فقط PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستنداتی؛ PR و CI و read-back. PROJECT_PLAN.md و docs/PLAN.md بدون تغییر.
+- مجوز: تأیید صریح مالک در 2026-12-16 UTC برای همگام‌سازی پس از PR #48؛ ادغام PR جدید نیازمند تأیید جداگانه است.
+- پنج سند مرجع پیش از اقدام از main خوانده شدند:
+  - PROJECT_CONTROL.md: `7fef6ed5e53fdc60dbf55cf6ed1199a98115c0a4`
+  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
+  - docs/STATE.md: `b254168cd7717f45b9798ef81eeda076406b3467`
+  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
+  - docs/CURRENT_TASK.md: `f7b8f3a8789aaa1f65ef6ae46787417503074749`
+- مبنای شاخه: main برابر `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`.
+- شواهد PR #48: CI run `49905236319` روی head `df1a6674454c9f8c19eea3651c865ee77c585835` موفق؛ squash merge `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`؛ پنج سند پس از ادغام بازخوانی شدند.
+- ریسک/اثر: فقط مستندات؛ هیچ کد، Workflow، Gateway، Secret، credential، حساب یا فایل عملیاتی تغییر نمی‌کند؛ هیچ پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی اجرا نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED; DOCS/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
+- نتیجه تکمیلی: CI run `49905785006` روی head `af6eb224b4257c1d204b72d28319c279b0d01975` شکست خورد؛ دو خطای بودجه و یک assertion ناشی از ثبت تست در PROJECT_CONTROL.md.
+- وضعیت نهایی: FAILED_WITH_EVIDENCE; PR #49 باز و ادغام‌نشده.
+
+#### تکمیل ACT-20261217-007
+- CI: run `49905785006` ناموفق؛ job `153805069760`؛ علت مستقیم، append شدن لاگ تست به سند مرجع و عبور از سقف 200,000 کاراکتر بود.
+- اقدام بعدی: PR #49 با اصلاح جداسازی دفتر اقدامات تکمیل می‌شود؛ هیچ عملیات زنده انجام نشد.
+
+### ACT-20261217-008 — جداسازی دفتر اقدامات
+- زمان/مجوز: 2026-12-16 UTC؛ تأیید مالک برای راه‌حل حداقلی؛ فقط شاخه/PR/CI، بدون merge.
+- علت: CI run `49905785006`؛ تست تشخیصی به‌طور پیش‌فرض در PROJECT_CONTROL.md ثبت می‌کرد و از سقف 200,000 کاراکتر عبور می‌شد.
+- محدوده: scripts/project_control.py، tests/test_project_control.py، .github/workflows/bale_chat.yml، reports/control_center/action_ledger.md و اسناد.
+- پنج سند مبنا: PC `8a9dbaf8ef9c2da6146e921bbecee2b100ceb5d5`; PP `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; STATE `ef130486921048ab409709fb4a0025a7be1cc1dc`; PLAN `a612bd9ba4abac645d687199f2ef2294cc3428d5`; TASK `3e8517c321d601a26c3c31831ba616a56756c457`.
+- ایمنی: فقط مقصد ثبت سوابق و فهرست فایل commit در Workflow موجود؛ بدون dispatch، پیام Bale، PAPER، سفارش یا عملیات صرافی.
+- وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO MERGE.
+
+
+#### تکمیل ACT-20261217-008
+- نتیجه: مقصد پیش‌فرض ثبت پیش/پس از اقدام از PROJECT_CONTROL.md به reports/control_center/action_ledger.md جدا شد؛ پوشه در صورت نیاز ساخته می‌شود؛ سازگاری مسیر سفارشی صریح حفظ شد.
+- پایداری: مرحله commit موجود در bale_chat.yml اکنون ledger جداگانه را نیز ثبت می‌کند؛ هیچ poll/routing/message/secret یا زمان‌بندی تغییر نکرد.
+- تست: CI run `49907128181`، job `153809911852`، head `f7bc70b027d20501b453ed8ee1da7de6ebb24fc5`؛ نتیجه success؛ 71 تست (10+30+14+8+3+6) و هر دو compile step موفق.
+- read-back: پنج سند غیرخالی؛ حجم کل 197,462 کاراکتر؛ STATE برابر 50 خط.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #49 باز و ادغام‌نشده؛ ادغام فقط با تأیید جداگانه مالک. هیچ پیام Bale، dispatch عملیاتی، PAPER، سفارش یا عملیات صرافی انجام نشد.

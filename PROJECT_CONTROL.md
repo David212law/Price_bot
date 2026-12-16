@@ -102,6 +102,8 @@
 - وضعیت‌های مجاز: `PROPOSED`، `AWAITING_APPROVAL`، `APPROVED`، `RUNNING`، `PASSED_WITH_EVIDENCE`، `FAILED`، `STOPPED`، `NEEDS_USER_DECISION`.
 - هر عامل باید قبل از اقدام، رکورد را با وضعیت `APPROVED` یا `RUNNING` ثبت کند؛ بعد از اقدام نتیجه/مدرک را تکمیل کند. اقدام بدون ثبت پیشینی ممنوع است.
 - برای کارهای صرفاً تحلیلی هم ثبت نتیجه در دفتر لازم است؛ اگر اقدام تکراری/بسیار جزئی است می‌توان آن‌ها را در یک رکورد دسته‌ای با فهرست کامل فعالیت‌ها ثبت کرد.
+- دفتر تفصیلی append-only در `reports/control_center/action_ledger.md` است و از پنج سند اجباری جدا می‌ماند.
+- `PROJECT_CONTROL.md` فقط مرجع قواعد/تصمیم‌هاست؛ رویدادهای جدید به آن append نمی‌شوند. Workflow موجود فایل دفتر را همراه state commit می‌کند.
 - گزارش محلی یا پیام چت به‌تنهایی دفتر پایدار ریپو نیست.
 
 ## 8) دفتر اقدامات و تصمیم‌ها
@@ -133,7 +135,7 @@
 
 ## 10) تغییرات و نسخه‌ها
 
-هر به‌روزرسانی این سند باید در دفتر اقدامات ثبت شود. رکوردها حذف نشوند؛ اصلاح اشتباه با یک یادداشت اصلاحی جدید و ارجاع به رکورد قبلی انجام شود.
+هر به‌روزرسانی این سند در `reports/control_center/action_ledger.md` ثبت می‌شود. رکوردهای تاریخی موجود حفظ می‌شوند؛ رویدادهای جدید فقط در دفتر جداگانه append می‌شوند. رکوردها حذف نشوند؛ اصلاح با یادداشت جدید انجام شود.
 
 
 ### ثبت تکمیلی اقدامات اولیه — ثبت پسینی
@@ -1281,4 +1283,6 @@
 - شواهد PR #47: CI run `49904799826` روی head `d28804d4b79e1814581c2b97a51e5e154ff0a554` موفق؛ squash merge `25a7a4a51b08679d25a136bdb1b380bf3c93991d`؛ read-back پنج سند پس از ادغام انجام شد.
 - ریسک/اثر: فقط مستندات؛ هیچ کد، Workflow، Gateway، Secret، credential، حساب یا فایل عملیاتی تغییر نمی‌کند؛ هیچ پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی اجرا نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED; DOCUMENTATION BRANCH/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE ACTION.
-- وضعیت نهایی: DOCS_UPDATED_IN_BRANCH; PR_AND_CI_PENDING; NO_OPERATIONAL_ACTION.
+- نتیجه: PR #48 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`؛ CI run `49905236319` روی head `df1a6674454c9f8c19eea3651c865ee77c585835` موفق؛ PR merged=true.
+- read-back پس از ادغام: پنج سند مرجع از main دوباره خوانده شدند؛ STATE برابر 50 خط محتوایی است.
+- وضعیت نهایی: MERGED_WITH_CI_AND_READBACK; NO_OPERATIONAL_ACTION.
