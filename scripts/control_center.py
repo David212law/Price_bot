@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Safe AI control center with a small, allowlisted GitHub tool adapter."""
 from __future__ import annotations
-import argparse, base64, datetime as dt, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, datetime as dt, hashlib, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 try:
     from scripts.project_control import read_control_document, begin_action, finish_action
 except ModuleNotFoundError:
@@ -166,19 +166,25 @@ def format_model_project_context(documents):
         ("docs/PLAN.md", 4_500),
         ("docs/CURRENT_TASK.md", 5_500),
     ]
+    source_metadata = "\n".join(
+        f"{path}: chars={len(documents[path])}; content_sha256={hashlib.sha256(documents[path].encode('utf-8')).hexdigest()}"
+        for path in REQUIRED_PROJECT_DOCUMENTS
+    )
+    metadata_block = "===== SAFE SOURCE DOCUMENT FINGERPRINTS =====\n" + source_metadata
     sections = [
         (path, _bounded_document_excerpt(documents[path], path, limit))
         for path, limit in core_specs
     ]
-    context = "\n\n".join(
+    context = metadata_block + "\n\n" + "\n\n".join(
         f"===== {path} =====\n{content}" for path, content in sections
     )
     if len(context) >= MODEL_PROJECT_CONTEXT_TARGET_CHARS:
-        source_sizes = ", ".join(f"{path}={len(documents[path])}" for path, _ in core_specs)
+        source_sizes = ", ".join(f"{path}={len(documents[path])}" for path in REQUIRED_PROJECT_DOCUMENTS)
         raise RuntimeError(
             "Mandatory core study brief exceeds the safe model budget; "
             f"core_chars={len(context)}; target={MODEL_PROJECT_CONTEXT_TARGET_CHARS}; "
-            f"hard_limit={MAX_MODEL_PROJECT_CONTEXT_CHARS}; source_doc_chars=[{source_sizes}]. "
+            f"hard_limit={MAX_MODEL_PROJECT_CONTEXT_CHARS}; source_doc_chars=[{source_sizes}]; "
+            f"source_fingerprints=[{source_metadata}]. "
             "Full documents were read locally; manager action blocked before provider call."
         )
 
