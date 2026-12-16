@@ -285,16 +285,6 @@
   },
   "daily_trade_events": [
     {
-      "trade_id": "35e6d4ddcfd925cbb0022667f3720140fbcc4bdfac06feb41f5096175e3b2fdb",
-      "reported_at": "2026-12-14T20:57:28.353057+00:00",
-      "pnl": 11.437432663592848,
-      "net_ret": 0.011124446710304022,
-      "exchange": "hyperliquid",
-      "symbol": "ETH/USDC:USDC",
-      "strategy": "T_EMA21_PRICE",
-      "regime": "bearish"
-    },
-    {
       "trade_id": "8a6e1a8611bff46d38c768ea2e3c4a9736f248371ccc723016440a64175df2ae",
       "reported_at": "2026-12-15T19:35:51.093760+00:00",
       "pnl": -40.16991939844542,
@@ -769,7 +759,7 @@
     "49390549848",
     "49628762185"
   ],
-  "last_daily_report_date": "2026-12-15",
+  "last_daily_report_date": "2026-12-16",
   "baseline_trade_count": 202,
   "last_trade_notification_count": 4
 }
