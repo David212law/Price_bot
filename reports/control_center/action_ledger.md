@@ -32,3 +32,11 @@
 - پنج سند مبنا: PC `8a9dbaf8ef9c2da6146e921bbecee2b100ceb5d5`; PP `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; STATE `ef130486921048ab409709fb4a0025a7be1cc1dc`; PLAN `a612bd9ba4abac645d687199f2ef2294cc3428d5`; TASK `3e8517c321d601a26c3c31831ba616a56756c457`.
 - ایمنی: فقط مقصد ثبت سوابق و فهرست فایل commit در Workflow موجود؛ بدون dispatch، پیام Bale، PAPER، سفارش یا عملیات صرافی.
 - وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO MERGE.
+
+
+#### تکمیل ACT-20261217-008
+- نتیجه: مقصد پیش‌فرض ثبت پیش/پس از اقدام از PROJECT_CONTROL.md به reports/control_center/action_ledger.md جدا شد؛ پوشه در صورت نیاز ساخته می‌شود؛ سازگاری مسیر سفارشی صریح حفظ شد.
+- پایداری: مرحله commit موجود در bale_chat.yml اکنون ledger جداگانه را نیز ثبت می‌کند؛ هیچ poll/routing/message/secret یا زمان‌بندی تغییر نکرد.
+- تست: CI run `49907128181`، job `153809911852`، head `f7bc70b027d20501b453ed8ee1da7de6ebb24fc5`؛ نتیجه success؛ 71 تست (10+30+14+8+3+6) و هر دو compile step موفق.
+- read-back: پنج سند غیرخالی؛ حجم کل 197,462 کاراکتر؛ STATE برابر 50 خط.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #49 باز و ادغام‌نشده؛ ادغام فقط با تأیید جداگانه مالک. هیچ پیام Bale، dispatch عملیاتی، PAPER، سفارش یا عملیات صرافی انجام نشد.
