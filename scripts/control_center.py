@@ -631,16 +631,30 @@ def analyze(args):
             answer="سقف سه فراخوانی ابزار در این درخواست تکمیل شد. نتایج ابزارهای اجراشده در بخش گزارش ابزارها ثبت شده‌اند."
             break
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    REPORTS.mkdir(parents=True,exist_ok=True)
-    path=REPORTS/f"{timestamp}_{args.project}.md"
-    report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
-      "## درخواست\n\n"+task+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
-      "## گزارش ابزارها\n\n"+(json.dumps(tool_results,ensure_ascii=False,indent=2) if tool_results else "ابزاری اجرا نشد.")+
-      "\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- ابزارها فقط از فهرست مجاز؛ اجرای shell آزاد ممنوع.\n- انتشار، پرداخت و تغییرات حساس نیازمند تأیید مالک‌اند.\n")
-    path.write_text(report,encoding="utf-8")
-    print("REPORT_PATH="+str(path.relative_to(ROOT)))
-    print(report)
-    return 0
+    read_required_project_documents()
+    report_action_id = begin_action(
+        "central_manager", "save_manager_report",
+        "ذخیره گزارش نهایی تحلیل مدل و ابزارها؛ ثبت پیشینی برای قابلیت ممیزی.",
+        "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی",
+        "reports/control_center",
+    )
+    try:
+        read_required_project_documents()
+        REPORTS.mkdir(parents=True,exist_ok=True)
+        path=REPORTS/f"{timestamp}_{args.project}.md"
+        report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
+          "## درخواست\n\n"+task+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
+          "## گزارش ابزارها\n\n"+(json.dumps(tool_results,ensure_ascii=False,indent=2) if tool_results else "ابزاری اجرا نشد.")+
+          "\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- ابزارها فقط از فهرست مجاز؛ اجرای shell آزاد ممنوع.\n- انتشار، پرداخت و تغییرات حساس نیازمند تأیید مالک‌اند.\n")
+        read_required_project_documents()
+        path.write_text(report,encoding="utf-8")
+        finish_action(report_action_id, "PASSED_WITH_EVIDENCE", "گزارش نهایی ذخیره شد.", str(path.relative_to(ROOT)))
+        print("REPORT_PATH="+str(path.relative_to(ROOT)))
+        print(report)
+        return 0
+    except Exception as exc:
+        finish_action(report_action_id, "FAILED", "ذخیره گزارش نهایی ناموفق: " + str(exc), "گزارش خطا")
+        raise
 
 def main():
     parser=argparse.ArgumentParser()
