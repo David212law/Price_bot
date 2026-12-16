@@ -1100,3 +1100,17 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - گام بعدی: پس از عبور از زمان اجرای بعدی با منطقه زمانی مشخص‌شده در داشبورد Windsor، task و خروجی Google Sheets دوباره بررسی شوند. اگر دسترسی خواندن مستقیم Sheet همچنان در دسترس نبود، این مانع صریحاً باز بماند و هیچ ادعای تأیید مقصد مطرح نشود.
 - ایمنی: READ_ONLY؛ بدون rerun/dispatch، تغییر task یا مجوزها، ویرایش Sheet، انتشار، هزینه یا merge؛ فقط سند دفتر در شاخه کاری رسانه به‌روزرسانی شد.
 - وضعیت: INSTAGRAM_READ_COMPLETED_WITH_CACHE; CURRENT_DAY_METRICS_ZERO_AS_REPORTED; TASK_LISTED_SUCCESS_BUT_NEXT_RUN_NOT_VERIFIED; SCHEDULE_TIMEZONE_UNCONFIRMED; LIVE_SHEET_READ_UNAVAILABLE; DUPLICATE_CHECK_PENDING; READ_ONLY; BRANCH_ONLY.
+
+
+### SM-ACT-20261216-063 — ممیزی نهایی دسترسی مقصد Google Sheets و دروازه‌های باقی‌مانده چرخه
+- زمان UTC: 2026-12-16T15:42:14.462Z
+- عامل: دستیار؛ ابزارهای Windsor.ai، Plugin Management، Canva و GitHub.
+- محرک/هدف: درخواست مالک برای تکمیل سریع چرخه عملیاتی پیش از آغاز اجرا؛ راستی‌آزمایی وضعیت همگام‌سازی و ابزارهای لازم.
+- محدوده: فقط خواندن اتصال‌ها، مقصدها، وظایف زمان‌بندی‌شده، امکانات اتصال و Brand Kit؛ ثبت نتیجه در همین شاخه کاری.
+- مجوز: بررسی فقط‌خواندنی و ثبت نتیجه؛ بدون مجوز برای تغییر حساب، ویرایش/ذخیره طراحی، اجرای مجدد task، انتشار یا هزینه.
+- شواهد: Windsor task با شناسه داخلی 62562، alias «Sasan media instagram sync»، منبع Instagram، مقصد Google Sheets، schedule روزانه 20:18 و status گزارش‌شده success را برگرداند. حساب Instagram با نام sasan_mehregan_media در اتصال‌ها حاضر است. فهرست taskها timestamp آخرین اجرا یا تاریخچه run ارائه نمی‌کند؛ بنابراین اجرای تازه و نوشتن واقعی ردیف‌های جدید در Sheet از این خروجی اثبات نمی‌شود.
+- کنترل مقصد: Google Sheets به‌عنوان مقصد Windsor و دارای OAuthهای ذخیره‌شده فهرست شد؛ create_in_chat=false است. ابزار مستقیم Google Sheets/Drive در ابزارهای متصل فعلی یافت نشد. جست‌وجوی Plugin Management، Google Drive را با وضعیت DISABLED_BY_ADMIN و installation_policy=NOT_AVAILABLE برگرداند؛ بنابراین اتصال مستقیم از مسیر فعلی قابل فعال‌سازی توسط دستیار نیست.
+- کنترل Canva: اتصال Canva و ابزارهای خواندن/ویرایش در دسترس‌اند؛ فهرست Brand Kit خالی بود. ابزار ویرایش امکان draft/preview و سپس commit با تأیید مالک را دارد؛ اما ویرایش، ذخیره، export یا ایجاد طرح جدید در این اقدام انجام نشد. دو طرح قبلی بدون تغییر باقی ماندند.
+- نتیجه: اتصال منبع Instagram و وجود task انتقال تأیید شد؛ اما «اجرای تازه task»، «تأیید ردیف‌های واقعی Sheet و نبود duplicate» و «آزمون کامل ویرایش/ذخیره/export Canva» هنوز PASSED_WITH_EVIDENCE نیستند. چرخه کامل end-to-end در این مرحله قابل اعلام نیست.
+- وضعیت: READ_ONLY; TASK_LISTED_SUCCESS; SHEETS_DESTINATION_NOT_DIRECTLY_VERIFIABLE; GOOGLE_DRIVE_PLUGIN_DISABLED_BY_ADMIN; CANVA_BRAND_KIT_NONE; NO_DESIGN_CHANGE; NO_TASK_RERUN; NO_PUBLISH; NO_COST; BRANCH_ONLY.
+- اقدام بعدی لازم: دسترسی Google Drive/Sheets باید توسط مدیر محیط فعال شود یا راه خواندن مستقیم Sheet به‌صورت مجاز فراهم گردد؛ سپس task بعد از نوبت زمان‌بندی‌شده دوباره بررسی و ردیف‌ها/duplicate تطبیق داده شوند. آزمون ویرایش/ذخیره/export Canva باید با مجوز مشخص مالک و بدون انتشار انجام شود.
