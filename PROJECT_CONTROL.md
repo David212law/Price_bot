@@ -102,6 +102,8 @@
 - وضعیت‌های مجاز: `PROPOSED`، `AWAITING_APPROVAL`، `APPROVED`، `RUNNING`، `PASSED_WITH_EVIDENCE`، `FAILED`، `STOPPED`، `NEEDS_USER_DECISION`.
 - هر عامل باید قبل از اقدام، رکورد را با وضعیت `APPROVED` یا `RUNNING` ثبت کند؛ بعد از اقدام نتیجه/مدرک را تکمیل کند. اقدام بدون ثبت پیشینی ممنوع است.
 - برای کارهای صرفاً تحلیلی هم ثبت نتیجه در دفتر لازم است؛ اگر اقدام تکراری/بسیار جزئی است می‌توان آن‌ها را در یک رکورد دسته‌ای با فهرست کامل فعالیت‌ها ثبت کرد.
+- دفتر تفصیلی append-only در `reports/control_center/action_ledger.md` است و از پنج سند اجباری جدا می‌ماند.
+- `PROJECT_CONTROL.md` فقط مرجع قواعد/تصمیم‌هاست؛ رویدادهای جدید به آن append نمی‌شوند. Workflow موجود فایل دفتر را همراه state commit می‌کند.
 - گزارش محلی یا پیام چت به‌تنهایی دفتر پایدار ریپو نیست.
 
 ## 8) دفتر اقدامات و تصمیم‌ها
@@ -133,7 +135,7 @@
 
 ## 10) تغییرات و نسخه‌ها
 
-هر به‌روزرسانی این سند باید در دفتر اقدامات ثبت شود. رکوردها حذف نشوند؛ اصلاح اشتباه با یک یادداشت اصلاحی جدید و ارجاع به رکورد قبلی انجام شود.
+هر به‌روزرسانی این سند در `reports/control_center/action_ledger.md` ثبت می‌شود. رکوردهای تاریخی موجود حفظ می‌شوند؛ رویدادهای جدید فقط در دفتر جداگانه append می‌شوند. رکوردها حذف نشوند؛ اصلاح با یادداشت جدید انجام شود.
 
 
 ### ثبت تکمیلی اقدامات اولیه — ثبت پسینی
@@ -1284,22 +1286,3 @@
 - نتیجه: PR #48 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`؛ CI run `49905236319` روی head `df1a6674454c9f8c19eea3651c865ee77c585835` موفق؛ PR merged=true.
 - read-back پس از ادغام: پنج سند مرجع از main دوباره خوانده شدند؛ STATE برابر 50 خط محتوایی است.
 - وضعیت نهایی: MERGED_WITH_CI_AND_READBACK; NO_OPERATIONAL_ACTION.
-
-
-### ACT-20261217-007 — همگام‌سازی اسناد پس از ادغام PR #48
-- زمان: 2026-12-16 UTC
-- هدف: ثبت نتیجه ادغام PR #48 در دفتر کنترل و تعیین کار جاری معتبر.
-- علت: PR #48 پس از CI موفق و تأیید جداگانه مالک با روش squash در main ادغام شد.
-- محدوده: فقط PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستنداتی؛ PR و CI و read-back. PROJECT_PLAN.md و docs/PLAN.md بدون تغییر.
-- مجوز: تأیید صریح مالک در 2026-12-16 UTC برای همگام‌سازی پس از PR #48؛ ادغام PR جدید نیازمند تأیید جداگانه است.
-- پنج سند مرجع پیش از اقدام از main خوانده شدند:
-  - PROJECT_CONTROL.md: `7fef6ed5e53fdc60dbf55cf6ed1199a98115c0a4`
-  - PROJECT_PLAN.md: `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`
-  - docs/STATE.md: `b254168cd7717f45b9798ef81eeda076406b3467`
-  - docs/PLAN.md: `a612bd9ba4abac645d687199f2ef2294cc3428d5`
-  - docs/CURRENT_TASK.md: `f7b8f3a8789aaa1f65ef6ae46787417503074749`
-- مبنای شاخه: main برابر `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`.
-- شواهد PR #48: CI run `49905236319` روی head `df1a6674454c9f8c19eea3651c865ee77c585835` موفق؛ squash merge `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`؛ پنج سند پس از ادغام بازخوانی شدند.
-- ریسک/اثر: فقط مستندات؛ هیچ کد، Workflow، Gateway، Secret، credential، حساب یا فایل عملیاتی تغییر نمی‌کند؛ هیچ پیام Bale، dispatch، PAPER، سفارش یا عملیات صرافی اجرا نمی‌شود.
-- وضعیت پیش از اقدام: APPROVED; DOCS/PR/CI ONLY; NO MERGE; NO LIVE BALE; NO PAPER/ORDER/EXCHANGE ACTION.
-- وضعیت نهایی: DOCS_UPDATED_IN_BRANCH; PR_AND_CI_PENDING; NO_OPERATIONAL_ACTION.
