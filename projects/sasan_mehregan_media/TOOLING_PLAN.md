@@ -518,3 +518,12 @@ workflow محافظت‌شده `.github/workflows/bale_chat.yml` در پایان
 - **وضعیت مرحله ابزارها:** Canva متصل؛ Instagram/Windsor متصل؛ Google Sheets destination متصل و انتقال اولیه اثبات‌شده؛ Activepieces به‌علت محدودیت اتصال مستقیم ChatGPT Free بازمانده و Flow workspace هنوز خوانده نشده؛ Facebook Page Organic منتظر اقدام OAuth مالک؛ Meta Business Suite کامل همچنان اتصال مستقیم ندارد.
 - **تصمیم ابزارمحور:** برای MVP، Windsor Facebook Page Organic فقط در صورت وجود Page و تأیید مالک به فهرست ضروری افزوده شود. Activepieces را به‌عنوان ابزار موجود نگه می‌داریم ولی تا فراهم شدن کلاینت/طرح واجد شرایط، اتصال ChatGPT آن را blocker فنی ثبت می‌کنیم؛ Flow را حذف/جایگزین نمی‌کنیم. هیچ ابزار تازه پولی یا کدنویسی افزوده نشود.
 - **منابع رسمی:** Activepieces MCP: https://www.activepieces.com/docs/mcp/overview ؛ OpenAI custom MCP: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt ؛ Windsor Facebook Page Organic: https://windsor.ai/documentation/connectors/facebook-organic/
+
+
+### ممیزی تکمیلی ابزارهای متصل — 2026-12-16 (SM-ACT-054)
+- Automations خود ChatGPT: آزمون read-only ابزار peek نتیجه «Found 0 automations» داد؛ هنوز هیچ زمان‌بندی ChatGPT برای پروژه ساخته نشده است. پشتیبانی موجود: یک‌باره، روزانه، هفتگی و ماهانه؛ نه ساعتی یا هر چند دقیقه.
+- Windsor.ai: get_connectors دوباره حساب Instagram با نام sasan_mehregan_media را در میان حساب‌های متصل نشان داد.
+- Google Sheets: get_destination_tasks وظیفه 62562 با alias «Sasan media instagram sync»، connector=instagram، type=googlesheets، schedule_type=daily و status=success را برگرداند. این وضعیت، اجرای تازه یا نبود duplicate را اثبات نمی‌کند؛ اجرای بعدی باید پایش شود.
+- Canva: search_designs دوباره دو طراحی پروژه را یافت: طرح معرفی یک‌صفحه‌ای و کاروسل پنج‌صفحه‌ای. این فقط دسترسی جست‌وجو را تأیید می‌کند؛ QC بصری نهایی و transaction باز قبلی همچنان موضوع جداگانه‌اند.
+- نتیجه: ابزارهای موجود بخشی از چرخه را پوشش می‌دهند، اما خودکارسازی کامل انتهابه‌انتها هنوز اثبات نشده است. گام بعدی، تهیه ماتریس مرحله‌به‌مرحله قابلیت‌ها و شکاف‌هاست؛ پس از آن می‌توان با مجوز جداگانه یک Automation آزمایشی روزانه/هفتگی ساخت. تا آن زمان هیچ Automation تازه‌ای ایجاد نشود.
+- وضعیت: READ_ONLY_AUDIT; NO_NEW_AUTOMATION; NO_FLOW_CHANGE; NO_PUBLISH; NO_COST; BRANCH_ONLY.
