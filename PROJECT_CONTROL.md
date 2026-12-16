@@ -784,3 +784,10 @@
 - سیاست استراتژی: تصمیم جدیدتر مالک اجازه چند استراتژی واجد شرایط در سبد هر رژیم را می‌دهد؛ فقط سبد رژیم جاری فعال است. متن قدیمی تک‌استراتژی در بخش تاریخی `PROJECT_CONTROL.md` نباید به‌عنوان سیاست جاری بازنشر شود.
 - وضعیت پیش از اجرا: پنج فایل پیشنهادی در مسیرهای مربوطه NOT_FOUND؛ دو سند مرجع موجود.
 - وضعیت: APPROVED؛ اجرای مستنداتی در همین شاخه مجاز است. نتیجه و شواهد پس از ایجاد فایل‌ها تکمیل می‌شود.
+
+- نتیجه اجرا: شاخه `feat/state-management` ایجاد شد؛ شش فایل زیر `docs/` و فایل `.github/copilot-instructions.md` ایجاد شدند. هر هفت فایل read-back شدند.
+- آزمون مستندات: `docs/STATE.md` برابر 46 خط (حداکثر 50)؛ `docs/STATE.json` با JSON.parse معتبر؛ تطابق موضوعی STATE/JSON؛ راهنمای Copilot محدودیت auto-load سایر agentها را صریح می‌کند.
+- عدم اقدام: هیچ کد اجرایی، Workflow، Secret، حساب، credential، نصب، خرید، webhook، اتصال صرافی یا سفارش تغییر نکرد. هیچ merge انجام نشد.
+- محدودیت آزمون: هنوز آزمون عملیاتی fail-closed برای ChatGPT/Copilot/سایر agentها و رسید واقعی تحویل Bale انجام نشده؛ فایل راهنما به‌تنهایی تبعیت خودکار همه ابزارها را تضمین نمی‌کند.
+- مدارک: branch `feat/state-management`; فایل‌های جدید: `docs/STATE.md`, `docs/PLAN.md`, `docs/CURRENT_TASK.md`, `docs/PRIME_PROMPT.txt`, `docs/STATE.json`, `docs/AGREEMENT.md`, `.github/copilot-instructions.md`. PR پس از ایجاد به این رکورد افزوده می‌شود.
+- وضعیت فعلی: PASSED_WITH_EVIDENCE برای ایجاد و بازخوانی مستندات؛ آزمون یکپارچه و پذیرش نهایی سیستم همچنان OPEN.
