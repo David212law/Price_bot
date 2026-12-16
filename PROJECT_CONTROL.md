@@ -1007,7 +1007,22 @@
 - آزمون‌ها: `test_oversized_source_documents_are_compacted_within_global_budget` و `test_model_brief_has_reserved_headroom_below_hard_limit` هر دو در CI موفق شدند؛ آزمون قبلی حفظ قرارداد خواندن کامل اسناد نیز دست‌نخورده باقی ماند.
 - CI نهایی پس از افزودن اثر انگشت اسناد: run `49886322238`، workflow `Control Center Tests`، job `unit-tests` شناسه `153735139829`، head `bedcdaf2afce9d9a5d217619c089659244f1afc6`، conclusion `success`. نصب وابستگی‌ها، compile کنترل‌سنتر، compile موتور PAPER و unittest موفق شدند؛ مجموعه orchestration شامل 24 تست و نتیجه `OK` بود.
 - blob SHA کد آزموده‌شده: `13ad2064cadd27e98e9625b91975c8267870d587`؛ blob SHA تست: `eb61dfa10ed50d9cbc69a86fd64e21951ce651bd`. CI شامل compile کنترل‌سنتر، compile موتور PAPER و unittest موفق بود؛ orchestration با 24 تست `OK` شد و دو تست جدید بودجه + تست کامل‌خوانی اسناد موفق بودند.
-- PR #37: https://github.com/David212law/Price_bot/pull/37؛ شاخه `fix/robust-project-study-budget-20261216`؛ آماده بازبینی مالک؛ هنوز merge نشده است.
-- محدودیت: CI فقط آزمون خودکار را اثبات می‌کند؛ هنوز اثبات نمی‌کند runtime Bale فایل‌های main را می‌خواند یا خطای عملیاتی برطرف شده است. آزمون دستی بعد از merge و تأیید مالک لازم است.
+- PR #37: https://github.com/David212law/Price_bot/pull/37؛ شاخه `fix/robust-project-study-budget-20261216`؛ با روش Squash در `main` ادغام شد؛ merge commit: `52fe3e3d9a9742af1d13336f0319454db562a214`.
+- محدودیت: CI فقط آزمون خودکار را اثبات می‌کند؛ هنوز اثبات نمی‌کند runtime Bale فایل‌های main را می‌خواند یا خطای عملیاتی برطرف شده است. آزمون دستی Bale پس از merge همچنان لازم است.
 - ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
-- وضعیت نهایی مرحله: CI_PASS_WITH_EVIDENCE; PR_OPEN_OWNER_REVIEW; no merge without separate owner approval.
+- وضعیت نهایی مرحله: CI_PASS_WITH_EVIDENCE; PR_MERGED; merge commit `52fe3e3d9a9742af1d13336f0319454db562a214`; manual Bale verification OPEN.
+
+
+### ACT-20261216-011 — همگام‌سازی اسناد پس از ادغام PR #37
+- زمان ثبت: 2026-12-16
+- عامل: ChatGPT / GitHub connector
+- هدف: اصلاح وضعیت تاریخی/جاری PR #37 در اسناد مرجع پس از ادغام تأییدشده و ثبت شواهد read-back از `main`.
+- علت: پس از ادغام PR #37 با commit `52fe3e3d9a9742af1d13336f0319454db562a214`، سه سند مرجع همچنان آن را باز و ادغام‌نشده معرفی می‌کردند.
+- محدوده مجاز: فقط `PROJECT_CONTROL.md`، `docs/STATE.md` و `docs/CURRENT_TASK.md` در شاخه کاری و PR؛ بدون تغییر کد، تست، Workflow یا تنظیمات.
+- مجوز: تأیید صریح مالک در گفتگو برای همگام‌سازی وضعیت PR #37 در اسناد مرجع.
+- پنج سند مرجع پیش از اقدام مستقیماً از `main` خوانده شدند: PROJECT_CONTROL.md (blob `4b9309b6ec194e80ea71702fea1eb1a5b2040553`)، PROJECT_PLAN.md (blob `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`)، docs/STATE.md (blob `62eaa18e88b75b77262250f0676ac41adcb56f9a`)، docs/PLAN.md (blob `740516dd5936f742073bd225817610daa6f53db8`)، docs/CURRENT_TASK.md (blob `ff72c0253640d77ccde63e01adcafce2a76e76b4`).
+- وضعیت ادغام: PR #37 با روش Squash ادغام شده است؛ merge commit `52fe3e3d9a9742af1d13336f0319454db562a214`؛ PR بسته و merged=true.
+- شواهد CI: run `49886322238`، job `unit-tests` شناسه `153735139829`، head آزموده‌شده `bedcdaf2afce9d9a5d217619c089659244f1afc6`، conclusion `success`. blob کد `13ad2064cadd27e98e9625b91975c8267870d587` و blob تست `eb61dfa10ed50d9cbc69a86fd64e21951ce651bd` در main پس از merge با نسخه آزموده‌شده برابرند.
+- ریسک/اثر: فقط همگام‌سازی سه سند؛ هیچ منطق اجرایی یا کد/تست تغییر نمی‌کند.
+- ایمنی: هیچ Workflow dispatch، PAPER، سفارش، حساب، Secret، credential، webhook، gateway یا پیام Bale اجرا/تغییر نشد.
+- وضعیت نهایی: DOCUMENT_SYNC_PENDING_PR; منتظر بازبینی/ادغام این اصلاح مستنداتی؛ آزمون دستی Bale همچنان OPEN.
