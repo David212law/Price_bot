@@ -1146,3 +1146,13 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - مرزبندی: وجود API انتشار به‌معنی زمان‌بندی خودکار یا اجازه انتشار نیست. هیچ تصویر آپلود، پست منتشر، کامنت ثبت، یا تغییر حساب انجام نشد. task موجود Google Sheets فقط گزارش‌گیری است و جایگزین ابزار انتشار نیست.
 - وضعیت چرخه: INSTAGRAM_SOURCE_CONNECTED; HISTORICAL_SHEETS_TRANSFER_CONFIRMED; CANVA_CONNECTED; WINDSOR_INSTAGRAM_PUBLISH_ACTIONS_AVAILABLE; SCHEDULED_SHEETS_TASK_LISTED; TASK_RUN_HISTORY_AND_LIVE_SHEET_VERIFICATION_BLOCKED_BY_TOOL_ACCESS; NO_NEW_CAMPAIGN_ASSET_CREATED; NO_UPLOAD; NO_PUBLISH; HUMAN_APPROVAL_REQUIRED.
 - گام اجرایی بعدی: ساخت پیش‌نویس کمپین معرفی خود حساب در Canva، سپس بازبینی و تأیید مالک؛ بعد از آن آماده‌سازی متن/تصویر و درخواست تأیید جداگانه برای انتشار. طرح‌های قبلی دست‌نخورده می‌مانند.
+
+
+### SM-ACT-20261216-067 — آغاز پیش‌نویس کمپین معرفی حساب در Canva
+- زمان UTC: 2026-12-16T15:49:29.776Z
+- عامل: دستیار؛ Canva متصل.
+- مجوز: تأیید صریح مالک در همین گفتگو برای شروع پیش‌نویس کمپین معرفی حساب.
+- اقدام: یک درخواست ساخت طرح قابل‌ویرایش Instagram Post عمودی در Canva ثبت شد؛ موضوع «چرا ساسان مهرگان را دنبال کنیم؟»، با تأکید بر ارزش دنبال‌کردن، موضوعات متنوع، تفکیک خبر از تحلیل، منابع قابل بررسی و دعوت به همراهی. درخواست ساخت فقط یک پیش‌نویس است.
+- شناسه کار ساخت Canva: 9bc5871e-2791-4e9c-af2e-2ddd697f47e9؛ وضعیت زمان ثبت: pending. ویجت Canva در گفتگو نمایش داده شده و پیگیری ساخت را خودش انجام می‌دهد؛ تا دریافت نتیجه، design ID/link، تعداد صفحه و کیفیت بصری تأییدشده نیست.
+- محدودیت‌ها: هیچ‌کدام از طرح‌های قبلی ویرایش یا حذف نشدند. هیچ ذخیره نهایی/commit، export، upload یا انتشار انجام نشد. طرح تولیدشده تا بازبینی انسانی پیش‌نویس محسوب می‌شود.
+- وضعیت: CANVA_DRAFT_GENERATION_PENDING; ONE_ACCOUNT_PROMOTION_POST_REQUESTED; NO_PUBLISH; NO_EXPORT; NO_FINAL_SAVE_APPROVAL; BRANCH_ONLY.
