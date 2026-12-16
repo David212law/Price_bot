@@ -499,7 +499,7 @@ def load_media_context(now=None):
 
     if len(state.splitlines()) > 50:
         raise RuntimeError("STATE.md exceeds the 50-line limit; media manager blocked.")
-    match = re.search(r"(?m)^updated_at:\\s*(.+?)\\s*$", state)
+    match = re.search(r"(?m)^updated_at:\s*(.+?)\s*$", state)
     if not match:
         raise RuntimeError("STATE.md has no valid updated_at time lock; media manager blocked.")
     raw_timestamp = match.group(1).strip()
