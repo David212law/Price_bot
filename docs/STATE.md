@@ -19,7 +19,7 @@
 3. [ ] آغاز ممیزی ابزارهای مستقل T1؛ بدون نصب/خرید/اتصال حساب/اجرای PAPER.
 
 ## سامانه ضدفراموشی و شواهد
-- PR #31 تا #47 ادغام شده‌اند؛ PR #41 با commit `3d88e16a87f57f9d4a325151a27b7df36b63d3c6` و PR #45 با commit `13f4b9467a4565aa7f136d1d9b93e7741ea36a33`.
+- PR #31 تا #48 ادغام شده‌اند؛ PR #41 با commit `3d88e16a87f57f9d4a325151a27b7df36b63d3c6` و PR #48 با commit `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`.
 - PR #41 گیت مشترک پنج سند را در `scripts/project_control.py` قرار داد و چهار entrypoint را به آن متصل کرد: control_center، health_monitor، trade_reporting_agent و automated_regime_paper.
 - CI نهایی PR #41: run `49896848654`، head `9f17e7ed358297e4fc96fd89c2231109548169e0`؛ کامپایل و شش مجموعه آزمون، مجموعاً 66 تست، موفق.
 - پس از ادغام، فایل‌های گیت و پنج سند مرجع از main دوباره خوانده شدند؛ تابع مشترک در main موجود است.
