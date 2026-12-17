@@ -273,3 +273,9 @@
 - Tradoor Terminal: live market data برای 26 venue و paper trading محدود به Binance BTC/ETH/SOL perpetual؛ برای چرخه PAPER چهار venue کافی نیست.
 - Activepieces: گزینه orchestration سبک باقی می‌ماند (Free 1,000 credits/month، webhook/MCP)، اما موتور پژوهش/رژیم/اجرا نیست و اتصال آن به همین نشست/Price_bot اثبات نشده.
 - وضعیت: RUNNING؛ T1 همچنان ناقص، T3 proof-of-connection چهار venue OPEN. هیچ API خصوصی، سفارش، PAPER یا اتصال حساب انجام نشد.
+
+#### تکمیل ACT-20261218-009 — T1 تکمیلی ثبت شد
+- read-back: docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md blob c8c244696e3a5deec3be2898eb0ad04a79b3dd6e؛ PROJECT_PLAN.md blob 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob 041c3260534333d9c1d34e48c4e79be7d77eb285 (50 خط)؛ docs/CURRENT_TASK.md blob 689602906632ceb282025020974d859e6122acc8.
+- تصمیم T1 فعلی: هیچ‌کدام از Gainium/Tradoor/Activepieces به‌عنوان ابزار کامل چهار venue انتخاب نشد؛ Activepieces فقط orchestration، Yahoo Finance فقط cross-check cached، API رسمی هر venue مرجع داده باقی می‌ماند.
+- وضعیت نهایی ACT-20261218-009: PASSED_WITH_EVIDENCE برای جست‌وجو و ثبت مستندات؛ T1 همچنان RUNNING؛ T3 CONNECTIVITY OPEN؛ نقص پیش‌ثبت جست‌وجوها به‌عنوان انحراف رویه‌ای ثبت شد.
+- هیچ نصب، خرید، اتصال حساب، credential، API key، wallet، workflow، کد، PAPER یا سفارش انجام نشد.
