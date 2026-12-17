@@ -1,7 +1,7 @@
 {
   "status": "FAIL",
   "fingerprint": "c37c19f2e3879bf8854027c7baf17da7eba2969c1316170959210cb6ffd59cee",
-  "checked_at_utc": "2026-12-17T16:42:03.548667+00:00",
+  "checked_at_utc": "2026-12-17T20:34:49.364063+00:00",
   "problems": [
     "unexpected_active_workflows:automated_regime_paper.yml,bale_chat.yml,control_center_tests.yml,groq_no_tools_check.yml"
   ]
