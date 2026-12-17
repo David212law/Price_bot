@@ -258,3 +258,5 @@
 - نتیجه: شواهد دریافت واقعی update و اجرای Gateway قوی و هم‌زمان‌اند (offset 59→60، health PASS، پاسخ Bale و commit state)، اما چون update_id/message_id ثبت نشده، انتساب قطعی یک update به شناسه آزمون هنوز محدود است.
 - هیچ کد، Gateway، workflow، secret، credential، حساب، PAPER یا سفارش تغییر/اجرا نشد. هیچ merge یا dispatch معاملاتی انجام نشد.
 - وضعیت مستندات و دفتر: PASSED_WITH_EVIDENCE؛ مرحله T1: RUNNING؛ ثبت metadata دقیق Bale: OPEN.
+
+- ادغام و read-back نهایی: PR #66 با squash ادغام شد؛ merge commit b432b65dfe4a8a9f758745946651c99e6b229528. STATE پس از ادغام 50 خط و CURRENT_TASK شامل PR #66 است. وضعیت ACT-20261218-008: PASSED_WITH_EVIDENCE برای شواهد Bale و همگام‌سازی اسناد؛ T1 همچنان RUNNING.
