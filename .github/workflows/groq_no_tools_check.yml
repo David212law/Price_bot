@@ -162,7 +162,12 @@ jobs:
           import os
           from datetime import datetime, timezone
           from pathlib import Path
+          import sys
 
+          # A stdin script may not include the repository root in sys.path on hosted runners.
+          sys.path.insert(0, str(Path.cwd()))
+          if not Path("scripts/control_center.py").is_file():
+              raise SystemExit("Repository root not found; no tool-call request was sent.")
           from scripts.control_center import call_groq
 
           groq_key = os.environ.get("GROQ_API_KEY", "").strip()

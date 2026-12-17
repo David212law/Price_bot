@@ -218,3 +218,8 @@
 - ریسک/اثر: چند درخواست کوتاه به Groq و در صورت نیاز provider fallback؛ هیچ secret value، پیام کاربر، داده خصوصی، workflow معاملاتی یا سفارش استفاده نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; SYNTHETIC PROVIDER TEST ONLY; NO BALE MESSAGE; NO PAPER/ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+#### نتیجه نخستین ACT-20261218-007 — توقف پیش از درخواست tool-call
+- run `50171936567`، job `154721973312`: no-tools small/large هر دو HTTP 200 / PASS؛ مرحله synthetic tool-call با `ModuleNotFoundError: No module named 'scripts'` متوقف شد.
+- خطا در import آزمایش stdin بود؛ هیچ درخواست tool-call به Groq یا fallback ارسال نشد و هیچ tool اجرا نشد. این خطا از provider یا production control_center نیست.
+- لاگ env نشان داد NABEGHE_API_KEY در GitHub Actions خالی است؛ ZHIPU_API_KEY پیکربندی شده. مقدار secret هرگز خوانده/چاپ نشد.
+- اصلاح: افزودن repository root از `Path.cwd()` به `sys.path` پیش از import تابع production؛ regression test برای همین bootstrap. سپس push-trigger همان diagnostic دوباره اجرا می‌شود.
