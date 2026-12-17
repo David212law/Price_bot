@@ -1,4 +1,4 @@
-name: Groq No-Tools Compatibility Check
+name: Groq Provider Compatibility Check
 
 on:
   workflow_dispatch:
@@ -147,11 +147,106 @@ jobs:
           if not all(row["passed"] for row in report["tests"]):
               raise SystemExit(1)
           PY
+      - name: Run tool-call and tool-result follow-up through central fallback
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: openai/gpt-oss-120b
+          NABEGHE_API_KEY: ${{ secrets.NABEGHE_API_KEY }}
+          NABEGHE_MODEL: nabeghe/free
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          ZHIPU_MODEL: glm-4.7-flash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          from scripts.control_center import call_groq
+
+          groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+          model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b").strip()
+          if not groq_key:
+              raise SystemExit("GROQ_API_KEY secret is missing; no tool-call request was sent.")
+
+          tools = [{
+              "type": "function",
+              "function": {
+                  "name": "echo_value",
+                  "description": "A synthetic no-side-effect diagnostic tool. It is never executed.",
+                  "parameters": {
+                      "type": "object",
+                      "properties": {"value": {"type": "string"}},
+                      "required": ["value"],
+                  },
+              },
+          }]
+          messages = [
+              {
+                  "role": "system",
+                  "content": (
+                      "Harmless provider compatibility probe. You MUST call echo_value exactly once "
+                      "with value probe-ok. After the simulated tool result, answer only DONE and "
+                      "do not call any tool again."
+                  ),
+              },
+              {"role": "user", "content": "Call echo_value now."},
+          ]
+
+          first = call_groq(model, groq_key, messages, tools)
+          first_provider = first.pop("_provider", "unknown")
+          calls = first.get("tool_calls") or []
+          if len(calls) != 1:
+              raise SystemExit("TOOL_CALL_PROBE_FAIL: expected exactly one tool call.")
+          call = calls[0]
+          function = call.get("function") or {}
+          if function.get("name") != "echo_value":
+              raise SystemExit("TOOL_CALL_PROBE_FAIL: unexpected tool name.")
+          arguments = json.loads(function.get("arguments") or "{}")
+          if arguments.get("value") != "probe-ok":
+              raise SystemExit("TOOL_CALL_PROBE_FAIL: unexpected tool arguments.")
+
+          messages.append(first)
+          messages.append({
+              "role": "tool",
+              "tool_call_id": call["id"],
+              "content": json.dumps({"accepted": True, "value": "probe-ok"}),
+          })
+
+          second = call_groq(model, groq_key, messages, tools)
+          second_provider = second.pop("_provider", "unknown")
+          if second.get("tool_calls"):
+              raise SystemExit("TOOL_CALL_PROBE_FAIL: model requested another tool after the simulated result.")
+          content = second.get("content")
+          if not isinstance(content, str) or not content.strip():
+              raise SystemExit("TOOL_CALL_PROBE_FAIL: empty follow-up response.")
+
+          report = {
+              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "model": model,
+              "tool_name": "echo_value",
+              "tool_executed": False,
+              "first_provider": first_provider,
+              "followup_provider": second_provider,
+              "followup_chars": len(content),
+              "passed": True,
+          }
+          Path("groq-tool-call-report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print("TOOL_CALL_PROBE: PASS")
+          print("FIRST_PROVIDER=" + first_provider)
+          print("FOLLOWUP_PROVIDER=" + second_provider)
+          print("TOOL_EXECUTED=false")
+          PY
       - name: Upload diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: groq-no-tools-report-${{ github.run_id }}
-          path: groq-no-tools-report.json
+          path: |
+            groq-no-tools-report.json
+            groq-tool-call-report.json
           if-no-files-found: warn
           retention-days: 14
