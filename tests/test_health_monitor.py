@@ -77,6 +77,14 @@ PAPER ONLY
     def test_groq_diagnostic_workflow_is_allowlisted(self):
         self.assertIn("groq_no_tools_check.yml", health_monitor.EXPECTED_WORKFLOWS)
 
+    def test_expected_workflow_inventory_is_exactly_four_active_workflows(self):
+        self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
+            "bale_chat.yml",
+            "automated_regime_paper.yml",
+            "control_center_tests.yml",
+            "groq_no_tools_check.yml",
+        })
+
     def test_healthy_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
