@@ -72,3 +72,15 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش نهایی ذخیره شد.
 - مدرک: reports/control_center/20261216T232810Z_price_bot.md
+
+
+### ACT-20261218-001 — اصلاح گیت سلامت و آزمون تشخیصی Groq
+- زمان: 2026-12-18 UTC
+- هدف: رفع FAIL کاذب Health Monitor پس از اضافه‌شدن Workflow تشخیصی Groq و کوتاه‌کردن مسیر تشخیص 403.
+- علت: allowlist در `scripts/health_monitor.py` فقط سه Workflow را مجاز می‌دانست؛ PR #51 یک Workflow دستی چهارم اضافه کرد.
+- محدوده مجاز: `scripts/health_monitor.py`، `tests/test_health_monitor.py`، `.github/workflows/groq_no_tools_check.yml`، اسناد وضعیت/کنترل و این دفتر؛ شاخه و PR בלבד.
+- مجوز: موافقت صریح مالک در این گفتگو با رفع مانع Health Monitor و ادامه آزمایش محدود Groq؛ اجرای Workflow همچنان نیازمند تأیید جداگانه است.
+- پنج سند مرجع از main پیش از اقدام خوانده شدند؛ SHAها در گزارش اجرای ابزار ثبت شدند.
+- ریسک/اثر: تغییر allowlist و تست آن؛ افزودن User-Agent توصیفی؛ اجرای درخواست بزرگ فقط پس از موفقیت درخواست کوچک. هیچ Secret یا تنظیم تولیدی تغییر نمی‌کند.
+- وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO WORKFLOW DISPATCH; NO BALE/PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
