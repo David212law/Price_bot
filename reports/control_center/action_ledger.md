@@ -290,3 +290,11 @@
 - مجوز: درخواست قبلی مالک برای حل مشکلات و به‌روزرسانی دفاتر؛ فقط اصلاح محدود و برگشت‌پذیر با PR. این مجوز شامل merge نیست؛ قواعد PROJECT_CONTROL درباره عدم merge بدون تأیید جداگانه رعایت می‌شود.
 - ریسک/اثر: خواندن کامل و بدون truncation حفظ می‌شود؛ brief مدل همچنان bounded است. تغییر سقف منبع نباید به سقف prompt مدل تعمیم یابد.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ هیچ کد یا فایل هنوز تغییر نکرده است.
+
+#### نتیجه میانی ACT-20261218-010
+- تغییرات روی شاخه مستقل اعمال و PR #67 ایجاد شد: https://github.com/David212law/Price_bot/pull/67؛ head اولیه 2caed97ff89ae8e4ceb69103bbc55e40d9e96f02.
+- `scripts/project_control.py`: source-read budget برابر 250,000 شد؛ خطای budget اکنون total_chars و limit_chars را نمایش می‌دهد.
+- `tests/test_project_control.py`: دو regression test برای اندازه واقعی پنج سند و جزئیات خطا افزوده شد؛ تست قبلی fail-closed بدون truncation حفظ شد.
+- GitHub Actions run 50185736964 / job 154769880483 هنوز QUEUED است؛ بنابراین هیچ تست CI را PASS اعلام نمی‌کنم و PR ادغام نشده است.
+- سقف prompt مدل در `scripts/control_center.py` دست‌نخورده باقی مانده: target 18,000 و hard limit 20,000. هیچ Gateway/poller/workflow/secret/account/PAPER/order تغییر یا اجرا نشده است.
+- وضعیت: RUNNING; انتظار شواهد CI و read-back نهایی. تا merge شدن PR، main همچنان با سقف قدیمی 200,000 و خطای فعلی روبه‌رو است.
