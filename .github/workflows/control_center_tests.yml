@@ -11,6 +11,7 @@ on:
       - "scripts/bale_gateway.py"
       - "scripts/groq_model_shadow_benchmark.py"
       - "tests/test_control_center_orchestration.py"
+      - "tests/test_bale_gateway.py"
       - "tests/test_automated_regime_paper.py"
       - "tests/test_trade_reporting_agent.py"
       - "tests/test_groq_model_shadow_benchmark.py"
@@ -44,6 +45,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_project_control.py" -v
           python -m unittest discover -s tests -p "test_control_center_orchestration.py" -v
+          python -m unittest discover -s tests -p "test_bale_gateway.py" -v
           python -m unittest discover -s tests -p "test_automated_regime_paper.py" -v
           python -m unittest discover -s tests -p "test_trade_reporting_agent.py" -v
           python -m unittest discover -s tests -p "test_groq_model_shadow_benchmark.py" -v
