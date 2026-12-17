@@ -305,3 +305,10 @@
 - علت دقیق: docs/STATE.md نوشته بود آخرین به‌روزرسانی 2026-12-18 (UTC)، در حالی که runner گیت‌هاب هنوز در UTC روز 2026-12-17 بود. گیت تاریخ به‌درستی fail-closed کرد؛ این خطا ناشی از برچسب UTC نادرست روی تاریخ محلی بود، نه نقص سقف source-read.
 - اصلاح محدود: تاریخ سربرگ STATE به 2026-12-17 (UTC) تصحیح شد؛ تاریخ انقضا 2026-12-20 و منطق کنترل تاریخ دست‌نخورده ماند. هیچ کنترل ایمنی حذف یا تضعیف نشد.
 - انتظار: اجرای مجدد CI روی head جدید و read-back پنج سند. وضعیت همچنان RUNNING تا PASS کامل.
+
+#### نتیجه نهایی ACT-20261218-010
+- PR #67 با روش squash در main ادغام شد؛ merge commit: 5db0a32119a250fa0e425661fc148dd2d6d83c46.
+- CI run 50186359725 / job 154772002778 روی head نهایی PR با conclusion=success؛ نصب وابستگی‌ها، compile دو بخش و مرحله unit tests همگی موفق شدند.
+- Read-back main پس از merge: پنج سند مرجع دوباره خوانده شدند؛ مجموع دقیق 201,993 کاراکتر؛ سقف source-read در scripts/project_control.py برابر 250,000؛ docs/STATE.md تاریخ UTC را 2026-12-17 و اعتبار را تا 2026-12-20 اعلام می‌کند؛ فایل STATE دقیقاً 50 خط است.
+- سقف prompt مدل در scripts/control_center.py بدون تغییر باقی ماند: hard limit 20,000 و target 18,000. هیچ سندی truncate نشده و خطای oversize اکنون total_chars/limit_chars را گزارش می‌کند.
+- نتیجه ACT-010: PASSED_WITH_EVIDENCE برای اصلاح کد/تست/مستندات و merge. محدودیت: هنوز اجرای واقعی READ_ONLY_CONTENT در Bale پس از merge انجام نشده؛ پس رفع عملیاتی در ورودی واقعی تا rerun/poll بعدی تأیید نهایی نمی‌شود.
