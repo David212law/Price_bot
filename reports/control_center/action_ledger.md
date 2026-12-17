@@ -167,3 +167,10 @@
 - ریسک/اثر: فقط تصمیم fallback در خطای مشخص‌شده تغییر می‌کند؛ کلیدهای fallback فقط از env موجود خوانده می‌شوند و هرگز چاپ نمی‌شوند. تست‌ها از provider mock استفاده می‌کنند و هیچ API واقعی فراخوانی نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO LIVE PROVIDER CALL; NO BALE MESSAGE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+#### تکمیل ACT-20261218-004 — PR #57 ادغام و CI موفق
+- نتیجه: PR #57 با squash ادغام شد؛ merge commit 5e062f80bb8be2355239441e8862f5d1b76de04b.
+- تغییرات read-back شده در main: scripts/control_center.py blob 55696cbf16542b3e7e0f746079514466dc5f1f42؛ tests/test_control_center_orchestration.py blob 8419e732f4e93a4e5d28321af30b72779edb2132.
+- CI نهایی: run 50170438920، job 154716730400، head آزموده‌شده ee5e7defda43b5473de0238dae0b008394237daf، نتیجه success؛ شش suite و 76 تست موفق.
+- دو regression test جدید ثابت کردند HTTP 400 با hint=tool_choice_conflict به‌ترتیب Nabeghe و در نبود آن Z.ai را امتحان می‌کند؛ خطای authentication همچنان fallback نمی‌شود.
+- هیچ درخواست زنده به Groq/Nabeghe/Z.ai، پیام Bale، dispatch، PAPER یا سفارش انجام نشد. سازگاری واقعی provider و اجرای واقعی فرمان Bale همچنان OPEN است.
+- وضعیت نهایی ACT-20261218-004: PASSED_WITH_EVIDENCE برای منطق fallback و CI؛ LIVE_PROVIDER_VERIFICATION: OPEN.
