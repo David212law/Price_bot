@@ -631,10 +631,15 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
     return message
 
 
-def _is_temporary_provider_error(error):
+def _is_fallback_eligible_provider_error(error):
+    """Retry transient failures and known tool-choice incompatibility on another provider."""
     reason = str(error)
-    return any(marker in reason for marker in
-               ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE", "_EMPTY_CONTENT_RESPONSE"))
+    transient = any(marker in reason for marker in
+                    ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE", "_EMPTY_CONTENT_RESPONSE"))
+    tool_choice_incompatibility = (
+        "_HTTP_400" in reason and "hint=tool_choice_conflict" in reason
+    )
+    return transient or tool_choice_incompatibility
 
 
 def call_zhipu(messages, tools=None):
@@ -655,7 +660,7 @@ def call_groq(model, api_key, messages, tools=None):
     try:
         return _provider_completion(API_URL, "groq", model, api_key, messages, tools)
     except RuntimeError as primary_error:
-        if not _is_temporary_provider_error(primary_error):
+        if not _is_fallback_eligible_provider_error(primary_error):
             raise
         failures = [f"Groq unavailable ({primary_error})"]
 
