@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل T1 ماتریس ابزارهای مستقل و آماده‌سازی اتصال عمومی/read-only (T3)؛ PR #66 ادغام شد.
+- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -15,6 +15,7 @@
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
+- ممیزی تکمیلی T1: Plugin Directory connector مستقیم برای چهار venue/Gainium/Activepieces ارائه نکرد؛ Yahoo Finance موجود فقط داده cached/تاخیری می‌دهد؛ Gainium به‌دلیل پوشش ناقص، zero MCP backtest credits در Free و ابهام Aster beta/paper رد/OPEN شد؛ Tradoor paper فقط Binance است. جزئیات در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و ACT-20261218-009.
 - PR #66 با squash ادغام شد: b432b65dfe4a8a9f758745946651c99e6b229528؛ STATE/PLAN/CURRENT_TASK و action ledger با شواهد Bale و قواعد READ_ONLY_CONTENT همگام شدند.
 - Health Monitor و عامل گزارش‌دهی Bale پس از PR #52/#55 در rerun واقعی PASS شدند.
 - Groq no-tools کوچک/بزرگ و tool-call/follow-up مصنوعی از مسیر تابع production هر دو live PASS شدند.
@@ -23,7 +24,7 @@
 ## موارد باز
 1. بهبود مشاهده‌پذیری Bale در مرحله‌ای جداگانه: در صورت مجوز تغییر Gateway، ثبت امن update_id/message_id و زمان دریافت در گزارش بدون ثبت متن خصوصی یا token؛ فعلاً این جزئیات موجود نیستند.
 2. اگر در اجرای واقعی Groq خطای tool_choice_conflict رخ دهد، بررسی اینکه fallback به Z.ai (با توجه به نبود Nabeghe key) موفق می‌شود؛ fallback live هنوز تحریک نشده است.
-3. آغاز T1: تکمیل ماتریس ابزارهای مستقل و تعیین ابزار/روش اتصال read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
+3. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
-تکمیل T1 ماتریس ابزارهای مستقل با تمرکز بر اتصال عمومی/read-only به چهار venue؛ پس از انتخاب گزینه‌ها، فقط طرح اتصال برای T3 ارائه شود. تا ثبت update_id/message_id، انتساب قطعی event خاص همچنان محدود اعلام شود.
+ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: دریافت update تأییدشده، اما update_id/message_id برای انتساب قطعی ثبت نشده است.
