@@ -49,7 +49,8 @@ jobs:
               "tests": [],
           }
 
-          for test_id, prompt in (("small", small_prompt), ("large_30kb", large_prompt)):
+          tests_to_run = [("small", small_prompt)]
+          for test_id, prompt in tests_to_run:
               payload = {
                   "model": model,
                   "temperature": 0,
@@ -71,6 +72,7 @@ jobs:
                   headers={
                       "Authorization": "Bearer " + api_key,
                       "Content-Type": "application/json",
+                  "User-Agent": "PriceBot-Groq-Diagnostic/1.0 (+https://github.com/David212law/Price_bot)",
                   },
                   method="POST",
               )
@@ -100,6 +102,8 @@ jobs:
                       "error": type(exc).__name__ + ": " + str(exc)[:300],
                   })
               report["tests"].append(row)
+              if test_id == "small" and row["passed"]:
+                  tests_to_run.append(("large_30kb", large_prompt))
 
           Path("groq-no-tools-report.json").write_text(
               json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
