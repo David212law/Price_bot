@@ -227,3 +227,13 @@
 - run `50172303626`، job `154723262282`: no-tools small/large هر دو PASS؛ مرحله tool-call پس از اصلاح sys.path با پیام `Repository root not found` متوقف شد.
 - علت ریشه‌ای دوم: workflow تشخیصی قبلاً برای درخواست مستقیم HTTP نیازی به checkout نداشت؛ بنابراین فایل scripts/control_center.py در runner وجود نداشت. هیچ درخواست tool-call یا fallback ارسال نشد و هیچ tool اجرا نشد.
 - اصلاح: افزودن actions/checkout@v4 پیش از مرحله synthetic probe؛ permissions workflow همچنان contents: read. تست موجود نیز وجود checkout را الزام می‌کند.
+#### تکمیل ACT-20261218-007 — tool-call/follow-up زنده موفق
+- PR #62 با squash ادغام شد؛ merge commit c27fbe66676048dd725fe4f66f48b32daa4d28a5؛ probe synthetic tool-call/follow-up اضافه شد.
+- run 50171936567 پیش از API tool-call به‌علت import path متوقف شد؛ run 50172303626 پس از bootstrap همچنان پیش از API به‌علت نبود checkout متوقف شد. در هر دو run، no-tools small/large PASS بود و هیچ tool-call API یا ابزار واقعی اجرا نشد.
+- PR #63 با squash ادغام شد؛ merge commit 0761d6602f2e7803c794fe8933d1a3c3ae95d66a؛ sys.path bootstrap و regression test اضافه شد. CI run 50172185740، شش suite و 78 تست موفق.
+- PR #64 با squash ادغام شد؛ merge commit 1fcb55969a7d1b934686646b84645bfc7373dee9؛ checkout repository با contents:read و regression test اضافه شد. CI run 50172454377، شش suite و 78 تست موفق.
+- live diagnostic run 50172550557، job 154724127802، کل job success؛ no-tools small=87 bytes و large=30,088 bytes هر دو HTTP 200 / PASS؛ tool-call probe و follow-up PASS.
+- provider در هر دو مرحله groq بود؛ TOOL_EXECUTED=false؛ artifact ID 17170981752. بنابراین Groq مسیر tool-call و follow-up را در شرایط آزمایشی واقعی پشتیبانی کرد؛ fallback live لازم نشد.
+- NABEGHE_API_KEY در محیط diagnostic خالی بود و ZHIPU_API_KEY پیکربندی شده بود؛ هیچ secret value چاپ یا خوانده نشد. fallback live همچنان اثبات نشده؛ مسیر mock در PR #57 PASS است.
+- نتیجه: no-tools و tool-call/follow-up از مسیر production call_groq زنده PASS؛ هیچ پیام Bale، repo tool، PAPER، سفارش یا صرافی اجرا نشد.
+- وضعیت نهایی ACT-20261218-007: PASSED_WITH_EVIDENCE برای Groq no-tools و tool-call/follow-up؛ LIVE_FALLBACK: OPEN؛ BALE_INBOUND_COMMAND: OPEN.
