@@ -260,3 +260,16 @@
 - وضعیت مستندات و دفتر: PASSED_WITH_EVIDENCE؛ مرحله T1: RUNNING؛ ثبت metadata دقیق Bale: OPEN.
 
 - ادغام و read-back نهایی: PR #66 با squash ادغام شد؛ merge commit b432b65dfe4a8a9f758745946651c99e6b229528. STATE پس از ادغام 50 خط و CURRENT_TASK شامل PR #66 است. وضعیت ACT-20261218-008: PASSED_WITH_EVIDENCE برای شواهد Bale و همگام‌سازی اسناد؛ T1 همچنان RUNNING.
+
+### ACT-20261218-009 — ممیزی read-only ابزارهای اتصال و cross-check
+- زمان UTC: 2026-12-17/18؛ جست‌وجو و بررسی اسناد رسمی/Plugin Directory و آزمون connector موجود در همین جلسه.
+- عامل/ابزار: ChatGPT؛ وب برای مستندات عمومی، Plugin Directory برای کشف اتصال، Windsor.ai موجود برای خواندن Yahoo Finance.
+- هدف: ادامه T1 و تعیین مسیر اتصال read-only بدون ساخت کد/Workflow یا اتصال حساب صرافی.
+- نکته انطباق: این رکورد پس از انجام بخشی از جست‌وجوها نوشته می‌شود؛ پیش‌ثبت پیش از همه جست‌وجوها انجام نشد. این انحراف رویه‌ای عمداً ثبت می‌شود و به‌عنوان رعایت کامل دفتر جا زده نمی‌شود. از این نقطه به بعد تغییرات فقط پس از ثبت انجام می‌شود.
+- محدوده مجاز: خواندن مستندات رسمی، جست‌وجوی Plugin Directory، خواندن connector موجود Yahoo Finance و مستندسازی. بدون ثبت‌نام، خرید، نصب، اتصال حساب، credential، API key، wallet، workflow، کد یا سفارش.
+- شواهد: مستندات رسمی Aster/Hyperliquid/KuCoin/Wallex endpointهای عمومی را تعریف می‌کنند؛ وب نتوانست Aster/Wallex را به‌صورت endpoint زنده باز کند و پاسخ KuCoin در ابزار وب داده قدیمی/cached بود، پس هیچ‌یک PASS زنده نیستند. Hyperliquid نیازمند POST JSON است و در ابزارهای متصل فعلی HTTP POST دلخواه موجود نیست.
+- کشف اتصال: Plugin Directory اتصال تخصصی Aster/Hyperliquid/KuCoin/Wallex، Activepieces یا Gainium را برای این نشست نشان نداد. Windsor.ai connector yahoo_finance_price با account موجود 2141 (BTC-USD, ETH-USD) قابل خواندن است؛ get_fields موفق شد؛ get_data تعداد 2748 ردیف تاریخی 2026-12-17 برگرداند، اما پاسخ صریحاً cached بود و plan فعلی refresh درخواستی/ساعتی را ندارد؛ بنابراین فقط cross-check تاریخی/تاخیری، نه live venue feed.
+- Gainium: Free plan رسمی 250 bot credits و 0 consumable credits، single-pair bots و فهرست Bybit/Bitget/KuCoin/Hyperliquid/Aster؛ backtestهای server-side از MCP/API مصرف‌کننده consumable credits هستند. مستند MCP read-only connector را معرفی می‌کند، اما Plugin Directory این نشست Gainium را ارائه نکرد. Aster beta به wallet/deposit و مجوز trade-only builder wallet نیاز دارد و مستند می‌گوید beta testers live trade می‌کنند؛ Paper Trading help page فهرست exchanges را بدون Aster ذکر می‌کند، در حالی که صفحه محصول Aster paper را ادعا می‌کند؛ تناقض حل‌نشده. Wallex نیز در فهرست پوشش Gainium نیست. بنابراین انتخاب مرجع/اتصال نمی‌شود.
+- Tradoor Terminal: live market data برای 26 venue و paper trading محدود به Binance BTC/ETH/SOL perpetual؛ برای چرخه PAPER چهار venue کافی نیست.
+- Activepieces: گزینه orchestration سبک باقی می‌ماند (Free 1,000 credits/month، webhook/MCP)، اما موتور پژوهش/رژیم/اجرا نیست و اتصال آن به همین نشست/Price_bot اثبات نشده.
+- وضعیت: RUNNING؛ T1 همچنان ناقص، T3 proof-of-connection چهار venue OPEN. هیچ API خصوصی، سفارش، PAPER یا اتصال حساب انجام نشد.
