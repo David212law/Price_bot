@@ -83,6 +83,7 @@ PAPER ONLY
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("push:", workflow)
         self.assertIn('branches:\n      - main\n    paths:\n      - ".github/workflows/groq_no_tools_check.yml"', workflow)
+        self.assertIn("uses: actions/checkout@v4", workflow)
         self.assertIn("sys.path.insert(0, str(Path.cwd()))", workflow)
         self.assertIn("from scripts.control_center import call_groq", workflow)
         self.assertIn("TOOL_CALL_PROBE: PASS", workflow)
