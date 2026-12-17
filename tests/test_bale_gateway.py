@@ -162,5 +162,33 @@ class BaleGatewayUpdateTests(unittest.TestCase):
         self.assertEqual(self.send_calls, [])
 
 
+    def test_newer_update_resolves_missing_pending_without_blocking_queue(self):
+        self.state["in_progress"] = {
+            "update_id": 10, "message_id": 777, "started_at_utc": "2026-12-17T00:00:00+00:00"
+        }
+        bale_gateway.save_state(self.state, self.state_path)
+        newer = {
+            "update_id": 11,
+            "message": {
+                "message_id": 778,
+                "chat": {"id": 12345},
+                "text": "/price [READ_ONLY_CONTENT] وضعیت پروژه را گزارش کن",
+            },
+        }
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                newer, self.state, self.state_path,
+                sender=self.sender, executor=self.executor,
+            )
+        self.assertEqual(result, "completed")
+        self.executor.assert_called_once()
+        saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["offset"], 12)
+        self.assertEqual(saved["last_interrupted"]["update_id"], 10)
+        self.assertEqual(saved["last_interrupted"]["status"], "interrupted_not_replayed")
+        self.assertEqual(saved["last_processed"]["update_id"], 11)
+        self.assertIn("درخواست قبلی", self.send_calls[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()
