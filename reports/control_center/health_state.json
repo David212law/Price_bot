@@ -1,8 +1,6 @@
 {
-  "status": "FAIL",
-  "fingerprint": "c37c19f2e3879bf8854027c7baf17da7eba2969c1316170959210cb6ffd59cee",
-  "checked_at_utc": "2026-12-17T20:48:14.441858+00:00",
-  "problems": [
-    "unexpected_active_workflows:automated_regime_paper.yml,bale_chat.yml,control_center_tests.yml,groq_no_tools_check.yml"
-  ]
+  "status": "PASS",
+  "fingerprint": "da6b111b59a9fccdf9a5b3677c0fa17c2216e4287bc71f2a976c54cc0f3a2c1a",
+  "checked_at_utc": "2026-12-17T22:16:16.308699+00:00",
+  "problems": []
 }

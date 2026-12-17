@@ -284,58 +284,7 @@
     "hyperliquid|HYPE/USDC:USDC": 1797192000000,
     "hyperliquid|XYZ-ANT/USDC:USDC": 1797336000000
   },
-  "daily_trade_events": [
-    {
-      "trade_id": "8a6e1a8611bff46d38c768ea2e3c4a9736f248371ccc723016440a64175df2ae",
-      "reported_at": "2026-12-15T19:35:51.093760+00:00",
-      "pnl": -40.16991939844542,
-      "net_ret": -0.037630470930232585,
-      "exchange": "aster",
-      "symbol": "B2/USDT:USDT",
-      "strategy": "PRICE_SMA",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "2b4dfa56f336fb129c335ca602663ac73d79c97f23a6dd648dc30d80e08f93c9",
-      "reported_at": "2026-12-15T19:35:51.642045+00:00",
-      "pnl": -21.763208590122463,
-      "net_ret": -0.021536818937952482,
-      "exchange": "aster",
-      "symbol": "BTC/USDT:USDT",
-      "strategy": "KELTNER_REV",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "75348999998728568dbec74f3819fafbe3269385a8cf7f8ccedb2564da699ccf",
-      "reported_at": "2026-12-15T19:35:52.202831+00:00",
-      "pnl": -22.153586748993558,
-      "net_ret": -0.021968483094955287,
-      "exchange": "hyperliquid",
-      "symbol": "BTC/USDC:USDC",
-      "strategy": "KELTNER_REV",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "0b7164553a89544d530cca7d71dd844b7412db20cb52d9d434ffcb3fe04d3c84",
-      "reported_at": "2026-12-15T19:35:52.731661+00:00",
-      "pnl": -8.410061845995395,
-      "net_ret": -0.008170830459378048,
-      "exchange": "hyperliquid",
-      "symbol": "ETH/USDC:USDC",
-      "strategy": "KELTNER_REV",
-      "regime": "bearish"
-    },
-    {
-      "trade_id": "2e4a41b5ec698d2f5f3990728ac8ff68e923ceab7da4493f558500af6ad2f011",
-      "reported_at": "2026-12-16T09:14:50.756094+00:00",
-      "pnl": -17.297216413089096,
-      "net_ret": -0.01626493250439639,
-      "exchange": "aster",
-      "symbol": "B2/USDT:USDT",
-      "strategy": "KELTNER_REV",
-      "regime": "bearish"
-    }
-  ],
+  "daily_trade_events": [],
   "latest_summary": {
     "created_utc": "2026-12-16T09:14:18.772860+00:00",
     "mode": "paper_only",
@@ -771,7 +720,7 @@
     "49628762185",
     "49761204952"
   ],
-  "last_daily_report_date": "2026-12-16",
+  "last_daily_report_date": "2026-12-17",
   "baseline_trade_count": 202,
   "last_trade_notification_count": 1
 }
