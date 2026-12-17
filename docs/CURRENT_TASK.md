@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل T1 ماتریس ابزارهای مستقل و آماده‌سازی اتصال عمومی/read-only (T3)؛ آزمون ورودی Bale اکنون شواهد مثبت دارد.
+- عنوان: تکمیل T1 ماتریس ابزارهای مستقل و آماده‌سازی اتصال عمومی/read-only (T3)؛ PR #66 ادغام شد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -15,6 +15,7 @@
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
+- PR #66 با squash ادغام شد: b432b65dfe4a8a9f758745946651c99e6b229528؛ STATE/PLAN/CURRENT_TASK و action ledger با شواهد Bale و قواعد READ_ONLY_CONTENT همگام شدند.
 - Health Monitor و عامل گزارش‌دهی Bale پس از PR #52/#55 در rerun واقعی PASS شدند.
 - Groq no-tools کوچک/بزرگ و tool-call/follow-up مصنوعی از مسیر تابع production هر دو live PASS شدند.
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock برای Nabeghe و Z.ai پوشش داده شد.
