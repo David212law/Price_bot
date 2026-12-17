@@ -77,6 +77,13 @@ PAPER ONLY
     def test_groq_diagnostic_workflow_is_allowlisted(self):
         self.assertIn("groq_no_tools_check.yml", health_monitor.EXPECTED_WORKFLOWS)
 
+    def test_groq_diagnostic_push_trigger_is_limited_to_its_own_main_file(self):
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("push:", workflow)
+        self.assertIn('branches:\n      - main\n    paths:\n      - ".github/workflows/groq_no_tools_check.yml"', workflow)
+
     def test_expected_workflow_inventory_is_exactly_four_active_workflows(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
