@@ -74,6 +74,9 @@ PAPER ONLY
             if not path.exists():
                 path.write_text("name: test\n", encoding="utf-8")
 
+    def test_groq_diagnostic_workflow_is_allowlisted(self):
+        self.assertIn("groq_no_tools_check.yml", health_monitor.EXPECTED_WORKFLOWS)
+
     def test_healthy_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
