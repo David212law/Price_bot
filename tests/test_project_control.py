@@ -166,6 +166,26 @@ PAPER ONLY
         with self.assertRaisesRegex(RuntimeError, "incomplete or contradictory|multi-strategy"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
 
+    def test_repository_reference_documents_fit_source_read_budget(self):
+        from datetime import date
+        from scripts.project_control import (
+            MAX_PROJECT_CONTEXT_CHARS, REQUIRED_PROJECT_DOCUMENTS,
+            read_required_project_documents,
+        )
+        from scripts.project_control import ROOT
+        documents = read_required_project_documents(ROOT, today=date(2026, 12, 18))
+        total_chars = sum(len(documents[path]) for path in REQUIRED_PROJECT_DOCUMENTS)
+        self.assertLessEqual(total_chars, MAX_PROJECT_CONTEXT_CHARS)
+        self.assertLessEqual(MAX_PROJECT_CONTEXT_CHARS, 300_000)
+
+    def test_oversized_context_error_reports_actual_and_configured_limits(self):
+        from datetime import date
+        from scripts.project_control import read_required_project_documents
+        with self.assertRaisesRegex(RuntimeError, r"total_chars=\d+; limit_chars=20"):
+            read_required_project_documents(
+                self.root, today=date(2026, 12, 16), max_context_chars=20
+            )
+
     def test_oversized_context_blocks_instead_of_truncating(self):
         from datetime import date
         from scripts import control_center
