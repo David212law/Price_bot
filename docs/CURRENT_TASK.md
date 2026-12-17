@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده.
+- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده. مانع context budget مرکز فرماندهی با PR #67 رفع و روی main read-back شد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -15,6 +15,7 @@
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
+- PR #67 با squash در `5db0a32119a250fa0e425661fc148dd2d6d83c46` ادغام شد؛ CI run `50186359725` موفق؛ مجموع پنج سند 201,993 و سقف source-read برابر 250,000؛ سقف prompt مدل 20,000/هدف 18,000 بدون تغییر.
 - ممیزی تکمیلی T1: Plugin Directory connector مستقیم برای چهار venue/Gainium/Activepieces ارائه نکرد؛ Yahoo Finance موجود فقط داده cached/تاخیری می‌دهد؛ Gainium به‌دلیل پوشش ناقص، zero MCP backtest credits در Free و ابهام Aster beta/paper رد/OPEN شد؛ Tradoor paper فقط Binance است. جزئیات در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و ACT-20261218-009.
 - PR #66 با squash ادغام شد: b432b65dfe4a8a9f758745946651c99e6b229528؛ STATE/PLAN/CURRENT_TASK و action ledger با شواهد Bale و قواعد READ_ONLY_CONTENT همگام شدند.
 - Health Monitor و عامل گزارش‌دهی Bale پس از PR #52/#55 در rerun واقعی PASS شدند.
