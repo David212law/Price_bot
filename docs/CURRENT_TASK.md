@@ -1,25 +1,26 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: راستی‌آزمایی اجرای زمان‌بندی‌شده Bale پس از اصلاح PR #55؛ سپس آزمون Groq و چرخه واقعی /price؛ بعد آغاز T1 اتصال ابزارها.
-- مبنا: PR #55 با squash در main ادغام شد: ce69ffe27f6053b4083ac014e47142bb4be4aff8.
-- علت‌های رفع‌شده: اجرای مستقیم trade_reporting_agent.py مسیر ریشه مخزن را در sys.path نداشت؛ همچنین docs/STATE.md نشانگر دقیق لازم برای گیت fail-closed را نداشت.
-- CI نهایی: run 50169791293، job 154714457996، head آزموده‌شده bda95ab4e87301e013c713e85f37ea60d8abb7b9؛ کامپایل و شش مجموعه تست (74 تست) موفق.
-- شواهد: regression test اجرای مستقیم python scripts/trade_reporting_agent.py --help موفق؛ سه تست orchestration که پیش‌تر به‌علت نشانگر STATE متوقف می‌شدند نیز موفق شدند.
-- دو اجرای CI قبلی PR #55 به‌ترتیب خطای fixture قدیمی و سپس نشانگر مفقود STATE را آشکار کردند؛ اصلاح شدند و اجرای نهایی موفق شد.
-- Health Monitor در نسخه فعلی چهار Workflow فعال را allowlist می‌کند؛ شکست Health Monitor در run تاریخی 50154115960 روی revision پیش از PR #52 رخ داده بود، نه نسخه فعلی.
-- محدودیت باز: Groq diagnostic workflow هنوز dispatch نشده؛ اتصال فعلی GitHub ابزار شروع دستی Workflow ندارد. اجرای فرمان واقعی ورودی بله نیز هنوز اثبات نشده است.
-- ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway، poller، Workflow معاملاتی، PAPER، سفارش و حساب صرافی تغییر نکرده‌اند.
+- عنوان: راستی‌آزمایی اجرای زمان‌بندی‌شده Bale و آزمون زنده Groq/fallback؛ سپس چرخه واقعی /price؛ بعد آغاز T1 اتصال ابزارها.
+- PR #55 با squash ادغام شد: ce69ffe27f6053b4083ac014e47142bb4be4aff8؛ خطای import گزارش‌دهی و نشانگر ناقص STATE رفع شدند.
+- CI PR #55: run 50169791293، job 154714457996، head bda95ab4e87301e013c713e85f37ea60d8abb7b9؛ شش suite و 74 تست موفق.
+- PR #57 با squash ادغام شد: 5e062f80bb8be2355239441e8862f5d1b76de04b؛ fallback برای Groq HTTP 400 با hint=tool_choice_conflict به Nabeghe سپس Z.ai افزوده شد.
+- CI PR #57: run 50170438920، job 154716730400، head ee5e7defda43b5473de0238dae0b008394237daf؛ شش suite و 76 تست موفق. دو تست جدید fallback هر دو مسیر Nabeghe و Z.ai را با mock پاس کردند.
+- اولویت provider حفظ شده: Groq ابتدا؛ فقط خطای transient یا tool_choice_conflict به fallback می‌رود؛ احراز هویت و سایر 400ها همچنان fail-fast هستند.
+- Health Monitor در نسخه فعلی چهار Workflow فعال را allowlist می‌کند؛ شکست تاریخی run 50154115960 مربوط به revision پیش از PR #52 بود.
+- محدودیت باز: هیچ API زنده Groq/Nabeghe/Z.ai فراخوانی نشده و فرمان واقعی /price در Bale نیز هنوز end-to-end تأیید نشده است. ابزار فعلی GitHub امکان workflow_dispatch ندارد.
+- ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway، poller، Workflow بله، تنظیمات صرافی، PAPER و سفارش تغییر نکرده‌اند.
 
 ## کار تکمیل‌شده
-- PR #52: allowlist چهار Workflow، regression test inventory و اصلاح workflow تشخیصی Groq؛ CI run 50167049729 موفق.
-- PR #55: import bootstrap عامل گزارش‌دهی، تست مستقیم entrypoint، هم‌راستاسازی fixtureهای تست با validator و افزودن نشانگر دقیق PAPER-only به STATE؛ CI run 50169791293 موفق.
-- هیچ تغییری در bale_chat.yml، bale_gateway.py یا secrets انجام نشد.
+- PR #52: Health Monitor و workflow تشخیصی Groq اصلاح؛ CI run 50167049729 موفق.
+- PR #55: import عامل گزارش‌دهی و نشانگر fail-closed STATE اصلاح؛ CI run 50169791293 موفق.
+- PR #57: fallback برای tool_choice_conflict و regression testهای آن؛ CI run 50170438920 موفق.
 
 ## موارد باز
-1. مشاهده اولین اجرای زمان‌بندی‌شده Bale روی main پس از PR #55؛ بررسی PASS شدن Health Monitor، پردازش Gateway و ارسال/عدم ارسال گزارش روزانه.
-2. اجرای آزمون سازگاری Groq؛ سپس آزمون کنترل‌شده یک پیام واقعی /price و بررسی کامل log/report.
-3. پس از PASS چرخه فرمان، شروع T1: ماتریس ابزارهای مستقل و روش اتصال read-only به ChatGPT/Price_bot؛ بدون خرید، نصب، اتصال حساب یا PAPER.
+1. مشاهده اجرای زمان‌بندی‌شده Bale پس از PR #55/#57؛ بررسی PASS شدن Health Monitor، Gateway و گزارش‌دهی.
+2. اجرای آزمون زنده Groq small-first؛ در صورت شکست tool_choice، تأیید fallback واقعی از log امن و نتیجه provider.
+3. آزمون کنترل‌شده پیام واقعی /price و بررسی log/report/offset؛ این مسیر STRICT_READ_ONLY نیست.
+4. پس از اثبات چرخه فرمان، آغاز T1 اتصال ابزارهای مستقل و روش read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
 
 ## اقدام بعدی
-بررسی run زمان‌بندی‌شده بعدی Bale پس از merge؛ نتیجه فقط با run/job/log واقعی PASS اعلام شود.
+بررسی آخرین Bale Actions روی main جدید و سپس اجرای آزمون زنده provider فقط از مسیر مجاز؛ PASS فقط با log/job واقعی.
