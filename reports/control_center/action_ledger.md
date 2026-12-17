@@ -75,7 +75,7 @@
 
 
 ### ACT-20261218-001 — اصلاح گیت سلامت و آزمون تشخیصی Groq
-- زمان: 2026-12-18 UTC
+- تاریخ ثبت محلی: 2026-12-18؛ تاریخ مبنای UTC در CI: 2026-12-17
 - هدف: رفع FAIL کاذب Health Monitor پس از اضافه‌شدن Workflow تشخیصی Groq و کوتاه‌کردن مسیر تشخیص 403.
 - علت: allowlist در `scripts/health_monitor.py` فقط سه Workflow را مجاز می‌دانست؛ PR #51 یک Workflow دستی چهارم اضافه کرد.
 - محدوده مجاز: `scripts/health_monitor.py`، `tests/test_health_monitor.py`، `.github/workflows/groq_no_tools_check.yml`، اسناد وضعیت/کنترل و این دفتر؛ شاخه و PR בלבד.
@@ -84,3 +84,9 @@
 - ریسک/اثر: تغییر allowlist و تست آن؛ افزودن User-Agent توصیفی؛ اجرای درخواست بزرگ فقط پس از موفقیت درخواست کوچک. هیچ Secret یا تنظیم تولیدی تغییر نمی‌کند.
 - وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO WORKFLOW DISPATCH; NO BALE/PAPER/ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+
+
+#### به‌روزرسانی ACT-20261218-001 — اصلاح تاریخ مبنای UTC
+- علت: CI run `50166283719` در 2026-12-17 UTC اجرا شد و سه تست به‌علت تاریخ آینده STATE شکست خوردند؛ تاریخ 2026-12-18 محلی به‌اشتباه به‌عنوان UTC ثبت شده بود.
+- اصلاح: تاریخ STATE به 2026-12-17 UTC تغییر کرد؛ CURRENT_TASK نیز مانع و اقدام بعدی را ثبت می‌کند.
+- وضعیت: اصلاح در شاخه PR؛ CI مجدد و read-back در انتظار.
