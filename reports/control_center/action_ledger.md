@@ -250,3 +250,11 @@
 - ریسک/اثر: فقط مستندات و دفتر؛ هیچ درخواست API جدید، پیام Bale، workflow dispatch، PAPER، سفارش یا عملیات صرافی انجام نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; DOCS/LEDGER ONLY; NO GATEWAY/WORKFLOW/CODE CHANGE; NO PAPER/ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+
+#### تکمیل ACT-20261218-008 — دفاتر همگام و T1 آغاز شد
+- read-back پس از تغییر: docs/STATE.md blob fd97955a74952e0b8852fbc9f814a7c972c64fe7 و 49 خط (در سقف 50 خط)؛ docs/PLAN.md blob 5fa219b12e38311fd166a21feff5d9b5e17e9c39؛ docs/CURRENT_TASK.md blob 2a82cba4f957eedf06aa9a2b3df322855312c313.
+- docs/PLAN.md اکنون READ_ONLY_CONTENT را از نبود رویداد زنده تفکیک می‌کند و معیارهای شواهد Bale و محدودیت update_id/message_id را به همه عامل‌های متکی بر پنج سند ابلاغ می‌کند.
+- CURRENT_TASK از انتظار پیام ورودی به تکمیل T1 ماتریس ابزارهای مستقل تغییر کرد؛ بهبود ثبت metadata بله به‌عنوان کار باز و نیازمند محدوده/مجوز جدا باقی ماند.
+- نتیجه: شواهد دریافت واقعی update و اجرای Gateway قوی و هم‌زمان‌اند (offset 59→60، health PASS، پاسخ Bale و commit state)، اما چون update_id/message_id ثبت نشده، انتساب قطعی یک update به شناسه آزمون هنوز محدود است.
+- هیچ کد، Gateway، workflow، secret، credential، حساب، PAPER یا سفارش تغییر/اجرا نشد. هیچ merge یا dispatch معاملاتی انجام نشد.
+- وضعیت مستندات و دفتر: PASSED_WITH_EVIDENCE؛ مرحله T1: RUNNING؛ ثبت metadata دقیق Bale: OPEN.
