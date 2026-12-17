@@ -1,0 +1,166 @@
+import json
+import pathlib
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+from scripts import bale_gateway
+
+
+class BaleGatewayStateTests(unittest.TestCase):
+    def test_legacy_offset_state_is_backward_compatible(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / ".bale_state.json"
+            path.write_text('{"offset": 41}', encoding="utf-8")
+            self.assertEqual(bale_gateway.load_state(path), {"offset": 41})
+
+    def test_corrupt_state_fails_closed_instead_of_resetting_offset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / ".bale_state.json"
+            path.write_text("{broken", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "unreadable"):
+                bale_gateway.load_state(path)
+
+    def test_state_write_is_atomic_and_round_trips_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / ".bale_state.json"
+            state = {"offset": 8, "last_processed": {"update_id": 7, "status": "completed"}}
+            bale_gateway.save_state(state, path)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), state)
+            self.assertFalse(path.with_name(path.name + ".tmp").exists())
+
+
+class BaleGatewayUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.state_path = pathlib.Path(self.temp.name) / ".bale_state.json"
+        self.state = {"offset": 10}
+        self.update = {
+            "update_id": 10,
+            "message": {
+                "message_id": 777,
+                "chat": {"id": 12345},
+                "text": "/price [READ_ONLY_CONTENT] وضعیت پروژه را گزارش کن",
+            },
+        }
+        self.send_calls = []
+        self.executor = mock.Mock(return_value=mock.Mock(returncode=0, stdout="گزارش آماده", stderr=""))
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def sender(self, chat, text):
+        self.send_calls.append((chat, text))
+
+    def test_acknowledgement_failure_does_not_advance_offset_or_execute(self):
+        def fail_sender(chat, text):
+            raise OSError("network unavailable")
+
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            with self.assertRaises(OSError):
+                bale_gateway.handle_update(
+                    self.update, self.state, self.state_path,
+                    sender=fail_sender, executor=self.executor,
+                )
+        self.assertEqual(self.state["offset"], 10)
+        self.executor.assert_not_called()
+        self.assertFalse(self.state_path.exists())
+
+    def test_pending_marker_is_saved_before_executor_starts(self):
+        def executor(command, **kwargs):
+            saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["in_progress"]["update_id"], 10)
+            return mock.Mock(returncode=0, stdout="نتیجه", stderr="")
+
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                self.update, self.state, self.state_path,
+                sender=self.sender, executor=executor,
+            )
+        self.assertEqual(result, "completed")
+        saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["offset"], 11)
+        self.assertNotIn("in_progress", saved)
+        self.assertEqual(saved["last_processed"]["update_id"], 10)
+        self.assertEqual(saved["last_processed"]["message_id"], 777)
+        self.assertEqual(saved["last_processed"]["status"], "completed")
+        self.assertNotIn("text", saved)
+        self.assertNotIn("chat_id", saved)
+
+    def test_interrupted_request_is_not_executed_twice(self):
+        self.state["in_progress"] = {
+            "update_id": 10, "message_id": 777, "started_at_utc": "2026-12-17T00:00:00+00:00"
+        }
+        bale_gateway.save_state(self.state, self.state_path)
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                self.update, self.state, self.state_path,
+                sender=self.sender, executor=self.executor,
+            )
+        self.assertEqual(result, "interrupted_not_replayed")
+        self.executor.assert_not_called()
+        saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["offset"], 11)
+        self.assertEqual(saved["last_processed"]["status"], "interrupted_not_replayed")
+        self.assertIn("اجرای دوباره", self.send_calls[-1][1])
+
+    def test_failed_final_delivery_leaves_pending_and_retry_does_not_reexecute(self):
+        calls = {"count": 0}
+        def flaky_sender(chat, text):
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise OSError("delivery failed")
+            self.send_calls.append((chat, text))
+
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            with self.assertRaises(OSError):
+                bale_gateway.handle_update(
+                    self.update, self.state, self.state_path,
+                    sender=flaky_sender, executor=self.executor,
+                )
+            saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["offset"], 10)
+            self.assertEqual(saved["in_progress"]["update_id"], 10)
+            retry = bale_gateway.handle_update(
+                self.update, saved, self.state_path,
+                sender=self.sender, executor=self.executor,
+            )
+        self.assertEqual(retry, "interrupted_not_replayed")
+        self.executor.assert_called_once()
+        final_state = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(final_state["offset"], 11)
+
+    def test_timeout_is_recorded_without_automatic_reexecution(self):
+        def timeout_executor(command, **kwargs):
+            raise subprocess.TimeoutExpired(command, 360)
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                self.update, self.state, self.state_path,
+                sender=self.sender, executor=timeout_executor,
+            )
+        self.assertEqual(result, "timed_out_unknown")
+        saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["offset"], 11)
+        self.assertEqual(saved["last_processed"]["status"], "timed_out_unknown")
+
+    def test_unauthorized_update_is_ignored_and_offset_is_saved(self):
+        update = {
+            "update_id": 10,
+            "message": {"message_id": 888, "chat": {"id": 99999}, "text": "/price do something"},
+        }
+        with mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                update, self.state, self.state_path,
+                sender=self.sender, executor=self.executor,
+            )
+        self.assertEqual(result, "ignored")
+        self.executor.assert_not_called()
+        saved = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["offset"], 11)
+        self.assertEqual(saved["last_processed"]["status"], "ignored")
+        self.assertEqual(self.send_calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
