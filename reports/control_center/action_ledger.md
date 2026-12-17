@@ -102,3 +102,24 @@
 - علت: تغییرات قبلی فقط docs بودند و به‌علت path filter اجرای CI جدید را فعال نمی‌کردند؛ برای راستی‌آزمایی اصلاح allowlist، یک regression test معنادار برای inventory دقیق چهار Workflow فعال افزوده شد.
 - تغییر: تست `test_expected_workflow_inventory_is_exactly_four_active_workflows` در `tests/test_health_monitor.py`.
 - وضعیت: CI جدید باید روی commit حاوی تست اجرا شود.
+
+#### تکمیل ACT-20261218-001 — PR #52 ادغام و read-back
+
+- نتیجه: PR #52 با squash ادغام شد؛ merge commit `2e58741f7eb985420e0e14b8b78da779af7e39c2`.
+- CI: run `50167049729`، head `602c57e7c7f142b821412222d18624fe9026db86`، نتیجه success؛ compile modules، compile research engine و unit tests همگی موفق.
+- Read-back main: `scripts/health_monitor.py` blob `0904000e98ad43e0933bfc4ada1b241779540280`; `tests/test_health_monitor.py` blob `a2059e4ddb58185ec1dc515f1313bf72032c803c`; Groq workflow blob `bec78214cff8ce7e8b5bc9b26e446a914118bfbe`.
+- Read-back اسناد: STATE `3ff1022afb830ec2a88b372f318666c666e98d77`; CURRENT_TASK `90f3770338717009894d1374c4107e6b16fb5fed`; ledger `d3524b34d2171f86839181d7ef15df9677fa7ad6`.
+- PR #50 قدیمی و غیرقابل‌ادغام بود و پس از ادغام PR #52 بسته شد؛ هیچ محتوایی از PR #50 ادغام نشد.
+- وضعیت نهایی: MERGED_AND_CI_PASSED; هیچ Groq dispatch، پیام Bale، PAPER، سفارش یا عملیات صرافی انجام نشد.
+
+### ACT-20261218-002 — همگام‌سازی اسناد پس از PR #52
+
+- هدف: ثبت نتیجه واقعی ادغام PR #52، CI و پاک‌سازی PR #50 در اسناد جاری.
+- علت: ACT-20261218-001 در main باید از RUNNING به نتیجه نهایی دارای مدرک منتقل شود.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و این دفتر در شاخه مستنداتی؛ PR و read-back.
+- مجوز: دستور جاری مالک برای تکمیل کارهای پروژه و به‌روزرسانی مستمر دفترها؛ بدون گسترش به معاملات یا تغییرات عملیاتی خارج از محدوده.
+- پنج سند مرجع از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md `d570c67d7da2edc19a53facae068ea4c1cc95277`; PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; STATE `3ff1022afb830ec2a88b372f318666c666e98d77`; PLAN `a612bd9ba4abac645d687199f2ef2294cc3428d5`; CURRENT_TASK `90f3770338717009894d1374c4107e6b16fb5fed`.
+- شواهد: PR #52 merge `2e58741f7eb985420e0e14b8b78da779af7e39c2`; CI run `50167049729` موفق؛ PR #50 بسته شد و merge نشد.
+- ریسک/اثر: فقط مستندات و دفتر در شاخه؛ بدون تغییر کد/Workflow/Gateway/Secret و بدون dispatch، پیام Bale، PAPER یا سفارش.
+- وضعیت پیش از اقدام: APPROVED; DOCS/PR/CI ONLY; NO GROQ DISPATCH; NO BALE/PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
