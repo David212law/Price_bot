@@ -2,6 +2,8 @@ import csv
 import json
 import tempfile
 import unittest
+import subprocess
+import sys
 from types import SimpleNamespace
 from unittest import mock
 from pathlib import Path
@@ -10,6 +12,19 @@ from scripts import trade_reporting_agent as agent
 
 
 class ReportingAgentTests(unittest.TestCase):
+    def test_direct_script_entrypoint_resolves_project_control_import(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        completed = subprocess.run(
+            [sys.executable, "scripts/trade_reporting_agent.py", "--help"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("usage:", completed.stdout.lower())
+        self.assertNotIn("ModuleNotFoundError", completed.stderr)
+
     def test_missing_project_documents_block_report_before_state_or_bale(self):
         with tempfile.TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "state.json"

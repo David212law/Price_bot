@@ -5,7 +5,7 @@
 > مرجع نهایی: `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` در شاخه هدف.
 
 ## مأموریت
-پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ معامله واقعی ممنوع.
+پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست؛ فقط PAPER.
 
 ## فاز و وضعیت
 - PR #52 با squash در main ادغام شد: `2e58741f7eb985420e0e14b8b78da779af7e39c2`.

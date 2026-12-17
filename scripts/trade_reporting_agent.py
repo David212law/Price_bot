@@ -5,9 +5,14 @@ import argparse, csv, hashlib, json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Direct script execution sets sys.path[0] to scripts/, not the repository root.
+# Add the root before importing the shared project-control package.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from scripts.project_control import read_required_project_documents
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE = ROOT / "reports" / "trade_reporting_agent" / "state.json"
 MAX_IDS = 50000
 
