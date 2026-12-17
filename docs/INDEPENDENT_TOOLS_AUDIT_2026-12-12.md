@@ -109,3 +109,39 @@
 - این گزارش انتخاب اولیه ابزارهاست، نه تأیید اتصال، امنیت حساب، پوشش کامل بازار یا دقت عملکرد.
 - هیچ ابزار نصب، خرید، ثبت‌نام یا متصل نشده؛ هیچ سفارش یا اجرای PAPER انجام نشده است.
 - PAPER-only پابرجاست؛ P2 همچنان PASS_WITH_WARNINGS و باز است؛ عامل Grok و workflowهای محافظت‌شده تغییر نکردند.
+
+## 11. بازبینی تکمیلی ابزارها و اتصال‌ها — 2026-12-18
+
+### 11.1 نتیجه جست‌وجوی Plugin Directory و اتصال‌های موجود
+- جست‌وجوی Plugin Directory برای Aster DEX، Hyperliquid، KuCoin، Wallex، Gainium، Activepieces و ابزار عمومی REST/HTTP، اتصال مستقیم قابل‌استفاده در این نشست پیدا نکرد. بنابراین هیچ‌کدام را به‌عنوان Connector متصل ChatGPT معرفی نمی‌کنیم.
+- Windsor.ai موجود است و connector با شناسه yahoo_finance_price و account نمایشی BTC-USD,ETH-USD در فهرست اتصال‌ها دیده شد. get_fields برای symbol/date/close/data_fetched_at موفق شد؛ یک خواندن read-only برای 2026-12-17 تعداد 2,748 ردیف برگرداند، اما پاسخ صریحاً cached بود و گفت پلن فعلی refresh درخواستی/ساعتی ندارد. این اتصال فقط cross-check تاریخی/تاخیری است؛ نه quote زنده و نه داده venue-specific.
+- Activepieces همچنان فقط نامزد orchestration است. صفحه رسمی جاری Free را $0 با 1,000 credits/month، جریان‌های نامحدود و حداکثر 5 کاربر نشان می‌دهد؛ Webhook و MCP قابل استفاده‌اند، اما اتصال همین پروژه Price_bot به ChatGPT/Activepieces اثبات نشده و پروژه رسانه کاربر نباید بدون مجوز دست‌کاری شود.
+
+### 11.2 نامزد جدید Gainium — ارزیابی و تصمیم
+- مستند رسمی MCP دو مسیر را تفکیک می‌کند: read-only در https://mcp.gainium.io/read و read+write در https://mcp.gainium.io/mcp؛ اتصال read-only برای مشاهده bot/deal/screener/backtest/preset است و معامله یا جابه‌جایی وجه انجام نمی‌دهد. راهنمای عمومی می‌گوید ChatGPT را می‌توان از مسیر connector directory متصل کرد، اما جست‌وجوی Plugin Directory در نشست حاضر Gainium را برنگرداند؛ اتصال واقعی در دسترس نیست.
+- صفحه قیمت رسمی Free را 250 bot credits و 0 consumable credits، single-pair bots و صرافی‌های Bybit/Bitget/KuCoin/Hyperliquid/Aster نشان می‌دهد. هر backtest server-side از طریق MCP/API مصرف‌کننده consumable credits است؛ بنابراین اجرای بک‌تست از سمت AI در پلن Free بدون اعتبار مصرفی قابل اتکا نیست، هرچند backtest مرورگری/کلاینتی ممکن است.
+- Paper Trading Help Center مورخ 2026-12-02، exchangeهای paper را Binance/Bybit/KuCoin/OKX/Coinbase معرفی می‌کند و Aster را در این فهرست ندارد؛ در مقابل صفحه محصول/راهنمای Aster ادعای paper/backtest برای Aster دارد. راهنمای اتصال Aster مورخ 2026-12-16 تصریح می‌کند Aster در beta است، نیازمند wallet و deposit است و beta testers live trade می‌کنند؛ اتصال API wallet نیز اجازه place/cancel order دارد و builder fee برابر 0.07% spot و 0.045% perpetuals دارد.
+- نتیجه: Gainium نامزد محدود برای بررسی بیشتر در حوزه grid/DCA/combo و paper روی KuCoin است، نه ابزار مرجع چرخه. به علت نبود Wallex، محدودیت server-side MCP در Free، نبود connector قابل‌استفاده در نشست، و ابهام/ریسک live در Aster beta، هیچ حساب، wallet، کلید یا اتصال انجام نمی‌شود. Gainium برای چرخه کامل چهار venue رد/OPEN می‌ماند.
+
+### 11.3 Tradoor Terminal
+- مخزن رسمی Tradoor Terminal، داده زنده بازار از 26 venue را تبلیغ می‌کند؛ اما قابلیت Paper Trading مستندشده فقط Binance BTC/ETH/SOL perpetual است. بنابراین داده/نمودار آن می‌تواند مکمل تحلیل دستی باشد، ولی برای PAPER چهار venue یا اتصال قابل‌ممیزی ChatGPT ابزار مرجع نیست.
+
+### 11.4 وضعیت اتصال واقعی APIهای venue
+- Aster Futures V3 و Spot V3، Hyperliquid Info POST، KuCoin public market data و Wallex public REST/WebSocket در مستندات رسمی بررسی شدند؛ KuCoin در 2026-11-02 دسترسی عمومی orderbook را اعلام کرده است.
+- تلاش بازکردن مستقیم Aster/Wallex از ابزار وب موفق نشد؛ پاسخ KuCoin در ابزار وب داده قدیمی/cached بود. ابزارهای متصل فعلی HTTP دلخواه GET/POST در اختیار این نشست نمی‌گذارند؛ Hyperliquid نیز POST JSON می‌خواهد. بنابراین هیچ venue در این بازبینی CONNECTED/PASS زنده نیست.
+- وضعیت T1: ادامه‌دار؛ Activepieces فقط orchestration، API رسمی venueها منبع داده، Yahoo Finance فقط cross-check تاخیری. ابزار مرجع مستقل برای strategy discovery، regime, statistical validation, portfolio/risk و execution simulation کامل هنوز انتخاب نشده است. T3 همچنان OPEN.
+
+### منابع رسمی تکمیلی
+- Aster V3 General Info: https://asterdex.github.io/aster-api-website/spot-v3/general-info/
+- Aster public market-data skill reference: https://github.com/asterdex/aster-skills-hub/blob/main/skills/aster-api-market-data-v3/SKILL.md
+- Hyperliquid Info endpoint: https://hyperliquid.gitbook.io/Hyperliquid-docs/for-developers/api/info-endpoint
+- KuCoin Klines: https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-klines
+- KuCoin public orderbook announcement: https://www.kucoin.com/announcement/ph-announcement-on-get-orderbook-api-adjustments
+- Wallex official API: https://api-docs.wallex.ir/
+- Activepieces pricing: https://www.activepieces.com/pricing/
+- Activepieces Webhook: https://www.activepieces.com/pieces/webhook
+- Gainium pricing: https://gainium.io/pricing
+- Gainium MCP: https://gainium.io/help/mcp
+- Gainium paper trading: https://gainium.io/help/paper-trading-forward-testing
+- Gainium Aster beta connection: https://gainium.io/help/connect-to-aster
+- Tradoor Terminal: https://github.com/tradoor-terminal/tradoor
