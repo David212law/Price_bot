@@ -10,7 +10,7 @@ REQUIRED_PROJECT_DOCUMENTS = (
     "docs/STATE.md", "docs/PLAN.md", "docs/CURRENT_TASK.md",
     "PROJECT_CONTROL.md", "PROJECT_PLAN.md",
 )
-MAX_PROJECT_CONTEXT_CHARS = 200_000
+MAX_PROJECT_CONTEXT_CHARS = 250_000
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTROL_PATH = ROOT / "PROJECT_CONTROL.md"
@@ -42,7 +42,11 @@ def read_required_project_documents(root: pathlib.Path = ROOT, today=None,
 
     total_chars = sum(len(content) for content in documents.values())
     if total_chars > max_context_chars:
-        raise RuntimeError("Mandatory project documents exceed the safe context budget; manager action blocked without truncation.")
+        raise RuntimeError(
+            "Mandatory project documents exceed the safe context budget; "
+            f"total_chars={total_chars}; limit_chars={max_context_chars}; "
+            "manager action blocked without truncation."
+        )
 
     state = documents["docs/STATE.md"]
     if len(state.splitlines()) > 50:

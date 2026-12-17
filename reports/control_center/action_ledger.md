@@ -279,3 +279,29 @@
 - تصمیم T1 فعلی: هیچ‌کدام از Gainium/Tradoor/Activepieces به‌عنوان ابزار کامل چهار venue انتخاب نشد؛ Activepieces فقط orchestration، Yahoo Finance فقط cross-check cached، API رسمی هر venue مرجع داده باقی می‌ماند.
 - وضعیت نهایی ACT-20261218-009: PASSED_WITH_EVIDENCE برای جست‌وجو و ثبت مستندات؛ T1 همچنان RUNNING؛ T3 CONNECTIVITY OPEN؛ نقص پیش‌ثبت جست‌وجوها به‌عنوان انحراف رویه‌ای ثبت شد.
 - هیچ نصب، خرید، اتصال حساب، credential، API key، wallet، workflow، کد، PAPER یا سفارش انجام نشد.
+
+### ACT-20261218-010 — اصلاح سقف خواندن اسناد مرجع مرکز فرماندهی
+- زمان UTC: 2026-12-18.
+- عامل: ChatGPT / GitHub repository connector؛ بررسی فقط‌خواندنی اسناد و کد، سپس اصلاح محدود در شاخه مستقل.
+- هدف/علت: خطای واقعی Bale با متن `Mandatory project documents exceed the safe context budget`; محاسبه دقیق پنج سند main برابر 201,993 کاراکتر است و سقف فعلی 200,000، پس گیت 1,993 کاراکتر کم می‌آورد.
+- اسناد مرجع main پیش از اقدام دوباره خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 041c3260534333d9c1d34e48c4e79be7d77eb285؛ docs/PLAN.md 5fa219b12e38311fd166a21feff5d9b5e17e9c39؛ docs/CURRENT_TASK.md 689602906632ceb282025020974d859e6122acc8.
+- محدوده: فقط `scripts/project_control.py`، `tests/test_project_control.py` و همین دفتر؛ شاخه fix/project-document-source-budget-20261218؛ PR جداگانه برای review/CI. هیچ تغییری در Gateway، poller، workflow، secrets، حساب یا کد معاملاتی.
+- طرح فنی: تفکیک سقف خواندن/اعتبارسنجی محلی کامل اسناد از سقف brief ارسالی به مدل؛ افزایش سقف source-read به 250,000 با حاشیه 48,007 کاراکتر؛ حفظ سقف مدل 20,000 و هدف 18,000 در control_center؛ بهبود خطا برای چاپ total/limit؛ regression test برای اندازه واقعی پنج سند و fail-closed در بودجه سفارشی.
+- مجوز: درخواست قبلی مالک برای حل مشکلات و به‌روزرسانی دفاتر؛ فقط اصلاح محدود و برگشت‌پذیر با PR. این مجوز شامل merge نیست؛ قواعد PROJECT_CONTROL درباره عدم merge بدون تأیید جداگانه رعایت می‌شود.
+- ریسک/اثر: خواندن کامل و بدون truncation حفظ می‌شود؛ brief مدل همچنان bounded است. تغییر سقف منبع نباید به سقف prompt مدل تعمیم یابد.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ هیچ کد یا فایل هنوز تغییر نکرده است.
+
+#### نتیجه میانی ACT-20261218-010
+- تغییرات روی شاخه مستقل اعمال و PR #67 ایجاد شد: https://github.com/David212law/Price_bot/pull/67؛ head اولیه 2caed97ff89ae8e4ceb69103bbc55e40d9e96f02.
+- `scripts/project_control.py`: source-read budget برابر 250,000 شد؛ خطای budget اکنون total_chars و limit_chars را نمایش می‌دهد.
+- `tests/test_project_control.py`: دو regression test برای اندازه واقعی پنج سند و جزئیات خطا افزوده شد؛ تست قبلی fail-closed بدون truncation حفظ شد.
+- GitHub Actions run 50185736964 / job 154769880483 هنوز QUEUED است؛ بنابراین هیچ تست CI را PASS اعلام نمی‌کنم و PR ادغام نشده است.
+- سقف prompt مدل در `scripts/control_center.py` دست‌نخورده باقی مانده: target 18,000 و hard limit 20,000. هیچ Gateway/poller/workflow/secret/account/PAPER/order تغییر یا اجرا نشده است.
+- وضعیت: RUNNING; انتظار شواهد CI و read-back نهایی. تا merge شدن PR، main همچنان با سقف قدیمی 200,000 و خطای فعلی روبه‌رو است.
+
+
+#### تحلیل شکست CI و اصلاح ACT-010
+- CI run 50185820474 / job 154770165014 شکست خورد؛ 29/32 تست این suite موفق و سه تست دروازه deterministic sequence با خطای تاریخ متوقف شدند.
+- علت دقیق: docs/STATE.md نوشته بود آخرین به‌روزرسانی 2026-12-18 (UTC)، در حالی که runner گیت‌هاب هنوز در UTC روز 2026-12-17 بود. گیت تاریخ به‌درستی fail-closed کرد؛ این خطا ناشی از برچسب UTC نادرست روی تاریخ محلی بود، نه نقص سقف source-read.
+- اصلاح محدود: تاریخ سربرگ STATE به 2026-12-17 (UTC) تصحیح شد؛ تاریخ انقضا 2026-12-20 و منطق کنترل تاریخ دست‌نخورده ماند. هیچ کنترل ایمنی حذف یا تضعیف نشد.
+- انتظار: اجرای مجدد CI روی head جدید و read-back پنج سند. وضعیت همچنان RUNNING تا PASS کامل.
