@@ -96,3 +96,9 @@
 - علت: بازبینی fail-closed validator نشان داد عبارت دقیق «فقط سبد رژیم جاری فعال باشد» باید در STATE وجود داشته باشد؛ نسخه قبلی فقط مفهوم مشابه داشت.
 - اصلاح: عبارت دقیق الزامی به STATE اضافه شد؛ هیچ منطق اجرایی تغییر نکرد.
 - وضعیت: در انتظار نتیجه CI جدید.
+
+
+#### تکمیل اصلاح ACT-20261218-001 — آزمون inventory دقیق
+- علت: تغییرات قبلی فقط docs بودند و به‌علت path filter اجرای CI جدید را فعال نمی‌کردند؛ برای راستی‌آزمایی اصلاح allowlist، یک regression test معنادار برای inventory دقیق چهار Workflow فعال افزوده شد.
+- تغییر: تست `test_expected_workflow_inventory_is_exactly_four_active_workflows` در `tests/test_health_monitor.py`.
+- وضعیت: CI جدید باید روی commit حاوی تست اجرا شود.
