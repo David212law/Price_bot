@@ -154,7 +154,19 @@ def handle_update(update, state, state_path=STATE, sender=send, executor=subproc
             sender(chat or OWNER_CHAT, "نتیجه درخواست قبلی نامشخص ماند؛ برای جلوگیری از اجرای دوباره، آن را خودکار تکرار نکردم. لطفاً /status را بررسی و در صورت نیاز درخواست را دوباره ارسال کن.")
             _commit_update(state, update, "interrupted_not_replayed", state_path)
             return "interrupted_not_replayed"
-        raise RuntimeError("A previous Bale request has an unresolved execution state; new commands are blocked.")
+        if pending_id < uid:
+            sender(chat or OWNER_CHAT, "درخواست قبلی با شناسه پیام ثبت‌شده نتیجه قطعی ندارد؛ برای جلوگیری از اجرای دوباره آن را تکرار نمی‌کنم و اکنون درخواست جدید را بررسی می‌کنم.")
+            state["offset"] = max(int(state.get("offset", 0)), pending_id + 1)
+            state["last_interrupted"] = {
+                "update_id": pending_id,
+                "message_id": pending.get("message_id"),
+                "processed_at_utc": _utc_now(),
+                "status": "interrupted_not_replayed",
+            }
+            state.pop("in_progress", None)
+            save_state(state, state_path)
+        else:
+            raise RuntimeError("Bale updates arrived out of order; polling blocked.")
 
     if not text or chat != OWNER_CHAT:
         _commit_update(state, update, "ignored", state_path)
