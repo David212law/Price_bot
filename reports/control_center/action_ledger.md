@@ -202,3 +202,19 @@
 - ریسک/اثر: پس از merge یک یا دو درخواست کوتاه/تشخیصی به Groq با secret موجود در GitHub Actions ارسال می‌شود؛ مصرف token محدود است. هیچ secret value یا prompt حساس در گزارش ثبت نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; BRANCH/PR/CI; GROQ DIAGNOSTIC API ONLY; NO BALE MESSAGE; NO PAPER/ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+#### تکمیل ACT-20261218-006 — PR #61 ادغام و آزمون زنده Groq موفق
+- PR #61 با squash ادغام شد؛ merge commit 241d537fe4a1b31058756e185f1c6fc3c5ab2500.
+- CI run 50171381338، job 154720038989، head 7143646ca4fa00c00b4ba2c2111bf64dd893db28؛ شش suite و 77 تست موفق.
+- Push-trigger diagnostic run 50171456520، job 154720306253 موفق؛ small prompt برابر 87 bytes و large prompt برابر 30,088 bytes، هر دو HTTP 200 / PASS؛ فیلدهای tools و tool_choice حذف شده بودند.
+- Artifact ID 17171715228؛ هیچ تنظیم تولیدی تغییر نکرد، هیچ ابزار/Bale/PAPER/order اجرا نشد.
+- وضعیت نهایی ACT-20261218-006: PASSED_WITH_EVIDENCE؛ GROQ_NO_TOOLS_LIVE: PASS.
+
+### ACT-20261218-007 — آزمون زنده tool-call و follow-up با مسیر fallback مرکزی
+- هدف/علت: no-tools probe موفق شد، اما خطای گزارش‌شده مربوط به tool-choice پس از tool result بود؛ باید مسیر واقعی call_groq و حفظ tools در follow-up را با ابزار مصنوعیِ بدون اثر جانبی آزمایش کرد.
+- محدوده: فقط .github/workflows/groq_no_tools_check.yml، تست موجود tests/test_health_monitor.py و این دفتر؛ شاخه/PR/CI. در صورت نیاز تغییر کوچک در PROJECT_CONTROL.md برای توصیف رفتار workflow.
+- روش: فراخوانی تابع production scripts.control_center.call_groq با یک tool schema مصنوعی echo_value؛ tool اجرا نمی‌شود و نتیجه‌اش به‌صورت ثابت به مکالمه تزریق می‌شود؛ سپس call_groq برای follow-up دوباره با همان tools فراخوانی می‌شود.
+- رفتار fallback: Groq ابتدا؛ در خطای transient یا HTTP 400 با hint=tool_choice_conflict، Nabeghe سپس Z.ai طبق منطق ادغام‌شده PR #57. فقط نام provider و PASS/FAIL گزارش می‌شود؛ متن prompt/response و کلیدها چاپ نمی‌شوند.
+- مجوز: دستور مالک برای حل مستقل مشکل ایجنت و استفاده از راه‌های جایگزین؛ فقط درخواست‌های synthetic به APIهای مدل، بدون ارسال پیام Bale یا اجرای ابزار واقعی.
+- ریسک/اثر: چند درخواست کوتاه به Groq و در صورت نیاز provider fallback؛ هیچ secret value، پیام کاربر، داده خصوصی، workflow معاملاتی یا سفارش استفاده نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; SYNTHETIC PROVIDER TEST ONLY; NO BALE MESSAGE; NO PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.

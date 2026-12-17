@@ -83,6 +83,9 @@ PAPER ONLY
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("push:", workflow)
         self.assertIn('branches:\n      - main\n    paths:\n      - ".github/workflows/groq_no_tools_check.yml"', workflow)
+        self.assertIn("from scripts.control_center import call_groq", workflow)
+        self.assertIn("TOOL_CALL_PROBE: PASS", workflow)
+        self.assertIn("tool_executed", workflow)
 
     def test_expected_workflow_inventory_is_exactly_four_active_workflows(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
