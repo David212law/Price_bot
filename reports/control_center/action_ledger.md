@@ -192,3 +192,13 @@
 - Workflow state commit: 57171d8fab921b238c31deb99f500b6a9c48f4d4؛ فقط stateهای runtime به main اضافه شدند. هیچ PAPER، سفارش، صرافی یا secret access انجام نشد.
 - نتیجه: Health Monitor، poller و daily reporting در rerun موفق؛ end-to-end اجرای پیام /price باز است چون هیچ update ورودی جدیدی وجود نداشت.
 - وضعیت نهایی ACT-20261218-005: PASSED_WITH_EVIDENCE برای چرخه schedule/report؛ BALE_INBOUND_COMMAND_VERIFICATION: OPEN.
+
+### ACT-20261218-006 — trigger محدود push برای آزمون زنده Groq
+- هدف/علت: ابزار GitHub متصل امکان workflow_dispatch ندارد؛ آزمون no-tools Groq پس از PR #52 آماده است اما اجرا نشده. push trigger محدود به تغییر خود فایل workflow، مسیر خودکار و کم‌اثر برای اجرای همان آزمون فراهم می‌کند.
+- محدوده: فقط .github/workflows/groq_no_tools_check.yml، PROJECT_CONTROL.md، regression test موجود در tests/test_health_monitor.py و این دفتر؛ شاخه/PR/CI.
+- رفتار: trigger فقط روی push به main وقتی همان فایل تشخیصی تغییر کند؛ ابتدا درخواست کوچک، درخواست 30KB فقط اگر کوچک موفق شود. permissions همچنان contents: read؛ هیچ workflow دیگر، Bale، PAPER یا سفارش اجرا نمی‌شود.
+- مجوز: دستور صریح مالک برای یافتن راه جایگزین و رفع مستقل مشکل ایجنت؛ درخواست API محدود و از پیش تعریف‌شده، بدون خواندن/چاپ secret.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md d570c67d7da2edc19a53facae068ea4c1cc95277؛ PROJECT_PLAN.md 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18؛ STATE 0cd3c1baec3e71ce16bcfa665467bca2635b5901؛ PLAN a612bd9ba4abac645d687199f2ef2294cc3428d5؛ CURRENT_TASK 658c60dca3bc14844fcc9446937dcdead40c21f3.
+- ریسک/اثر: پس از merge یک یا دو درخواست کوتاه/تشخیصی به Groq با secret موجود در GitHub Actions ارسال می‌شود؛ مصرف token محدود است. هیچ secret value یا prompt حساس در گزارش ثبت نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; BRANCH/PR/CI; GROQ DIAGNOSTIC API ONLY; NO BALE MESSAGE; NO PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
