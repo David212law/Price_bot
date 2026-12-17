@@ -223,3 +223,7 @@
 - خطا در import آزمایش stdin بود؛ هیچ درخواست tool-call به Groq یا fallback ارسال نشد و هیچ tool اجرا نشد. این خطا از provider یا production control_center نیست.
 - لاگ env نشان داد NABEGHE_API_KEY در GitHub Actions خالی است؛ ZHIPU_API_KEY پیکربندی شده. مقدار secret هرگز خوانده/چاپ نشد.
 - اصلاح: افزودن repository root از `Path.cwd()` به `sys.path` پیش از import تابع production؛ regression test برای همین bootstrap. سپس push-trigger همان diagnostic دوباره اجرا می‌شود.
+#### نتیجه دوم ACT-20261218-007 — مخزن در Workflow تشخیصی checkout نشده بود
+- run `50172303626`، job `154723262282`: no-tools small/large هر دو PASS؛ مرحله tool-call پس از اصلاح sys.path با پیام `Repository root not found` متوقف شد.
+- علت ریشه‌ای دوم: workflow تشخیصی قبلاً برای درخواست مستقیم HTTP نیازی به checkout نداشت؛ بنابراین فایل scripts/control_center.py در runner وجود نداشت. هیچ درخواست tool-call یا fallback ارسال نشد و هیچ tool اجرا نشد.
+- اصلاح: افزودن actions/checkout@v4 پیش از مرحله synthetic probe؛ permissions workflow همچنان contents: read. تست موجود نیز وجود checkout را الزام می‌کند.
