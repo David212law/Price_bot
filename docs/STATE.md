@@ -21,9 +21,13 @@
 - Bale schedule rerun: run `50154115960`، job `154718272593` با نتیجه success؛ Health Monitor برابر PASS، Gateway موفق، و عامل گزارش‌دهی `daily_digest_sent` ثبت کرد.
 - در همان اجرا offset بله از 59 به 59 تغییر نکرد؛ پیام ورودی جدیدی در صف نبود، پس فرمان واقعی `/price` اجرا نشد. reporting state به تاریخ `2026-12-17` به‌روزرسانی شد و health_state اکنون PASS است.
 
+- PR #61 با trigger محدود push برای diagnostic ادغام شد؛ PR #62 تا #64 آزمون tool-call/follow-up مصنوعی را اضافه و دو خطای محیط آزمایش را اصلاح کردند.
+- Groq live run 50171456520: درخواست‌های 87 و 30,088 بایتی هر دو HTTP 200 / PASS؛ run 50172550557: tool-call و follow-up هر دو PASS و provider هر دو مرحله Groq بود؛ ابزار اجرا نشد.
+- CI PR #61 تا #64 به‌ترتیب 77، 77، 78 و 78 تست موفق؛ fallback live فعال نشد چون Groq موفق بود. در Actions، Nabeghe key موجود نیست و Z.ai پیکربندی شده است.
+
 ## اقدام‌های بعدی
 1. [x] راستی‌آزمایی اجرای مجدد Bale پس از PR #55/#57؛ Health Monitor و عامل گزارش‌دهی هر دو موفق شدند.
-2. [ ] اجرای آزمون زنده Groq small-first؛ در صورت شکست، بررسی خطای امن و fallback واقعی.
+2. [x] آزمون زنده Groq no-tools کوچک/بزرگ و tool-call/follow-up با مسیر production؛ هر دو موفق. fallback live نیازمند وقوع خطای Groq است و هنوز اجرا نشده.
 3. [ ] آزمون کنترل‌شده پیام واقعی `/price` و بررسی log/report/offset؛ هنوز پیام ورودی جدیدی در صف نبود.
 4. [ ] پس از اثبات چرخه فرمان، آغاز T1 اتصال ابزارهای مستقل و روش read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
 
