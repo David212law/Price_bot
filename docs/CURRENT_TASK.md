@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل یک آزمون واقعی پیام ورودی /price در Bale؛ سپس آغاز T1 اتصال ابزارهای مستقل.
+- عنوان: تکمیل T1 ماتریس ابزارهای مستقل و آماده‌سازی اتصال عمومی/read-only (T3)؛ آزمون ورودی Bale اکنون شواهد مثبت دارد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -10,8 +10,8 @@
 - Groq tool-call live run 50172550557، job 154724127802: TOOL_CALL_PROBE PASS؛ FIRST_PROVIDER=groq و FOLLOWUP_PROVIDER=groq؛ TOOL_EXECUTED=false؛ artifact 17170981752.
 - دو اجرای آزمایشی پیشین (50171936567 و 50172303626) پیش از ارسال tool-call API به‌علت import/checkout ناقص متوقف شدند؛ PR #63/#64 اصلاح کردند؛ run نهایی موفق است.
 - fallback live در این آزمون فعال نشد چون Groq موفق بود. تست‌های mock در PR #57 مسیر Nabeghe و Z.ai را ثابت کردند؛ در GitHub Actions مقدار NABEGHE_API_KEY خالی و ZHIPU_API_KEY پیکربندی شده است؛ مقدار secret چاپ نشده.
-- Bale rerun run 50154115960، job 154718272593 موفق: Health Monitor PASS، Gateway موفق، daily_digest_sent؛ offset قبل/بعد 59 بود و پیام ورودی جدیدی وجود نداشت.
-- محدودیت باز: هیچ پیام واقعی /price از Bale وارد صف نشده؛ بنابراین چرخه واقعی inbound→control_center→reply هنوز end-to-end تأیید نشده است.
+- Bale rerun قبلی run 50154115960، job 154718272593 موفق بود؛ offset آن اجرا 59 باقی ماند.
+- آزمون واقعی BALE-E2E-20261218-01: Bale پاسخ دارای شناسه را برگرداند؛ commit 51039da5f2b466ed5360526b1c6c8a04c36d19d4 در 22:41:18Z offset را 59→60 کرد؛ health_state در 22:41:13Z برابر PASS و problems=[] بود. دریافت update و اجرای Gateway با شواهد مستقل تأیید شد؛ update_id/message_id در artifact ثبت نشده، پس تطبیق قطعی همان update با شناسه آزمون OPEN است.
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
@@ -20,9 +20,9 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock برای Nabeghe و Z.ai پوشش داده شد.
 
 ## موارد باز
-1. آزمون یک پیام واقعی /price در Bale و بررسی پاسخ، گزارش و offset؛ offset فعلی 59 است و هیچ update ورودی جدیدی در آخرین poll نبود.
+1. بهبود مشاهده‌پذیری Bale در مرحله‌ای جداگانه: در صورت مجوز تغییر Gateway، ثبت امن update_id/message_id و زمان دریافت در گزارش بدون ثبت متن خصوصی یا token؛ فعلاً این جزئیات موجود نیستند.
 2. اگر در اجرای واقعی Groq خطای tool_choice_conflict رخ دهد، بررسی اینکه fallback به Z.ai (با توجه به نبود Nabeghe key) موفق می‌شود؛ fallback live هنوز تحریک نشده است.
-3. پس از تأیید inbound /price، آغاز T1: ماتریس ابزارهای مستقل و روش اتصال read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
+3. آغاز T1: تکمیل ماتریس ابزارهای مستقل و تعیین ابزار/روش اتصال read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
 
 ## اقدام بعدی
-بررسی امکان دریافت یک پیام ورودی کنترل‌شده /price؛ هیچ ابزار متصل فعلی برای ارسال پیام ورودی به Bale وجود ندارد. تا آن زمان ادعای end-to-end کامل نکن.
+تکمیل T1 ماتریس ابزارهای مستقل با تمرکز بر اتصال عمومی/read-only به چهار venue؛ پس از انتخاب گزینه‌ها، فقط طرح اتصال برای T3 ارائه شود. تا ثبت update_id/message_id، انتساب قطعی event خاص همچنان محدود اعلام شود.
