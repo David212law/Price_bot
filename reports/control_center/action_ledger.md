@@ -149,3 +149,12 @@
 - علت ریشه‌ای: متن واقعی `docs/STATE.md` در main عبارت دقیق موردنیاز validator را نداشت؛ بنابراین گیت مرکزی می‌توانست پیش از فراخوانی Groq یا ابزارها درخواست را متوقف کند. این مانع از خطای import مستقل است.
 - اصلاح: عبارت دقیق «هیچ معامله واقعی مجاز نیست؛ فقط PAPER.» به مأموریت STATE افزوده شد؛ بدون تغییر قواعد معامله یا مسیر اجرا. تست‌های fixture نیز با نشانگرهای فعلی گیت هم‌راستا شدند.
 - اعتبارسنجی: CI روی head جدید باید دوباره اجرا شود؛ تا موفقیت آن، ادغام انجام نمی‌شود.
+
+#### تکمیل ACT-20261218-003 — PR #55 ادغام و CI موفق
+- نتیجه: PR #55 با squash ادغام شد؛ merge commit ce69ffe27f6053b4083ac014e47142bb4be4aff8.
+- تغییرات read-back شده در main: scripts/trade_reporting_agent.py blob 2edf858f92ce77954acadb5a39a6c9a8f4d268c2؛ tests/test_trade_reporting_agent.py blob b57b88ca5bf12c39d193000314127c39952383ce؛ tests/test_control_center_orchestration.py blob 4fcbf0a406bcb7365bb4f3768d2044c86396e6b5؛ docs/STATE.md blob 95d4e387d39f69f5afd0e68529e1108b171166e7.
+- CI نهایی: run 50169791293، job 154714457996، head آزموده‌شده bda95ab4e87301e013c713e85f37ea60d8abb7b9، نتیجه success؛ شش suite و 74 تست موفق. آخرین commit شاخه PR پس از آن فقط تکمیل ledger بود.
+- دو شکست CI پیشین در runهای 50169523117 و 50169650894 ثبت و تحلیل شدند؛ fixtureهای قدیمی هم‌راستا و نشانگر مفقود STATE اصلاح شد.
+- نتیجه محدود: خطای import عامل گزارش‌دهی و توقف گیت پنج‌سندی رفع شده‌اند؛ این هنوز اثبات اجرای end-to-end پیام واقعی Bale یا سازگاری زنده Groq نیست.
+- بدون تغییر Gateway، poller، Workflow بله، secrets، تنظیمات صرافی، PAPER یا سفارش. مرحله بعد فقط مشاهده run زمان‌بندی‌شده و سپس آزمون کنترل‌شده Groq/فرمان است.
+- وضعیت نهایی ACT-20261218-003: PASSED_WITH_EVIDENCE برای اصلاح کد/اسناد و CI؛ BALE_LIVE_COMMAND_VERIFICATION: OPEN.
