@@ -237,3 +237,16 @@
 - NABEGHE_API_KEY در محیط diagnostic خالی بود و ZHIPU_API_KEY پیکربندی شده بود؛ هیچ secret value چاپ یا خوانده نشد. fallback live همچنان اثبات نشده؛ مسیر mock در PR #57 PASS است.
 - نتیجه: no-tools و tool-call/follow-up از مسیر production call_groq زنده PASS؛ هیچ پیام Bale، repo tool، PAPER، سفارش یا صرافی اجرا نشد.
 - وضعیت نهایی ACT-20261218-007: PASSED_WITH_EVIDENCE برای Groq no-tools و tool-call/follow-up؛ LIVE_FALLBACK: OPEN؛ BALE_INBOUND_COMMAND: OPEN.
+
+### ACT-20261218-008 — ثبت شواهد آزمون واقعی ورودی بله و آغاز T1
+- زمان UTC: 2026-12-17/18؛ آزمون Bale در 2026-12-17T22:41:13Z تا 2026-12-17T22:41:18Z و بازبینی مستندات در 2026-12-18.
+- عامل: ChatGPT / GitHub repository connector؛ حالت تحلیل و مستندسازی.
+- هدف/علت: حل تناقض گزارش READ_ONLY_CONTENT درباره دریافت پیام؛ همگام‌سازی اسناد ضدفراموشی؛ بازکردن مسیر T1 پس از مشاهده شواهد ورودی واقعی.
+- محدوده: فقط docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و این دفتر در شاخه مستنداتی؛ بدون تغییر کد، Gateway، workflow، secret، credential، حساب یا تنظیمات.
+- مجوز: درخواست صریح مالک برای حل مشکلات، به‌روزرسانی دفاتر و شروع مرحله اتصال ابزارها؛ این رکورد مجوز معامله، سفارش، dispatch یا تغییر Gateway نیست.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18؛ docs/STATE.md 46df844493e743531ca4ef99d0a64133d13f866a؛ docs/PLAN.md a612bd9ba4abac645d687199f2ef2294cc3428d5؛ docs/CURRENT_TASK.md 93082d3e783e9b4786386053cdd881be0ad80436.
+- شواهد اولیه: پیام Bale با شناسه آزمون BALE-E2E-20261218-01 پاسخ گرفت؛ commit 51039da5f2b466ed5360526b1c6c8a04c36d19d4 در 22:41:18Z توسط Bale Control Center ثبت شد و diff نشان داد .bale_state.json از offset 59 به 60 تغییر کرده؛ health_state.json در 22:41:13Z با status=PASS و problems=[] تازه شده است. این شواهد، دریافت حداقل یک update و اجرای Gateway را پشتیبانی می‌کند؛ چون خود update_id/message_id در artifact موجود نیست، تطبیق قطعی همان update با شناسه آزمون همچنان محدودیت ثبت است.
+- تفسیر READ_ONLY_CONTENT: این حالت عمداً ابزار و Workflow را مسدود می‌کند؛ بنابراین مدل نمی‌توانست log زنده را بخواند. پاسخ «دسترسی به event/log ندارم» به معنی عدم دریافت پیام نبود؛ فقط محدودیت مشاهده مستقیم گزارشگر بود. دریافت پیام و پاسخ‌گویی با شواهد مستقل GitHub corroborate شده‌اند.
+- ریسک/اثر: فقط مستندات و دفتر؛ هیچ درخواست API جدید، پیام Bale، workflow dispatch، PAPER، سفارش یا عملیات صرافی انجام نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; DOCS/LEDGER ONLY; NO GATEWAY/WORKFLOW/CODE CHANGE; NO PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
