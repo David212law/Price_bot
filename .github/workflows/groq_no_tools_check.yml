@@ -147,6 +147,8 @@ jobs:
           if not all(row["passed"] for row in report["tests"]):
               raise SystemExit(1)
           PY
+      - name: Checkout repository for production fallback probe
+        uses: actions/checkout@v4
       - name: Run tool-call and tool-result follow-up through central fallback
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
