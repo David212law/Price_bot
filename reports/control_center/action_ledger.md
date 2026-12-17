@@ -174,3 +174,12 @@
 - دو regression test جدید ثابت کردند HTTP 400 با hint=tool_choice_conflict به‌ترتیب Nabeghe و در نبود آن Z.ai را امتحان می‌کند؛ خطای authentication همچنان fallback نمی‌شود.
 - هیچ درخواست زنده به Groq/Nabeghe/Z.ai، پیام Bale، dispatch، PAPER یا سفارش انجام نشد. سازگاری واقعی provider و اجرای واقعی فرمان Bale همچنان OPEN است.
 - وضعیت نهایی ACT-20261218-004: PASSED_WITH_EVIDENCE برای منطق fallback و CI؛ LIVE_PROVIDER_VERIFICATION: OPEN.
+### ACT-20261218-005 — اجرای مجدد کنترل‌شده چرخه Bale برای راستی‌آزمایی اصلاحات
+- هدف/علت: بررسی واقعی Health Monitor، poller و عامل گزارش‌دهی پس از ادغام PR #55 و #57؛ cron جدید پس از ادغام هنوز run قابل مشاهده‌ای روی main جدید ارائه نکرده است.
+- محدوده: اجرای مجدد job تاریخی Bale schedule run 50154115960، job 154659301972؛ workflow در checkout صریحاً main را می‌خواند، بنابراین کد جاری PR #55/#57 اجرا خواهد شد.
+- اثر مورد انتظار: Health Monitor، poll کردن updateهای بله، پردازش پیام‌های صف‌شده مالک و اجرای daily digest؛ ممکن است پیام پاسخ/گزارش ارسال و offset/reporting state به‌روزرسانی و commit شود.
+- مجوز: درخواست صریح مالک برای اجرای مستقل ایجنت بله و رفع مشکل آن؛ این اقدام فقط rerun همان job موجود است، نه dispatch PAPER جداگانه.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md d570c67d7da2edc19a53facae068ea4c1cc95277؛ PROJECT_PLAN.md 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18؛ STATE 51f69ececb3822c39c26c9883435ebaafeb355a2؛ PLAN a612bd9ba4abac645d687199f2ef2294cc3428d5؛ CURRENT_TASK d31a0859ee12c0e4b461e32acfb7d07b014fdce7.
+- ریسک/اثر: اجرای job ممکن است پیام‌های در صف را پردازش کند و پیام Bale/state commit کند؛ Gateway و workflow در این اقدام تغییر نمی‌کنند. هیچ secret خوانده یا چاپ نمی‌شود؛ هر درخواست PAPER احتمالی همچنان مشمول allowlist و سیاست PAPER-only پروژه است.
+- وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; EXISTING BALE JOB RERUN ONLY; NO DIRECT SECRET ACCESS; NO LIVE ORDER/EXCHANGE.
+- وضعیت: RUNNING.
