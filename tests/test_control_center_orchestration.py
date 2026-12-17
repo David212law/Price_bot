@@ -325,6 +325,32 @@ class ProviderFailoverTests(unittest.TestCase):
         self.assertEqual(provider.call_args.args[2], "nabeghe/free")
         self.assertEqual(provider.call_args.args[5], tool_schema)
 
+    def test_groq_tool_choice_conflict_uses_nabeghe_fallback(self):
+        expected = {"role": "assistant", "content": "fallback ok", "_provider": "nabeghe"}
+        tool_schema = [{"type": "function", "function": {"name": "safe_test"}}]
+        error = RuntimeError("groq_HTTP_400 [hint=tool_choice_conflict stage=after_tool_result]")
+        with mock.patch.object(control_center, "_provider_completion", side_effect=[error, expected]) as provider:
+            with mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret", "NABEGHE_MODEL": "nabeghe/free"}):
+                result = control_center.call_groq(
+                    "groq-model", "groq-secret",
+                    [{"role": "tool", "content": "tool result"}], tool_schema)
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "nabeghe")
+        self.assertEqual(provider.call_args.args[5], tool_schema)
+
+    def test_groq_tool_choice_conflict_uses_zai_when_nabeghe_missing(self):
+        expected = {"role": "assistant", "content": "fallback ok", "_provider": "zhipu"}
+        error = RuntimeError("groq_HTTP_400 [hint=tool_choice_conflict stage=after_tool_result]")
+        with mock.patch.object(control_center, "_provider_completion", side_effect=[error, expected]) as provider:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                result = control_center.call_groq(
+                    "groq-model", "groq-secret", [{"role": "user", "content": "hi"}])
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "zhipu")
+        self.assertEqual(provider.call_args.kwargs["extra_payload"], {"thinking": {"type": "disabled"}})
+
     def test_authentication_failure_does_not_fallback(self):
         with mock.patch.object(control_center, "_provider_completion", side_effect=RuntimeError("groq_HTTP_401")) as provider:
             with mock.patch.dict("os.environ", {"NABEGHE_API_KEY": "fallback-secret"}):

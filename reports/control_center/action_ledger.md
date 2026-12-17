@@ -158,3 +158,12 @@
 - نتیجه محدود: خطای import عامل گزارش‌دهی و توقف گیت پنج‌سندی رفع شده‌اند؛ این هنوز اثبات اجرای end-to-end پیام واقعی Bale یا سازگاری زنده Groq نیست.
 - بدون تغییر Gateway، poller، Workflow بله، secrets، تنظیمات صرافی، PAPER یا سفارش. مرحله بعد فقط مشاهده run زمان‌بندی‌شده و سپس آزمون کنترل‌شده Groq/فرمان است.
 - وضعیت نهایی ACT-20261218-003: PASSED_WITH_EVIDENCE برای اصلاح کد/اسناد و CI؛ BALE_LIVE_COMMAND_VERIFICATION: OPEN.
+
+### ACT-20261218-004 — fallback برای خطای ناسازگاری tool_choice در Groq
+- هدف/علت: خطای گزارش‌شده Groq با HTTP 400 و hint=tool_choice_conflict در تشخیص فعلی شناخته می‌شود، اما تابع fallback آن را واجد شرایط fallback نمی‌داند؛ در نتیجه Nabeghe و Z.ai اصلاً امتحان نمی‌شوند.
+- محدوده: فقط scripts/control_center.py، tests/test_control_center_orchestration.py و این دفتر؛ شاخه/PR/CI. بدون تغییر Bale Gateway، Bale workflow، secrets، ابزارها، مدل پیش‌فرض یا مسیر PAPER.
+- مجوز: دستور صریح مالک برای حل مستقل مشکلات ایجنت بله؛ اصلاح محدود به خطای شناخته‌شده و آزمون‌های mock، بدون فراخوانی زنده API.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md d570c67d7da2edc19a53facae068ea4c1cc95277؛ PROJECT_PLAN.md 1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18؛ STATE e96c3dfe070f868e00cea5884a3ecae2fbf2cc21؛ PLAN a612bd9ba4abac645d687199f2ef2294cc3428d5؛ CURRENT_TASK 1943d95a7a92427cf03a828f37db8fd64cec06d8.
+- ریسک/اثر: فقط تصمیم fallback در خطای مشخص‌شده تغییر می‌کند؛ کلیدهای fallback فقط از env موجود خوانده می‌شوند و هرگز چاپ نمی‌شوند. تست‌ها از provider mock استفاده می‌کنند و هیچ API واقعی فراخوانی نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO LIVE PROVIDER CALL; NO BALE MESSAGE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
