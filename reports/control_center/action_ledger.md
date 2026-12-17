@@ -130,3 +130,15 @@
 - Read-back main: STATE blob `6d86d877f544284847c416f80b52e0ef097696e9` (38 خط)؛ CURRENT_TASK blob `147bc5b78acfd948ae75b48fd8c1b7ed886bac08`؛ ledger پیش از این ثبت blob `1dfbf0f93307c8d3429d158fcb45fa8ff3519e20`.
 - نتیجه: STATE و CURRENT_TASK اکنون PR #52، CI موفق و کار بعدی را نشان می‌دهند؛ اقدام ACT-20261218-002 تکمیل شد.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE; PR #53 merged; فقط مستندات/دفتر تغییر کرد.
+
+
+### ACT-20261218-003 — اصلاح مسیر import عامل گزارش‌دهی بله
+- زمان UTC: 2026-12-17/18؛ ثبت بر مبنای اجرای واقعی GitHub Actions و بازبینی main.
+- هدف/علت: رفع خطای قطعی `ModuleNotFoundError: No module named 'scripts'` در اجرای مستقیم `scripts/trade_reporting_agent.py` از Workflow بله.
+- محدوده: فقط `scripts/trade_reporting_agent.py`، تست موجود `tests/test_trade_reporting_agent.py`، اسناد وضعیت و این دفتر؛ شاخه/PR/CI. بدون تغییر `bale_chat.yml`، `bale_gateway.py`، secrets، tokenها، تنظیمات صرافی یا مسیر PAPER.
+- مجوز: دستور صریح مالک در گفتگو برای حل مستقل مشکلات ایجنت بله؛ اصلاح محدود به علت اثبات‌شده و آزمون regression.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md `d570c67d7da2edc19a53facae068ea4c1cc95277`; PROJECT_PLAN.md `1ea5618b4e7a77ae1c4dab7f50a3daf752c9ce18`; STATE `6d86d877f544284847c416f80b52e0ef097696e9`; PLAN `a612bd9ba4abac645d687199f2ef2294cc3428d5`; CURRENT_TASK `147bc5b78acfd948ae75b48fd8c1b7ed886bac08`.
+- شواهد مبنا: Bale schedule run `50154115960`، job `154659301972`؛ daily digest شکست خورد و log خطای import را نشان داد. Health Monitor failure همان run مربوط به revision قبل از PR #52 بود؛ نسخه فعلی main شامل allowlist چهار workflow و تست آن است.
+- ریسک/اثر: import bootstrap محدود و برگشت‌پذیر؛ آزمون فقط اجرای `--help` بدون شبکه، Bale API یا نوشتن state.
+- وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO BALE MESSAGE; NO WORKFLOW DISPATCH; NO PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
