@@ -324,3 +324,11 @@
 - ریسک/کنترل: حفظ schema قدیمی offset برای سازگاری؛ اگر state خراب/ناخوانا باشد از offset صفر شروع نشود؛ اگر پیام در وضعیت نامطمئن پس از crash باشد، برای جلوگیری از اجرای دوباره خودکار، عامل آن را با پیام وضعیت نامطمئن علامت‌گذاری کند؛ ارسال ناموفق نباید offset را جلو ببرد. هر متن ورودی محرمانه در state/log ثبت نشود.
 - پیش از اقدام: پنج سند مرجع main خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 74c26dc980a5e5bccf1bee4e3b1ba6653e939f74؛ docs/PLAN.md 5fa219b12e38311fd166a21feff5d9b5e17e9c39؛ docs/CURRENT_TASK.md 53d97b592169622b94419c0336a5197579a8daad.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ هیچ تغییر عملیاتی یا پیام Bale در این مرحله انجام نشده است.
+
+
+#### ACT-20261218-011 follow-up — بازیابی خودکار پس از گم‌شدن update قبلی در poll
+- محرک: بازبینی پس از ادغام PR #68 نشان داد اگر journal دارای in_progress باشد اما Bale در poll بعدی فقط update با شناسه جدیدتر برگرداند، Gateway برای جلوگیری از اجرای دوباره fail-closed می‌ماند و درخواست‌های جدید را نیز متوقف می‌کند.
+- هدف: ثبت درخواست قبلی به‌عنوان interrupted_not_replayed بدون اجرای مجدد؛ اطلاع‌رسانی امن به مالک؛ سپس ادامه پردازش update جدیدتر. حفظ last_interrupted جدا از last_processed برای از دست نرفتن ممیزی.
+- محدوده: شاخه fix/bale-pending-recovery-20261218؛ فقط scripts/bale_gateway.py، tests/test_bale_gateway.py و دفتر اقدام؛ PR/CI. بدون تغییر Bale poller workflow، secret، token، PAPER، سفارش یا حساب.
+- مجوز: همان دستور صریح مالک در پیام جاری برای تکمیل اصلاحات ایجنت Bale؛ محدود به قابلیت بازیابی پیام و جلوگیری از اجرای دوباره.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ پنج سند مرجع در main پیش از اقدام خوانده شدند (hashها در ACT-011 اصلی).
