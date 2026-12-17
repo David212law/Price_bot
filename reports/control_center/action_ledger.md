@@ -183,3 +183,12 @@
 - ریسک/اثر: اجرای job ممکن است پیام‌های در صف را پردازش کند و پیام Bale/state commit کند؛ Gateway و workflow در این اقدام تغییر نمی‌کنند. هیچ secret خوانده یا چاپ نمی‌شود؛ هر درخواست PAPER احتمالی همچنان مشمول allowlist و سیاست PAPER-only پروژه است.
 - وضعیت پیش از اقدام: APPROVED BY OWNER REQUEST; EXISTING BALE JOB RERUN ONLY; NO DIRECT SECRET ACCESS; NO LIVE ORDER/EXCHANGE.
 - وضعیت: RUNNING.
+#### تکمیل ACT-20261218-005 — Bale job rerun موفق
+- rerun job run 50154115960، job ID جدید 154718272593؛ کل job conclusion success.
+- Health Monitor output: status PASS، problems []، checked_files=8، compiled_python_files=4، active_workflows شامل چهار Workflow مورد انتظار؛ mode=read_only_no_code_or_secret_mutation.
+- Bale Gateway step success؛ offset قبل و بعد هر دو 59، بنابراین هیچ update ورودی تازه‌ای در صف نبود و فرمانی از کاربر اجرا نشد.
+- Daily reporting step success؛ log دقیق: REPORTING_AGENT: daily_digest_sent. reports/trade_reporting_agent/state.json از last_daily_report_date=2026-12-16 به 2026-12-17 تغییر کرد؛ processed_trade_count همچنان 266.
+- health_state از FAIL قدیمی (unexpected_active_workflows روی revision پیش از PR #52) به PASS با problems=[] به‌روزرسانی شد.
+- Workflow state commit: 57171d8fab921b238c31deb99f500b6a9c48f4d4؛ فقط stateهای runtime به main اضافه شدند. هیچ PAPER، سفارش، صرافی یا secret access انجام نشد.
+- نتیجه: Health Monitor، poller و daily reporting در rerun موفق؛ end-to-end اجرای پیام /price باز است چون هیچ update ورودی جدیدی وجود نداشت.
+- وضعیت نهایی ACT-20261218-005: PASSED_WITH_EVIDENCE برای چرخه schedule/report؛ BALE_INBOUND_COMMAND_VERIFICATION: OPEN.
