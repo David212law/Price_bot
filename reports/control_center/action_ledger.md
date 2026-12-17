@@ -72,3 +72,33 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش نهایی ذخیره شد.
 - مدرک: reports/control_center/20261216T232810Z_price_bot.md
+
+
+### ACT-20261218-001 — اصلاح گیت سلامت و آزمون تشخیصی Groq
+- تاریخ ثبت محلی: 2026-12-18؛ تاریخ مبنای UTC در CI: 2026-12-17
+- هدف: رفع FAIL کاذب Health Monitor پس از اضافه‌شدن Workflow تشخیصی Groq و کوتاه‌کردن مسیر تشخیص 403.
+- علت: allowlist در `scripts/health_monitor.py` فقط سه Workflow را مجاز می‌دانست؛ PR #51 یک Workflow دستی چهارم اضافه کرد.
+- محدوده مجاز: `scripts/health_monitor.py`، `tests/test_health_monitor.py`، `.github/workflows/groq_no_tools_check.yml`، اسناد وضعیت/کنترل و این دفتر؛ شاخه و PR בלבד.
+- مجوز: موافقت صریح مالک در این گفتگو با رفع مانع Health Monitor و ادامه آزمایش محدود Groq؛ اجرای Workflow همچنان نیازمند تأیید جداگانه است.
+- پنج سند مرجع از main پیش از اقدام خوانده شدند؛ SHAها در گزارش اجرای ابزار ثبت شدند.
+- ریسک/اثر: تغییر allowlist و تست آن؛ افزودن User-Agent توصیفی؛ اجرای درخواست بزرگ فقط پس از موفقیت درخواست کوچک. هیچ Secret یا تنظیم تولیدی تغییر نمی‌کند.
+- وضعیت پیش از اقدام: APPROVED; BRANCH/PR/CI ONLY; NO WORKFLOW DISPATCH; NO BALE/PAPER/ORDER/EXCHANGE.
+- وضعیت: RUNNING.
+
+
+#### به‌روزرسانی ACT-20261218-001 — اصلاح تاریخ مبنای UTC
+- علت: CI run `50166283719` در 2026-12-17 UTC اجرا شد و سه تست به‌علت تاریخ آینده STATE شکست خوردند؛ تاریخ 2026-12-18 محلی به‌اشتباه به‌عنوان UTC ثبت شده بود.
+- اصلاح: تاریخ STATE به 2026-12-17 UTC تغییر کرد؛ CURRENT_TASK نیز مانع و اقدام بعدی را ثبت می‌کند.
+- وضعیت: اصلاح در شاخه PR؛ CI مجدد و read-back در انتظار.
+
+
+#### تکمیل اصلاح ACT-20261218-001 — نشانگر ایمنی STATE
+- علت: بازبینی fail-closed validator نشان داد عبارت دقیق «فقط سبد رژیم جاری فعال باشد» باید در STATE وجود داشته باشد؛ نسخه قبلی فقط مفهوم مشابه داشت.
+- اصلاح: عبارت دقیق الزامی به STATE اضافه شد؛ هیچ منطق اجرایی تغییر نکرد.
+- وضعیت: در انتظار نتیجه CI جدید.
+
+
+#### تکمیل اصلاح ACT-20261218-001 — آزمون inventory دقیق
+- علت: تغییرات قبلی فقط docs بودند و به‌علت path filter اجرای CI جدید را فعال نمی‌کردند؛ برای راستی‌آزمایی اصلاح allowlist، یک regression test معنادار برای inventory دقیق چهار Workflow فعال افزوده شد.
+- تغییر: تست `test_expected_workflow_inventory_is_exactly_four_active_workflows` در `tests/test_health_monitor.py`.
+- وضعیت: CI جدید باید روی commit حاوی تست اجرا شود.

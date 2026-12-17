@@ -23,6 +23,7 @@ EXPECTED_WORKFLOWS = {
     "bale_chat.yml",
     "automated_regime_paper.yml",
     "control_center_tests.yml",
+    "groq_no_tools_check.yml",
 }
 CRITICAL_FILES = (
     "requirements-paper.txt",
