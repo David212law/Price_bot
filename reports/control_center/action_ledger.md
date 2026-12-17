@@ -332,3 +332,10 @@
 - محدوده: شاخه fix/bale-pending-recovery-20261218؛ فقط scripts/bale_gateway.py، tests/test_bale_gateway.py و دفتر اقدام؛ PR/CI. بدون تغییر Bale poller workflow، secret، token، PAPER، سفارش یا حساب.
 - مجوز: همان دستور صریح مالک در پیام جاری برای تکمیل اصلاحات ایجنت Bale؛ محدود به قابلیت بازیابی پیام و جلوگیری از اجرای دوباره.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ پنج سند مرجع در main پیش از اقدام خوانده شدند (hashها در ACT-011 اصلی).
+
+#### نتیجه نهایی ACT-20261218-011 — PR #68 و #69
+- PR #68 با squash ادغام شد؛ merge commit 41401014346b360fa4135d9ad8e42ce19cf01db0؛ CI run 50186802852 / job 154773548710 conclusion=success؛ 9 تست اختصاصی Gateway و تمام suiteهای کنترل‌سنتر موفق.
+- PR #69 با squash ادغام شد؛ merge commit d61d1fd4f18f9054d3f3fbe58a59b727468f93e4؛ CI run 50187001876 / job 154774234548 conclusion=success؛ 10 تست اختصاصی Gateway و تمام suiteها موفق.
+- قابلیت‌ها: سازگاری state قدیمی offset-only؛ fail-closed برای state خراب؛ نوشتن اتمیک؛ ذخیره in_progress پیش از اجرای مدیر؛ عدم جلو بردن offset در صورت شکست ارسال؛ ثبت update_id/message_id/timestamp/status بدون متن پیام/chat id/token؛ عدم اجرای خودکار دوباره درخواست با نتیجه نامشخص؛ بازیابی صف جدیدتر پس از interrupted قبلی.
+- Read-back main: scripts/bale_gateway.py، tests/test_bale_gateway.py و workflow تست تأیید شدند. .bale_state.json در لحظه بررسی legacy و فقط دارای offset=62 بود؛ اجرای بعدی با کد جدید metadata جدید را ثبت می‌کند.
+- محدودیت: هنوز poll واقعی Bale پس از merge با پیام جدید و تطبیق update_id/message_id/offset/job انجام نشده؛ هیچ پیام واقعی از این نشست ارسال نشده و هیچ secret خوانده/چاپ نشده. بنابراین ACT-011 برای کد/CI PASSED_WITH_EVIDENCE، اما live E2E همچنان OPEN است.
