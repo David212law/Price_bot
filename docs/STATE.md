@@ -18,12 +18,13 @@
 - Health Monitor اکنون چهار Workflow فعال مورد انتظار را allowlist می‌کند؛ regression test موجود است.
 - PR #50 به‌علت قدیمی/تکراری بودن و غیرقابل‌ادغام بودن پس از PR #52 بسته شد؛ هیچ محتوایی از آن merge نشد.
 - Groq run قبلی `49915590856` با HTTP 403 / Cloudflare 1010 شکست خورد؛ fallback خطای tool_choice اصلاح و CI شده، اما آزمون زنده Groq هنوز اجرا نشده است.
-- Bale Gateway و Workflow بله تغییر نکرده‌اند؛ آزمون فرمان واقعی `/price` هنوز انجام نشده است. اجرای زمان‌بندی‌شده بعدی باید import گزارش‌دهی و Health Monitor را در محیط Actions راستی‌آزمایی کند.
+- Bale schedule rerun: run `50154115960`، job `154718272593` با نتیجه success؛ Health Monitor برابر PASS، Gateway موفق، و عامل گزارش‌دهی `daily_digest_sent` ثبت کرد.
+- در همان اجرا offset بله از 59 به 59 تغییر نکرد؛ پیام ورودی جدیدی در صف نبود، پس فرمان واقعی `/price` اجرا نشد. reporting state به تاریخ `2026-12-17` به‌روزرسانی شد و health_state اکنون PASS است.
 
 ## اقدام‌های بعدی
-1. [ ] بررسی اولین اجرای زمان‌بندی‌شده Bale پس از PR #55/#57؛ انتظار PASS برای Health Monitor و عامل گزارش‌دهی.
-2. [ ] آزمون زنده Groq small-first؛ اگر tool_choice_conflict رخ داد، بررسی نتیجه fallback از log امن و تأیید provider نهایی.
-3. [ ] آزمون کنترل‌شده پیام واقعی `/price` و بررسی log/report/offset؛ این مسیر STRICT_READ_ONLY نیست.
+1. [x] راستی‌آزمایی اجرای مجدد Bale پس از PR #55/#57؛ Health Monitor و عامل گزارش‌دهی هر دو موفق شدند.
+2. [ ] اجرای آزمون زنده Groq small-first؛ در صورت شکست، بررسی خطای امن و fallback واقعی.
+3. [ ] آزمون کنترل‌شده پیام واقعی `/price` و بررسی log/report/offset؛ هنوز پیام ورودی جدیدی در صف نبود.
 4. [ ] پس از اثبات چرخه فرمان، آغاز T1 اتصال ابزارهای مستقل و روش read-only؛ بدون خرید، نصب، اتصال حساب یا PAPER.
 
 ## قواعد حیاتی
