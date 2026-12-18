@@ -718,3 +718,10 @@
 - ریسک/کنترل: اعتبارسنجی فقط ساختار محتوای CURRENT_TASK را سخت‌گیرانه‌تر می‌کند؛ fixtureهای تست باید محتوای معتبر داشته باشند؛ هیچ Secret، provider request، dispatch، PAPER run، سفارش یا حسابی لمس نمی‌شود.
 - اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=af9cd5baa96c061e7049a681bd3155468fa9ec91 chars=144755؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=01a1fd68c0d238e8c4a112d89a428773596f5b10 chars=7801؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206613 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+#### شکست آزمون اولیه PR #80 — fixture قدیمی
+- زمان UTC: 2026-12-18T09:12:36.418Z
+- وضعیت: FAILED (اصلاح‌پذیر در fixture؛ گیت fail-closed طبق طراحی عمل کرد).
+- مدرک: CI run `50263802350`، job `155028696864`؛ 12 تست مجموعه health monitor اجرا شد و `test_monitor_does_not_notify_when_state_is_unchanged` به‌علت fixture قدیمی با CURRENT_TASK خالی fail شد. خطا از `read_required_project_documents` و شرط جدید `## کار جاری` آمد؛ نه از سند واقعی main.
+- اقدام اصلاحی: fixture در `tests/test_health_monitor.py` باید برای هر دو بخش CURRENT_TASK محتوای غیرخالی معتبر بسازد؛ گیت production تغییر/شل نمی‌شود. آزمون integration اضافی برای خالی بودن بخش نیز افزوده می‌شود.
