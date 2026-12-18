@@ -1318,3 +1318,11 @@
 - وضعیت قبل: main=`61ba6cfa054899c23f19c0742d96f3de3817cc6b`؛ control_center.py حدود 1064 خط؛ bale_gateway.py حدود 250 خط؛ CI baseline گزارش‌شده 113 تست/7 suite.
 - ریسک/کنترل: extraction باید pure و بدون I/O باشد؛ نام‌های import شده در control_center.py برای سازگاری تست‌ها حفظ می‌شوند؛ Gateway، tool allowlist، provider behavior، workflow، cron، secrets و PAPER engine خارج از محدوده‌اند.
 - وضعیت: RUNNING
+
+
+#### نتیجه آزمون اولیه و اصلاح گیت
+- زمان UTC: 2026-12-18T15:57Z
+- CI run `50332208666` در آزمون `test_repository_reference_documents_fit_source_read_budget` متوقف شد؛ validator سه marker الزامی STATE را تشخیص داد: `هیچ معامله واقعی مجاز نیست`، `فقط سبد رژیم جاری فعال باشد` و `## فایل‌های اجباری برای مطالعه`.
+- علت: خلاصه‌سازی STATE در شاخه آزمایشی این markerها را حذف کرده بود؛ validator fail-closed درست عمل کرد.
+- اصلاح: هر سه marker به STATE بازگردانده شدند؛ تعداد خطوط STATE=48 و طول docs/PLAN=4215 کاراکتر (زیر سقف 4500).
+- وضعیت اقدام: RUNNING؛ CI کامل مجدد لازم است.
