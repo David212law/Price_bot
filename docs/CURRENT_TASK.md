@@ -19,7 +19,7 @@
 - Bale schedule run 50275238284: Health Monitor، Gateway، daily digest و state save موفق.
 
 ## موارد باز
-1. CI run 50319076706 برای PR #89 موفق شد: 111 تست در 7 suite، شامل regression test جدید. CI پیگیری پس از همگام‌سازی نهایی هنوز باید تأیید شود؛ سپس PR برای review آماده است.
+1. CI run 50319076706 برای PR #89 موفق شد: 111 تست در 7 suite، شامل regression test جدید. CI پیگیری run 50319272082 نیز موفق شد: 111 تست در 7 suite، شامل regression test جدید؛ PR برای review آماده است.
 2. اجرای schedule event مستقل برای خود Bale Poller Schedule Watchdog؛ push bootstrap یا schedule خود Bale جایگزین آن نیست. علت عدم اجرای schedule قطعی نیست.
 3. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
 4. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
