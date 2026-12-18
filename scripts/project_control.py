@@ -23,6 +23,40 @@ REQUIRED_SECTIONS = (
 )
 
 
+def _require_nonempty_section(content: str, heading: str, relative_path: str) -> None:
+    """Reject missing, duplicated, empty, or placeholder-only task sections."""
+    lines = content.splitlines()
+    matches = [index for index, line in enumerate(lines) if line.strip() == heading]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Required project document section must appear exactly once; "
+            f"manager action blocked: {relative_path} ({heading}; count={len(matches)})."
+        )
+
+    start = matches[0] + 1
+    end = next(
+        (index for index in range(start, len(lines)) if lines[index].startswith("## ")),
+        len(lines),
+    )
+    meaningful = []
+    for line in lines[start:end]:
+        value = line.strip()
+        if not value or value.startswith(">"):
+            continue
+        value = re.sub(r"^[-*+]\s*", "", value)
+        if value.startswith(("[ ]", "[x]", "[X]")):
+            value = value[3:].strip()
+        if value.lower() in {"todo", "tbd", "—", "-", "...", "n/a"}:
+            continue
+        if value:
+            meaningful.append(value)
+    if not meaningful:
+        raise RuntimeError(
+            f"Required project document section is empty or placeholder-only; "
+            f"manager action blocked: {relative_path} ({heading})."
+        )
+
+
 def read_required_project_documents(root: pathlib.Path = ROOT, today=None,
                                     max_context_chars: int = MAX_PROJECT_CONTEXT_CHARS) -> dict[str, str]:
     """Shared fail-closed gate for every operational Price_bot entrypoint."""
@@ -77,6 +111,10 @@ def read_required_project_documents(root: pathlib.Path = ROOT, today=None,
         missing = [marker for marker in markers if marker not in documents[relative_path]]
         if missing:
             raise RuntimeError(f"Required project document is incomplete or contradictory; manager action blocked: {relative_path} ({', '.join(missing)})")
+
+    current_task = documents["docs/CURRENT_TASK.md"]
+    _require_nonempty_section(current_task, "## کار جاری", "docs/CURRENT_TASK.md")
+    _require_nonempty_section(current_task, "## اقدام بعدی", "docs/CURRENT_TASK.md")
 
     for label in ("PROJECT_CONTROL.md", "PROJECT_PLAN.md"):
         content = documents[label]

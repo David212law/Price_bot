@@ -705,3 +705,23 @@
 - ریسک/کنترل: فقط ترتیب preflight و آزمون ایستای Workflow؛ بعد از merge ممکن است push-triggered diagnostic run به‌صورت خودکار provider APIs را صدا بزند؛ هیچ Secret چاپ یا تغییر نمی‌شود؛ هیچ dispatch دستی، PAPER run، سفارش، حساب یا credential انجام نمی‌شود.
 - اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=06b6182fafc6012ea4aabfb5c03263c20bffa060 chars=144549؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=9e96b7e1e3bdd761bb40029c737b5bf99e4a1147 chars=7420؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206026 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+### ACT-20261218-CURRENT-TASK-COMPLETENESS — پیش از اقدام
+- زمان UTC: 2026-12-18T09:10:33.838Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: ادامه ممیزی ضدفراموشی پس از ادغام PR #79؛ بازبینی `scripts/project_control.py` نشان داد گیت فقط وجود headingهای `## کار جاری` و `## اقدام بعدی` را می‌سنجد و محتوای این بخش‌ها را اعتبارسنجی نمی‌کند. بنابراین CURRENT_TASK خالی می‌تواند از گیت عبور کند؛ این همان نوع نقص ساختاری است که قبلاً باعث وضعیت ناقص شده بود.
+- هدف: fail-closed کردن CURRENT_TASK در صورت خالی/placeholder بودن بخش کار جاری یا اقدام بعدی؛ افزودن تست‌های regression برای هر دو بخش و ثبت معیار در اسناد.
+- علت: وجود heading به‌تنهایی تضمین نمی‌کند یک کار جاری واقعی، اقدام بعدی مشخص یا اطلاعات قابل‌اجرا ثبت شده باشد.
+- محدوده: branch fix/current-task-completeness-gate-20261218؛ فقط `scripts/project_control.py`، `tests/test_project_control.py`، `docs/PLAN.md`، `PROJECT_CONTROL.md` و همین ledger؛ PR/CI. بدون تغییر Workflow معاملاتی یا provider.
+- مجوز مالک: دستور صریح جاری مالک برای تکمیل ممیزی و اصلاحات ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به اعتبارسنجی کامل بودن اسناد.
+- ریسک/کنترل: اعتبارسنجی فقط ساختار محتوای CURRENT_TASK را سخت‌گیرانه‌تر می‌کند؛ fixtureهای تست باید محتوای معتبر داشته باشند؛ هیچ Secret، provider request، dispatch، PAPER run، سفارش یا حسابی لمس نمی‌شود.
+- اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=af9cd5baa96c061e7049a681bd3155468fa9ec91 chars=144755؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=01a1fd68c0d238e8c4a112d89a428773596f5b10 chars=7801؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206613 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+#### شکست آزمون اولیه PR #80 — fixture قدیمی
+- زمان UTC: 2026-12-18T09:12:36.418Z
+- وضعیت: FAILED (اصلاح‌پذیر در fixture؛ گیت fail-closed طبق طراحی عمل کرد).
+- مدرک: CI run `50263802350`، job `155028696864`؛ 12 تست مجموعه health monitor اجرا شد و `test_monitor_does_not_notify_when_state_is_unchanged` به‌علت fixture قدیمی با CURRENT_TASK خالی fail شد. خطا از `read_required_project_documents` و شرط جدید `## کار جاری` آمد؛ نه از سند واقعی main.
+- اقدام اصلاحی: fixture در `tests/test_health_monitor.py` باید برای هر دو بخش CURRENT_TASK محتوای غیرخالی معتبر بسازد؛ گیت production تغییر/شل نمی‌شود. آزمون integration اضافی برای خالی بودن بخش نیز افزوده می‌شود.
