@@ -13,16 +13,18 @@
 - PR #77/#79/#80/#83/#84 ادغام شدند؛ CI آن‌ها 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
 - PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
 - Bale AI Control Center schedule run 50275238284 در 2026-12-18T10:22:08Z موفق شد؛ Health Monitor، Gateway، daily digest و state save همگی PASS بودند.
-- این Bale schedule، اجرای schedule مستقل Watchdog نیست؛ در شواهد بررسی‌شده، event=schedule برای خود Watchdog هنوز مشاهده نشده و OPEN است.
-- ممیزی مستندات نشان داد README.md و docs/WORKFLOW_CATALOG.md از موجودی واقعی عقب مانده بودند: هر دو سه Workflow را معرفی می‌کردند، درحالی‌که Health Monitor پنج Workflow را الزام می‌کند. اصلاح هر دو سند و regression test همگام‌سازی در PR #89 انجام شد؛ CI run 50319076706 برای commit شاخه PR با 111 تست در 7 suite موفق شد و تست جدید نیز PASS شد. CI پیگیری پس از همگام‌سازی نهایی نیز موفق شد: run 50319272082، تعداد 111 تست در 7 suite؛ regression test جدید PASS است.
+- ممیزی کامل Actions API: query با event=schedule و created > 2026-12-18T10:22:50Z برابر total_count=0 است؛ بعد از آخرین Bale schedule هیچ event زمان‌بندی‌شده‌ای برای هیچ workflow مشاهده نشد.
+- سه workflow زمان‌بندی‌شده در metadata GitHub همچنان active هستند: bale_chat.yml (ID 444659098)، bale_schedule_watchdog.yml (ID 459028961)، automated_regime_paper.yml (ID 447361956). آخرین schedule run مشاهده‌شده فقط Bale AI Control Center است؛ schedule Watchdog اثبات نشده است.
+- علت توقف scheduleها مشخص نیست؛ نقص به Watchdog محدود نیست و می‌تواند در trigger/scheduler/actor سطح مخزن باشد. GitHub docs توقف schedule در صورت غیرفعال/حذف/deprovision شدن actor و نیز تأخیر/حذف job در بار بالا را مستند می‌کند؛ هیچ‌کدام برای این مخزن اثبات نشده‌اند. cron حدسی بیشتری تغییر نمی‌کند.
+- README.md و docs/WORKFLOW_CATALOG.md و regression test موجودی پنج Workflow در PR #89 اصلاح شدند؛ CI runهای 50319076706، 50319272082 و 50319398137 هرکدام 111 تست/7 suite را PASS کردند.
 - AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
 
 ## موارد باز
-1. اجرای schedule مستقل Watchdog و job/log واقعی آن؛ علت عدم مشاهده هنوز قطعی نیست و cron دیگر نباید حدسی تغییر کند.
-2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
-3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
-4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
-5. CI پیگیری پس از همگام‌سازی نهایی و review PR #89؛ read-back از main پس از هر merge.
+1. بازگشت event=schedule برای سه workflow فعال؛ آخرین schedule run در 10:22:08Z و بعد از 10:22:50Z هیچ run ثبت نشده. علت actor/platform قطعی نیست.
+2. PR #89 برای اصلاح drift مستندات و regression test آماده است؛ CI PASS و PR open/mergeable است؛ merge طبق سیاست مخزن نیازمند مجوز صریح مالک است.
+3. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
+4. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
+5. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
 
 ## قواعد حیاتی
 - هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
