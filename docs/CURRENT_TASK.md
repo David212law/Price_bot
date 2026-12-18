@@ -24,7 +24,7 @@
 - PR #66 با squash ادغام شد: b432b65dfe4a8a9f758745946651c99e6b229528؛ STATE/PLAN/CURRENT_TASK و action ledger با شواهد Bale و قواعد READ_ONLY_CONTENT همگام شدند.
 - Health Monitor و عامل گزارش‌دهی Bale پس از PR #52/#55 در rerun واقعی PASS شدند.
 - Groq no-tools کوچک/بزرگ و tool-call/follow-up مصنوعی از مسیر تابع production هر دو live PASS شدند.
-- منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI run 50246106545 موفق شد؛ 35 تست orchestration و سه تست جدید مرز fallback در آن PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
+- منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI runهای 50246106545 و 50246230418 روی head نهایی PR موفق شدند؛ 35 تست orchestration و سه تست جدید مرز fallback PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
 
 ## موارد باز
 1. PR #71 را طبق دروازه merge مالکیت تکمیل کن؛ پس از استقرار، سازگاری زنده tool schema با Z.ai را با fallback کنترل‌شده بررسی کن؛ ابزار فقط باید tool_call را برگرداند و اجرا نشود.
