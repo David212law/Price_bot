@@ -373,3 +373,13 @@
 - ریسک/کنترل: اگر Health Monitor FAIL شود، کل job متوقف و پیام جدید پردازش/مصرف نمی‌شود؛ ممکن است درخواست منتظر poll بعدی بماند که رفتار ایمن‌تر از ادامه در وضعیت ناسالم است. بدون تغییر token/secret، متن پیام، PAPER، سفارش یا حساب.
 - اسناد پیش از اقدام: پنج سند مرجع main همین نوبت خوانده شدند؛ PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bc4402e5e7273640e0c6f1d0635e32cafeae97b8؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 3b852eb52e154966e78b122cced602d21c4ef400.
 - وضعیت پیش از اقدام: RUNNING؛ branch هنوز ساخته نشده و فایل عملیاتی تغییر نکرده است.
+
+
+#### نتیجه نهایی ACT-20261218-013
+- PR #70 با squash در main ادغام شد؛ merge commit a0771c10d82c17c56d9aa56593950893d36b1bab.
+- تغییر عملیاتی: continue-on-error از مرحله Run central repository health monitor حذف شد؛ اکنون شکست Health Monitor کل job را پیش از poller متوقف می‌کند. Gateway، مدل، secretها و منطق معاملات تغییر نکردند.
+- Regression test جدید در tests/test_health_monitor.py ترتیب Health Monitor قبل از Gateway و نبود continue-on-error در همان مرحله را assert می‌کند.
+- CI run 50191290645 / job 154789022779: conclusion=success؛ نصب وابستگی‌ها، compile control center، compile research engine و تمام unit tests موفق.
+- Read-back main: .github/workflows/bale_chat.yml blob 8deb084b6aadf26604b134c5bc950eac407d9c91 بدون continue-on-error؛ tests/test_health_monitor.py blob 385ff76ca54533b77ea98f88203e02237d11a34e دارای regression test؛ PR #70 merged=true.
+- محدودیت: رفتار fail-closed در CI و ساختار workflow تأیید شد؛ هنوز scheduled production run پس از PR #70 برای تأیید عملی مسیر سالم ثبت نشده است. fault-injection زنده عمداً روی poller عملیاتی اجرا نمی‌شود؛ سناریوهای interrupted در تست‌های Gateway پوشش داده شده‌اند.
+- وضعیت ACT-013: PASSED_WITH_EVIDENCE برای اصلاح، CI و read-back؛ تأیید scheduled production run پس از merge در پیگیری باقی است. هیچ secret، حساب، PAPER یا سفارش واقعی استفاده نشد.
