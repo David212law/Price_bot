@@ -176,6 +176,20 @@ T1
         self.assertIn("## 2) قوانین غیرقابل‌مذاکره", context)
         self.assertIn("## 3) اهداف کلان و معیارهای پذیرش", context)
 
+    def test_live_core_documents_fit_and_are_fully_injected(self):
+        documents = control_center.read_required_project_documents()
+        limits = {
+            "docs/STATE.md": 4_000,
+            "docs/PLAN.md": 4_500,
+            "docs/CURRENT_TASK.md": 5_500,
+        }
+        for path, limit in limits.items():
+            self.assertLessEqual(len(documents[path]), limit, path)
+        context = control_center.format_model_project_context(documents)
+        for path in limits:
+            self.assertIn(documents[path].strip(), context, path)
+            self.assertNotIn("[EXCERPT BOUNDED: " + path, context, path)
+        self.assertLessEqual(len(context), control_center.MODEL_PROJECT_CONTEXT_TARGET_CHARS)
 
 
 class ReadOnlyContentModeTests(unittest.TestCase):

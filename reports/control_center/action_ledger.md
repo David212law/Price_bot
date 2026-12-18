@@ -770,3 +770,36 @@
 - ریسک/کنترل: watchdog فقط با `actions: write` و پس از preflight پنج سند اجازه dispatch دارد؛ اگر run موجود queued/in_progress یا تازه‌تر از 12 دقیقه باشد هیچ dispatch نمی‌کند؛ concurrency گروه `bale-agent` و journal/offset فعلی از پردازش همزمان/تکراری محافظت می‌کند؛ هیچ Secret provider/Bale، سفارش، حساب یا PAPER run لمس نمی‌شود.
 - اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=38290e8a981b19140bb476bca9fa35d0cd296077 chars=145187؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=97248889193050e43f65cbd3790e2f8b7cf8af50 chars=6870؛ docs/PLAN.md sha=e4a6c33cec6ed699833e84ff2bf4729adf6b5963 chars=8179؛ docs/CURRENT_TASK.md sha=4c65fb0235756d03b3a98fac7446a7e9d19deedb chars=2930؛ مجموع=207853 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+### ACT-20261218T093631Z-CONTEXT-COMPACT — پیش از اقدام
+- زمان UTC: 2026-12-18T09:36:31.473Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: رفع شکاف تزریق زمینه مدل که در ممیزی مشاهده شد؛ فشرده‌سازی اسناد جاری STATE/PLAN/CURRENT_TASK تا متن کامل هر سه در prompt مدل جا بگیرد و افزودن regression test که نبود excerpt/truncation برای اسناد جاری را اثبات کند.
+- علت: `scripts/control_center.py` کل پنج سند را محلی می‌خواند، اما prompt مدل فقط excerpt می‌گیرد؛ در main فعلی STATE=6870 و PLAN=8642 کاراکتر است، درحالی‌که سقف تزریق آن‌ها به‌ترتیب 4,000 و 4,500 است. این باعث می‌شود مدل بخش‌هایی از اسناد جاری را نبیند، هرچند برنامه آن‌ها را کامل خوانده باشد.
+- محدوده: شاخه `fix/complete-anti-forgetting-context-20261218`؛ فقط `docs/STATE.md`، `docs/PLAN.md`، `docs/CURRENT_TASK.md`، `tests/test_control_center_orchestration.py` و همین ledger؛ سپس PR و CI. بدون تغییر Workflow، secrets، credential، حساب، provider، PAPER یا سفارش.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل راه‌حل ضدفراموشی Price_bot بدون درخواست مجوزهای تکراری؛ محدود به بهبود زمینه مدل و آزمون آن.
+- ریسک/کنترل: فشرده‌سازی فقط وضعیت جاری و برنامه اجرایی را نگه می‌دارد؛ تاریخچه و جزئیات کامل در `PROJECT_CONTROL.md` و action ledger باقی می‌مانند. سقف‌های 50 خط STATE و بودجه 18,000 کاراکتری prompt حفظ می‌شوند. تغییر از شاخه کاری و PR انجام می‌شود؛ main مستقیم تغییر نمی‌کند.
+- شواهد پیش از اقدام: main HEAD=`fdd16c96c8a5f6fb2ad76708cd7bf7b07c9aaa9e`؛ watchdog فایلش در main فعال است اما در 50 اجرای اخیر Actions هیچ اجرای Watchdog دیده نشد؛ برای commit آن check-run ثبت نشده؛ آخرین Bale schedule مشاهده‌شده `50221023235` در `2026-12-18T03:57:34Z`. شاخه قبلی watchdog نسبت به main واگراست (7 ahead / 1 behind) و PR متناظر در فهرست PRها یافت نشد.
+- پنج سند مرجع مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` chars=145433؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` chars=44687؛ docs/STATE.md sha=`97248889193050e43f65cbd3790e2f8b7cf8af50` chars=6870؛ docs/PLAN.md sha=`7e9dd98b5dcfa1b31c10eced179d6608bafca146` chars=8642؛ docs/CURRENT_TASK.md sha=`4c65fb0235756d03b3a98fac7446a7e9d19deedb` chars=2930؛ مجموع=208562 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از HEAD فعلی main ساخته شد؛ هیچ تغییر روی main انجام نشد.
+
+
+### ACT-20261218T093631Z-CONTEXT-COMPACT — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:39:00.091Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_OPEN / CI_PENDING
+- نتیجه: docs/STATE.md از 6,870 به 2,434 کاراکتر و 30 خط؛ docs/PLAN.md از 8,642 به 4,395 کاراکتر و 59 خط؛ docs/CURRENT_TASK.md به 2,047 کاراکتر و 27 خط فشرده/همگام شدند. هر سه زیر سقف تزریق 4,000/4,500/5,500 هستند.
+- آزمون افزوده‌شده: tests/test_control_center_orchestration.py::test_live_core_documents_fit_and_are_fully_injected؛ سندهای واقعی را از ROOT می‌خواند، سقف هر سند را می‌سنجد و حضور کامل متن بدون EXCERPT BOUNDED در prompt را الزام می‌کند.
+- PR: #83 با عنوان “Ensure complete current project context reaches the model”، شاخه fix/complete-anti-forgetting-context-20261218، head=414ad742b3869cc4a4eb00d34f6992f659ab0131؛ PR باز است و هنوز merge نشده.
+- محدودیت: در لحظه ثبت این رکورد، CI مربوط به PR #83 هنوز بررسی/تأیید نشده است. Watchdog Bale همچنان active اما فاقد check-run و اجرای مشاهده‌شده است؛ Z.ai فقط یک probe موفق دارد؛ عامل‌های خارجی پوشش اثبات‌شده ندارند.
+- ایمنی: هیچ Workflow، Secret، credential، حساب، provider، PAPER یا سفارش تغییر/اجرا نشد. main در این اقدام دست‌نخورده ماند.
+- اقدام بعدی: بررسی CI PR #83؛ در صورت PASS، رعایت مجوز merge و read-back main؛ سپس پایش مستقل Watchdog و schedule، چند probe Z.ai و تعیین تکلیف پوشش عامل‌های خارجی.
+
+
+### ACT-20261218T093631Z-CONTEXT-COMPACT — اصلاح شواهد پس از اعتبارسنجی گیت
+- زمان UTC: 2026-12-18T09:40:04.726Z
+- علت اصلاح: بازخوانی مستقیم scripts/project_control.py نشان داد docs/STATE.md علاوه بر سقف کاراکتر باید markerهای صریح «هیچ معامله واقعی مجاز نیست»، «فقط سبد رژیم جاری فعال باشد» و heading «## فایل‌های اجباری برای مطالعه» را حفظ کند؛ docs/PLAN.md نیز به heading دقیق «### A2. مطالعه اجباری» و marker «PAPER ONLY» نیاز دارد.
+- اصلاح روی همان شاخه انجام شد و markerهای الزامی حفظ شدند؛ اندازه نهایی STATE=2,634 کاراکتر/38 خط، PLAN=4,403 کاراکتر، CURRENT_TASK حدود 2,200 کاراکتر است؛ هر سه زیر سقف 4,000/4,500/5,500 هستند.
+- وضعیت آزمون: run اولیه PR #83 با head قبلی 0b4b23834a4f5998d3175d4918991cb722ecfc7a، unit-tests در وضعیت queued/in_progress دیده شد؛ پس از commitهای اصلاحی، head جدید هنوز check-run ندارد. بنابراین هیچ PASS CI برای head نهایی ادعا نمی‌شود.
+- head جدید پس از اصلاح: 858eec233b6a7daad870e578c02be604973e9685؛ PR #83 همچنان باز و merge نشده است.
+- اقدام بعدی: PR را برای head نهایی مجدداً فعال کن تا pull_request CI اجرا شود؛ نتیجه را از check-run/job/log بخوان و فقط پس از PASS، طبق مجوز مالک درباره merge تصمیم بگیر.
