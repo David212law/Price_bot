@@ -1133,3 +1133,38 @@
 - CI run 50321668448 completed/success روی head PR #90؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ failure/traceback صفر.
 - محدوده: docs/STATE.md، docs/CURRENT_TASK.md، action_ledger.md. هیچ runtime/workflow/cron/secret/account/provider/PAPER/order/dispatch تغییر نکرد.
 - اقدام بعدی: ادغام PR #90 طبق دستور تکمیل کارهای ضدفراموشی؛ سپس read-back از main و CI post-merge.
+
+
+### ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT — پیش از اقدام
+- زمان UTC: 2026-12-18T15:04Z
+- هدف: ثبت رویداد schedule جدید automated_regime_paper، نتیجه PAPER و تحویل گزارش به Bale؛ همچنین ثبت ادغام PR #90 و بستن ادعای stale در action ledger.
+- علت: پس از PR #89/#90، Actions API یک schedule event جدید برای automated_regime_paper.yml و یک workflow_run event موفق برای Bale را نشان داد؛ بنابراین STATE قبلی که آخرین schedule run را 50275238284 می‌دانست stale شده است.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md در شاخه کاری؛ بدون تغییر workflow، cron، secret، credential، account، provider setting، PAPER code، order یا dispatch.
+- اختیار: دستور جاری مالک برای تکمیل کارهای ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت شواهد و اسناد وضعیت.
+- پنج سند مرجع در branch هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=89b6524ad94ed5a8def1ed6f287be1f77bf854f4 (3703/43)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=200cd33987bdcf2cfba1ff0f8fa0c6832058362f (2829/34).
+- شواهد تازه: schedule run 50321669487، event=schedule، path=automated_regime_paper.yml، created=15:01:33Z، completed/success؛ read-only preflight، research، artifact upload همگی success. سپس Bale run 50322031799، event=workflow_run، completed/success؛ health monitor، PAPER artifact download، processing، PAPER report، state save success؛ daily digest skipped (نه شکست). بعد از 15:00Z تا زمان query فقط همین یک schedule event ثبت شده؛ schedule مستقل bale_chat و watchdog هنوز اثبات نشده.
+- PR #90 با merge commit f35bb6cd9a8707f226f8317e59a4949a1582dca5 ادغام شد؛ CI post-merge run 50321808925 completed/success؛ 113 تست در 7 suite، failure/traceback صفر.
+- اقدام بعدی: به‌روزرسانی STATE/CURRENT_TASK و ledger در این شاخه؛ CI؛ PR docs-only و read-back پس از ادغام.
+
+
+#### تکمیل ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT
+- زمان UTC: 2026-12-18T15:05Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / DOCS_UPDATED_ON_BRANCH
+- Schedule evidence: run 50321669487 completed/success؛ job research-paper: checkout/setup/preflight/dependency install/research/artifact upload همه success. Event type=schedule و workflow=.github/workflows/automated_regime_paper.yml.
+- Bale downstream evidence: run 50322031799 event=workflow_run completed/success؛ Health Monitor PASS، PAPER artifact download PASS، authorized command processing PASS، PAPER report send PASS، central state save PASS؛ daily digest skipped طبق شرط روزانه. این event schedule نیست.
+- Schedule liveness: query event=schedule پس از 15:00Z تا این زمان فقط run 50321669487 را نشان داد. Bale schedule و Watchdog schedule مستقل هنوز اثبات نشده‌اند؛ یک event موفق، پایداری چندباره را ثابت نمی‌کند.
+- PR #90 با squash merge commit=f35bb6cd9a8707f226f8317e59a4949a1582dca5 ادغام شد؛ CI post-merge run 50321808925 completed/success؛ 113 تست در 7 suite، failure/traceback صفر.
+- read-back پس از PR #90: docs/STATE.md sha=89b6524ad94ed5a8def1ed6f287be1f77bf854f4 (3703 chars/43 lines)؛ docs/CURRENT_TASK.md sha=200cd33987bdcf2cfba1ff0f8fa0c6832058362f (2829/34)؛ action_ledger.md sha=3ec15d0e9f9bc85ce2e8a75cab62ff8ce2dbd3ed (141202/1136).
+- اصلاح تازه روی شاخه docs/schedule-recovery-evidence-20261218: STATE=3737 chars/44 lines؛ CURRENT_TASK=3091 chars/36 lines؛ هر دو زیر سقف 50 خط و بودجه تزریق‌اند؛ نتیجه PR #90 و رویداد schedule جدید در آن‌ها ثبت شد.
+- موارد باز: تکرار schedule خودکار برای Bale و Watchdog؛ probeهای مستقل Z.ai؛ fault-injection ایزوله؛ اثبات compliance عامل‌های خارجی.
+- اقدام بعدی: PR docs-only برای این به‌روزرسانی؛ CI؛ ادغام طبق دستور مالک برای تکمیل ضدفراموشی؛ read-back از main.
+
+
+### ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT — تکمیل و CI
+- زمان UTC: 2026-12-18T15:06Z
+- CI PR #91: run 50322348233 completed/success؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ failure/traceback صفر.
+- Artifact run 50321669487: نام `automated-regime-paper-50321669487`، اندازه 31,730 bytes، SHA-256 `9bc92bdeceb0652da54190b55ea93e5fd01fcd1a6028b9004e75654d9a84bc4d`؛ download در Bale workflow با digest validation موفق.
+- Bale run 50322031799: Health Monitor status=PASS؛ artifact download PASS؛ Bale Gateway step success؛ PAPER report step success؛ state save success؛ daily digest skipped طبق شرط روزانه. Reporting agent گزارش کرد `new_trade_notifications=0`؛ .bale_state.json از main همچنان update_id=65/message_id=2071/offset=66 را نشان می‌دهد، بنابراین این اجرا پیام جدید Bale را پردازش نکرده و نباید E2E inbound جدید تلقی شود.
+- Schedule query بعد از 15:00Z همچنان فقط یک event دارد: automated_regime_paper run 50321669487. برای bale_chat و bale_schedule_watchdog event=schedule جدیدی مشاهده نشد. یک PAPER schedule موفق و downstream workflow_run موفق، بازیابی کامل cadence پنج‌دقیقه‌ای را اثبات نمی‌کند.
+- PR #91: docs/schedule-recovery-evidence-20261218؛ فایل‌های تغییرکرده docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ CI PASS. موارد باز عملیاتی در اسناد باقی مانده‌اند.
+- اقدام بعدی: PR #91 را پس از read-back و CI ادغام کن؛ سپس سه فایل را از main دوباره بخوان. زمان‌بندی Bale/Watchdog و probeهای Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
