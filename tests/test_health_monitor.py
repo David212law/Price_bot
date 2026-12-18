@@ -155,7 +155,7 @@ PAPER ONLY
             root = pathlib.Path(directory)
             self.make_repo(root)
             (root / "docs/CURRENT_TASK.md").write_text(
-                "## کار جاری\\n## اقدام بعدی\\nآزمون بعدی\\n", encoding="utf-8"
+                "## کار جاری\n## اقدام بعدی\nآزمون بعدی\n", encoding="utf-8"
             )
             with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*کار جاری"):
                 health_monitor.run(root, notify=False)
