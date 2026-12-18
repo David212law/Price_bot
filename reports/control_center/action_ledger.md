@@ -1265,7 +1265,7 @@
 - هدف: تکمیل markerهای اجباری STATE برای عبور گیت پنج‌سندی.
 - محدوده: فقط docs/STATE.md؛ بدون runtime/Workflow/secret/provider/dispatch/PAPER/order.
 - پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfd6303e71571557c4475395d7233dbf4fffdd2a؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
-- وضعیت قبل: STATE 3145 chars/1 lines؛ CI run 50329243910 queued/running؛ validator requirement identified by direct source read.
+- وضعیت قبل: STATE 3145 chars/42 lines؛ CI run 50329243910 queued/running؛ validator requirement identified by direct source read.
 - وضعیت: RUNNING.
 
 
@@ -1275,3 +1275,13 @@
 - CI run `50329243910` مربوط به commit پیش از این اصلاح است و ممکن است با markerهای قبلی fail شود؛ اجرای جدید پس از commit فعلی مرجع نهایی خواهد بود.
 - فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
 - وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+#### تکمیل نهایی CI — PR #93
+- CI run `50329403195` برای head commit `874ec5ac8ce417ef960c7ae225604b00908b4488` completed/success شد.
+- هفت suite با تعداد تست‌های 15، 43، 11، 14، 9، 3 و 18؛ مجموع 113 تست؛ همه PASS. Compile control-center modules و research engine نیز PASS.
+- این اجرا پس از اصلاح expiry و markerهای الزامی STATE موفق شد؛ commit بعدی فقط ledger را تکمیل کرده و مسیرهای triggerشده در CI را تغییر نداده است.
+- read-back نهایی شاخه: STATE=3183 chars/42 lines؛ CURRENT_TASK=2314 chars/30 lines؛ گزارش E2E-04=3749 chars/44 lines؛ action_ledger=155822 chars/1278 lines.
+- PR #93 open، mergeable=true، merged=false. طبق قاعده merge صریح و جداگانه، ادغام انجام نشد.
+- مسیر عادی LLM/tool-call، Provider واقعی و schedule cadence هنوز OPEN هستند؛ هیچ ادعای تکمیل مطلق ضدفراموشی وجود ندارد.
+- وضعیت نهایی اقدام مستنداتی: PASSED_WITH_EVIDENCE / CI_PASS / READ_BACK_PASS / PR_OPEN_NO_MERGE.
