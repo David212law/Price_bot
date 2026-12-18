@@ -339,3 +339,16 @@
 - قابلیت‌ها: سازگاری state قدیمی offset-only؛ fail-closed برای state خراب؛ نوشتن اتمیک؛ ذخیره in_progress پیش از اجرای مدیر؛ عدم جلو بردن offset در صورت شکست ارسال؛ ثبت update_id/message_id/timestamp/status بدون متن پیام/chat id/token؛ عدم اجرای خودکار دوباره درخواست با نتیجه نامشخص؛ بازیابی صف جدیدتر پس از interrupted قبلی.
 - Read-back main: scripts/bale_gateway.py، tests/test_bale_gateway.py و workflow تست تأیید شدند. .bale_state.json در لحظه بررسی legacy و فقط دارای offset=62 بود؛ اجرای بعدی با کد جدید metadata جدید را ثبت می‌کند.
 - محدودیت: هنوز poll واقعی Bale پس از merge با پیام جدید و تطبیق update_id/message_id/offset/job انجام نشده؛ هیچ پیام واقعی از این نشست ارسال نشده و هیچ secret خوانده/چاپ نشده. بنابراین ACT-011 برای کد/CI PASSED_WITH_EVIDENCE، اما live E2E همچنان OPEN است.
+
+
+### ACT-20261218-012 — راستی‌آزمایی E2E زنده پس از PR #67 تا #69 و همگام‌سازی دفاتر
+- زمان UTC: 2026-12-18.
+- عامل: ChatGPT / GitHub repository connector.
+- محرک: درخواست مالک برای تکمیل مشکلات ایجنت Bale، اجرای الگوی ضدفراموشی و به‌روزرسانی/بازخوانی دفاتر بدون توقف برای مجوزهای تکراری.
+- هدف: راستی‌آزمایی مستقل اجرای آزمون BALE-E2E-20261218-02، ثبت دقیق شواهد در STATE/CURRENT_TASK و action_ledger و جلوگیری از ادعای حل کامل فراتر از شواهد.
+- محدوده: خواندن پنج سند مرجع main، Gateway، workflow، state، health monitor، آخرین workflow run/job و دفتر اقدامات؛ سپس به‌روزرسانی مستندات وضعیت و دفتر. بدون تغییر کد/Workflow/secret/تنظیمات/حساب، بدون پیام Bale جدید، بدون PAPER یا سفارش.
+- مجوز: دستور صریح مالک در پیام جاری برای تکمیل مشکلات ایجنت Bale و به‌روزرسانی/مطالعه دفاتر؛ محدود به اصلاحات مستنداتی و تشخیص read-only.
+- ریسک/کنترل: حفظ اسناد مرجع و کد عملیاتی؛ ثبت فقط شناسه‌های فنی غیرحساس؛ عدم افشای متن پیام، chat id یا credential؛ نتیجه E2E فقط به اندازه شواهد واقعی اعلام شود.
+- اسناد پیش از اقدام خوانده شدند: PROJECT_CONTROL.md (blob 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a)، PROJECT_PLAN.md (0040c81e7a76cd1f41e2256ca7704bf9481958c4)، docs/STATE.md (ca3d107e4c9635f20297d4b21f682f3fd1f2d954)، docs/PLAN.md (9380f16e3ef994a3fcbd9f6518d96da953349fc6)، docs/CURRENT_TASK.md (8da93ae879561461e87ec90f8e932e34dbc41ce5).
+- شواهد اولیه: run 50189971485، workflow Bale AI Control Center، event=workflow_dispatch، conclusion=success؛ job 154784490151 success. مراحل Health Monitor، پردازش Bale و ذخیره state موفق؛ reporting steps برای این event به‌درستی skipped. .bale_state.json: update_id=62، message_id=2054، status=completed، offset=63. commit state 6e52cd58d2e4c0906f50d147c36f92890e626516. health_state: PASS، problems=[]، checked_at_utc=2026-12-18T00:11:18.219162+00:00. artifact count=0.
+- وضعیت پیش از همگام‌سازی دفاتر: RUNNING؛ ثبت شواهد و اصلاح STATE/CURRENT_TASK هنوز انجام نشده است.
