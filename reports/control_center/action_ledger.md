@@ -1183,10 +1183,13 @@
 
 
 #### تکمیل ACT-20261218-PR91-CLOSEOUT
-- وضعیت: DOCS_UPDATED_ON_BRANCH / PR_PENDING؛ بدون ادغام.
+- وضعیت: DOCS_UPDATED_ON_BRANCH / PR_OPEN_CI_PASS؛ بدون ادغام.
 - STATE بازنویسی و در محدوده مجاز نگه داشته شد: sha=`14d511bc9257535f31a2003ba4ad15c47140845e`، 3319 کاراکتر/1 خط؛ زیر سقف 4,000 کاراکتر و 50 خط.
 - CURRENT_TASK: sha=`6e20895872f983621e439e910fd55c77863ab9f8`، 3669 کاراکتر/1 خط؛ زیر سقف 5,500 کاراکتر و 50 خط. عبارت E2E-05 به‌درستی به مسیر deterministic read-only audit محدود شد؛ ادعای موفقیت مسیر عادی LLM حذف شد.
 - action_ledger پیش‌اقدام را ثبت کرده است؛ این تکمیل، PR #91 و CI را به وضعیت مرجع وصل می‌کند. docs/PLAN.md، PROJECT_CONTROL.md و PROJECT_PLAN.md بدون تغییر ماندند.
 - پذیرش: سه فایل مستنداتی فقط در شاخه جدا تغییر کردند؛ هیچ runtime، Workflow، cron، Secret، credential، account، provider، dispatch، پیام زنده Bale، PAPER یا سفارش تغییر/اجرا نشد.
-- اقدام بعدی: PR مستنداتی باز شود؛ CI خودکار بررسی شود؛ read-back هر سه فایل از شاخه/PR انجام شود. ادغام نیازمند تأیید جداگانه طبق PROJECT_CONTROL است.
-- وضعیت نهایی این اقدام: PASSED_WITH_EVIDENCE (تغییرات branch و read-back انجام شد؛ CI/PR هنوز pending است).
+- PR #92 در `2026-12-18T15:16:23Z` باز شد؛ سه فایل مستنداتی تغییرکرده و base آن merge commit PR #91 است. PR page وضعیت open و mergeable=true را نشان داد.
+- CI PR #92: run `50324541030`، job `155235849253`، completed/success؛ هفت suite با 15+43+11+14+9+3+18=113 تست؛ هیچ FAILED/Traceback/ERROR مشاهده نشد. شش آزمون Gateway مورد اشاره در لاگ با `ok` اجرا شدند.
+- read-back شاخه PR: STATE sha=`14d511bc9257535f31a2003ba4ad15c47140845e` (3319 chars/42 lines)؛ CURRENT_TASK sha=`6809a34fcba929ef4766c9b65de71fb40b05616b` (3669 chars/38 lines). Ledger نیز از همان شاخه بازخوانی شد.
+- اقدام بعدی: ادغام PR #92 طبق قاعده PROJECT_CONTROL نیازمند تأیید جداگانه مالک است؛ هیچ merge انجام نشد.
+- وضعیت نهایی این اقدام: PASSED_WITH_EVIDENCE برای تغییرات مستنداتی و CI؛ PR #92 باز و بدون ادغام باقی است.
