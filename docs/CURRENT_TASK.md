@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده. مانع context budget مرکز فرماندهی با PR #67 رفع شد؛ قابلیت بازیابی/ممیزی Gateway بله با PR #68/#69 اصلاح و CI آن موفق شد.
+- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده. مانع context budget با PR #67 رفع شد؛ Gateway با PR #68/#69 اصلاح شد؛ fail-open مرحله Health Monitor نیز با PR #70 بسته شد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -15,6 +15,8 @@
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
+- PR #70 با squash در `a0771c10d82c17c56d9aa56593950893d36b1bab` ادغام شد؛ CI run `50191290645` موفق؛ `continue-on-error` از Health Monitor حذف و regression test ترتیب/توقف امن اضافه شد.
+- آزمون زنده `BALE-E2E-20261218-02`: run `50189971485` و job `154784490151` موفق؛ Health Monitor PASS؛ update_id=62، message_id=2054، status=completed، offset=63 در commit `6e52cd58d2e4c0906f50d147c36f92890e626516` ثبت شد.
 - PR #68 با squash در `41401014346b360fa4135d9ad8e42ce19cf01db0` ادغام شد؛ CI run `50186802852` موفق؛ 9 تست اختصاصی Gateway: offset، state خراب، نوشتن اتمیک، شکست ارسال، timeout و عدم اجرای دوباره.
 - PR #69 با squash در `d61d1fd4f18f9054d3f3fbe58a59b727468f93e4` ادغام شد؛ CI run `50187001876` موفق؛ 10 تست اختصاصی Gateway؛ بازیابی صف جدید پس از interrupted قبلی نیز پوشش داده شد.
 - PR #67 با squash در `5db0a32119a250fa0e425661fc148dd2d6d83c46` ادغام شد؛ CI run `50186359725` موفق؛ مجموع پنج سند 201,993 و سقف source-read برابر 250,000؛ سقف prompt مدل 20,000/هدف 18,000 بدون تغییر.
@@ -25,9 +27,9 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock برای Nabeghe و Z.ai پوشش داده شد.
 
 ## موارد باز
-1. [x] آزمون زنده عادی پس از PR #68/#69: run 50189971485 و job 154784490151 success؛ Health Monitor PASS؛ Gateway پردازش پیام را موفق اعلام کرد؛ .bale_state.json با update_id=62، message_id=2054، status=completed و offset=63 در commit 6e52cd58d2e4c0906f50d147c36f92890e626516 ثبت شد.
+1. آزمون زمان‌بندی‌شده production پس از PR #70: پس از اجرای بعدی schedule، conclusion/job و Health Monitor را دوباره‌خوانی و تأیید کن؛ بدون ارسال پیام آزمایشی یا اجرای PAPER.
 2. اگر در اجرای واقعی Groq خطای tool_choice_conflict رخ دهد، بررسی اینکه fallback به Z.ai (با توجه به نبود Nabeghe key) موفق می‌شود؛ fallback live هنوز تحریک نشده است.
 3. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
-ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #69 و آزمون زنده مسیر عادی PASS شده‌اند؛ fault-injection زنده برای بازیابی interrupted انجام نشده و فقط regression/CI آن را پوشش می‌دهد. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
+ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #70 و آزمون زنده مسیر عادی PASS شده‌اند؛ بازیابی interrupted با regression/CI پوشش داده شده و fault-injection زنده روی poller عملیاتی انجام نمی‌شود؛ اجرای schedule پس از PR #70 هنوز باید بررسی شود. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
