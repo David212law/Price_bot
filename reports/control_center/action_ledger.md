@@ -1339,3 +1339,14 @@
 - پس از PASS شدن CI run 50358326776 و read-back یکسان SHA فایل‌های runtime/test، PR از حالت draft به ready for review تغییر کرد.
 - وضعیت فعلی: open=true، draft=false، mergeable=true، merged=false؛ head=3c5ece9082f9931b0a3b40547f1511916f61a1cd.
 - این تغییر صرفاً وضعیت بازبینی PR بود؛ merge انجام نشد. اجرای زنده Bale /media و تأیید مسیر واقعی هنوز OPEN است.
+
+
+#### اصلاح گزارش‌دهی و ledger پروژه رسانه — تکمیل ACT-20261218-SASAN-E0-001
+- بازبینی read-only workflow Bale نشان داد فقط reports/control_center/ را به Git stage می‌کند؛ ذخیره در projects/sasan_mehregan_media/reports پایدار نمی‌ماند. برای رفع این شکاف، namespace گزارش رسانه به reports/control_center/sasan_media/ منتقل شد؛ این مسیر توسط workflow فعلی commit می‌شود.
+- action ledger رسانه نیز به reports/control_center/sasan_media/action_ledger.md منتقل شد؛ Price_bot با read_repo_file اجازه خواندن این namespace را ندارد و search_repository نتایج آن را حذف می‌کند.
+- CI run 50359296608 روی commit 6a0ed9cc6e39f6c10e936c389ec8799582a11602 دو تست جدید ledger را به علت default argument ثابت در test harness fail کرد. علت دقیق تشخیص داده شد؛ تابع sasan_report_directory اکنون REPORTS را در زمان فراخوانی resolve می‌کند، نه هنگام import.
+- CI نهایی run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 completed/success شد؛ suiteها 15+57+11+14+9+3+18=127 تست PASS؛ compile کنترل‌سنتر و PAPER نیز PASS.
+- این نتیجه شکست قبلی را پنهان نمی‌کند؛ شکست، علت، اصلاح و اجرای موفق بعدی ثبت شدند.
+- محدودیت: مسیر زنده /media از Bale هنوز E2E نشده است؛ workflow/poller dispatch نشد.
+- PR #96 ready for review، open، mergeable=true، merged=false؛ main دست‌نخورده باقی مانده است.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE / CI_PASS_127_TESTS / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
