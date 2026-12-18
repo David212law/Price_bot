@@ -1216,7 +1216,7 @@
 
 #### تکمیل ACT-20261218-E2E04-CORRECTION
 - زمان UTC: 2026-12-18؛ فقط اصلاحات مستنداتی روی شاخه docs/anti-forgetting-e2e04-correction-20261218.
-- نتیجه: فایل دقیق `reports/control_center/BALE-E2E-20261218-04.md` ایجاد شد؛ read-back از همان شاخه موفق؛ 3749 کاراکتر/43 خط؛ SHA-256 محتوای فایل `fdcce909e4e9af66fd102802bc234ed352fcefee49ef8cf51c09d5bca5b0a3e8`.
+- نتیجه: فایل دقیق `reports/control_center/BALE-E2E-20261218-04.md` ایجاد شد؛ read-back از همان شاخه موفق؛ 3749 کاراکتر/44 خط؛ SHA-256 محتوای فایل `fdcce909e4e9af66fd102802bc234ed352fcefee49ef8cf51c09d5bca5b0a3e8`.
 - STATE و CURRENT_TASK بازنویسی شدند تا موفقیت deterministic را با مسیر عادی LLM اشتباه نگیرند؛ هر دو زیر سقف‌های کاراکتر/خط باقی‌اند. پنج سند مرجع در main پیش از اقدام خوانده شده بودند.
 - شواهد جدید Actions: run `50327046479`، event=`workflow_dispatch`، workflow Bale، completed/success؛ job `155244638050`؛ Health Monitor PASS. این با ادعای گزارش اولیه «بدون workflow dispatch» متناقض است و در گزارش اصلاحی به‌عنوان FAIL ثبت شد. هیچ Provider call/model response در log اثبات نشد.
 - Gateway state read-back از main: update_id=66، message_id=2076، status=completed، offset=67؛ پردازش پیام ثابت است، نه موفقیت مسیر LLM.
