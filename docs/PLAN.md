@@ -17,6 +17,7 @@
 - گیت مشترک باید فقط وجود heading را کافی نداند: در `docs/CURRENT_TASK.md` بخش‌های `## کار جاری` و `## اقدام بعدی` باید دقیقاً یک‌بار وجود داشته و هر دو محتوای واقعی و غیر-placeholder داشته باشند؛ بخش خالی/تکراری باید fail-closed شود.
 - entrypointهای تحت پوشش: `scripts/control_center.py`، `scripts/health_monitor.py`، `scripts/trade_reporting_agent.py`، `scripts/research/automated_regime_paper.py` و `scripts/bale_gateway.py`. Gateway باید پیش از بررسی credential یا فراخوانی `getUpdates` گیت را اجرا کند؛ آزمون آن باید ثابت کند سند نامعتبر هیچ درخواست شبکه‌ای ایجاد نمی‌کند.
 - Workflow تشخیصی `.github/workflows/groq_no_tools_check.yml` نیز پیش از هر درخواست provider باید repository را checkout و تابع مشترک `read_required_project_documents()` را اجرا کند؛ هیچ probe شبکه‌ای پیش از PASS گیت مجاز نیست.
+- برای لایونِس poller، `.github/workflows/bale_schedule_watchdog.yml` باید اجرای تازه/فعال `bale_chat.yml` را بررسی کند و فقط در صورت stale بودن بیش از 12 دقیقه، پس از گیت پنج‌سندی، همان Workflow موجود را dispatch کند؛ هیچ ربات جایگزین یا مسیر معاملاتی ایجاد نشود.
 - قرارداد عمومی عامل‌ها در `AGENTS.md` است؛ GitHub Copilot علاوه بر آن از `.github/copilot-instructions.md` استفاده می‌کند. این فایل‌ها فقط برای عامل‌های سازگار راهنما هستند؛ برای هر عامل دیگر باید دستورالعمل معادل واقعاً پیکربندی و بارگذاری پنج سند به‌طور مستقل آزموده شود. وجود فایل دستورالعمل به‌تنهایی اثبات تبعیت همه مدل‌ها نیست.
 - اگر سند قابل دسترسی نیست، تاریخ آن منقضی است، تناقض حل‌نشده وجود دارد یا مجوز مشخص نیست: fail-closed، توقف و گزارش.
 
@@ -43,6 +44,7 @@
 9b. قرارداد `AGENTS.md` و دستورالعمل Copilot باید عدم درخواست تأیید تکراری برای کار از قبل مجاز را از نیاز به مجوز جداگانه برای اقدامات حساس/خارج از محدوده تفکیک کنند؛ برای عامل‌های غیرسازگار با AGENTS بارگذاری واقعی دستورالعمل جداگانه لازم است.
 9c. Workflow تشخیصی Groq باید در log ترتیب checkout → گیت پنج‌سندی → provider request را ثابت کند؛ سند نامعتبر باید قبل از تماس Groq/Z.ai باعث شکست شود.
 9d. CURRENT_TASK با heading خالی، TODO/TBD، heading تکراری یا اقدام بعدی خالی باید در unit test رد شود؛ سند ناقص نباید به هیچ entrypoint برسد.
+9e. watchdog Bale باید در unit/static test ثابت کند preflight پیش از GitHub API dispatch انجام می‌شود، run تازه/فعال dispatch نمی‌شود و فقط `bale_chat.yml` را با threshold 12 دقیقه فراخوانی می‌کند.
 10. هر مسیر زمان‌بندی‌شده/`workflow_run` و مسیر پیام Bale → مسیرهای مستقیم health، PAPER و reporting جداگانه تست شوند؛ صرف CI کنترل‌سنتر برای آن‌ها کافی نیست.
 11. پایان جلسه → STATE و CURRENT_TASK با mergeها، آزمون‌ها، موانع و اقدام بعدی همگام شوند؛ تناقض حل‌نشده مانع PASS است.
 12. READ_ONLY_CONTENT نباید درباره نبود رویداد/لاگ ادعای قطعی کند؛ محدودیت دسترسی گزارشگر را از نتیجه واقعی poller تفکیک کند و شواهد offset/health را لحاظ کند.
