@@ -725,3 +725,16 @@
 - وضعیت: FAILED (اصلاح‌پذیر در fixture؛ گیت fail-closed طبق طراحی عمل کرد).
 - مدرک: CI run `50263802350`، job `155028696864`؛ 12 تست مجموعه health monitor اجرا شد و `test_monitor_does_not_notify_when_state_is_unchanged` به‌علت fixture قدیمی با CURRENT_TASK خالی fail شد. خطا از `read_required_project_documents` و شرط جدید `## کار جاری` آمد؛ نه از سند واقعی main.
 - اقدام اصلاحی: fixture در `tests/test_health_monitor.py` باید برای هر دو بخش CURRENT_TASK محتوای غیرخالی معتبر بسازد؛ گیت production تغییر/شل نمی‌شود. آزمون integration اضافی برای خالی بودن بخش نیز افزوده می‌شود.
+
+
+### ACT-20261218-ANTIFORGET-FINALIZE-V2 — پیش از اقدام
+- زمان UTC: 2026-12-18T09:14:56.379Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: PR #79 و PR #80 پس از CI موفق ادغام شدند؛ لازم است وضعیت نهایی، شواهد provider و محدودیت‌های باقی‌مانده در STATE/CURRENT_TASK/PROJECT_CONTROL ثبت شود.
+- هدف: ثبت نهایی گیت Groq provider diagnostics، اعتبارسنجی محتوای CURRENT_TASK، نتایج CI، اجرای زنده Z.ai و وضعیت cron Bale؛ بدون شروع T1/T3.
+- علت: وضعیت اسناد main هنوز PR #79/#80 و موفقیت جدید Z.ai را منعکس نمی‌کند.
+- محدوده: branch docs/finalize-anti-forgetting-audit-v2-20261218؛ فقط PROJECT_CONTROL.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ PR/CI. بدون تغییر کد/Workflow/Secret/معاملات.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل مرحله ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت شواهد و وضعیت همین مرحله.
+- ریسک/کنترل: مستندسازی شواهد موجود؛ هیچ provider request، workflow dispatch، PAPER run، سفارش، credential یا account انجام/تغییر نمی‌شود.
+- اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=eedfe3b53c1427f7e08ed9b1da72ca64578b2bd9 chars=144921؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=e4a6c33cec6ed699833e84ff2bf4729adf6b5963 chars=8179؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206613 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
