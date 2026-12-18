@@ -1378,3 +1378,13 @@
 - ریسک/کنترل: حفظ monkeypatch compatibility، allowlist و ثبت اقدام؛ هیچ dispatch جدید، نوشتن مخزن، shell، Gateway، workflow، Secret یا PAPER تغییر نمی‌کند.
 - وضعیت قبل: Provider adapter PASS در run `50333191251`؛ control_center.py حدود 744 خط.
 - وضعیت: RUNNING
+
+
+#### نتیجه مرحله 3 — GitHub adapter
+- CI run `50333606838`، head=`19e5aa480851ff04a105593cb9f6c92e3790604d`، conclusion=success.
+- 7 suite/114 tests PASS؛ failure/error صفر.
+- `github_request`، `read_repo_file`، `search_repository`، `dispatch_approved_test` و `get_workflow_status` به `scripts/control_center_github.py` منتقل شدند؛ facadeهای سازگار و allowlistهای قبلی حفظ شدند.
+- `control_center.py` از 744 خط به 638 خط رسید؛ ماژول GitHub جدید 176 خط است.
+- هیچ workflow dispatch، GitHub write، Secret، Gateway، schedule یا PAPER تغییر/اجرا نشد.
+- نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
+- اقدام بعدی: مرحله 4، استخراج audit/report sequence و نازک‌سازی coordinator.
