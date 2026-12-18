@@ -5,7 +5,7 @@
 - گیت پنج‌سندی fail-closed، اعتبار STATE، بودجه مطالعه و یکتایی/غیرخالی بودن CURRENT_TASK پیاده‌سازی شده است.
 - Gateway پیش از credential/network گیت می‌شود؛ مسیر deterministic audit برای READ_ONLY/report/ledger مستقل از LLM موجود است.
 - journal و recovery at-most-once، ثبت in_progress پیش از اجرا، offset پس از تعیین تکلیف، atomic state و fail-closed در state خراب.
-- E2E عادی Bale-05 با شواهد update_id=65، message_id=2071، status=completed، offset=66 موفق.
+- Bale inbound E2E-05 با update_id=65، message_id=2071، status=completed و offset=66 در مسیر deterministic read-only audit پردازش شد؛ مسیر عادی LLM/tool-call جداگانه اثبات نشده است.
 - PR #83/#84: تزریق کامل context و CI روی تغییر اسناد مرجع؛ 109 و 110 تست موفق.
 - PR #87/#88: اصلاح cron و syntax Watchdog؛ push bootstrap موفق.
 - PR #89، #90 و #91 ادغام شدند؛ README/catalog و STATE/CURRENT_TASK همگام شدند؛ regression guardهای workflow inventory اضافه شدند؛ CI نهایی/post-merge runهای 50321808925 و 50322540663 هرکدام 113 تست/7 suite PASS.
