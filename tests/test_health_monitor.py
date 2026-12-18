@@ -41,7 +41,9 @@ PAPER ONLY
 T1
 """,
             "docs/CURRENT_TASK.md": """## کار جاری
+شرح کار جاری
 ## اقدام بعدی
+آزمون بعدی
 """,
             "PROJECT_CONTROL.md": """## 1) مأموریت
 ## 2) قوانین غیرقابل‌مذاکره
@@ -145,6 +147,17 @@ PAPER ONLY
             self.make_repo(root)
             (root / "docs/CURRENT_TASK.md").unlink()
             with self.assertRaisesRegex(RuntimeError, "missing"):
+                health_monitor.run(root, notify=False)
+            self.assertFalse((root / "reports/control_center/health_state.json").exists())
+
+    def test_empty_current_task_blocks_before_health_state_write(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self.make_repo(root)
+            (root / "docs/CURRENT_TASK.md").write_text(
+                "## کار جاری\\n## اقدام بعدی\\nآزمون بعدی\\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*کار جاری"):
                 health_monitor.run(root, notify=False)
             self.assertFalse((root / "reports/control_center/health_state.json").exists())
 
