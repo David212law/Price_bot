@@ -106,6 +106,21 @@ PAPER ONLY
         self.assertIn("TOOL_CALL_PROBE: PASS", workflow)
         self.assertIn("tool_executed", workflow)
 
+    def test_control_center_ci_triggers_on_authoritative_docs_and_agent_instructions(self):
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/control_center_tests.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        required_paths = (
+            "PROJECT_CONTROL.md",
+            "PROJECT_PLAN.md",
+            "docs/STATE.md",
+            "docs/PLAN.md",
+            "docs/CURRENT_TASK.md",
+            "AGENTS.md",
+            ".github/copilot-instructions.md",
+        )
+        for path in required_paths:
+            self.assertIn('- "' + path + '"', workflow, path)
+
     def test_expected_workflow_inventory_is_exactly_five_active_workflows(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
