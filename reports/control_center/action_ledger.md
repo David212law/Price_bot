@@ -1400,3 +1400,14 @@
 - ریسک/کنترل: حفظ ترتیب گیت پنج‌سندی، ledger پیش/پس، fail-closed، مسیر deterministic، سقف ابزار، read-back گزارش و PAPER-only؛ هیچ عملیات زنده/dispatch جدید/Secret/Gateway تغییر نمی‌کند.
 - وضعیت قبل: GitHub adapter PASS در run `50333606838`; Provider adapter PASS در `50333191251`; control_center.py حدود 638 خط.
 - وضعیت: RUNNING
+
+
+### ACT-20261218-PROVIDER-DIAGNOSTICS-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال orchestration تشخیص Provider و fallback probes به همان ماژول Provider تا جزئیات provider از coordinator جدا بماند.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 4 audit/report در CI run `50333993824` با 7 suite/114 tests PASS شد.
+- محدوده: انتقال `_diagnostic_content_length`، `_diagnostic_error_category`، `_diagnostic_provider_call`، `_diagnostic_fallback_path` و `diagnose_providers` به `scripts/control_center_providers.py`؛ حفظ facadeهای سازگار و تست‌ها.
+- ریسک/کنترل: حفظ monkeypatch compatibility، عدم اجرای probe زنده در این refactor، هیچ تغییر Secret/provider setting/workflow/Gateway/PAPER.
+- وضعیت قبل: control_center.py حدود 442 خط؛ provider module 282 خط؛ 7 suite/114 tests PASS.
+- وضعیت: RUNNING
