@@ -448,3 +448,9 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - PR #96 ready for review، open، mergeable و unmerged است. main هنوز تغییر اجرایی نگرفته است.
 - E2E زنده /media از خود Bale انجام نشده؛ این محدودیت باز است و هیچ workflow یا poller برای آزمایش dispatch نشده است.
 - وضعیت: IMPLEMENTATION_AND_CI_PASS_127 / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
+
+
+### اصلاح شمارش تست‌ها و وضعیت نهایی شاخه
+- تعداد تست‌های اختصاصی Sasan در مجموعه SasanProjectIsolationTests اکنون 14 مورد است؛ کل CI برابر 127 تست در 7 suite است.
+- CI run 50359454896 روی runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d موفق شد؛ همین SHAها در شاخه فعلی read-back شدند.
+- PR #96 ready for review، open، mergeable و unmerged؛ head فعلی cf73181184214481588547b53fb7f65d1ecd973e. هیچ تغییری به main نرفته است.
