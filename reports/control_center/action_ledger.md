@@ -1101,3 +1101,24 @@
 - محدوده ادغام: README.md، docs/WORKFLOW_CATALOG.md، tests/test_health_monitor.py، docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md. هیچ Workflow اجرایی، cron، Secret، credential، account، provider setting، PAPER، order یا dispatch تغییر نکرده است.
 - ریسک/کنترل: ادغام با expected_head_sha برای جلوگیری از ادغام head تغییرکرده؛ پس از ادغام، main و پنج سند و فایل‌های PR دوباره خوانده و وضعیت ثبت می‌شود.
 - اقدام بعدی: ادغام PR #89 با روش squash؛ سپس read-back از main و CI post-merge.
+
+
+### ACT-20261218-PR89-MERGE-VERIFICATION — نتیجه و read-back از main
+- زمان UTC: 2026-12-18T15:06Z
+- وضعیت: MERGED / MAIN_READBACK_PASS / POSTMERGE_DOCS_UPDATED_ON_BRANCH
+- PR #89 با روش squash ادغام شد؛ merge commit=e49ff38351c233de2810ed08da0d6abf21d47335؛ GitHub merged=true و PR closed.
+- CI روی head قبل از ادغام 3fc2990364e522b822e8edd7b56edeb6291cd6eb: run 50321384024 completed/success؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ هر دو regression جدید PASS؛ failure/traceback صفر.
+- read-back مستقیم از main پس از merge:
+  - PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ 145433 chars/1293 lines.
+  - PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ 44687/403.
+  - docs/STATE.md sha=7f26a36a0d3a9a37f8818100c26cb111fec6e540؛ 3654/42.
+  - docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ 4490/59.
+  - docs/CURRENT_TASK.md sha=4fd6d4c9a3174ba582e44158aaab1090e2c2cdd9؛ 3166/35.
+  - README.md sha=7d9b729c37c09e332549a2140e8f46e7a428c85e؛ 5113/81.
+  - docs/WORKFLOW_CATALOG.md sha=d7b2a6006503bf0c3a28dce46cde6239b7076834؛ 3695/41.
+  - tests/test_health_monitor.py sha=9ad5ebc4d04d8d368132b837d3d9fd9e928c471a؛ 12960/271.
+  - action_ledger.md sha=25006797312a743a79cbb91be9e4604afcb3eba1؛ 137866/1104.
+- موجودی واقعی top-level workflowهای main دقیقاً پنج مورد و با EXPECTED_WORKFLOWS برابر است: automated_regime_paper.yml، bale_chat.yml، bale_schedule_watchdog.yml، control_center_tests.yml، groq_no_tools_check.yml.
+- اصلاح docs/STATE و docs/CURRENT_TASK در شاخه پس از merge انجام شد تا وضعیت PR #89 باز/در انتظار ادغام نماند؛ این تغییرات در PR پیگیری docs ثبت خواهند شد. STATE=3703 chars/43 lines؛ CURRENT_TASK=2829 chars/34 lines.
+- موارد باز عملیاتی: schedule eventهای GitHub بعد از 10:22:50Z؛ چند اجرای مستقل Z.ai؛ fault-injection ایزوله؛ اثبات بارگذاری پنج سند در عامل‌های خارجی. هیچ‌کدام به‌عنوان حل‌شده ادعا نمی‌شوند.
+- اقدام بعدی: PR پیگیری برای ثبت وضعیت post-merge در STATE/CURRENT_TASK/ledger؛ CI و read-back پس از ادغام آن. هیچ تغییر runtime/workflow/cron/secret/account/provider/PAPER/order/dispatch انجام نشد.
