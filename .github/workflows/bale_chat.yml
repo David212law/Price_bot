@@ -35,7 +35,6 @@ jobs:
           python-version: '3.11'
 
       - name: Run central repository health monitor
-        continue-on-error: true
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}

@@ -143,5 +143,18 @@ PAPER ONLY
         self.assertFalse(second["status_changed"])
 
 
+    def test_bale_workflow_blocks_when_health_monitor_fails(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
+        health_step = workflow.split("- name: Run central repository health monitor", 1)[1].split(
+            "- name: Download completed PAPER artifact", 1
+        )[0]
+        self.assertNotIn("continue-on-error", health_step)
+        self.assertLess(
+            workflow.index("Run central repository health monitor"),
+            workflow.index("Process authorized Bale commands through central control center"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
