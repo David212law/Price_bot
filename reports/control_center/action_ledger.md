@@ -1426,7 +1426,7 @@
 - تمام مراحل CI: dependency install، compile control center، compile research engine و 7 test suites PASS؛ شمار تست‌ها 15+44+11+14+9+3+18=114؛ failure/error صفر.
 - deterministic audit، explicit request sequence و save_report به `scripts/control_center_audit.py` منتقل شدند.
 - provider diagnostics/fallback probes به `scripts/control_center_providers.py` منتقل شدند.
-- `control_center.py` از حدود 1064 خط به 331 خط رسید؛ ماژول‌ها: context 143، Provider 409، GitHub 176، audit 264 خط.
+- `control_center.py` از حدود 1064 خط به 331 خط رسید؛ ماژول‌ها: context 142، Provider 408، GitHub 175، audit 263 خط.
 - مرحله‌های 1 تا 4: PASSED_WITH_EVIDENCE در PR #94.
 - عدم تغییر: Gateway، workflow/cron، Secrets، provider settings، tool allowlists، PAPER engine و main branch؛ هیچ provider live probe یا PAPER dispatch انجام نشد.
 - PR #94 باز می‌ماند؛ ادغام خودکار طبق PROJECT_CONTROL ممنوع است و باید diff توسط مالک بازبینی شود.
