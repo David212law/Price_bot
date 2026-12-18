@@ -1,23 +1,24 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: ممیزی ضدفراموشی داخلی تکمیل و PR #77 ادغام شد. merge commit: `059ca702c77eba528488d88731cf804e0ae46994`.
-- گیت پنج‌سندی اکنون در تمام پنج entrypoint عملیاتی بررسی‌شده برقرار است: control_center، health_monitor، trade_reporting_agent، automated_regime_paper و bale_gateway؛ Gateway پیش از credential و شبکه گیت را اجرا می‌کند.
-- CI نهایی PR #77: run `50262806699` / job `155025386347`؛ 7 suite و 102 تست PASS؛ regression مستقیم Gateway در log اجرا PASS. فایل‌های تغییرکرده از main read-back شدند.
-- قرارداد عامل‌ها: `AGENTS.md` برای عامل‌های سازگار و `.github/copilot-instructions.md` برای Copilot؛ عامل‌های دیگر باید جداگانه پیکربندی و آزموده شوند. تبعیت خودکار جهانی یا حذف مطلق خطا ادعا نمی‌شود.
-- محدوده فعلی همچنان PAPER ONLY؛ هیچ workflow معاملاتی، secret، حساب، credential، PAPER run جدید یا سفارش تغییر/اجرا نشده است.
+- عنوان: ممیزی ضدفراموشی داخلی تا حد قابل‌آزمون پیاده‌سازی شده؛ گیت مشترک اکنون پنج سند را می‌خواند، STATE را از نظر اعتبار/بودجه می‌سنجد و CURRENT_TASK را از نظر یکتایی و محتوای واقعی کنترل می‌کند. تمام entrypointهای عملیاتی و Workflow تشخیصی بررسی‌شده به این گیت متصل‌اند.
+- PRهای #77 تا #80 ادغام شدند؛ آخرین CI مربوط به PR #80: run `50263993876` / job `155029341608`، 7 suite و 107 تست PASS.
+- این مرحله هنوز از نظر عملیاتی کاملاً بسته نیست: cron زمان‌بندی‌شده Bale جدیدتری از run `50221023235` مشاهده نشده؛ پایداری تکرارشونده Z.ai و تبعیت عامل‌های خارجی هم اثبات نشده است.
+- محدوده فعلی PAPER ONLY؛ هیچ سفارش واقعی، حساب، credential، Secret یا Workflow معاملاتی تغییر نکرده است.
 
 ## کار تکمیل‌شده
-- PRهای #67 تا #76: Gateway journal/recovery، Health Monitor fail-closed، fallback محدود schema، deterministic audit و ذخیره/read-back گزارش.
-- E2E عادی Bale پس از PR #76 با شناسه `BALE-E2E-20261218-05` PASS_WITH_EVIDENCE؛ گزارش و ledger از main read-back؛ update_id=65، message_id=2071، status=completed، offset=66.
-- PR #77: گیت مستقیم Gateway، regression test، AGENTS.md، Copilot instructions و به‌روزرسانی اسناد ضدفراموشی؛ CI نهایی 102 تست موفق.
-- ممیزی زمان‌بندی: PAPER schedule run `50232083022` success؛ downstream Bale `workflow_run` `50232334935` success؛ آخرین Bale schedule مشاهده‌شده `50221023235` در 03:57:34Z success؛ dispatch دستی `50260111721` در 08:48Z success.
+- PR #77: Gateway پیش از credential/network گیت پنج‌سندی را اجرا می‌کند؛ regression مستقیم fail-closed PASS؛ CI run `50262806699`، 7 suite/102 تست.
+- PR #78: ثبت نهایی شواهد PR #77، STATE و CURRENT_TASK و ledger در main read-back شدند.
+- PR #79: Groq/Z.ai diagnostic قبل از provider request پنج سند را می‌خواند؛ CI run `50263411317`، 7 suite/103 تست؛ push run `50263510795` با preflight PASS، Groq no-tools/tool-call PASS و Z.ai read-only fallback PASS؛ هیچ tool اجرا یا workflow dispatch نشد.
+- PR #80: گیت CURRENT_TASK بخش‌های `## کار جاری` و `## اقدام بعدی` را دقیقاً یک‌بار، غیرخالی و غیر-placeholder می‌خواهد؛ تست‌های خالی/placeholder/تکراری و integration Health Monitor PASS؛ CI run `50263993876`، 7 suite/107 تست.
+- E2E عادی Bale پس از PR #76 با شناسه `BALE-E2E-20261218-05` PASS_WITH_EVIDENCE؛ گزارش و ledger read-back؛ update_id=65، message_id=2071، status=completed، offset=66.
+- زمان‌بندی: PAPER schedule `50232083022` success؛ downstream Bale `50232334935` success؛ Bale dispatch `50260111721` success؛ آخرین Bale schedule مشاهده‌شده `50221023235` در 03:57:34Z success.
 
 ## موارد باز
-1. لایونِس cron درگاه Bale: در فهرست تازه‌تر schedule، اجرای Bale جدیدتر از `50221023235` مشاهده نشد؛ workflow_run و workflow_dispatch موفق‌اند. این را نباید با موفقیت dispatch دستی حل‌شده تلقی کرد؛ اجرای schedule بعدی باید پایش شود.
-2. Z.ai live fallback به‌علت HTTP 429 و سپس `zhipu_NETWORK_ERROR` همچنان OPEN است؛ retry نامحدود یا fallback به schema نوشتنی ممنوع. مسیر deterministic audit مستقل از LLM کار می‌کند.
+1. لایونِس cron Bale: Workflow فعال است، اما در فهرست schedule اجرای جدیدتری از `50221023235` دیده نشد؛ dispatch دستی و workflow_run موفق‌اند ولی جای schedule را نمی‌گیرند. باید اجرای schedule بعدی مستقلاً پایش شود؛ علت platform-side هنوز معلوم نیست.
+2. Z.ai: پس از HTTP 429 و network error قبلی، probe زنده read-only در run `50263510795` موفق شد؛ یک موفقیت، پایداری تکرارشونده را ثابت نمی‌کند. تا چند اجرای مستقل موفق، fallback را پایدار اعلام نکن.
 3. fault-injection زنده روی state تولیدی Bale انجام نشده است؛ تست‌های ایزوله CI بازیابی interrupted، timeout، عدم اجرای دوباره، شکست ارسال و ادامه صف جدید را پوشش می‌دهند. state واقعی تولیدی دستکاری نشود.
 4. AGENTS/Copilot فقط عامل‌های سازگار را پوشش می‌دهند؛ برای هر عامل خارجی دیگر باید بارگذاری واقعی پنج سند جداگانه پیکربندی و آزموده شود. ChatGPT در هر جلسه کاری باید اسناد main را مستقیم بخواند؛ حافظه مکالمه مرجع وضعیت نیست.
 
 ## اقدام بعدی
-تا بسته‌شدن موارد باز ضدفراموشی (به‌ویژه پایش cron Bale و تعیین تکلیف Z.ai)، اتصال ابزارهای جدید و ادامه T1/T3 شروع نشود. پس از آن، فقط با شواهد مستقیم main و به‌روزرسانی STATE/CURRENT_TASK وارد مرحله بعد شو.
+تا پایش cron Bale و تعیین معیار پایداری Z.ai تکمیل نشده، T1/T3 و اتصال ابزارها شروع نشوند. در هر جلسه، پنج سند main را مستقیم بخوان؛ هر اقدام را پیش/پس در ledger ثبت و پس از تغییر از main read-back کن.
