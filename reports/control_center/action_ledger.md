@@ -1411,3 +1411,11 @@
 - ریسک/کنترل: حفظ monkeypatch compatibility، عدم اجرای probe زنده در این refactor، هیچ تغییر Secret/provider setting/workflow/Gateway/PAPER.
 - وضعیت قبل: control_center.py حدود 442 خط؛ provider module 282 خط؛ 7 suite/114 tests PASS.
 - وضعیت: RUNNING
+
+
+#### نتیجه اجرای اولیه استخراج Provider diagnostics و اصلاح ترتیب import
+- CI run `50334323602` در اولین suite با 7 خطای `NameError: _provider_runtime is not defined` متوقف شد.
+- علت: facadeهای diagnose_providers پیش از import ماژول Provider قرار گرفته بودند؛ خطای ترتیب import در entrypoint.
+- اصلاح: import و aliasهای Provider اکنون پیش از تعریف facadeهای diagnostics قرار می‌گیرند.
+- هیچ مسیر Provider/شبکه/Secret اجرا یا تغییر نکرد؛ CI کامل مجدد لازم است.
+- وضعیت: RUNNING.
