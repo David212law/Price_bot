@@ -10,25 +10,28 @@
 ## وضعیت ضدفراموشی
 - گیت مشترک scripts/project_control.py هر پنج سند را کامل می‌خواند؛ بودجه منبع 250,000 کاراکتر، اعتبار STATE، سقف 50 خط و کامل بودن CURRENT_TASK را fail-closed می‌سنجد.
 - گیت در control_center.py، health_monitor.py، trade_reporting_agent.py، automated_regime_paper.py و bale_gateway.py اجرا می‌شود؛ Gateway پیش از credential/network و Workflow تشخیصی Groq/Z.ai پیش از provider request گیت می‌شوند.
-- PR #77/#79/#80 ادغام شدند؛ CI آن‌ها 102/103/107 تست را PASS کرد. E2E Bale-05 موفق بود: update_id=65، message_id=2071، status=completed، offset=66.
-- PR #83 با merge f8ccae3f1090faed4842dca166dd29f18ba5b9fc ادغام شد؛ CI run 50268405463 با 109 تست/7 suite PASS. regression test ثابت کرد STATE/PLAN/CURRENT_TASK کامل و بدون EXCERPT BOUNDED به prompt مدل می‌رسند.
-- PR #84 با merge 64c877d1396f0ea9423f0c8f0113e7bdd00b1d7e ادغام شد؛ CI run 50269256641 با 110 تست/7 suite PASS. تغییر اسناد مرجع و AGENTS/Copilot اکنون CI را trigger می‌کند.
-- Watchdog bootstrap run 50269397109 (event=push) موفق شد؛ log: PROJECT_DOCUMENTS_READ=5، stale age_seconds=3463 و dispatch همان Bale poller موجود. Bale run 50269417506 نیز success شد؛ Health Monitor و Process authorized Bale commands موفق بودند.
-- پس از Bale run فوق، .bale_state.json همچنان offset=66 و آخرین update_id=65/message_id=2071 را نشان می‌دهد؛ update جدیدی پردازش نشده است. این با موفقیت poller سازگار است و به‌تنهایی اثبات دریافت پیام جدید نیست.
-- اندازه اسناد جاری: STATE=2,664 کاراکتر/37 خط؛ PLAN=4,490؛ CURRENT_TASK=2,188؛ هر سه زیر سقف تزریق 4,000/4,500/5,500 هستند.
+- PR #77/#79/#80/#83/#84 ادغام شدند؛ CI آن‌ها 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
+- PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
+- Bale AI Control Center schedule run 50275238284 در 2026-12-18T10:22:08Z موفق شد؛ Health Monitor، Gateway، daily digest و state save همگی PASS بودند.
+- ممیزی کامل Actions API: query با event=schedule و created > 2026-12-18T10:22:50Z برابر total_count=0 است؛ بعد از آخرین Bale schedule هیچ event زمان‌بندی‌شده‌ای برای هیچ workflow مشاهده نشد.
+- سه workflow زمان‌بندی‌شده در metadata GitHub همچنان active هستند: bale_chat.yml (ID 444659098)، bale_schedule_watchdog.yml (ID 459028961)، automated_regime_paper.yml (ID 447361956). آخرین schedule run مشاهده‌شده فقط Bale AI Control Center است؛ schedule Watchdog اثبات نشده است.
+- علت توقف scheduleها مشخص نیست؛ نقص به Watchdog محدود نیست و می‌تواند در trigger/scheduler/actor سطح مخزن باشد. GitHub docs توقف schedule در صورت غیرفعال/حذف/deprovision شدن actor و نیز تأخیر/حذف job در بار بالا را مستند می‌کند؛ هیچ‌کدام برای این مخزن اثبات نشده‌اند. cron حدسی بیشتری تغییر نمی‌کند.
+- PR #89: README.md و docs/WORKFLOW_CATALOG.md با پنج Workflow فعال همگام شدند؛ regression testها وجود هر پنج مسیر در هر دو سند، نبود ادعای غیرفعال‌بودن Watchdog و تطبیق inventory واقعی checkout با EXPECTED_WORKFLOWS را کنترل می‌کنند. CI run=50320978541 روی head=f572ef7a10f127134c4580c673c18e7f8922883d موفق شد: 113 تست در 7 suite، دو تست جدید PASS و بدون failure/traceback.
+- AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
 
 ## موارد باز
-1. اجرای schedule واقعی Watchdog/Bale هنوز مشاهده نشده؛ bootstrap ناشی از push موفق بود، اما schedule مستقل باید با run/job/log اثبات شود.
-2. Z.ai پس از خطاهای 429 و network error یک probe زنده موفق داشته؛ پایداری چندباره هنوز اثبات نشده است.
-3. fault-injection زنده روی state تولیدی Bale انجام نشده؛ state تولیدی نباید دستکاری شود. بازیابی interrupted، timeout، عدم اجرای دوباره و شکست تحویل در تست ایزوله CI پوشش دارد.
-4. AGENTS.md و Copilot فقط عامل‌های سازگار را پوشش می‌دهند؛ بارگذاری پنج سند در هر عامل خارجی باید جداگانه اثبات شود.
+1. بازگشت event=schedule برای سه workflow فعال؛ آخرین schedule run در 10:22:08Z و بعد از 10:22:50Z هیچ run ثبت نشده. علت actor/platform قطعی نیست.
+2. PR #89 برای اصلاح drift مستندات و regression test آماده است؛ head=f572ef7a10f127134c4580c673c18e7f8922883d، CI PASS (113 تست/7 suite)، PR open/mergeable؛ merge طبق سیاست مخزن فقط با تأیید صریح مالک.
+3. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
+4. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
+5. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
 
 ## قواعد حیاتی
 - هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
 - فقط سبد رژیم جاری فعال باشد؛ هیچ سفارش واقعی، برداشت، انتقال وجه، تغییر حساب یا دسترسی به Secret.
 - پیش از هر اقدام، پنج سند main و مجوز همان اقدام بررسی شود؛ اقدام مهم پیش/پس در action_ledger ثبت شود.
-- حافظه مکالمه و خلاصه مدل منبع حقیقت نیستند؛ در هر جلسه کاری اسناد شاخه هدف دوباره خوانده شوند.
-- CI، فایل فعال یا dispatch پذیرفته‌شده به‌تنهایی اثبات اجرای زنده نیست.
+- CI، فایل فعال، push bootstrap یا dispatch پذیرفته‌شده به‌تنهایی اثبات schedule زنده نیست.
+- حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ در هر جلسه کاری اسناد شاخه هدف دوباره خوانده شوند.
 
 ## فایل‌های اجباری برای مطالعه
 1. docs/STATE.md
