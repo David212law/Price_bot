@@ -1333,3 +1333,9 @@
 - PR #96 open/draft/unmerged و mergeable=true؛ main دست‌نخورده باقی مانده است. هیچ Bale message، workflow dispatch، PAPER، order، secret، Provider یا حساب خارجی اجرا/تغییر نشد.
 - محدودیت: E2E زنده /media از خود Bale اجرا نشده؛ بنابراین ادغام یا فعال‌سازی در main و compliance زنده Gateway اثبات نشده است.
 - وضعیت نهایی اقدام: PASSED_WITH_EVIDENCE / CI_PASS_122_TESTS / RUNTIME_AND_TEST_READBACK_PASS / BALE_E2E_OPEN / PR_OPEN_NO_MERGE.
+
+
+#### PR #96 — انتقال از Draft به Ready for review
+- پس از PASS شدن CI run 50358326776 و read-back یکسان SHA فایل‌های runtime/test، PR از حالت draft به ready for review تغییر کرد.
+- وضعیت فعلی: open=true، draft=false، mergeable=true، merged=false؛ head=3c5ece9082f9931b0a3b40547f1511916f61a1cd.
+- این تغییر صرفاً وضعیت بازبینی PR بود؛ merge انجام نشد. اجرای زنده Bale /media و تأیید مسیر واقعی هنوز OPEN است.
