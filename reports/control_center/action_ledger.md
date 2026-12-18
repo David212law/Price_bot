@@ -816,3 +816,14 @@
 - شواهد: main HEAD/merge=`f8ccae3f1090faed4842dca166dd29f18ba5b9fc`; PR #83 merged؛ CI run `50268405463` success؛ job `155044221558` success؛ suiteها 15+43+11+14+9+3+14=109 تست PASS؛ تست `test_live_core_documents_fit_and_are_fully_injected` در log برابر ok.
 - پنج سند مرجع مستقیماً از شاخه کاریِ مبتنی بر main پس از merge خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` chars=145433؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` chars=44687؛ docs/STATE.md sha=`04f692cea8f266ee83b8cc714d10f13f75bad880` chars=2634؛ docs/PLAN.md sha=`c420cee83ffb364f082e0453ed8b47d151f0d4b9` chars=4403؛ docs/CURRENT_TASK.md sha=`0afb733a5a97d8fa2866978411b167984dac2d3c` chars=2170؛ مجموع=209326 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از ادغام PR #83 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-POST-PR83-DOC-SYNC — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:42:13.135Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_PENDING
+- نتیجه: STATE و CURRENT_TASK از وضعیت منسوخ PR باز به نتیجه ادغام PR #83 و موارد عملیاتی واقعی همگام شدند. اندازه STATE=2,664 کاراکتر/37 خط؛ PLAN=4,403 کاراکتر/59 خط؛ CURRENT_TASK=1,936 کاراکتر/27 خط؛ همه زیر سقف‌های تزریق 4,000/4,500/5,500 و STATE زیر 50 خط.
+- مدرک: PR #83 merge commit `f8ccae3f1090faed4842dca166dd29f18ba5b9fc`; CI run `50268405463`, job `155044221558`, conclusion=success؛ 109 تست در 7 suite PASS؛ regression `test_live_core_documents_fit_and_are_fully_injected` در log برابر ok.
+- read-back پس از merge از main پیش از این sync: STATE sha `04f692cea8f266ee83b8cc714d10f13f75bad880`, 2,634 chars؛ PLAN sha `c420cee83ffb364f082e0453ed8b47d151f0d4b9`, 4,403 chars؛ CURRENT_TASK sha `0afb733a5a97d8fa2866978411b167984dac2d3c`, 2,170 chars؛ تست جدید در main موجود بود.
+- محدودیت‌های باقی‌مانده: Watchdog active و static CI test PASS اما اجرای زمان‌بندی واقعی هنوز مشاهده نشده؛ آخرین Bale schedule run `50221023235` در `03:57:34Z`; Z.ai فقط یک probe زنده موفق دارد؛ fault-injection زنده روی state تولیدی انجام نشده؛ عامل‌های خارجی compliant اثبات نشده‌اند.
+- ایمنی: فقط مستندات وضعیت و دفتر اقدامات تغییر کردند؛ هیچ Workflow، Secret، credential، account، provider، PAPER یا سفارش اجرا/تغییر نشد.
+- اقدام بعدی: PR مستندسازی را باز کن؛ پس از ادغام، main را دوباره بخوان؛ سپس Watchdog/schedule و Z.ai را با شواهد مستقل پایش کن.
