@@ -1,35 +1,29 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل شواهد عملیاتی ضدفراموشی و بستن موارد باز؛ بدون تغییر خارج از محدوده و بدون اتکا به حافظه مکالمه.
-- گیت پنج‌سندی fail-closed، اعتبار STATE، بودجه مطالعه و یکتایی/غیرخالی بودن CURRENT_TASK پیاده‌سازی شده است.
-- Gateway پیش از credential/network گیت می‌شود؛ مسیر deterministic audit برای READ_ONLY/report/ledger مستقل از LLM موجود است.
-- journal و recovery at-most-once، ثبت in_progress پیش از اجرا، offset پس از تعیین تکلیف، atomic state و fail-closed در state خراب.
-- E2E عادی Bale-05 با شواهد update_id=65، message_id=2071، status=completed، offset=66 موفق.
-- PR #83/#84: تزریق کامل context و CI روی تغییر اسناد مرجع؛ 109 و 110 تست موفق.
-- PR #87/#88: اصلاح cron و syntax Watchdog؛ push bootstrap موفق.
-- PR #89 و #90 ادغام شدند؛ README/catalog و STATE/CURRENT_TASK همگام شدند؛ regression guardهای workflow inventory اضافه شدند؛ CI نهایی/post-merge هر دو 113 تست/7 suite PASS؛ read-back از main موفق.
-- schedule run 50321669487 برای automated_regime_paper.yml موفق شد؛ preflight، research و artifact upload PASS. سپس Bale workflow_run 50322031799 موفق شد؛ Health Monitor، artifact download، processing، PAPER report و state save PASS؛ daily digest طبق شرط روزانه skipped.
-- فقط یک schedule event جدید بعد از توقف قبلی مشاهده شده؛ schedule مستقل Bale و Watchdog هنوز اثبات نشده‌اند. عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی ادعا نمی‌شود.
+- عنوان: بستن شواهد ضدفراموشی بدون ادعای موفقیت اثبات‌نشده.
+- پنج سند مرجع در ابتدای این اقدام مستقیماً از main خوانده شدند؛ گیت پنج‌سندی fail-closed در entrypointهای اصلی پیاده‌سازی شده است.
+- Gateway journal/recovery at-most-once و تست‌های ایزوله خطا/بازیابی در CI وجود دارند؛ هیچ state تولیدی برای fault-injection دستکاری نشود.
+- Bale E2E-05 و E2E-04 مسیر deterministic_read_only_audit را پوشش دادند؛ مسیر عادی LLM/tool-call همچنان OPEN است.
+- E2E-04: run=50327046479، event=workflow_dispatch، conclusion=success؛ Health Monitor PASS؛ Gateway state: update_id=66، message_id=2076، status=completed، offset=67.
+- گزارش اصلی E2E-04 اشتباهاً گفت dispatch رخ نداده و در مسیر زمان‌دار ذخیره شد؛ گزارش اصلاح‌شده با مسیر دقیق `reports/control_center/BALE-E2E-20261218-04.md` در شاخه مستنداتی جاری افزوده شد.
+- Health Monitor در run 50327046479، job 155244638050، PASS و problems=[] بود.
+- آخرین schedule event بررسی‌شده: PAPER run=50321669487 در 15:01:33Z success؛ Bale schedule run=50275238284 در 10:22:08Z success. تداوم cadence اثبات نشده است.
 
-## کار تکمیل‌شده
-- گیت پنج‌سندی در entrypointهای عملیاتی و تشخیصی مشخص.
-- Gateway پیش از credential/network گیت می‌شود؛ مسیر deterministic audit برای READ_ONLY/report/ledger مستقل از LLM موجود است.
-- journal و recovery at-most-once، ثبت in_progress پیش از اجرا، offset پس از تعیین تکلیف، atomic state و fail-closed در state خراب.
-- E2E عادی Bale-05 موفق.
-- PR #83/#84: تزریق کامل context و CI روی تغییر اسناد مرجع؛ 109 و 110 تست موفق.
-- PR #87/#88: اصلاح cron و syntax Watchdog؛ push bootstrap موفق.
-- PR #89/#90: رفع drift مستندات و افزودن regression guardها؛ ادغام و read-back از main؛ CI 113 تست/7 suite PASS.
-- PAPER scheduled run=50321669487 و Bale workflow_run=50322031799 هر دو موفق؛ artifact/report/state save ثبت شدند.
+## موارد تکمیل‌شده
+- گیت پنج‌سندی، اعتبار/بودجه/انقضا و fail-closed برای entrypointهای شناخته‌شده.
+- ثبت pre/post action، Gateway journal، atomic state و جلوگیری از replay خودکار درخواست نامشخص.
+- regression tests برای تزریق کامل context و fault/recovery ایزوله؛ CIهای قبلی تا 113 تست/7 suite موفق.
+- اصلاح مستندات برای تفکیک deterministic audit از مسیر عادی مدل؛ گزارش تصحیح‌شده E2E-04 در شاخه مستنداتی.
 
 ## موارد باز
-1. اجرای schedule مستقل bale_chat.yml و bale_schedule_watchdog.yml و چند اجرای schedule automated_regime_paper؛ فعلاً فقط یک schedule event جدید ثبت شده.
-2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback؛ فقط read-only و بدون اجرای tool/dispatch.
-3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
-4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون، compliance آن OPEN است.
+1. مسیر عادی LLM/tool-call Bale و تشخیص Provider واقعی با یک آزمون مجزا؛ Provider در E2E-04 فراخوانی نشد.
+2. چند probe مستقل و متوالی Z.ai/Nabeghe؛ اگر ابزار مجاز برای اجرای provider diagnostic در دسترس نبود، NOT VERIFIED بماند.
+3. schedule مستقل Bale و Watchdog و تکرار schedule PAPER؛ cadence پایدار هنوز ثابت نشده.
+4. آزمون compliance عامل‌های خارجی با receipt/hash/version؛ تا زمان آزمون، OPEN.
 
 ## اقدام بعدی
-- eventهای schedule سه workflow را از Actions API پایش کن؛ برای اثبات پایداری، چند اجرای مستقل در زمان‌های جداگانه لازم است. cron حدسی را تغییر نده.
-- Z.ai را فقط با probeهای read-only و بدون اجرای tool یا dispatch، در چند اجرای مستقل ارزیابی کن؛ اگر provider invocation مجاز و در دسترس نیست، OPEN ثبت کن.
-- عامل‌های خارجی را فقط از مسیر واقعی قابل‌اتصال و با آزمون receipt/hash/version ارزیابی کن؛ تا آن زمان compliant فرض نکن.
-- هیچ‌گاه state تولیدی را برای fault-injection دستکاری نکن؛ تست‌ها را ایزوله نگه دار.
+- CI شاخه مستنداتی را بررسی و فایل‌های گزارش/STATE/CURRENT_TASK/ledger را از همان شاخه read-back کن.
+- مسیر عادی مدل فقط از ورودی واقعی Bale و با ثبت امن provider/model/error بررسی شود؛ deterministic audit را به‌جای آن قبول نکن.
+- برای provider diagnostic یا schedule از dispatch حدسی استفاده نکن؛ فقط مسیر مجاز و شواهد واقعی.
+- merge خودکار PRها ممنوع؛ state تولیدی، Secret و مسیر معاملاتی تغییر نکند.
