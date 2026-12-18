@@ -16,8 +16,8 @@
 - PR #83: CI run 50268405463، 109 تست/7 suite PASS؛ test_live_core_documents_fit_and_are_fully_injected موفق؛ ادغام شد.
 
 ## موارد باز
-1. اجرای CI روی تغییرات PR جاری و read-back پس از merge.
-2. Watchdog Bale active و static test آن PASS است؛ اجرای schedule واقعی و Bale run جدید هنوز مشاهده نشده.
+1. PR #84: CI روی triggerهای اسناد مرجع و Watchdog bootstrap؛ پس از PASS، merge و read-back main.
+2. Watchdog در main active است؛ PR #84 workflow_dispatch و push محدود به فایل خودش را اضافه می‌کند تا پس از merge اجرای bootstrap قابل بررسی ایجاد شود. اجرای schedule واقعی هنوز مشاهده نشده.
 3. اثبات پایداری Z.ai با چند اجرای مستقل؛ یک موفقیت کافی نیست.
 4. fault-injection فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
 5. تبعیت عامل خارجی تا زمان اثبات بارگذاری پنج سند OPEN بماند.
