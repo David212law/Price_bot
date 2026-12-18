@@ -1258,3 +1258,12 @@
 - CI run `50329074119` با خطای سیاستی فوق شکست خورد؛ پس از این اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا آن زمان CI=PENDING.
 - فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
 - وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+### ACT-20261218-STATE-AUTHORITY-MARKERS-FIX — پیش از اقدام
+- علت: خواندن مستقیم validator در scripts/project_control.py نشان داد STATE باید علاوه بر «مرجع نهایی:» نام دقیق هر دو سند `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` را نیز داشته باشد؛ نسخه جاری این دو نام را صریحاً در متن نداشت.
+- هدف: تکمیل markerهای اجباری STATE برای عبور گیت پنج‌سندی.
+- محدوده: فقط docs/STATE.md؛ بدون runtime/Workflow/secret/provider/dispatch/PAPER/order.
+- پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfd6303e71571557c4475395d7233dbf4fffdd2a؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE 3145 chars/1 lines؛ CI run 50329243910 queued/running؛ validator requirement identified by direct source read.
+- وضعیت: RUNNING.
