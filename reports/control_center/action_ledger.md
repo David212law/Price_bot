@@ -1045,3 +1045,14 @@
 - PR: #89، branch=docs/anti-forgetting-evidence-20261218، head پیش از این رکورد `ac0b99deee01fa4bc3883a009dede8d4b4b56fbb`؛ PR open و mergeable. ledger این نتیجه را append-only ثبت می‌کند؛ merge هنوز انجام نشده است.
 - علت ریشه‌ای: هنوز OPEN. GitHub مستند کرده که schedule می‌تواند به‌علت بار بالا تأخیر بخورد/حذف شود یا با غیرفعال/حذف/deprovision شدن actor متوقف شود؛ شواهد این repo هیچ‌یک را قطعی نمی‌کند.
 - اقدام بعدی: از تغییر cron حدسی خودداری؛ برای رفع کامل، وضعیت actor و تنظیمات Actions مخزن در سطح مالک باید بررسی شود یا یک scheduler مستقل با مجوز جداگانه طراحی شود. PR #89 طبق سیاست صریح merge مخزن نیازمند مجوز merge مالک است؛ پس از merge، read-back از main انجام شود.
+
+
+### ACT-20261218-ANTI-FORGETTING-AUDIT-CLOSEOUT — آخرین نتیجه قابل‌اثبات
+- زمان UTC: 2026-12-18T14:53Z
+- نتیجه ممیزی زمان‌بندی: GitHub Actions API برای event=schedule پس از 2026-12-18T10:22:50Z هیچ run جدیدی نشان نمی‌دهد؛ در فهرست آخرین 30 اجرا فقط schedule run 50275238284 (bale_chat.yml، 10:22:08Z) وجود دارد. سه workflow زمان‌بندی‌شده در metadata active هستند. بنابراین عدم اجرا سراسری‌تر از Watchdog است؛ علت actor/platform با endpointهای مجاز فعلی قابل‌تعیین نیست و OPEN باقی می‌ماند. Endpointهای تنظیمات repository Actions از connector در دسترس نبودند؛ هیچ تنظیمی تغییر نکرد.
+- PR #89 آخرین head پیش از این closeout: 1555f3dc3cec54de6060f8a546aba4e353ab317b؛ compare با main: ahead_by=19, behind_by=0؛ mergeable=true؛ open؛ review ثبت‌شده ندارد.
+- CI روی head فوق: run 50319946032 completed/success؛ job unit-tests موفق؛ 7 suite به‌ترتیب 15+43+11+14+9+3+16=111 تست؛ regression test test_workflow_inventory_docs_match_health_monitor_allowlist اجرا و PASS؛ هیچ failure/traceback در log نبود.
+- اصلاح docs و ledger روی branch انجام شد؛ اجرای CI جدید پس از آخرین commit باید پیش از merge تأیید شود.
+- سیاست قطعی: PROJECT_CONTROL.md، بندهای 943، 984، 1011، 1081، 1102 و 1144 تصریح می‌کند no merge without separate owner approval / MERGE_AWAITING_OWNER_APPROVAL. دستور کلی ادامه کار، این شرط اختصاصی را به‌تنهایی حذف نمی‌کند. PR برای review آماده است؛ merge عمداً انجام نشد.
+- هیچ تغییر Workflow اجرایی، cron، Secret، credential، account، provider setting، PAPER، order یا dispatch انجام نشد.
+- وضعیت نهایی این دور: workflow inventory docs/test implemented on branch; CI passes through head 1555f3d; schedule liveness unresolved; Z.ai multi-run reliability unresolved; external-agent compliance unresolved; PR #89 open pending final CI and separate owner merge approval.
