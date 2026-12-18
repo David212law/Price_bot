@@ -437,3 +437,14 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - PR #96 همچنان open/draft/unmerged است؛ main هنوز شامل این تغییر اجرایی نیست.
 - محدودیت باقیمانده: آزمون زنده فرمان /media از خود Bale انجام نشده؛ هیچ poller یا workflow برای آزمون dispatch نشد. بنابراین CI و تست‌های ایزوله PASS هستند، اما E2E واقعی مسیر Bale هنوز OPEN است.
 - وضعیت E0: IMPLEMENTATION_AND_CI_PASS / BALE_E2E_OPEN / PR_OPEN_NO_MERGE.
+
+
+### تکمیل نهایی مرز گزارش و دفتر رسانه — CI نهایی (2026-12-18)
+- بازبینی workflow موجود Bale نشان داد فقط reports/control_center/ را commit می‌کند؛ بنابراین گزارش و action ledger رسانه در namespace پایدار reports/control_center/sasan_media/ قرار گرفتند تا بدون تغییر workflow فعلی ذخیره شوند.
+- برای جلوگیری از نشت داده، read_repo_file دسترسی Price_bot به این namespace را رد می‌کند و search_repository نتایج همین مسیر را فیلتر می‌کند؛ هر دو مسیر در تست‌ها پوشش داده شدند.
+- action ledger رسانه نیز مستقل از ledger ریشه Price_bot در همین namespace ثبت می‌شود؛ هر دو مرحله begin/finish از یک مسیر استفاده می‌کنند.
+- CI نهایی run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 با conclusion=success پایان یافت: 127 تست در 7 suite (15، 57، 11، 14، 9، 3، 18) و دو مرحله compile همگی PASS.
+- فایل‌های runtime و tests در HEAD فعلی باید با commit آزموده‌شده SHA-هایشان read-back و برابر بودنشان تأیید شوند؛ commitهای مستنداتی بعدی فقط ledger/docs را تغییر می‌دهند.
+- PR #96 ready for review، open، mergeable و unmerged است. main هنوز تغییر اجرایی نگرفته است.
+- E2E زنده /media از خود Bale انجام نشده؛ این محدودیت باز است و هیچ workflow یا poller برای آزمایش dispatch نشده است.
+- وضعیت: IMPLEMENTATION_AND_CI_PASS_127 / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
