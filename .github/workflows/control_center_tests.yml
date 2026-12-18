@@ -22,6 +22,7 @@ on:
       - ".github/workflows/control_center_tests.yml"
       - ".github/workflows/bale_chat.yml"
       - ".github/workflows/automated_regime_paper.yml"
+      - ".github/workflows/groq_no_tools_check.yml"
   workflow_dispatch:
 
 permissions:
