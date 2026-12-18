@@ -9,7 +9,7 @@
 - STATE خلاصه وضعیت جاری و حداکثر 50 خط؛ PLAN نقشه مراحل و معیار عبور؛ CURRENT_TASK فقط یک کار جاری، محدوده، مجوز، خروجی، مانع و اقدام بعدی.
 - تاریخچه طولانی در PROJECT_CONTROL.md و action_ledger.md بماند، نه در prompt روزمره.
 
-### A2. گیت اجباری
+### A2. مطالعه اجباری
 - scripts/project_control.py پیش از شبکه، dispatch، تحلیل، گزارش یا نوشتن عملیاتی هر پنج سند را کامل بخواند و fail-closed اعتبار، بودجه، تعارض و کامل بودن CURRENT_TASK را بررسی کند.
 - entrypointها: control_center.py، health_monitor.py، trade_reporting_agent.py، research/automated_regime_paper.py و bale_gateway.py؛ Gateway پیش از credential و getUpdates گیت را اجرا کند.
 - Workflow تشخیصی Groq/Z.ai پیش از provider request و Watchdog Bale پیش از GitHub API dispatch گیت را اجرا کنند.
@@ -34,7 +34,7 @@
 8. جلسه جدید با اسناد فاز، کار جاری، اقدام بعدی و قواعد را درست بازیابی کند.
 9. عامل خارجی فقط پس از اثبات بارگذاری پنج سند compliant محسوب شود.
 
-## B — اهداف چرخه PAPER
+## B — اهداف چرخه PAPER ONLY
 - داده معتبر و cross-check برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جدا.
 - تشخیص bullish/bearish/ranging با hysteresis و کنترل انتقال رژیم.
 - کشف چند استراتژی و انتخاب سبد متنوع واجد شرایط برای هر رژیم.
