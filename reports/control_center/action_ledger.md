@@ -757,3 +757,16 @@
 - ریسک/کنترل: مستندسازی شواهد موجود؛ هیچ provider request، workflow dispatch، PAPER run، سفارش، credential یا account انجام/تغییر نمی‌شود.
 - اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=eedfe3b53c1427f7e08ed9b1da72ca64578b2bd9 chars=144921؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=e4a6c33cec6ed699833e84ff2bf4729adf6b5963 chars=8179؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206613 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+### ACT-20261218-BALE-SCHEDULE-WATCHDOG — پیش از اقدام
+- زمان UTC: 2026-12-18T09:18:18.337Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: پس از PRهای #77 تا #81، ممیزی GitHub نشان داد Workflow درگاه Bale با state=active و cron=`*/5 * * * *` پیکربندی شده، اما آخرین event زمان‌بندی‌شده آن هنوز run `50221023235` در 03:57:34Z است؛ درحالی‌که workflow_run پس از PAPER و workflow_dispatch اجرا شده‌اند.
+- هدف: افزودن watchdog زمان‌بندی‌شده مستقل که فقط در صورت نبود اجرای تازه/فعال Bale بیش از 12 دقیقه، همان Workflow موجود `bale_chat.yml` را با workflow_dispatch فراخوانی کند؛ پیش از هر GitHub API dispatch، گیت پنج‌سندی را اجرا کند.
+- علت: عدم اتکای کامل به cron اصلی؛ حفظ poller موجود و جلوگیری از تأخیر چندساعته در دریافت پیام‌ها بدون ساخت ربات جدید.
+- محدوده: branch fix/bale-schedule-watchdog-20261218؛ فایل Workflow جدید `.github/workflows/bale_schedule_watchdog.yml`، inventory/critical files در `scripts/health_monitor.py`، تست‌های `tests/test_health_monitor.py`، triggerهای CI در `.github/workflows/control_center_tests.yml`، docs/PLAN.md، PROJECT_CONTROL.md و ledger؛ PR/CI. فقط dispatch همان Workflow Bale موجود، نه PAPER یا معامله.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی و رفع شکاف زمان‌بندی بدون درخواست مجوزهای تکراری؛ محدود به watchdog poller موجود.
+- ریسک/کنترل: watchdog فقط با `actions: write` و پس از preflight پنج سند اجازه dispatch دارد؛ اگر run موجود queued/in_progress یا تازه‌تر از 12 دقیقه باشد هیچ dispatch نمی‌کند؛ concurrency گروه `bale-agent` و journal/offset فعلی از پردازش همزمان/تکراری محافظت می‌کند؛ هیچ Secret provider/Bale، سفارش، حساب یا PAPER run لمس نمی‌شود.
+- اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=38290e8a981b19140bb476bca9fa35d0cd296077 chars=145187؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=97248889193050e43f65cbd3790e2f8b7cf8af50 chars=6870؛ docs/PLAN.md sha=e4a6c33cec6ed699833e84ff2bf4729adf6b5963 chars=8179؛ docs/CURRENT_TASK.md sha=4c65fb0235756d03b3a98fac7446a7e9d19deedb chars=2930؛ مجموع=207853 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.

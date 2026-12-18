@@ -21,6 +21,7 @@ from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
 EXPECTED_WORKFLOWS = {
     "bale_chat.yml",
+    "bale_schedule_watchdog.yml",
     "automated_regime_paper.yml",
     "control_center_tests.yml",
     "groq_no_tools_check.yml",
@@ -32,6 +33,7 @@ CRITICAL_FILES = (
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
     ".github/workflows/bale_chat.yml",
+    ".github/workflows/bale_schedule_watchdog.yml",
     ".github/workflows/automated_regime_paper.yml",
     ".github/workflows/control_center_tests.yml",
 )

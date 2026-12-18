@@ -106,13 +106,34 @@ PAPER ONLY
         self.assertIn("TOOL_CALL_PROBE: PASS", workflow)
         self.assertIn("tool_executed", workflow)
 
-    def test_expected_workflow_inventory_is_exactly_four_active_workflows(self):
+    def test_expected_workflow_inventory_is_exactly_five_active_workflows(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
+            "bale_schedule_watchdog.yml",
             "automated_regime_paper.yml",
             "control_center_tests.yml",
             "groq_no_tools_check.yml",
         })
+
+    def test_bale_schedule_watchdog_preflights_and_dispatches_only_existing_poller(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow_path = repo_root / ".github" / "workflows" / "bale_schedule_watchdog.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        checkout = workflow.index("Checkout repository")
+        gate = workflow.index("Validate mandatory project documents before dispatch")
+        dispatch = workflow.index("Dispatch existing Bale poller only when stale")
+        self.assertLess(checkout, gate)
+        self.assertLess(gate, dispatch)
+        self.assertIn("read_required_project_documents()", workflow[gate:dispatch])
+        self.assertIn("PROJECT_DOCUMENTS_READ=5", workflow[gate:dispatch])
+        self.assertIn("cron: '3-59/5 * * * *'", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn('workflow_id: "bale_chat.yml"', workflow)
+        self.assertIn("createWorkflowDispatch", workflow)
+        self.assertIn("staleAfterMs = 12 * 60 * 1000", workflow)
+        self.assertIn('["queued", "in_progress", "requested", "waiting", "pending"]', workflow)
+        self.assertNotIn("BALE_BOT_TOKEN", workflow)
+        self.assertNotIn("GROQ_API_KEY", workflow)
 
     def test_healthy_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
