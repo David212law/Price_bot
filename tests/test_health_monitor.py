@@ -145,7 +145,7 @@ PAPER ONLY
         push_trigger = workflow[workflow.index("  push:"):workflow.index("  schedule:")]
         self.assertIn("- main", push_trigger)
         self.assertIn('".github/workflows/bale_schedule_watchdog.yml"', push_trigger)
-        self.assertIn("cron: '4-59/5 * * * *'", workflow)
+        self.assertIn("cron: '4/5 * * * *'", workflow)
         self.assertIn("actions: write", workflow)
         self.assertIn('workflow_id: "bale_chat.yml"', workflow)
         self.assertIn("createWorkflowDispatch", workflow)
