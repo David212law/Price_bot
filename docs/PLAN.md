@@ -1,80 +1,58 @@
 # برنامه تفصیلی مدیریت پروژه و چرخه Price_bot
 
 ## مرجع و اولویت
-این سند نقشه اجرایی خلاصه‌شده است؛ در تعارض، تصمیم‌های جدیدتر و صریح مالک در `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` مرجع‌اند. وضعیت روز را از `docs/STATE.md` بخوان. تاریخ و شواهد را حدس نزن.
+در تعارض، تصمیم جدیدتر و صریح مالک در PROJECT_CONTROL.md و PROJECT_PLAN.md مقدم است. وضعیت روز را از docs/STATE.md و کار واحد جاری را از docs/CURRENT_TASK.md بخوان؛ حدس نزن.
 
-## بخش A — سامانه ضدفراموشی و حاکمیت
-### A1. حافظه مرکزی
-- STATE کوتاه و حداکثر 50 خط نگه داشته شود.
-- PLAN اهداف، مراحل، وابستگی‌ها و معیار عبور را توضیح دهد.
-- CURRENT_TASK فقط یک کار جاری، محدوده، مجوز، خروجی و مانع را ثبت کند.
-- در صورت نیاز JSON فقط آینه ماشینی STATE است؛ هرگز منبع حقیقت جداگانه نباشد.
+## A — ضدفراموشی و حاکمیت
+### A1. منبع حقیقت
+- پنج سند مرجع از شاخه هدف خوانده شوند؛ حافظه مدل، خلاصه گفتگو و checkout قدیمی مرجع وضعیت نیستند.
+- STATE خلاصه وضعیت جاری و حداکثر 50 خط؛ PLAN نقشه مراحل و معیار عبور؛ CURRENT_TASK فقط یک کار جاری، محدوده، مجوز، خروجی، مانع و اقدام بعدی.
+- تاریخچه طولانی در PROJECT_CONTROL.md و action_ledger.md بماند، نه در prompt روزمره.
 
-### A2. مطالعه اجباری
-- ChatGPT: ابتدای هر جلسه کاری، STATE، PLAN، CURRENT_TASK و دو سند مرجع را مستقیماً از شاخه هدف بخواند؛ حافظه مدل و خلاصه گفتگو فقط سرنخ‌اند، نه مرجع وضعیت.
-- پیش از هر اقدام/فراخوانی ابزار، اسناد مرتبط و مجوز همان اقدام را دوباره بررسی کند.
-- تمام entrypointهای اجرایی Price_bot باید از یک تابع مشترک fail-closed در `scripts/project_control.py` استفاده کنند؛ اعتبارسنجی محلی پنج سند باید پیش از داده/شبکه، dispatch، گزارش Bale یا هر نوشتن عملیاتی انجام شود.
-- گیت مشترک باید فقط وجود heading را کافی نداند: در `docs/CURRENT_TASK.md` بخش‌های `## کار جاری` و `## اقدام بعدی` باید دقیقاً یک‌بار وجود داشته و هر دو محتوای واقعی و غیر-placeholder داشته باشند؛ بخش خالی/تکراری باید fail-closed شود.
-- entrypointهای تحت پوشش: `scripts/control_center.py`، `scripts/health_monitor.py`، `scripts/trade_reporting_agent.py`، `scripts/research/automated_regime_paper.py` و `scripts/bale_gateway.py`. Gateway باید پیش از بررسی credential یا فراخوانی `getUpdates` گیت را اجرا کند؛ آزمون آن باید ثابت کند سند نامعتبر هیچ درخواست شبکه‌ای ایجاد نمی‌کند.
-- Workflow تشخیصی `.github/workflows/groq_no_tools_check.yml` نیز پیش از هر درخواست provider باید repository را checkout و تابع مشترک `read_required_project_documents()` را اجرا کند؛ هیچ probe شبکه‌ای پیش از PASS گیت مجاز نیست.
-- برای لایونِس poller، `.github/workflows/bale_schedule_watchdog.yml` باید اجرای تازه/فعال `bale_chat.yml` را بررسی کند و فقط در صورت stale بودن بیش از 12 دقیقه، پس از گیت پنج‌سندی، همان Workflow موجود را dispatch کند؛ هیچ ربات جایگزین یا مسیر معاملاتی ایجاد نشود.
-- قرارداد عمومی عامل‌ها در `AGENTS.md` است؛ GitHub Copilot علاوه بر آن از `.github/copilot-instructions.md` استفاده می‌کند. این فایل‌ها فقط برای عامل‌های سازگار راهنما هستند؛ برای هر عامل دیگر باید دستورالعمل معادل واقعاً پیکربندی و بارگذاری پنج سند به‌طور مستقل آزموده شود. وجود فایل دستورالعمل به‌تنهایی اثبات تبعیت همه مدل‌ها نیست.
-- اگر سند قابل دسترسی نیست، تاریخ آن منقضی است، تناقض حل‌نشده وجود دارد یا مجوز مشخص نیست: fail-closed، توقف و گزارش.
+### A2. گیت اجباری
+- scripts/project_control.py پیش از شبکه، dispatch، تحلیل، گزارش یا نوشتن عملیاتی هر پنج سند را کامل بخواند و fail-closed اعتبار، بودجه، تعارض و کامل بودن CURRENT_TASK را بررسی کند.
+- entrypointها: control_center.py، health_monitor.py، trade_reporting_agent.py، research/automated_regime_paper.py و bale_gateway.py؛ Gateway پیش از credential و getUpdates گیت را اجرا کند.
+- Workflow تشخیصی Groq/Z.ai پیش از provider request و Watchdog Bale پیش از GitHub API dispatch گیت را اجرا کنند.
+- عامل‌های سازگار AGENTS.md و Copilot instructions را بخوانند؛ برای عامل خارجی بدون پشتیبانی native، بارگذاری واقعی پنج سند جداگانه پیکربندی و آزموده شود.
+- prompt مدل هدف 18,000 و سقف سخت 20,000 کاراکتر دارد. STATE، PLAN و CURRENT_TASK به‌ترتیب حداکثر 4,000، 4,500 و 5,500 کاراکتر باشند تا کامل وارد prompt شوند. جزئیات اسناد بزرگ با read_repo_file و محدوده دقیق خوانده شود.
+- سند مفقود، خالی، ناخوانا، منقضی، متناقض یا خارج از بودجه → توقف پیش از شبکه/نوشتن.
 
-### A3. ثبت و پایان جلسه
-- پیش از اقدام: هدف، علت، محدوده، مجوز، ریسک، اسناد خوانده‌شده و وضعیت قبل ثبت شود.
-- پس از اقدام: نتیجه، فایل/commit/PR/run/log، آزمون، محدودیت و اقدام بعدی ثبت شود.
-- پایان هر جلسه: STATE و CURRENT_TASK با شواهد تازه به‌روزرسانی شوند؛ کارهای ناتمام حذف نشوند.
-- گزارش موفقیت/شکست به Bale باید از نتیجه واقعی GitHub استخراج شود؛ ارسال پیام واقعی باید جداگانه تأیید شود.
-- در حالت `[READ_ONLY_CONTENT]`، مدل عمداً اجازه ابزار/Workflow و مشاهده log زنده ندارد؛ نبود log در context را هرگز به معنی عدم دریافت پیام تفسیر نکند. اگر درخواست جاری از مسیر پاسخ مرکز فرماندهی در Bale رسیده، همین فقط اثبات می‌کند که درخواست به کنترل‌سنتر رسیده؛ دریافت در poller را با offset/health/job evidence و تطبیق شناسه‌ها جداگانه درجه‌بندی کند.
-- سلسله‌مراتب شواهد Bale: (۱) پاسخ با شناسه آزمون، (۲) offset قبل/بعد، (۳) health_state و timestamp، (۴) workflow run/job/log/artifact، (۵) تطبیق update_id/message_id. بدون مورد ۵، دریافت پیام واقعی می‌تواند تأیید شود اما انتساب قطعی یک update خاص به شناسه آزمون باید «محدود/نیازمند metadata» بماند.
-- Gateway بله باید updateها را ترتیبی و با journal تراکنشی پردازش کند: قبل از اجرای مدیر وضعیت in_progress را ذخیره کند؛ offset را فقط پس از تعیین تکلیف/تحویل پاسخ جلو ببرد؛ state را اتمیک بنویسد؛ فقط update_id/message_id/زمان/وضعیت را بدون متن پیام، chat id یا token نگه دارد؛ state خراب را fail-closed متوقف کند؛ و درخواست با نتیجه نامشخص را هرگز خودکار دوباره اجرا نکند. اگر update قدیمی در poll بعدی ناپدید شد، آن را interrupted_not_replayed ثبت کند و صف جدید را پس از اطلاع‌رسانی ادامه دهد.
+### A3. دفتر و بازیابی
+- پیش از اقدام مهم: هدف، علت، محدوده، مجوز، ریسک، fingerprint پنج سند و وضعیت قبل در action_ledger؛ پس از اقدام: نتیجه، تست، مدرک، محدودیت و اقدام بعدی.
+- شکست/توقف نیز ثبت شود؛ موفقیت فقط با مدرک واقعی.
+- Gateway updateها را ترتیبی پردازش کند؛ in_progress پیش از اجرا، offset پس از تعیین تکلیف، نوشتن اتمیک و بدون متن پیام/token/chat id؛ state خراب fail-closed و اجرای نامشخص هرگز خودکار تکرار نشود.
+- در READ_ONLY_CONTENT ابزار/Workflow خاموش است؛ نبود log در context به معنی نبود رویداد نیست.
 
-### A4. آزمون پذیرش ضدفراموشی
-1. نبود STATE یا سند مرجع → توقف.
-2. تاریخ منقضی → اعلام صریح و توقف برای بازبینی.
-3. تعارض میان STATE و دفتر مرجع → توقف و حل با مالک.
-4. نبود مجوز → عدم تغییر.
-5. شکست عملیات → ثبت FAILED/STOPPED و گزارش، نه ادعای موفقیت.
-6. جلسه جدید با اسناد → بازیابی درست فاز، سه اقدام بعدی و قواعد.
-7. گزارش Bale → تطبیق متن با run/log/artifact و رسید تحویل.
-8. هر entrypoint عملیاتی مستقل با سند مفقود/خالی/منقضی/متناقض → پیش از شبکه، گزارش یا تغییر state متوقف شود.
-9. هر entrypoint عملیاتی با اسناد معتبر → هر پنج سند را واقعاً بخواند؛ آزمون باید فراخوانی گیت مشترک را در خود entrypoint ثابت کند.
-9a. `scripts/bale_gateway.py` مستقیماً و پیش از credential/network گیت پنج‌سندی را اجرا کند؛ آزمون شکست گیت باید ثابت کند `getUpdates` فراخوانی نمی‌شود.
-9b. قرارداد `AGENTS.md` و دستورالعمل Copilot باید عدم درخواست تأیید تکراری برای کار از قبل مجاز را از نیاز به مجوز جداگانه برای اقدامات حساس/خارج از محدوده تفکیک کنند؛ برای عامل‌های غیرسازگار با AGENTS بارگذاری واقعی دستورالعمل جداگانه لازم است.
-9c. Workflow تشخیصی Groq باید در log ترتیب checkout → گیت پنج‌سندی → provider request را ثابت کند؛ سند نامعتبر باید قبل از تماس Groq/Z.ai باعث شکست شود.
-9d. CURRENT_TASK با heading خالی، TODO/TBD، heading تکراری یا اقدام بعدی خالی باید در unit test رد شود؛ سند ناقص نباید به هیچ entrypoint برسد.
-9e. watchdog Bale باید در unit/static test ثابت کند preflight پیش از GitHub API dispatch انجام می‌شود، run تازه/فعال dispatch نمی‌شود و فقط `bale_chat.yml` را با threshold 12 دقیقه فراخوانی می‌کند.
-10. هر مسیر زمان‌بندی‌شده/`workflow_run` و مسیر پیام Bale → مسیرهای مستقیم health، PAPER و reporting جداگانه تست شوند؛ صرف CI کنترل‌سنتر برای آن‌ها کافی نیست.
-11. پایان جلسه → STATE و CURRENT_TASK با mergeها، آزمون‌ها، موانع و اقدام بعدی همگام شوند؛ تناقض حل‌نشده مانع PASS است.
-12. READ_ONLY_CONTENT نباید درباره نبود رویداد/لاگ ادعای قطعی کند؛ محدودیت دسترسی گزارشگر را از نتیجه واقعی poller تفکیک کند و شواهد offset/health را لحاظ کند.
-13. Gateway بله باید offset را فقط پس از تعیین تکلیف update ذخیره کند؛ در شکست تحویل offset جلو نرود؛ crash/timeout باعث اجرای دوباره خودکار نشود؛ updateهای جدیدتر پس از ثبت interrupted قبلی متوقف نمانند؛ state قدیمی offset-only سازگار و state خراب fail-closed باشد.
+### A4. معیارهای پذیرش ضدفراموشی
+1. سند مفقود/منقضی/متناقض یا مجوز نامشخص → توقف امن.
+2. هر entrypoint مستقل پیش از شبکه/تغییر، گیت پنج‌سندی را اجرا کند.
+3. CURRENT_TASK خالی، placeholder یا تکراری → رد شود.
+4. STATE/PLAN/CURRENT_TASK واقعی کامل در prompt مدل باشند؛ آزمون live-repository نبود excerpt را ثابت کند.
+5. failure، timeout و interrupted در ledger/state ثبت شوند و اجرای نامشخص دوباره انجام نشود.
+6. Bale schedule و Watchdog با run/job/log واقعی پایش شوند؛ CI ایستا کافی نیست.
+7. Z.ai چند اجرای مستقل موفق داشته باشد؛ یک probe کافی نیست.
+8. جلسه جدید با اسناد فاز، کار جاری، اقدام بعدی و قواعد را درست بازیابی کند.
+9. عامل خارجی فقط پس از اثبات بارگذاری پنج سند compliant محسوب شود.
 
-## بخش B — اهداف چرخه معاملاتی (PAPER ONLY)
-1. داده معتبر و cross-check برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جدا.
-2. تشخیص bullish، bearish و ranging با اعتبارسنجی، hysteresis، cooldown و کنترل انتقال.
-3. کشف و غربال چند استراتژی؛ سبد متنوع واجد شرایط برای هر رژیم.
-4. اعتبارسنجی مستقل: train/validation/test، walk-forward، untouched holdout و کنترل leakage، data snooping و multiple testing.
-5. شبیه‌سازی PAPER رویدادمحور و واقع‌گرایانه: order/fill/partial fill/reject/cancel/latency.
-6. هزینه‌ها: maker/taker fee، spread، slippage، impact، funding، liquidity و هزینه انتقال رژیم.
-7. کنترل ریسک سطح سبد؛ فقط سبد رژیم جاری فعال باشد؛ اگر نامزد واجد شرایط نیست، عدم معامله.
-8. گزارش جداگانه venue/market و اثبات عملکرد خالص پایدار پیش از هر بحث درباره live.
+## B — اهداف چرخه PAPER
+- داده معتبر و cross-check برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جدا.
+- تشخیص bullish/bearish/ranging با hysteresis و کنترل انتقال رژیم.
+- کشف چند استراتژی و انتخاب سبد متنوع واجد شرایط برای هر رژیم.
+- اعتبارسنجی train/validation/test، walk-forward، untouched holdout و کنترل leakage/data snooping.
+- شبیه‌سازی PAPER رویدادمحور و هزینه کامل fee/spread/slippage/impact/funding/liquidity و انتقال رژیم.
+- فقط سبد رژیم جاری فعال باشد؛ بدون نامزد واجد شرایط، عدم معامله. سودآوری یا آمادگی live بدون OOS و PAPER بلندمدت ادعا نشود.
 
-## بخش C — مراحل اجرایی T1 تا T8
-| مرحله | کار | معیار عبور |
-|---|---|---|
-| T1 | ماتریس ابزارهای مستقل برای data، research، regime، validation، portfolio/risk، execution/PAPER و monitoring | ابزار مرجع یا وضعیت OPEN مستند برای هر قابلیت؛ قیمت، محدودیت، venue، Android و نوع اتصال ChatGPT روشن |
-| T2 | تصویب مالک برای سرویس، حساب، پلن، میزبان و سطح دسترسی | تأیید صریح و جداگانه؛ بدون خرید پیش‌فرض |
-| T3 | proof-of-connection عمومی/read-only برای چهار venue و cross-check | پاسخ زنده معتبر، schema، timestamp، rate limit، gaps و market type ثبت شود |
-| T4 | اتصال ابزارهای مستقل research/backtest/regime/validation | اجرای تکرارپذیر و خروجی قابل خواندن/بازبینی |
-| T5 | portfolio/risk و سبد چنداستراتژی رژیم‌محور | correlation، overlap، exposure و قاعده تک‌سبد جاری آزموده شود |
-| T6 | PAPER engine و مدل کامل هزینه | سناریوهای fill/partial/reject/latency/funding/transition با مدرک |
-| T7 | چرخه یکپارچه PAPER چهار venue | هر venue و market type جداگانه PASS؛ هیچ live |
-| T8 | OOS/holdout و پایش بلندمدت | شواهد مستقل، قابل بازتولید و تصمیم مستند ادامه/توقف |
+## C — مراحل T1 تا T8
+1. T1: ممیزی ابزارهای مستقل برای data/research/regime/validation/portfolio/execution/monitoring؛ ابزار مرجع یا OPEN مستند.
+2. T2: تصویب جداگانه مالک برای سرویس، حساب، پلن، میزبان و سطح دسترسی؛ خرید پیش‌فرض ممنوع.
+3. T3: proof-of-connection عمومی/read-only برای چهار venue و cross-check داده.
+4. T4: اتصال ابزارهای مستقل research/backtest/regime/validation با خروجی تکرارپذیر.
+5. T5: portfolio/risk و سبد چنداستراتژی رژیم‌محور؛ correlation/exposure آزموده شود.
+6. T6: PAPER و مدل کامل هزینه با fill/partial/reject/latency/funding/transition.
+7. T7: چرخه یکپارچه PAPER چهار venue؛ هر venue و market type جداگانه PASS.
+8. T8: OOS/holdout و پایش بلندمدت؛ شواهد مستقل و تصمیم ادامه/توقف.
 
-## بخش D — دروازه‌های ایمنی
-- هیچ مرحله‌ای خودکار مجوز مرحله بعد، خرید، نصب، اتصال حساب، credential، تغییر کد/Workflow یا سفارش ایجاد نمی‌کند.
-- ابزار orchestration تحلیل‌گر یا موتور معامله محسوب نمی‌شود.
-- Connector مستقیم ChatGPT از اتصال Agent/Codex، مرورگر یا خروجی دستی جدا ثبت شود.
-- اگر داده یا ابزار کیفیت لازم را ندارد، وضعیت OPEN بماند؛ داده ساختگی یا فرض بدون برچسب ممنوع.
-- هیچ عملکرد سودآور یا آمادگی live بدون OOS و PAPER بلندمدت ادعا نشود.
+## D — دروازه‌های ایمنی
+- هیچ مرحله‌ای خودکار مجوز خرید، نصب، اتصال حساب، credential، تغییر کد/Workflow یا سفارش ایجاد نمی‌کند.
+- ابزار orchestration تحلیل‌گر یا موتور معامله نیست؛ connector مستقیم ChatGPT از اتصال Agent/Codex، مرورگر یا خروجی دستی جدا ثبت شود.
+- داده یا ابزار ناکافی → OPEN؛ داده ساختگی/فرض بدون برچسب ممنوع.
