@@ -692,3 +692,16 @@
 - Schedule evidence: PAPER run `50232083022` و downstream Bale workflow_run `50232334935` success؛ Bale schedule آخرین مورد مشاهده‌شده `50221023235` در 03:57:34Z؛ Bale workflow_dispatch `50260111721` در 08:48:21Z success. عدم مشاهده schedule جدیدتر، OPEN و نیازمند پایش است.
 - محدودیت‌های باقی‌مانده: Z.ai live fallback با HTTP 429/network error OPEN؛ fault-injection زنده روی state تولیدی انجام نشده؛ AGENTS/Copilot تمام عامل‌های خارجی را پوشش نمی‌دهند؛ هیچ‌کدام با CI داخلی به‌تنهایی رفع‌شده تلقی نمی‌شوند.
 - نتیجه: گیت مستقیم Bale، قرارداد عامل‌ها، CI و read-back main تأیید شدند. هیچ workflow معاملاتی، Secret، credential، حساب، PAPER run جدید یا سفارش تغییر/اجرا نشد.
+
+
+### ACT-20261218-GROQ-DIAGNOSTIC-GATE — پیش از اقدام
+- زمان UTC: 2026-12-18T09:08:50.085Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: ادامه ممیزی همه Workflowهای فعال پس از ادغام PR #77 و #78؛ بررسی مستقیم نشان داد `.github/workflows/groq_no_tools_check.yml` پیش از نخستین درخواست API به Groq، پنج سند مرجع را نمی‌خواند و checkout را فقط پس از درخواست اول انجام می‌دهد.
+- هدف: انتقال checkout به ابتدای Workflow، اجرای گیت مشترک پنج‌سندی پیش از هر provider request، افزودن regression test و ثبت قاعده در اسناد.
+- علت: provider diagnostic نیز یک entrypoint عملیاتیِ شبکه‌دار است و نباید بدون بررسی وضعیت/مجوز جاری پروژه اجرا شود.
+- محدوده: branch fix/groq-diagnostic-document-gate-20261218؛ فقط `.github/workflows/groq_no_tools_check.yml`، `tests/test_health_monitor.py`، `docs/PLAN.md`، `PROJECT_CONTROL.md` و همین ledger؛ PR/CI. بدون تغییر کد معاملاتی یا تنظیمات production.
+- مجوز مالک: دستور صریح جاری مالک برای تکمیل ممیزی ضدفراموشی همه Workflowها بدون درخواست مجوزهای تکراری؛ محدود به گیت مستندات قبل از provider diagnostics.
+- ریسک/کنترل: فقط ترتیب preflight و آزمون ایستای Workflow؛ بعد از merge ممکن است push-triggered diagnostic run به‌صورت خودکار provider APIs را صدا بزند؛ هیچ Secret چاپ یا تغییر نمی‌شود؛ هیچ dispatch دستی، PAPER run، سفارش، حساب یا credential انجام نمی‌شود.
+- اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=06b6182fafc6012ea4aabfb5c03263c20bffa060 chars=144549؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=9e96b7e1e3bdd761bb40029c737b5bf99e4a1147 chars=7420؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206026 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
