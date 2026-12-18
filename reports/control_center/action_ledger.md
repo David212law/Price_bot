@@ -1295,3 +1295,13 @@
 - شواهد: CI run 50329403195 completed/success، 7 suite/113 tests؛ PR #93 mergeable=true؛ branch head قبل از این رکورد باید از PR API گرفته شود.
 - وضعیت قبل: PR #93 open/unmerged؛ main=ebf37b774bee980f726561fae5027a5e21dc08d3.
 - وضعیت: RUNNING؛ merge فقط پس از read-back آخرین PR head و expected_head_sha انجام می‌شود.
+
+
+#### تکمیل ACT-20261218-PR93-MERGE
+- زمان UTC: 2026-12-18T15:43Z
+- نتیجه: PR #93 با squash merge موفق شد؛ merge commit=`284748541ee5fc3a8a06483437af9dffe59b35e4`؛ main به همین commit رسید.
+- CI مرتبط: run `50329403195` completed/success؛ هفت suite با 15+43+11+14+9+3+18=113 تست PASS؛ compile دو بخش نیز PASS.
+- گزارش دقیق `reports/control_center/BALE-E2E-20261218-04.md` در main read-back شد؛ 3749 کاراکتر/44 خط؛ محتوای گزارش SHA-256=`fdcce909e4e9af66fd102802bc234ed352fcefee49ef8cf51c09d5bca5b0a3e8`.
+- STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
+- محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
