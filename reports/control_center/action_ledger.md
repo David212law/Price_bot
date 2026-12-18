@@ -984,3 +984,13 @@
 - پنج سند مرجع مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars)، PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687)، docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 (2990)، docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490)، docs/CURRENT_TASK.md sha=308557d9d82595f0509ff5c19a42525c7b33bdde (2009)؛ مجموع 199609 کاراکتر.
 - شواهد: PR #88 merged در 10:10:52Z؛ Bale schedule run 50275238284 در 10:22:08Z، conclusion=success؛ job control=success، Health Monitor=success، Gateway=success، daily digest=success، state save=success. جست‌وجوی Actions با event=schedule هیچ اجرای Watchdog را در نتایج برنگرداند.
 - وضعیت پیش از اقدام: RUNNING؛ branch از main ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-20261218T-ANTI-FORGETTING-EVIDENCE-CLOSEOUT — نتیجه و راستی‌آزمایی شاخه
+- زمان: 2026-12-18 UTC
+- وضعیت: DOCUMENTS_UPDATED_ON_BRANCH / PR_PENDING
+- نتیجه: docs/STATE.md به 3,233 کاراکتر و 41 خط به‌روزرسانی شد؛ docs/CURRENT_TASK.md به 2,406 کاراکتر به‌روزرسانی شد. هر دو، موفقیت Bale schedule run 50275238284 را از عدم مشاهده schedule مستقل Watchdog تفکیک می‌کنند.
+- commitها: STATE d401cb4b7c30f5f694c84d30adb8474e38b0f495؛ CURRENT_TASK ed882327210041d282963a53f7b2efed139e77a5؛ ledger pre-entry d15636a87c538d87ee67c8d3f8e4e30842c56c43.
+- محدودیت: علت قطعی عدم اجرای schedule خود Watchdog مشخص نشده؛ این PR فقط اسناد و دفتر را همگام می‌کند و هیچ Workflow یا runtime را تغییر نمی‌دهد.
+- ایمنی: هیچ Secret، credential، account، provider، PAPER یا سفارش لمس نشد.
+- اقدام بعدی: read-back همه فایل‌ها از همین شاخه، سپس PR برای بررسی؛ merge خودکار انجام نشود.
