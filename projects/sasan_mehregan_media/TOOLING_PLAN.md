@@ -148,3 +148,9 @@ Activepieces پس از E0 می‌تواند انتقال وضعیت‌ها و ا
 - action ledger رسانه از ledger ریشه Price_bot جداست و begin/finish در مسیر اختصاصی ثبت می‌شوند.
 - CI run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 موفق شد؛ 127 تست در 7 suite و هر دو compile مرحله PASS.
 - PR #96 ready for review، open و unmerged است. E2E زنده /media از Bale هنوز OPEN است؛ هیچ workflow dispatch نشده است.
+
+
+### اصلاح شمارش تست‌ها و read-back نهایی
+- تست‌های اختصاصی Sasan اکنون 14 موردند؛ CI run 50359454896 مجموع 127 تست در 7 suite را PASS کرد.
+- runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d با فایل‌های شاخه فعلی یکسان‌اند.
+- PR #96 ready for review، open و unmerged است؛ E2E زنده /media از Bale همچنان OPEN است.
