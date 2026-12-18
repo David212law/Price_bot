@@ -542,3 +542,16 @@
 - هیچ tool اجرا نشد، هیچ workflow dispatch انجام نشد؛ هیچ Bale message، PAPER یا سفارش انجام نشد. artifact run 17204827330 ثبت شد.
 - نتیجه: retry bounded از نظر unit tests PASS است اما Z.ai provider-side live path هنوز FAIL/OPEN است. این نشان می‌دهد fallback به سرویس ناپایدار نباید تنها مسیر گزارش‌دهی Bale باشد.
 - اقدام بعدی: deterministic read-only audit/report path در scripts/control_center.py بساز تا درخواست‌های حسابرسی/گزارش مشخص‌شده مستقیماً از GitHub read-only داده جمع کنند، pre/post action ledger بنویسند و گزارش ذخیره کنند، بدون درخواست tool-call از مدل؛ سپس E2E عادی Bale را تست کن.
+
+
+### ACT-20261218-DETERMINISTIC-READONLY-AUDIT — پیش از اقدام
+- زمان UTC: 2026-12-18T07:24:31.917Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: BALE-E2E-20261218-04 پیش از نخستین tool call به‌علت Groq tool_call_schema شکست خورد؛ probe جایگزین Z.ai نیز با HTTP 429 و سپس zhipu_NETWORK_ERROR مواجه شد، بنابراین مسیر مدل‌محور برای حسابرسی/گزارش قابل اتکا نیست.
+- هدف: ایجاد مسیر deterministic برای درخواست‌های مشخص read-only که هم‌زمان گزارش و دفتر را می‌خواهند؛ خواندن پنج سند، وضعیت health/Gateway، آخرین schedule run و ledger؛ ثبت pre/post action و ذخیره گزارش بدون فراخوانی LLM یا tool schema.
+- علت: حذف وابستگی وظایف ساده حسابرسی به تولید tool-call توسط مدل و جلوگیری از شکست کامل report persistence به‌خاطر provider.
+- محدوده: scripts/control_center.py و tests/test_control_center_orchestration.py؛ سپس docs/STATE.md، docs/CURRENT_TASK.md و action ledger؛ branch/PR/CI. فقط مسیر read-only audit/report با مسیرهای فایل ثابت و GitHub GET؛ نوشتن محدود به ledger و گزارش داخلی موجود.
+- مجوز مالک: دستور صریح همین گفتگو برای حل مشکلات بدون درخواست مجوزهای تکراری؛ محدوده محدود به مسیر حسابرسی/گزارش داخلی، بدون تغییر workflow معاملاتی.
+- ریسک/کنترل: فقط زمانی فعال شود که درخواست صریحاً read-only، report و ledger را با هم بخواهد؛ مسیرهای ثابت و غیرحساس؛ هر خطای سند/دفتر/GitHub باعث FAILED و توقف؛ فقط status read، هیچ dispatch، PAPER، order، account یا secret.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md a3965320611cd9aec75b52de781a3f462e4d18fd.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ main دست‌نخورده است.
