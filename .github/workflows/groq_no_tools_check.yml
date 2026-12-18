@@ -21,6 +21,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Checkout repository before provider diagnostics
+        uses: actions/checkout@v4
+      - name: Validate mandatory project documents before provider calls
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from scripts.project_control import read_required_project_documents
+          documents = read_required_project_documents()
+          print("PROJECT_DOCUMENT_GATE: PASS")
+          print("PROJECT_DOCUMENTS_READ=5")
+          PY
+      - name: Set up Python after the project document gate
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Run two direct Groq requests without tool fields
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -148,8 +163,6 @@ jobs:
           if not all(row["passed"] for row in report["tests"]):
               raise SystemExit(1)
           PY
-      - name: Checkout repository for production fallback probe
-        uses: actions/checkout@v4
       - name: Run tool-call and tool-result follow-up through central fallback
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

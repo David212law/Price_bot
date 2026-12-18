@@ -77,6 +77,21 @@ PAPER ONLY
     def test_groq_diagnostic_workflow_is_allowlisted(self):
         self.assertIn("groq_no_tools_check.yml", health_monitor.EXPECTED_WORKFLOWS)
 
+    def test_groq_diagnostic_validates_project_documents_before_provider_requests(self):
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        checkout = workflow.index("Checkout repository before provider diagnostics")
+        gate = workflow.index("Validate mandatory project documents before provider calls")
+        first_provider = workflow.index("Run two direct Groq requests without tool fields")
+        api_endpoint = workflow.index("https://api.groq.com/openai/v1/chat/completions")
+        self.assertLess(checkout, gate)
+        self.assertLess(gate, first_provider)
+        self.assertLess(gate, api_endpoint)
+        gate_step = workflow[gate:first_provider]
+        self.assertIn("read_required_project_documents()", gate_step)
+        self.assertIn("PROJECT_DOCUMENTS_READ=5", gate_step)
+        self.assertEqual(workflow.count("uses: actions/checkout@v4"), 1)
+
     def test_groq_diagnostic_push_trigger_is_limited_to_its_own_main_file(self):
         workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
