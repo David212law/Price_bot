@@ -1158,3 +1158,13 @@
 - اصلاح تازه روی شاخه docs/schedule-recovery-evidence-20261218: STATE=3737 chars/44 lines؛ CURRENT_TASK=3091 chars/36 lines؛ هر دو زیر سقف 50 خط و بودجه تزریق‌اند؛ نتیجه PR #90 و رویداد schedule جدید در آن‌ها ثبت شد.
 - موارد باز: تکرار schedule خودکار برای Bale و Watchdog؛ probeهای مستقل Z.ai؛ fault-injection ایزوله؛ اثبات compliance عامل‌های خارجی.
 - اقدام بعدی: PR docs-only برای این به‌روزرسانی؛ CI؛ ادغام طبق دستور مالک برای تکمیل ضدفراموشی؛ read-back از main.
+
+
+### ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT — تکمیل و CI
+- زمان UTC: 2026-12-18T15:06Z
+- CI PR #91: run 50322348233 completed/success؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ failure/traceback صفر.
+- Artifact run 50321669487: نام `automated-regime-paper-50321669487`، اندازه 31,730 bytes، SHA-256 `9bc92bdeceb0652da54190b55ea93e5fd01fcd1a6028b9004e75654d9a84bc4d`؛ download در Bale workflow با digest validation موفق.
+- Bale run 50322031799: Health Monitor status=PASS؛ artifact download PASS؛ Bale Gateway step success؛ PAPER report step success؛ state save success؛ daily digest skipped طبق شرط روزانه. Reporting agent گزارش کرد `new_trade_notifications=0`؛ .bale_state.json از main همچنان update_id=65/message_id=2071/offset=66 را نشان می‌دهد، بنابراین این اجرا پیام جدید Bale را پردازش نکرده و نباید E2E inbound جدید تلقی شود.
+- Schedule query بعد از 15:00Z همچنان فقط یک event دارد: automated_regime_paper run 50321669487. برای bale_chat و bale_schedule_watchdog event=schedule جدیدی مشاهده نشد. یک PAPER schedule موفق و downstream workflow_run موفق، بازیابی کامل cadence پنج‌دقیقه‌ای را اثبات نمی‌کند.
+- PR #91: docs/schedule-recovery-evidence-20261218؛ فایل‌های تغییرکرده docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ CI PASS. موارد باز عملیاتی در اسناد باقی مانده‌اند.
+- اقدام بعدی: PR #91 را پس از read-back و CI ادغام کن؛ سپس سه فایل را از main دوباره بخوان. زمان‌بندی Bale/Watchdog و probeهای Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
