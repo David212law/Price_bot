@@ -16,19 +16,19 @@
 
 ## وضعیت پیاده‌سازی
 
-### مرحله 1 — جداسازی context (این PR)
+### مرحله 1 — جداسازی context (PASS)
 - انتقال منطق pure مربوط به excerpt، fingerprint و ساخت brief به `control_center_context.py`.
 - حفظ نام‌های import شده در `control_center.py` برای سازگاری آزمون‌ها و فراخواننده‌های موجود.
 - بدون تغییر متن prompt، اندازه بودجه، ترتیب خواندن پنج سند، provider، ابزارها، workflow، Gateway یا مسیر PAPER.
-- معیار پذیرش: کل suite فعلی و تست‌های context بدون تغییر رفتار پاس شوند.
+- معیار پذیرش: CI run `50332581283`؛ 7 suite/113 tests PASS.
 
-### مرحله 2 — جداسازی Provider
+### مرحله 2 — جداسازی Provider (PASS)
 - استخراج transport و fallbackها به ماژول مستقل با قرارداد ورودی/خروجی واحد.
 - حفظ رفتار فعلی تا وقتی تست‌های قراردادی برای Groq، Nabeghe و Z.ai و تمام شرایط fallback پاس شوند.
 - تست‌های موجود که monkeypatch می‌کنند باید بدون حذف/تضعیف پوشش حفظ شوند.
-- هیچ probe زنده یا تغییر Secret در این مرحله انجام نمی‌شود.
+- هیچ probe زنده یا تغییر Secret انجام نشد. CI run `50333191251`؛ 7 suite/114 tests PASS. یک تست طبقه‌بندی خطاهای موقت نیز اضافه شد.
 
-### مرحله 3 — جداسازی GitHub tool adapter
+### مرحله 3 — جداسازی GitHub tool adapter (جاری)
 - جداسازی read/search/status/dispatch allowlist در ماژول مستقل.
 - dispatch همچنان فقط همان workflowهای مجاز و PAPER/test باقی می‌ماند؛ عملیات نوشتن مخزن و shell اضافه نمی‌شود.
 - fail-closed و ثبت پیش/پس از اقدام حفظ می‌شوند.
