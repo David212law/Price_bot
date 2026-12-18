@@ -631,15 +631,41 @@ def _provider_completion(api_url, provider, model, api_key, messages, tools=None
     return message
 
 
-def _is_fallback_eligible_provider_error(error):
-    """Retry transient failures and known tool-choice incompatibility on another provider."""
+READ_ONLY_TOOL_NAMES = frozenset({
+    "search_repository",
+    "read_repo_file",
+    "get_workflow_status",
+})
+
+
+def _is_read_only_tool_schema(tools):
+    """Allow schema-error failover only when every advertised tool is read-only."""
+    if not isinstance(tools, list) or not tools:
+        return False
+    for tool in tools:
+        if not isinstance(tool, dict) or tool.get("type") != "function":
+            return False
+        function = tool.get("function")
+        if not isinstance(function, dict) or function.get("name") not in READ_ONLY_TOOL_NAMES:
+            return False
+    return True
+
+
+def _is_fallback_eligible_provider_error(error, tools=None):
+    """Retry transient/tool-choice errors; schema errors only for initial read-only tool requests."""
     reason = str(error)
     transient = any(marker in reason for marker in
                     ("_TEMPORARY_HTTP_", "_NETWORK_ERROR", "_EMPTY_RESPONSE", "_EMPTY_CONTENT_RESPONSE"))
     tool_choice_incompatibility = (
         "_HTTP_400" in reason and "hint=tool_choice_conflict" in reason
     )
-    return transient or tool_choice_incompatibility
+    initial_read_only_schema_error = (
+        "_HTTP_400" in reason
+        and "hint=tool_call_schema" in reason
+        and "stage=initial_or_non_tool_followup" in reason
+        and _is_read_only_tool_schema(tools)
+    )
+    return transient or tool_choice_incompatibility or initial_read_only_schema_error
 
 
 def call_zhipu(messages, tools=None):
@@ -660,7 +686,7 @@ def call_groq(model, api_key, messages, tools=None):
     try:
         return _provider_completion(API_URL, "groq", model, api_key, messages, tools)
     except RuntimeError as primary_error:
-        if not _is_fallback_eligible_provider_error(primary_error):
+        if not _is_fallback_eligible_provider_error(primary_error, tools):
             raise
         failures = [f"Groq unavailable ({primary_error})"]
 
