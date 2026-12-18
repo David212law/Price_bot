@@ -1007,3 +1007,15 @@
 - پنج سند مرجع شاخه هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=936acb6526d06723b1508472ad99c0d3bdfdbc2c chars=3233؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=5084c0e48cdcc366957d1902941763dde37c1789 chars=2406؛ مجموع=200249 کاراکتر.
 - وضعیت پیش از اقدام: PR #89 باز؛ branch مبنای تغییر همان PR است؛ main دست‌نخورده؛ پنج Workflow مورد انتظار از health_monitor.EXPECTED_WORKFLOWS استخراج شدند.
 - نتیجه پس از اقدام در همین شناسه افزوده خواهد شد.
+
+
+### ACT-20261218-WORKFLOW-DOC-CONSISTENCY — نتیجه و راستی‌آزمایی
+- زمان UTC: 2026-12-18T14:49:35.083Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / CI_PASS / PR_OPEN
+- اصلاحات: README.md و docs/WORKFLOW_CATALOG.md اکنون هر پنج Workflow فعال را با scripts/health_monitor.py:EXPECTED_WORKFLOWS هماهنگ معرفی می‌کنند؛ ادعای نادرست «عدم وجود Watchdog فعال» حذف شد. tests/test_health_monitor.py تست test_workflow_inventory_docs_match_health_monitor_allowlist را اضافه کرد تا مسیر هر پنج Workflow در هر دو سند الزامی باشد.
+- read-back شاخه: README.md=5,113 کاراکتر/81 خط؛ docs/WORKFLOW_CATALOG.md=3,695 کاراکتر/41 خط؛ tests/test_health_monitor.py=11,896 کاراکتر/249 خط؛ docs/STATE.md=2,964 کاراکتر/40 خط؛ docs/CURRENT_TASK.md=2,843 کاراکتر/34 خط. هر پنج فایل از branch دوباره خوانده شدند.
+- CI: run 50319076706، run 50319272082 و run 50319398137 همگی completed/success؛ هر کدام 111 تست در 7 گروه/suite را اجرا کردند. تست جدید test_workflow_inventory_docs_match_health_monitor_allowlist در log موفق بود؛ compile دو گروه ماژول نیز موفق و هیچ failure/traceback ثبت نشد.
+- PR: #89، branch=docs/anti-forgetting-evidence-20261218، head=fa066f656e6bdd1ff1c4c89d60eb61cdf54abb31؛ 12 commit جلوتر از main و 0 commit عقب؛ mergeable=true؛ PR همچنان open و merged=false. توضیحات PR با فایل‌ها و شواهد CI به‌روزرسانی شد.
+- محدودیت/مانع: merge انجام نشد؛ قرارداد مخزن ادغام را فقط با مجوز صریح مالک مجاز می‌داند. هیچ workflow اجرایی، Secret، credential، account، provider setting، PAPER، سفارش یا dispatch تغییر/اجرا نشد.
+- موارد باز ضدفراموشی: schedule event مستقل خود Watchdog هنوز اثبات نشده؛ پایداری چندباره Z.ai و compliance عامل‌های خارجی اثبات نشده؛ fault-injection فقط در CI ایزوله مجاز است و state تولیدی دستکاری نمی‌شود.
+- اقدام بعدی: PR #89 برای ادغام با رعایت مجوز صریح مالک آماده است؛ پس از ادغام، پنج سند مرجع و فایل‌های تغییرکرده از main read-back شوند. پایش Watchdog schedule و probeهای Z.ai همچنان مستقل و OPEN باقی می‌مانند.
