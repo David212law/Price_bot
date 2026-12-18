@@ -930,3 +930,15 @@
 - ریسک/کنترل: cron فقط از 3-59/5 به 4-59/5 تغییر می‌کند؛ cadence و رفتار dispatch تغییر نمی‌کند؛ هیچ Secret/account/provider/PAPER/order لمس نمی‌شود.
 - پنج سند مرجع مستقیماً از شاخه کاری مبتنی بر main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 chars=2990؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=10fd46f65daca1e0a2d2c76eb8dcbc28d96dfe7f chars=2300؛ مجموع=199900 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch کاری از main پس از PR #86 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-REACTIVATE-WATCHDOG-CRON — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:55:09.879Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_PENDING / CI_PENDING
+- تغییر: cron Watchdog از `3-59/5 * * * *` به `4-59/5 * * * *` تغییر کرد؛ cadence پنج‌دقیقه‌ای و فاصله از رأس ساعت حفظ شد. workflow_dispatch و push محدود به فایل خودش، preflight پنج‌سندی، threshold 12 دقیقه و dispatch فقط bale_chat.yml موجود بدون تغییر باقی ماندند.
+- تست: assertion در tests/test_health_monitor.py از cron قبلی به مقدار جدید تغییر کرد؛ CI باید workflow و test را اجرا کند.
+- مستندات: docs/PLAN.md=4490 کاراکتر؛ docs/CURRENT_TASK.md=2010 کاراکتر؛ STATE=2990 کاراکتر/1 خط؛ همه زیر بودجه تزریق و سقف خطوط‌اند.
+- علت فنی: مستندات رسمی GitHub می‌گویند schedule می‌تواند با وجود active بودن متوقف شود و برای restart باید مقدار cron تغییر کرده و commit شود؛ همچنین schedule ممکن است در بار بالا با تأخیر/حذف اجرا شود. مرجع: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows#scheduled-workflow-stopped-running و https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule.
+- محدودیت: وضعیت actor مرتبط در این بررسی قابل تأیید نیست؛ علت actor/platform قطعی اعلام نمی‌شود. موفقیت push bootstrap run قبلی، schedule مستقل را اثبات نمی‌کند.
+- ایمنی: هیچ Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد؛ فقط Watchdog موجود و تستش تغییر کرد.
+- اقدام بعدی: PR بساز؛ پس از CI PASS و merge، schedule event واقعی را با run/job/log مستقل تأیید کن.
