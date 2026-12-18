@@ -1180,3 +1180,13 @@
 - شواهد PR #91: merged=true؛ merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7`; head `9b55bf75ef283db90b8b045acc2d68483f29f431`. CI run `50322540663` completed/success، 7 suite و 113 تست؛ آزمون‌های gateway fault/recovery با state موقت و mock اجرا شدند.
 - مبنای کار: branch از main پس از ادغام PR #91 ساخته شد. هرگونه تغییر فقط پس از ثبت این پیش‌اقدام انجام می‌شود.
 - وضعیت پیش از اقدام: APPROVED; DOCS-ONLY BRANCH/PR/CI; NO MERGE; NO PROVIDER/WORKFLOW DISPATCH; NO LIVE BALE; NO PAPER/ORDER.
+
+
+#### تکمیل ACT-20261218-PR91-CLOSEOUT
+- وضعیت: DOCS_UPDATED_ON_BRANCH / PR_PENDING؛ بدون ادغام.
+- STATE بازنویسی و در محدوده مجاز نگه داشته شد: sha=`14d511bc9257535f31a2003ba4ad15c47140845e`، 3319 کاراکتر/1 خط؛ زیر سقف 4,000 کاراکتر و 50 خط.
+- CURRENT_TASK: sha=`6e20895872f983621e439e910fd55c77863ab9f8`، 3669 کاراکتر/1 خط؛ زیر سقف 5,500 کاراکتر و 50 خط. عبارت E2E-05 به‌درستی به مسیر deterministic read-only audit محدود شد؛ ادعای موفقیت مسیر عادی LLM حذف شد.
+- action_ledger پیش‌اقدام را ثبت کرده است؛ این تکمیل، PR #91 و CI را به وضعیت مرجع وصل می‌کند. docs/PLAN.md، PROJECT_CONTROL.md و PROJECT_PLAN.md بدون تغییر ماندند.
+- پذیرش: سه فایل مستنداتی فقط در شاخه جدا تغییر کردند؛ هیچ runtime، Workflow، cron، Secret، credential، account، provider، dispatch، پیام زنده Bale، PAPER یا سفارش تغییر/اجرا نشد.
+- اقدام بعدی: PR مستنداتی باز شود؛ CI خودکار بررسی شود؛ read-back هر سه فایل از شاخه/PR انجام شود. ادغام نیازمند تأیید جداگانه طبق PROJECT_CONTROL است.
+- وضعیت نهایی این اقدام: PASSED_WITH_EVIDENCE (تغییرات branch و read-back انجام شد؛ CI/PR هنوز pending است).
