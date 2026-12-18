@@ -25,9 +25,9 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock برای Nabeghe و Z.ai پوشش داده شد.
 
 ## موارد باز
-1. آزمون E2E زنده پس از PR #68/#69: اجرای poller اصلی و تطبیق پیام/offset/health/job؛ ابزار این نشست امکان ارسال پیام Bale یا مشاهده مستقیم API را ندارد. فایل legacy فعلی فقط offset=62 دارد؛ metadata جدید با پردازش update بعدی ثبت خواهد شد.
+1. [x] آزمون زنده عادی پس از PR #68/#69: run 50189971485 و job 154784490151 success؛ Health Monitor PASS؛ Gateway پردازش پیام را موفق اعلام کرد؛ .bale_state.json با update_id=62، message_id=2054، status=completed و offset=63 در commit 6e52cd58d2e4c0906f50d147c36f92890e626516 ثبت شد.
 2. اگر در اجرای واقعی Groq خطای tool_choice_conflict رخ دهد، بررسی اینکه fallback به Z.ai (با توجه به نبود Nabeghe key) موفق می‌شود؛ fallback live هنوز تحریک نشده است.
 3. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
-ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: کد Gateway و regressionها اصلاح و ادغام شده‌اند؛ آزمون E2E زنده پس از merge هنوز باز است.
+ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #69 و آزمون زنده مسیر عادی PASS شده‌اند؛ fault-injection زنده برای بازیابی interrupted انجام نشده و فقط regression/CI آن را پوشش می‌دهد. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
