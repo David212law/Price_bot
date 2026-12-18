@@ -1168,3 +1168,35 @@
 - Schedule query بعد از 15:00Z همچنان فقط یک event دارد: automated_regime_paper run 50321669487. برای bale_chat و bale_schedule_watchdog event=schedule جدیدی مشاهده نشد. یک PAPER schedule موفق و downstream workflow_run موفق، بازیابی کامل cadence پنج‌دقیقه‌ای را اثبات نمی‌کند.
 - PR #91: docs/schedule-recovery-evidence-20261218؛ فایل‌های تغییرکرده docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ CI PASS. موارد باز عملیاتی در اسناد باقی مانده‌اند.
 - اقدام بعدی: PR #91 را پس از read-back و CI ادغام کن؛ سپس سه فایل را از main دوباره بخوان. زمان‌بندی Bale/Watchdog و probeهای Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
+
+### ACT-20261218T153007Z-026A18 — پیش از اقدام
+- زمان UTC: 20261218T153007Z
+- عامل: central_manager
+- اقدام: deterministic_read_only_audit
+- هدف/علت: جمع‌آوری مستقیم شواهد read-only برای درخواست گزارش/دفتر؛ بدون وابستگی به tool-call مدل.
+- مجوز: درخواست صریح مالک برای حسابرسی و گزارش؛ فقط GitHub GET و ثبت داخلی گزارش/دفتر
+- محدوده: پنج سند، health/Gateway state، Bale workflow، ledger
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261218T153007Z-026A18
+- زمان UTC: 2026-12-18T15:30:09Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: حسابرسی read-only با GitHub GET تکمیل شد؛ پنج سند، Health Monitor، Gateway، schedule و ledger خوانده شدند.
+- مدرک: گزارش مرکز فرماندهی؛ شناسه دفتر پیش از اقدام: ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT
+
+### ACT-20261218T153009Z-B3F7CD — پیش از اقدام
+- زمان UTC: 20261218T153009Z
+- عامل: central_manager
+- اقدام: save_manager_report
+- هدف/علت: ذخیره نتیجه درخواست و خروجی ابزارها برای امکان بررسی مالک.
+- مجوز: درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی
+- محدوده: reports/control_center
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261218T153009Z-B3F7CD
+- زمان UTC: 2026-12-18T15:30:09Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=4894; sha256=7d045e05f9da1705382267e8667deb4c217c2e4df24aa2db59b49d268dfa8006
+- مدرک: reports/control_center/20261218T153009Z_price_bot.md
