@@ -803,3 +803,71 @@
 - وضعیت آزمون: run اولیه PR #83 با head قبلی 0b4b23834a4f5998d3175d4918991cb722ecfc7a، unit-tests در وضعیت queued/in_progress دیده شد؛ پس از commitهای اصلاحی، head جدید هنوز check-run ندارد. بنابراین هیچ PASS CI برای head نهایی ادعا نمی‌شود.
 - head جدید پس از اصلاح: 858eec233b6a7daad870e578c02be604973e9685؛ PR #83 همچنان باز و merge نشده است.
 - اقدام بعدی: PR را برای head نهایی مجدداً فعال کن تا pull_request CI اجرا شود؛ نتیجه را از check-run/job/log بخوان و فقط پس از PASS، طبق مجوز مالک درباره merge تصمیم بگیر.
+
+
+### ACT-20261218T094139Z-POST-PR83-SYNC — پیش از اقدام
+- زمان UTC: 2026-12-18T09:41:39.813Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: همگام‌سازی STATE و CURRENT_TASK و action_ledger با ادغام PR #83 و read-back موفق main؛ حذف وضعیت منسوخ «PR باز/تزریق ناقص» از اسناد جاری.
+- علت: PR #83 با merge commit f8ccae3f1090faed4842dca166dd29f18ba5b9fc ادغام شد؛ CI run 50268405463 و job 155044221558 موفق بودند و regression test تزریق کامل سه سند اجرا شد.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ سپس PR و read-back. بدون تغییر کد/Workflow/Secret/credential/provider/account/PAPER/order.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت وضعیت و شواهد همین کار.
+- ریسک/کنترل: ثبت واقعیت‌های تأییدشده و موارد باز؛ main مستقیم تغییر نمی‌کند؛ هیچ Workflow یا اقدام خارجی اجرا نمی‌شود.
+- شواهد: main HEAD/merge=`f8ccae3f1090faed4842dca166dd29f18ba5b9fc`; PR #83 merged؛ CI run `50268405463` success؛ job `155044221558` success؛ suiteها 15+43+11+14+9+3+14=109 تست PASS؛ تست `test_live_core_documents_fit_and_are_fully_injected` در log برابر ok.
+- پنج سند مرجع مستقیماً از شاخه کاریِ مبتنی بر main پس از merge خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` chars=145433؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` chars=44687؛ docs/STATE.md sha=`04f692cea8f266ee83b8cc714d10f13f75bad880` chars=2634؛ docs/PLAN.md sha=`c420cee83ffb364f082e0453ed8b47d151f0d4b9` chars=4403؛ docs/CURRENT_TASK.md sha=`0afb733a5a97d8fa2866978411b167984dac2d3c` chars=2170؛ مجموع=209326 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از ادغام PR #83 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-POST-PR83-DOC-SYNC — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:42:13.135Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_PENDING
+- نتیجه: STATE و CURRENT_TASK از وضعیت منسوخ PR باز به نتیجه ادغام PR #83 و موارد عملیاتی واقعی همگام شدند. اندازه STATE=2,664 کاراکتر/37 خط؛ PLAN=4,403 کاراکتر/59 خط؛ CURRENT_TASK=1,936 کاراکتر/27 خط؛ همه زیر سقف‌های تزریق 4,000/4,500/5,500 و STATE زیر 50 خط.
+- مدرک: PR #83 merge commit `f8ccae3f1090faed4842dca166dd29f18ba5b9fc`; CI run `50268405463`, job `155044221558`, conclusion=success؛ 109 تست در 7 suite PASS؛ regression `test_live_core_documents_fit_and_are_fully_injected` در log برابر ok.
+- read-back پس از merge از main پیش از این sync: STATE sha `04f692cea8f266ee83b8cc714d10f13f75bad880`, 2,634 chars؛ PLAN sha `c420cee83ffb364f082e0453ed8b47d151f0d4b9`, 4,403 chars؛ CURRENT_TASK sha `0afb733a5a97d8fa2866978411b167984dac2d3c`, 2,170 chars؛ تست جدید در main موجود بود.
+- محدودیت‌های باقی‌مانده: Watchdog active و static CI test PASS اما اجرای زمان‌بندی واقعی هنوز مشاهده نشده؛ آخرین Bale schedule run `50221023235` در `03:57:34Z`; Z.ai فقط یک probe زنده موفق دارد؛ fault-injection زنده روی state تولیدی انجام نشده؛ عامل‌های خارجی compliant اثبات نشده‌اند.
+- ایمنی: فقط مستندات وضعیت و دفتر اقدامات تغییر کردند؛ هیچ Workflow، Secret، credential، account، provider، PAPER یا سفارش اجرا/تغییر نشد.
+- اقدام بعدی: PR مستندسازی را باز کن؛ پس از ادغام، main را دوباره بخوان؛ سپس Watchdog/schedule و Z.ai را با شواهد مستقل پایش کن.
+
+
+### ACT-20261218T094237Z-DOC-CI-TRIGGERS — پیش از اقدام
+- زمان UTC: 2026-12-18T09:42:37.846Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: افزودن triggerهای pull_request برای اسناد مرجع و دستورالعمل‌های عامل‌ها، تا تغییر STATE/PLAN/CURRENT_TASK/PROJECT_PLAN/AGENTS/Copilot بدون اجرای CI از زیر آزمون عبور نکند.
+- علت: control_center_tests.yml اکنون برای tests و PROJECT_CONTROL trigger دارد، اما تغییر docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، PROJECT_PLAN.md، AGENTS.md یا Copilot instructions به‌تنهایی CI را فعال نمی‌کند؛ این یک شکاف ضدفراموشی است.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط .github/workflows/control_center_tests.yml، tests/test_health_monitor.py، docs/PLAN.md، docs/CURRENT_TASK.md و action_ledger.md؛ PR/CI. بدون تغییر Workflow معاملاتی، secrets، credential، account، provider، PAPER یا سفارش.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به تضمین آزمون خودکار تغییرات اسناد مرجع.
+- ریسک/کنترل: trigger فقط workflow تست read-only را اجرا می‌کند؛ هیچ Workflow معاملاتی یا Bale poller dispatch نمی‌شود. شاخه و PR؛ main مستقیم تغییر نمی‌کند.
+- پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=c420cee83ffb364f082e0453ed8b47d151f0d4b9 chars=4403؛ docs/CURRENT_TASK.md sha=32544a297432b10c16c02f362d701d53573f5ac4 chars=1936؛ مجموع=209323 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از merge PR #83 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-DOC-CI-TRIGGERS — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:43:13.614Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_PENDING
+- تغییرات: .github/workflows/control_center_tests.yml اکنون برای تغییر PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، AGENTS.md و .github/copilot-instructions.md trigger می‌شود. تست tests/test_health_monitor.py::test_control_center_ci_triggers_on_authoritative_docs_and_agent_instructions همین قرارداد را بررسی می‌کند.
+- docs/PLAN.md معیار CI برای تغییر اسناد/دستورالعمل عامل‌ها را ثبت کرد؛ اندازه PLAN=4449 کاراکتر، زیر سقف 4,500. CURRENT_TASK=2062 کاراکتر، زیر سقف 5,500. STATE=2,664 کاراکتر/37 خط، زیر سقف 4,000/50 خط.
+- هیچ Workflow معاملاتی، Bale poller، Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد؛ فقط workflow تست read-only و path filters آن تغییر کردند.
+- اقدام بعدی: PR بساز، CI را بررسی کن و پس از PASS، read-back مستقیم از main انجام بده.
+
+
+### ACT-20261218T094421Z-WATCHDOG-BOOTSTRAP — پیش از اقدام
+- زمان UTC: 2026-12-18T09:44:21.309Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: ایجاد اجرای bootstrap قابل‌راستی‌آزمایی برای Watchdog Bale پس از ادغام، با trigger محدود push روی تغییر خود فایل و امکان workflow_dispatch دستی؛ بدون ساخت poller یا ربات جدید.
+- علت: Watchdog در main active است اما تا این ممیزی هیچ اجرای schedule یا run مستقلی مشاهده نشده؛ افزودن trigger push محدود به فایل خودش باعث می‌شود ادغام اصلاحات Watchdog یک اجرای واقعی قابل بررسی ایجاد کند.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط .github/workflows/bale_schedule_watchdog.yml، تست static متناظر در tests/test_health_monitor.py و همین ledger؛ PR/CI. فقط dispatch همان bale_chat.yml موجود در صورت stale بودن؛ بدون تغییر workflow معاملاتی.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی و رفع شکاف لایونِس بدون درخواست مجوزهای تکراری؛ محدود به Watchdog موجود و مسیر PAPER-safe.
+- ریسک/کنترل: bootstrap فقط یک‌بار پس از تغییر/ادغام فایل و در اجرای دستی ممکن است؛ همان preflight پنج‌سندی، بررسی run فعال/تازه و آستانه 12 دقیقه پیش از dispatch باقی می‌ماند؛ هیچ Secret provider/Bale، سفارش، حساب یا PAPER run مستقیم اجرا نمی‌شود.
+- پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=63ef76812e56b0c2100a7c284bee628a70450dd0 chars=4449؛ docs/CURRENT_TASK.md sha=784b13359fe448fdeae17cb85ee03ebeb486c99d chars=2062؛ مجموع=209640 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ PR #84 باز است؛ main دست‌نخورده است.
+
+
+### ACT-WATCHDOG-BOOTSTRAP — نتیجه اقدام و اصلاح fingerprint
+- زمان UTC: 2026-12-18T09:45:07.866Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR #84 OPEN / CI_PENDING
+- نتیجه: .github/workflows/bale_schedule_watchdog.yml اکنون workflow_dispatch و push محدود به تغییر همین فایل روی main را در کنار schedule دارد؛ پس از ادغام، تغییر خود فایل یک اجرای bootstrap واقعی ایجاد می‌کند. تست static در tests/test_health_monitor.py بررسی می‌کند push فقط برای main و همین فایل فعال باشد و preflight پنج‌سندی پیش از dispatch باقی بماند.
+- docs/PLAN.md سیاست trigger را ثبت کرد؛ اندازه PLAN=4490 کاراکتر؛ docs/CURRENT_TASK.md=2062 کاراکتر؛ هر دو زیر سقف prompt. STATE=2664 کاراکتر/1 خط.
+- PR: #84، شاخه docs/finalize-context-injection-merge-20261218؛ PR باز است. پس از آخرین commitها CI باید روی head نهایی دوباره بررسی شود.
+- اصلاح fingerprint رکورد پیشین ACT-DOC-CI-TRIGGERS/ACT-WATCHDOG-BOOTSTRAP: fetch مستقیم شاخه نشان داد docs/PLAN.md blob sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` و docs/CURRENT_TASK.md blob sha=`e0d2c9d6d8ba274bb1d7fa4bdc13e69cd82b2006` هستند؛ مقادیر قبلی در رکورد pre-action به اشتباه commit SHA بودند، نه blob SHA. سایر fingerprintها: PROJECT_CONTROL.md `0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead`; PROJECT_PLAN.md `0040c81e7a76cd1f41e2256ca7704bf9481958c4`; docs/STATE.md `a3383c04f0de7751cca43c1acc09305d238d4b36`.
+- ایمنی: فقط watchdog موجود و workflow تست read-only تغییر کرده‌اند؛ هیچ Secret، credential، account، provider، PAPER یا سفارش لمس نشده است. Watchdog فقط همان bale_chat.yml موجود را در صورت stale بودن dispatch می‌کند.
+- اقدام بعدی: PR #84 را روی head نهایی CI کن؛ پس از PASS، merge و read-back main؛ سپس bootstrap run، schedule Bale و Z.ai را با run/job/log مستقل بررسی کن.
