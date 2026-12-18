@@ -470,3 +470,11 @@
 - مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به probe provider read-only پس از CI موفق.
 - کنترل ریسک: probe پس از ادغام فقط خطای Groq را در process شبیه‌سازی و schema get_workflow_status را به Z.ai می‌فرستد؛ tool_call فقط بررسی می‌شود؛ tool اجرا نمی‌شود و هیچ workflow dispatch، پیام Bale، PAPER یا سفارش انجام نمی‌شود.
 - وضعیت پیش از ادغام: APPROVED/RUNNING؛ پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 17d009308dc69163931fc29f167be743882d9c3d؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md e813b8fa791c76df0e46f7d033122ed379f8a913.
+
+
+#### نتیجه اجرای زنده probe برای ACT-20261218-ZAI-LIVE-TOOL-SCHEMA
+- PR #72 با squash در main ادغام شد: merge commit 34598342927be42b6a757dee93a73edb0febceed؛ CI run 50246698947 / job 154971945754 موفق، 7 suite و 93 تست PASS.
+- Push-triggered diagnostic run 50246827213 / job 154972367119: دو درخواست Groq no-tools PASS؛ tool-call/follow-up از مسیر production fallback با Groq PASS؛ مرحله probe schema به علت پاسخ HTTP 429 موقت از Z.ai شکست خورد. خطا: zhipu_TEMPORARY_HTTP_429.
+- Probe هیچ ابزار را اجرا نکرد و هیچ workflow dispatch انجام نشد؛ tool schema فقط برای ارسال به provider بود. هیچ Bale message، PAPER یا سفارش انجام نشد. artifact run 17204119993 ایجاد شد.
+- نتیجه ACT: PARTIAL / FAILED برای اثبات زنده مقصد Z.ai؛ کد fallback و mock CI تأیید شده‌اند، اما سرویس مقصد به‌علت rate limit پاسخ نداد. علت دقیق 429 (quota یا rate limit موقت) از metadata موجود قابل تفکیک نیست.
+- اقدام بعدی: retry محدود با backoff برای HTTP 429 در call_zhipu، تست mock تعداد دفعات retry و سپس اجرای مجدد probe زنده؛ در صورت تداوم 429، fallback زنده تا رفع محدودیت provider OPEN می‌ماند.
