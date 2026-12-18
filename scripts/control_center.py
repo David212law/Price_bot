@@ -210,6 +210,28 @@ def is_sasan_report_path(path):
     return normalized == SASAN_REPORT_PATH or normalized.startswith(SASAN_REPORT_PATH + "/")
 
 
+def project_action_ledger_path(project_id):
+    """Return a project-private durable ledger path where the project has its own namespace."""
+    if project_id == SASAN_MEDIA_PROJECT_ID:
+        return sasan_report_directory() / "action_ledger.md"
+    return None
+
+
+def begin_project_action(project_id, actor, action, reason, permission, scope):
+    ledger_path = project_action_ledger_path(project_id)
+    return begin_action(
+        actor=actor, action=action, reason=reason, permission=permission, scope=scope,
+        ledger_path=ledger_path,
+    )
+
+
+def finish_project_action(project_id, action_id, status, result, evidence):
+    ledger_path = project_action_ledger_path(project_id)
+    return finish_action(
+        action_id, status, result, evidence, ledger_path=ledger_path,
+    )
+
+
 def load_sasan_media_documents(root=ROOT):
     """Load only the media project's own planning documents; fail closed on gaps."""
     root = pathlib.Path(root).resolve()
@@ -976,7 +998,8 @@ def execute_tool(name, arguments, project_id="price_bot"):
     read_required_project_documents()
     args=json.loads(arguments or "{}")
     target = args.get("path") or args.get("workflow") or "repository"
-    action_id = begin_action(
+    action_id = begin_project_action(
+        project_id,
         actor="central_manager",
         action=name,
         reason="اجرای ابزار در چارچوب پروفایل پروژه؛ ثبت پیشینی برای قابلیت ممیزی.",
@@ -1000,10 +1023,10 @@ def execute_tool(name, arguments, project_id="price_bot"):
             summary = f"جست‌وجو انجام شد؛ تعداد نتایج: {len(result) if isinstance(result, list) else len(result.get('matches', []))}."
         else:
             summary = json.dumps(result, ensure_ascii=False)[:900]
-        finish_action(action_id, "PASSED_WITH_EVIDENCE", summary, f"گزارش مرکز فرماندهی؛ هدف: {target}")
+        finish_project_action(project_id, action_id, "PASSED_WITH_EVIDENCE", summary, f"گزارش مرکز فرماندهی؛ هدف: {target}")
         return result
     except Exception as exc:
-        finish_action(action_id, "FAILED", "اجرای ابزار ناموفق بود: " + str(exc), str(target))
+        finish_project_action(project_id, action_id, "FAILED", "اجرای ابزار ناموفق بود: " + str(exc), str(target))
         raise
 
 def analyze(args):
@@ -1085,12 +1108,12 @@ def analyze(args):
         if read_only_content:
             response=call_groq(model,api_key,messages,None)
         else:
-            model_action_id = begin_action("central_manager", "provider_model_request", "تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.", "درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح", "ارائه‌دهنده مدل و prompt کنترل‌شده")
+            model_action_id = begin_project_action(args.project, "central_manager", "provider_model_request", "تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.", "درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح", "ارائه‌دهنده مدل و prompt کنترل‌شده")
             try:
                 response=call_groq(model,api_key,messages,None if args.project == SASAN_MEDIA_PROJECT_ID else enabled_tools)
-                finish_action(model_action_id, "PASSED_WITH_EVIDENCE", "پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.", "گزارش مرکز فرماندهی")
+                finish_project_action(args.project, model_action_id, "PASSED_WITH_EVIDENCE", "پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.", "گزارش مرکز فرماندهی")
             except Exception as exc:
-                finish_action(model_action_id, "FAILED", "درخواست مدل ناموفق: " + str(exc), "گزارش خطا")
+                finish_project_action(args.project, model_action_id, "FAILED", "درخواست مدل ناموفق: " + str(exc), "گزارش خطا")
                 raise
         provider_name=response.get("_provider", "groq")
         if provider_name not in providers_used: providers_used.append(provider_name)
@@ -1138,8 +1161,8 @@ def analyze(args):
         return 0
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     read_required_project_documents()
-    report_action_id = begin_action(
-        "central_manager", "save_manager_report",
+    report_action_id = begin_project_action(
+        args.project, "central_manager", "save_manager_report",
         "ذخیره گزارش نهایی تحلیل مدل و ابزارها؛ ثبت پیشینی برای قابلیت ممیزی.",
         "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی",
         (SASAN_REPORT_PATH if args.project == SASAN_MEDIA_PROJECT_ID else "reports/control_center"),
@@ -1155,12 +1178,12 @@ def analyze(args):
           "\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- ابزارها فقط از فهرست مجاز؛ اجرای shell آزاد ممنوع.\n- انتشار، پرداخت و تغییرات حساس نیازمند تأیید مالک‌اند.\n")
         read_required_project_documents()
         path.write_text(report,encoding="utf-8")
-        finish_action(report_action_id, "PASSED_WITH_EVIDENCE", "گزارش نهایی ذخیره شد.", str(path.relative_to(ROOT)))
+        finish_project_action(args.project, report_action_id, "PASSED_WITH_EVIDENCE", "گزارش نهایی ذخیره شد.", str(path.relative_to(ROOT)))
         print("REPORT_PATH="+str(path.relative_to(ROOT)))
         print(report)
         return 0
     except Exception as exc:
-        finish_action(report_action_id, "FAILED", "ذخیره گزارش نهایی ناموفق: " + str(exc), "گزارش خطا")
+        finish_project_action(args.project, report_action_id, "FAILED", "ذخیره گزارش نهایی ناموفق: " + str(exc), "گزارش خطا")
         raise
 
 def main():
