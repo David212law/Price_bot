@@ -27,7 +27,7 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI runهای 50246106545 و 50246230418 روی head نهایی PR موفق شدند؛ 35 تست orchestration و سه تست جدید مرز fallback PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
 
 ## موارد باز
-1. تکمیل CI برای مسیر deterministic audit/report؛ سپس review مسیر ثابت فایل‌ها، event=schedule و ثبت pre/post action.
+1. PR #75 را پس از CI موفق تکمیل کن؛ سپس مسیر ثابت فایل‌ها، event=schedule و ثبت pre/post action را از main بازخوانی کن.
 2. پس از merge، آزمون عادی Bale برای ذخیره گزارش/دفتر را اجرا و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
 3. Z.ai network error را جداگانه OPEN نگه دار؛ retry نامحدود یا fallback به schemaهای نوشتنی ممنوع.
 4. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
