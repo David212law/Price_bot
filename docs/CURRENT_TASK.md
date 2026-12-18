@@ -19,14 +19,14 @@
 - Bale schedule run 50275238284: Health Monitor، Gateway، daily digest و state save موفق.
 
 ## موارد باز
-1. CI و review PR #89؛ اصلاح drift باید در CI با تست جدید PASS شود.
+1. CI run 50319076706 برای PR #89 موفق شد: 111 تست در 7 suite، شامل regression test جدید. CI پیگیری پس از همگام‌سازی نهایی هنوز باید تأیید شود؛ سپس PR برای review آماده است.
 2. اجرای schedule event مستقل برای خود Bale Poller Schedule Watchdog؛ push bootstrap یا schedule خود Bale جایگزین آن نیست. علت عدم اجرای schedule قطعی نیست.
 3. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
 4. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
 5. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
 
 ## اقدام بعدی
-- CI PR #89 را بررسی کن؛ خطاها را فقط در محدوده مستندات و تست رفع کن و پس از موفقیت، تغییرات را برای review نگه دار؛ merge فقط طبق مجوز صریح مالک.
+- CI پیگیری پس از آخرین تغییرات مستندات را بررسی کن؛ خطاها را فقط در محدوده مستندات و تست رفع کن و پس از موفقیت، PR را برای review نگه دار؛ merge فقط طبق مجوز صریح مالک.
 - schedule event و job/log اجرای خود Watchdog را از GitHub Actions پایش کن؛ تغییرات cron حدسی بیشتری انجام نده.
 - Z.ai را فقط با probeهای read-only و بدون اجرای tool یا dispatch، در چند اجرای مستقل ارزیابی کن.
 - عامل‌های خارجی را فقط از مسیرهای واقعی قابل‌اتصال و با آزمون receipt/hash/version ارزیابی کن؛ تا آن زمان آن‌ها را compliant فرض نکن.
