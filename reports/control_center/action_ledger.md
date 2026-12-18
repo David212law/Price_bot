@@ -390,3 +390,8 @@
 - docs/CURRENT_TASK.md به commit `e1ff65bf4659b1309acba4554163fa42785dd45a` به‌روزرسانی شد؛ PR #70 و CI موفق ثبت شدند و اجرای schedule پس از merge به‌عنوان پیگیری باقی ماند.
 - docs/PLAN.md تغییر نکرد؛ قواعد A2/A3 و آزمون‌های ضدفراموشی از قبل این کنترل fail-closed را پوشش می‌دهند. PROJECT_CONTROL.md و PROJECT_PLAN.md نیز به‌عنوان اسناد مرجع قواعد/اهداف دست‌نخورده ماندند.
 - بازخوانی نهایی پنج سند مرجع، docs/STATE.md، docs/CURRENT_TASK.md، action_ledger، Gateway workflow، regression test، .bale_state.json و health_state.json از main انجام و PASS شد؛ STATE=49 خط؛ PR #70 و commit ادغام نیز read-back شدند.
+
+
+#### تکمیل جزئیات CI برای ACT-013
+- Job log با شناسه 154789022779 بازخوانی شد؛ هفت suite مجموعاً 90 تست را با نتیجه OK اجرا کردند. suite سلامت 10 تست داشت و test_bale_workflow_blocks_when_health_monitor_fails در log اجراشده دیده شد؛ suite Gateway نیز 10 تست موفق داشت.
+- این مدرک، صرفاً صحت regression/CI را ثابت می‌کند؛ اجرای production schedule پس از PR #70 همچنان تا مشاهده run بعدی باز است.
