@@ -918,3 +918,15 @@
 - محدودیت عملیاتی: Watchdog bootstrap push و Bale poller موفق‌اند، اما schedule event مستقل هنوز مشاهده نشده؛ آخرین Bale schedule run `50221023235` در `2026-12-18T03:57:34Z`. Z.ai پایداری چندباره ندارد؛ external agents compliance اثبات نشده.
 - ایمنی: فقط مستندات و دفتر اقدامات تغییر کردند؛ هیچ سفارش واقعی، PAPER research dispatch، Secret، credential، account یا provider call انجام نشد.
 - اقدام بعدی: PR این closeout را ادغام و read-back کن؛ سپس schedule مستقل Watchdog/Bale و چند probe read-only Z.ai را پایش کن.
+
+
+### ACT-20261218T095429Z-REACTIVATE-WATCHDOG-CRON — پیش از اقدام
+- زمان UTC: 2026-12-18T09:54:29.782Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: راه‌اندازی دوباره schedule متوقف‌شده Watchdog با تغییر واقعی cron در یک commit، طبق راهنمای رسمی GitHub برای scheduled workflowهایی که با وجود active بودن متوقف شده‌اند.
+- علت: Watchdog workflow active است و bootstrap push/manual path موفق بوده، اما هیچ event=schedule جدیدی پس از فعال‌سازی مشاهده نشده است. GitHub docs می‌گوید schedule ممکن است با وجود active بودن متوقف شود و برای restart باید مقدار cron تغییر کرده و commit شود؛ وضعیت actor مرتبط در این بررسی قابل تأیید نیست.
+- محدوده: شاخه fix/reactivate-watchdog-cron-20261218؛ فقط .github/workflows/bale_schedule_watchdog.yml، تست static متناظر، docs/PLAN.md، docs/CURRENT_TASK.md و ledger؛ PR/CI. cadence پنج‌دقیقه‌ای، preflight پنج‌سندی، threshold 12 دقیقه و dispatch فقط bale_chat.yml موجود حفظ می‌شود.
+- مجوز مالک: دستور مستقیم جاری برای حل مشکل ضدفراموشی و لایونِس بدون درخواست مجوزهای تکراری؛ محدود به Watchdog موجود.
+- ریسک/کنترل: cron فقط از 3-59/5 به 4-59/5 تغییر می‌کند؛ cadence و رفتار dispatch تغییر نمی‌کند؛ هیچ Secret/account/provider/PAPER/order لمس نمی‌شود.
+- پنج سند مرجع مستقیماً از شاخه کاری مبتنی بر main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 chars=2990؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=10fd46f65daca1e0a2d2c76eb8dcbc28d96dfe7f chars=2300؛ مجموع=199900 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch کاری از main پس از PR #86 ساخته شد؛ main دست‌نخورده است.
