@@ -1168,3 +1168,15 @@
 - Schedule query بعد از 15:00Z همچنان فقط یک event دارد: automated_regime_paper run 50321669487. برای bale_chat و bale_schedule_watchdog event=schedule جدیدی مشاهده نشد. یک PAPER schedule موفق و downstream workflow_run موفق، بازیابی کامل cadence پنج‌دقیقه‌ای را اثبات نمی‌کند.
 - PR #91: docs/schedule-recovery-evidence-20261218؛ فایل‌های تغییرکرده docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ CI PASS. موارد باز عملیاتی در اسناد باقی مانده‌اند.
 - اقدام بعدی: PR #91 را پس از read-back و CI ادغام کن؛ سپس سه فایل را از main دوباره بخوان. زمان‌بندی Bale/Watchdog و probeهای Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
+
+
+### ACT-20261218-PR91-CLOSEOUT — پیش از اقدام
+- زمان UTC: 2026-12-18؛ اقدام مستنداتی پس از بررسی مستقیم main.
+- هدف: همگام‌سازی STATE و CURRENT_TASK با ادغام PR #91؛ تفکیک آزمون‌های ایزوله بازیابی از fault-injection تولیدی؛ ثبت مرز شواهد E2E-05 و محدودیت‌های مسیر عادی LLM/Bale.
+- علت: PR #91 با merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7` ادغام شده، اما STATE/CURRENT_TASK هنوز آن را ثبت نکرده‌اند. CI run `50322540663` موفق و 113 تست/7 suite را گزارش می‌کند. تست‌های gateway شامل corrupt-state, atomic-write, ack failure, interrupted-not-replayed, failed-delivery retry و timeout در TemporaryDirectory/mock هستند؛ این پوشش ایزوله است و fault-injection روی state تولیدی انجام نشده.
+- محدوده: فقط `docs/STATE.md`, `docs/CURRENT_TASK.md`, `reports/control_center/action_ledger.md` در شاخه مستنداتی جدا؛ ساخت PR و CI خودکار. بدون تغییر runtime/code/workflow/cron/secret/credential/account/provider setting، بدون dispatch، پیام زنده Bale، PAPER یا سفارش.
+- اختیار: دستور جاری مالک برای تکمیل ضروریات ضدفراموشی بدون درخواست مجوزهای تکراری؛ merge همچنان تابع قاعده صریح PROJECT_CONTROL و بدون اقدام خودکار باقی می‌ماند.
+- پنج سند مرجع در branch هدف خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` (44687/403)؛ docs/STATE.md sha=`39b8d683affc174aa3994b01d508778a1c511df7` (3737/44)؛ docs/PLAN.md sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` (4490/59)؛ docs/CURRENT_TASK.md sha=`7b4d3666259044445a99d60d615d536f7eb5276f` (3091/36).
+- شواهد PR #91: merged=true؛ merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7`; head `9b55bf75ef283db90b8b045acc2d68483f29f431`. CI run `50322540663` completed/success، 7 suite و 113 تست؛ آزمون‌های gateway fault/recovery با state موقت و mock اجرا شدند.
+- مبنای کار: branch از main پس از ادغام PR #91 ساخته شد. هرگونه تغییر فقط پس از ثبت این پیش‌اقدام انجام می‌شود.
+- وضعیت پیش از اقدام: APPROVED; DOCS-ONLY BRANCH/PR/CI; NO MERGE; NO PROVIDER/WORKFLOW DISPATCH; NO LIVE BALE; NO PAPER/ORDER.
