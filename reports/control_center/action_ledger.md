@@ -972,3 +972,15 @@
 - محدودیت: تغییر cron دوم هنوز در PR است؛ علت actor/platform قطعی نیست و schedule مستقل PASS نشده است.
 - ایمنی: هیچ Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد.
 - اقدام بعدی: PR بساز؛ CI PASS و merge؛ سپس schedule event مستقل را بررسی کن.
+
+
+### ACT-20261218T-ANTI-FORGETTING-EVIDENCE-CLOSEOUT — پیش از همگام‌سازی شواهد
+- زمان UTC: 2026-12-18T14:15:00Z (تقریبی؛ زمان ثبت GitHub مرجع نهایی است).
+- هدف: همگام‌سازی STATE و CURRENT_TASK با آخرین شواهد قابل مشاهده از GitHub Actions، بدون اعلام تکمیل زودهنگام ممیزی ضدفراموشی.
+- علت: PR #88 ادغام شده و Bale AI Control Center یک اجرای schedule مستقل موفق دارد (run 50275238284)، اما در فهرست event=schedule هیچ اجرای Watchdog با نام Bale Poller Schedule Watchdog مشاهده نشد. موفقیت schedule خود Bale، schedule مستقل Watchdog را اثبات نمی‌کند.
+- محدوده: شاخه docs/anti-forgetting-evidence-20261218؛ فقط action_ledger.md، docs/STATE.md و docs/CURRENT_TASK.md؛ read-back و PR. بدون تغییر Workflow، Secret، credential، provider، account، PAPER یا سفارش.
+- مجوز: دستور مستقیم مالک برای ادامه‌ی تکمیل ممیزی ضدفراموشی و به‌روزرسانی مستمر اسناد، در محدوده مستندات و شواهد.
+- ریسک/کنترل: ثبت شواهد با تفکیک صریح Bale schedule از Watchdog schedule؛ هیچ ادعای علت قطعی برای عدم اجرای Watchdog نمی‌شود.
+- پنج سند مرجع مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars)، PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687)، docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 (2990)، docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490)، docs/CURRENT_TASK.md sha=308557d9d82595f0509ff5c19a42525c7b33bdde (2009)؛ مجموع 199609 کاراکتر.
+- شواهد: PR #88 merged در 10:10:52Z؛ Bale schedule run 50275238284 در 10:22:08Z، conclusion=success؛ job control=success، Health Monitor=success، Gateway=success، daily digest=success، state save=success. جست‌وجوی Actions با event=schedule هیچ اجرای Watchdog را در نتایج برنگرداند.
+- وضعیت پیش از اقدام: RUNNING؛ branch از main ساخته شد؛ main دست‌نخورده است.
