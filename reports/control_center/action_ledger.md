@@ -1212,3 +1212,15 @@
 - پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)، PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)، docs/STATE.md 39b8d683affc174aa3994b01d508778a1c511df7 (3737/44)، docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)، docs/CURRENT_TASK.md 7b4d3666259044445a99d60d615d536f7eb5276f (3091/36).
 - وضعیت قبل: گزارش اصلی با مسیر زمان‌دار موجود؛ مسیر دقیق آزمون غایب؛ آخرین Gateway state update_id=66/message_id=2076/status=completed/offset=67؛ Bale run 50327046479 workflow_dispatch/success؛ مسیر عادی مدل اثبات‌نشده.
 - وضعیت اقدام: RUNNING؛ branch=docs/anti-forgetting-e2e04-correction-20261218.
+
+
+#### تکمیل ACT-20261218-E2E04-CORRECTION
+- زمان UTC: 2026-12-18؛ فقط اصلاحات مستنداتی روی شاخه docs/anti-forgetting-e2e04-correction-20261218.
+- نتیجه: فایل دقیق `reports/control_center/BALE-E2E-20261218-04.md` ایجاد شد؛ read-back از همان شاخه موفق؛ 3749 کاراکتر/43 خط؛ SHA-256 محتوای فایل `fdcce909e4e9af66fd102802bc234ed352fcefee49ef8cf51c09d5bca5b0a3e8`.
+- STATE و CURRENT_TASK بازنویسی شدند تا موفقیت deterministic را با مسیر عادی LLM اشتباه نگیرند؛ هر دو زیر سقف‌های کاراکتر/خط باقی‌اند. پنج سند مرجع در main پیش از اقدام خوانده شده بودند.
+- شواهد جدید Actions: run `50327046479`، event=`workflow_dispatch`، workflow Bale، completed/success؛ job `155244638050`؛ Health Monitor PASS. این با ادعای گزارش اولیه «بدون workflow dispatch» متناقض است و در گزارش اصلاحی به‌عنوان FAIL ثبت شد. هیچ Provider call/model response در log اثبات نشد.
+- Gateway state read-back از main: update_id=66، message_id=2076، status=completed، offset=67؛ پردازش پیام ثابت است، نه موفقیت مسیر LLM.
+- schedule query: پس از 15:00Z فقط PAPER run `50321669487` در 15:01:33Z دیده شد؛ Bale schedule آخرین run=`50275238284` در 10:22:08Z؛ cadence پایدار و Watchdog schedule اثبات نشده‌اند.
+- هیچ کد اجرایی، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش در این اقدام اجرا/تغییر نشد.
+- محدودیت: مسیر عادی LLM/tool-call و Provider همچنان OPEN است؛ ابزار اتصال مستقیم Bale یا workflow_dispatch در این محیط در دسترس نیست. عدم فراموشی مطلق ادعا نمی‌شود.
+- وضعیت نهایی: DOCS_UPDATED_ON_BRANCH / REPORT_READ_BACK / PR_PENDING_CI; بدون merge.
