@@ -1,43 +1,41 @@
 # وضعیت جاری پروژه Price_bot
 
 > آخرین به‌روزرسانی: 2026-12-18 (UTC)
-> اعتبار: تا 2026-12-21؛ پس از آن پنج سند مرجع دوباره خوانده شوند.
-> مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md در شاخه هدف.
+> اعتبار: تا 2026-12-21؛ پس از آن پنج سند مرجع دوباره خوانده و اعتبار این خلاصه بازبینی شود.
+> مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md؛ پنج سند مرجع در شاخه هدف. این فایل خلاصه وضعیت است، نه جایگزین اسناد اصلی.
 
 ## مأموریت
-پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست.
+پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ معامله واقعی، برداشت و تغییر مجوز حساب ممنوع است.
 
-## وضعیت ضدفراموشی
-- گیت مشترک scripts/project_control.py هر پنج سند را کامل می‌خواند؛ بودجه منبع 250,000 کاراکتر، اعتبار STATE، سقف 50 خط و کامل بودن CURRENT_TASK را fail-closed می‌سنجد.
-- گیت در control_center.py، health_monitor.py، trade_reporting_agent.py، automated_regime_paper.py و bale_gateway.py اجرا می‌شود؛ Gateway پیش از credential/network و Workflow تشخیصی Groq/Z.ai پیش از provider request گیت می‌شوند.
-- PR #77/#79/#80/#83/#84 ادغام شدند؛ CI آن‌ها 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
-- PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
-- PR #89 ادغام شد: README و WORKFLOW_CATALOG با پنج Workflow فعال همگام شدند؛ regression guardها وجود هر پنج مسیر در اسناد، نبود ادعای غیرفعال‌بودن Watchdog و تطبیق inventory واقعی checkout با EXPECTED_WORKFLOWS را کنترل می‌کنند؛ CI 113 تست/7 suite PASS.
-- PR #90 ادغام شد: وضعیت STATE/CURRENT_TASK پس از PR #89 اصلاح شد؛ CI post-merge run 50321808925 با 113 تست/7 suite موفق.
-- schedule run جدید 50321669487 برای automated_regime_paper.yml در 15:01:33Z ثبت و completed/success شد؛ read-only preflight، research و artifact upload همگی success.
-- پس از آن Bale workflow_run=50322031799 در 15:03:24Z completed/success شد؛ Health Monitor، PAPER artifact download، processing، PAPER report و state save موفق؛ daily digest به‌دلیل شرط روزانه skipped شد.
-- بعد از 15:00Z تا زمان آخرین query فقط یک event=schedule (همان automated_regime_paper) ثبت شده؛ schedule مستقل bale_chat و bale_schedule_watchdog هنوز اثبات نشده‌اند. این یک نشانه بازیابی جزئی است، نه اثبات سلامت همه scheduleها.
-- سه workflow زمان‌بندی‌شده در metadata GitHub همچنان active هستند: bale_chat.yml (ID 444659098)، bale_schedule_watchdog.yml (ID 459028961)، automated_regime_paper.yml (ID 447361956). علت تأخیر/توقف کامل scheduleها قطعی نیست؛ تنظیمات Actions از connector قابل‌خواندن نبود؛ cron حدسی بیشتری تغییر نمی‌کند.
-- پنج سند مرجع، README/catalog/test و ledger پس از PR #89 و پنج سند مرجع پس از PR #90 از main read-back شدند.
-- AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
+## ضدفراموشی — وضعیت اثبات‌شده
+- گیت مشترک `scripts/project_control.py` هر پنج سند را کامل می‌خواند و در ورودی‌های عملیاتی/تشخیصی fail-closed اعتبار، بودجه، انقضا و کامل بودن CURRENT_TASK را بررسی می‌کند.
+- گیت در Control Center، Health Monitor، reporting agent، automated PAPER و Bale Gateway اجرا می‌شود؛ Gateway پیش از credential/network گیت می‌شود.
+- Gateway journal، ثبت in_progress، offset پس از تعیین تکلیف، atomic state و recovery at-most-once دارد؛ آزمون‌های ایزوله fault/recovery در CI PASS شده‌اند.
+- PRهای #83/#84 و #89 تا #91 شواهد تزریق کامل context، inventory و تست‌های regression را ثبت کرده‌اند؛ CIهای گزارش‌شده 113 تست/7 suite را PASS کرده‌اند.
+- Bale E2E-05 و E2E-04 هر دو مسیر deterministic_read_only_audit را اجرا کردند؛ هیچ‌کدام مسیر عادی LLM/tool-call را اثبات نمی‌کنند.
+- E2E-04: run `50327046479` از نوع workflow_dispatch و موفق؛ Health Monitor PASS؛ Gateway آخرین پیام را با update_id=66/message_id=2076/status=completed/offset=67 ثبت کرد. گزارش اصلاح‌شده در مسیر دقیق آزمون در PR مستنداتی افزوده شده است.
+- گزارش اولیه E2E-04 به‌اشتباه نبود dispatch را ادعا کرد؛ Actions API workflow_dispatch را نشان می‌دهد. همچنین گزارش در مسیر زمان‌دار ذخیره شده بود، نه مسیر درخواستی.
+- آخرین schedule event پس از 15:00Z فقط PAPER run `50321669487` در 15:01:33Z است؛ Bale schedule آخرین بار run `50275238284` در 10:22:08Z بوده. cadence پایدار و Watchdog schedule اثبات نشده‌اند.
+- عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شده نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
 
 ## موارد باز
-1. اجرای schedule مستقل bale_chat.yml و bale_schedule_watchdog.yml و تکرار موفق schedule automated_regime_paper؛ فقط یک schedule event جدید پس از توقف قبلی دیده شده است.
-2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback؛ فقط اجرای read-only و بدون اجرای tool/dispatch.
-3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
-4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
+1. اجرای مستقل مسیر عادی LLM/tool-call در Bale و ثبت نام Provider/model واقعی، مرحله فراخوانی و خطا/پاسخ؛ E2E-04/05 فقط deterministic هستند.
+2. چند اجرای مستقل Z.ai/Nabeghe برای اثبات پایداری Provider و fallback؛ یک probe کافی نیست.
+3. چند اجرای مستقل schedule برای Bale، Watchdog و PAPER؛ cadence کامل هنوز اثبات نشده است.
+4. اثبات بارگذاری پنج سند در هر عامل خارجی از طریق همان عامل؛ تا آن زمان compliance آن OPEN است.
+5. تکمیل و بررسی PRهای مستنداتی باز؛ merge خودکار انجام نشود.
 
 ## قواعد حیاتی
-- هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
-- فقط سبد رژیم جاری فعال باشد؛ هیچ سفارش واقعی، برداشت، انتقال وجه، تغییر حساب یا دسترسی به Secret.
-- پیش از هر اقدام، پنج سند شاخه هدف و مجوز همان اقدام بررسی شود؛ اقدام مهم پیش/پس در action_ledger ثبت شود.
-- CI، فایل فعال، push bootstrap یا dispatch پذیرفته‌شده به‌تنهایی اثبات schedule زنده نیست.
-- حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ در هر جلسه کاری اسناد شاخه هدف دوباره خوانده شوند.
-- هدف، fail-closed و کاهش وابستگی به حافظه مکالمه است؛ عدم فراموشی مطلق برای هیچ مدل یا عامل خارجی تضمین‌شدنی نیست.
+- هیچ معامله واقعی مجاز نیست؛ فقط سبد رژیم جاری فعال باشد. PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر حساب مجاز نیست.
+- Secret/credential خوانده یا چاپ نشود.
+- پیش از هر اقدام، پنج سند شاخه هدف و مجوز همان اقدام بررسی شود؛ اقدامات مهم پیش/پس در action_ledger ثبت شوند.
+- CI، فعال بودن Workflow، workflow_dispatch یا یک schedule موفق به‌تنهایی اثبات cadence یا موفقیت مسیر مدل نیست.
+- حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ هر جلسه کاری با خواندن اسناد شاخه هدف آغاز شود.
+- هدف کاهش وابستگی به حافظه و fail-closed است؛ عدم فراموشی مطلق برای هیچ مدل یا عامل خارجی تضمین‌شدنی نیست.
 
 ## فایل‌های اجباری برای مطالعه
-1. docs/STATE.md
-2. docs/PLAN.md
-3. docs/CURRENT_TASK.md
-4. PROJECT_CONTROL.md
-5. PROJECT_PLAN.md
+1. PROJECT_CONTROL.md
+2. PROJECT_PLAN.md
+3. docs/STATE.md
+4. docs/PLAN.md
+5. docs/CURRENT_TASK.md

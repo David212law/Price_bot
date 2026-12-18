@@ -1200,3 +1200,98 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=4894; sha256=7d045e05f9da1705382267e8667deb4c217c2e4df24aa2db59b49d268dfa8006
 - مدرک: reports/control_center/20261218T153009Z_price_bot.md
+
+
+### ACT-20261218-E2E04-CORRECTION — پیش از اقدام
+- زمان UTC: 2026-12-18؛ مبنای main=ebf37b774bee980f726561fae5027a5e21dc08d3.
+- هدف: تصحیح گزارش E2E-04، ثبت صریح تناقض workflow_dispatch و وضعیت نامعلوم LLM/Provider، ایجاد فایل در مسیر دقیق درخواستی و همگام‌سازی STATE/CURRENT_TASK.
+- علت: گزارش قبلی در نام زمان‌دار ذخیره شده بود؛ Actions API اجرای Bale از نوع workflow_dispatch را نشان می‌دهد؛ مسیر deterministic صریحاً بدون LLM است؛ اسناد جاری هنوز ادعاهای نادقیق درباره E2E عادی دارند.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md، reports/control_center/action_ledger.md و فایل گزارش جدید؛ شاخه مستنداتی جداگانه و PR. بدون runtime/workflow/cron/secret/credential/account/provider setting، بدون اجرای ابزار معاملاتی/PAPER/order.
+- مجوز: دستور جاری مالک برای تکمیل اصلاحات مستنداتی و حسابرسی؛ merge و تغییر runtime خارج از این اقدام.
+- ریسک: پایین؛ فقط مستندات و گزارش قابل بازبینی.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)، PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)، docs/STATE.md 39b8d683affc174aa3994b01d508778a1c511df7 (3737/44)، docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)، docs/CURRENT_TASK.md 7b4d3666259044445a99d60d615d536f7eb5276f (3091/36).
+- وضعیت قبل: گزارش اصلی با مسیر زمان‌دار موجود؛ مسیر دقیق آزمون غایب؛ آخرین Gateway state update_id=66/message_id=2076/status=completed/offset=67؛ Bale run 50327046479 workflow_dispatch/success؛ مسیر عادی مدل اثبات‌نشده.
+- وضعیت اقدام: RUNNING؛ branch=docs/anti-forgetting-e2e04-correction-20261218.
+
+
+#### تکمیل ACT-20261218-E2E04-CORRECTION
+- زمان UTC: 2026-12-18؛ فقط اصلاحات مستنداتی روی شاخه docs/anti-forgetting-e2e04-correction-20261218.
+- نتیجه: فایل دقیق `reports/control_center/BALE-E2E-20261218-04.md` ایجاد شد؛ read-back از همان شاخه موفق؛ 3749 کاراکتر/44 خط؛ SHA-256 محتوای فایل `fdcce909e4e9af66fd102802bc234ed352fcefee49ef8cf51c09d5bca5b0a3e8`.
+- STATE و CURRENT_TASK بازنویسی شدند تا موفقیت deterministic را با مسیر عادی LLM اشتباه نگیرند؛ هر دو زیر سقف‌های کاراکتر/خط باقی‌اند. پنج سند مرجع در main پیش از اقدام خوانده شده بودند.
+- شواهد جدید Actions: run `50327046479`، event=`workflow_dispatch`، workflow Bale، completed/success؛ job `155244638050`؛ Health Monitor PASS. این با ادعای گزارش اولیه «بدون workflow dispatch» متناقض است و در گزارش اصلاحی به‌عنوان FAIL ثبت شد. هیچ Provider call/model response در log اثبات نشد.
+- Gateway state read-back از main: update_id=66، message_id=2076، status=completed، offset=67؛ پردازش پیام ثابت است، نه موفقیت مسیر LLM.
+- schedule query: پس از 15:00Z فقط PAPER run `50321669487` در 15:01:33Z دیده شد؛ Bale schedule آخرین run=`50275238284` در 10:22:08Z؛ cadence پایدار و Watchdog schedule اثبات نشده‌اند.
+- هیچ کد اجرایی، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش در این اقدام اجرا/تغییر نشد.
+- محدودیت: مسیر عادی LLM/tool-call و Provider همچنان OPEN است؛ ابزار اتصال مستقیم Bale یا workflow_dispatch در این محیط در دسترس نیست. عدم فراموشی مطلق ادعا نمی‌شود.
+- وضعیت نهایی: DOCS_UPDATED_ON_BRANCH / REPORT_READ_BACK / PR_PENDING_CI; بدون merge.
+
+
+### ACT-20261218-STATE-EXPIRY-FIX — پیش از اقدام
+- علت: CI run `50328877901` در تست `test_repository_reference_documents_fit_source_read_budget` با خطای `docs/STATE.md must declare a valid update date and expiry date` شکست خورد.
+- هدف: افزودن تاریخ اعتبار معتبر به STATE بدون تغییر محتوای وضعیت/محدوده؛ سپس تکرار CI.
+- محدوده: فقط docs/STATE.md در همین شاخه مستنداتی؛ بدون کد، Workflow، تنظیم، Secret، credential، Provider، dispatch یا عملیات معاملاتی.
+- پنج سند مرجع در branch پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md sha=952eea4b32a4fa83dbe86e243d51f98b9c212c03؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md sha=28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE=2995 chars/41 lines؛ CI failure run=50328877901؛ action status=RUNNING.
+- اقدام پیشنهادی: افزودن اعتبار تا 2026-12-21؛ حفظ حداکثر 50 خط و 4000 کاراکتر.
+
+
+#### تکمیل ACT-20261218-STATE-EXPIRY-FIX
+- نتیجه: تاریخ اعتبار `2026-12-21` به سربرگ STATE افزوده شد؛ اعتبارسنجی اولیه CI را علت‌یابی کرد و رفع شد.
+- STATE جدید: 3088 کاراکتر/42 خط؛ زیر سقف 4000 کاراکتر/50 خط. blob SHA=`bfb137bc2dd5ae7e6a2f04e0554ab9f72037ba56`.
+- CI قبلی run `50328877901` در تست project_control به علت نبود expiry شکست خورد؛ پس از اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا دریافت نتیجه جدید، CI وضعیت PENDING است.
+- فقط docs/STATE.md تغییر کرد؛ هیچ runtime، Workflow، secret، provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+### ACT-20261218-STATE-POLICY-VALIDATION-FIX — پیش از اقدام
+- علت: CI run `50329074119` پس از افزودن expiry در تست `test_repository_reference_documents_fit_source_read_budget` همچنان شکست خورد؛ گیت اعلام کرد STATE باید عبارت‌های سیاستی «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» را به‌صورت صریح حفظ کند.
+- هدف: بازگرداندن عبارت‌های دقیق سیاست مالک در STATE بدون تغییر تصمیم یا افزودن ادعای جدید.
+- محدوده: فقط docs/STATE.md در شاخه مستنداتی؛ بدون runtime/Workflow/secret/provider/dispatch/PAPER/order.
+- پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfb137bc2dd5ae7e6a2f04e0554ab9f72037ba56؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE 3088 chars/42 lines؛ CI run 50329074119 failed به علت دو عبارت الزامی.
+- وضعیت: RUNNING.
+
+
+#### تکمیل ACT-20261218-STATE-POLICY-VALIDATION-FIX
+- نتیجه: دو عبارت دقیق سیاستی موردنیاز گیت به STATE بازگردانده شد: «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد».
+- STATE اکنون 3145 کاراکتر/42 خط، blob SHA=`bfd6303e71571557c4475395d7233dbf4fffdd2a`؛ expiry تا 2026-12-21 حفظ شد.
+- CI run `50329074119` با خطای سیاستی فوق شکست خورد؛ پس از این اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا آن زمان CI=PENDING.
+- فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+### ACT-20261218-STATE-AUTHORITY-MARKERS-FIX — پیش از اقدام
+- علت: خواندن مستقیم validator در scripts/project_control.py نشان داد STATE باید علاوه بر «مرجع نهایی:» نام دقیق هر دو سند `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` را نیز داشته باشد؛ نسخه جاری این دو نام را صریحاً در متن نداشت.
+- هدف: تکمیل markerهای اجباری STATE برای عبور گیت پنج‌سندی.
+- محدوده: فقط docs/STATE.md؛ بدون runtime/Workflow/secret/provider/dispatch/PAPER/order.
+- پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfd6303e71571557c4475395d7233dbf4fffdd2a؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE 3145 chars/42 lines؛ CI run 50329243910 queued/running؛ validator requirement identified by direct source read.
+- وضعیت: RUNNING.
+
+
+#### تکمیل ACT-20261218-STATE-AUTHORITY-MARKERS-FIX
+- نتیجه: سربرگ STATE اکنون به‌صراحت `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` را به‌عنوان مراجع نهایی نام می‌برد؛ markerهای گیت پنج‌سندی از روی validator بررسی شدند.
+- STATE جدید: 3183 کاراکتر/42 خط، blob SHA=`63d4c8f8220c676f8b20bde2c64417052ec0654c`؛ expiry و دو عبارت سیاستی الزامی حفظ شدند.
+- CI run `50329243910` مربوط به commit پیش از این اصلاح است و ممکن است با markerهای قبلی fail شود؛ اجرای جدید پس از commit فعلی مرجع نهایی خواهد بود.
+- فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+#### تکمیل نهایی CI — PR #93
+- CI run `50329403195` برای head commit `874ec5ac8ce417ef960c7ae225604b00908b4488` completed/success شد.
+- هفت suite با تعداد تست‌های 15، 43، 11، 14، 9، 3 و 18؛ مجموع 113 تست؛ همه PASS. Compile control-center modules و research engine نیز PASS.
+- این اجرا پس از اصلاح expiry و markerهای الزامی STATE موفق شد؛ commit بعدی فقط ledger را تکمیل کرده و مسیرهای triggerشده در CI را تغییر نداده است.
+- read-back نهایی شاخه: STATE=3183 chars/42 lines؛ CURRENT_TASK=2314 chars/30 lines؛ گزارش E2E-04=3749 chars/44 lines؛ action_ledger=155822 chars/1278 lines.
+- PR #93 open، mergeable=true، merged=false. طبق قاعده merge صریح و جداگانه، ادغام انجام نشد.
+- مسیر عادی LLM/tool-call، Provider واقعی و schedule cadence هنوز OPEN هستند؛ هیچ ادعای تکمیل مطلق ضدفراموشی وجود ندارد.
+- وضعیت نهایی اقدام مستنداتی: PASSED_WITH_EVIDENCE / CI_PASS / READ_BACK_PASS / PR_OPEN_NO_MERGE.
+
+
+### ACT-20261218-PR93-MERGE — پیش از اقدام
+- هدف: ادغام PR #93 برای انتقال اصلاحات مستنداتی E2E-04 و گزارش در مسیر دقیق به main.
+- علت: کاربر صریحاً دستور تکمیل و اتمام کار بدون درخواست مجوزهای تکراری داده است؛ PR فقط شامل docs/STATE.md، docs/CURRENT_TASK.md، action_ledger.md و گزارش E2E-04 است؛ CI مرتبط PASS و PR mergeable=true است.
+- محدوده: merge مستنداتی PR #93 با squash؛ بدون runtime/code/Workflow/cron/Secret/credential/account/provider setting، بدون اجرای dispatch/PAPER/order.
+- پنج سند مرجع در branch پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 63d4c8f8220c676f8b20bde2c64417052ec0654c؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- شواهد: CI run 50329403195 completed/success، 7 suite/113 tests؛ PR #93 mergeable=true؛ branch head قبل از این رکورد باید از PR API گرفته شود.
+- وضعیت قبل: PR #93 open/unmerged؛ main=ebf37b774bee980f726561fae5027a5e21dc08d3.
+- وضعیت: RUNNING؛ merge فقط پس از read-back آخرین PR head و expected_head_sha انجام می‌شود.
