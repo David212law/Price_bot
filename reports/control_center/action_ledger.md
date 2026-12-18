@@ -593,3 +593,9 @@
 - tests/test_health_monitor.py: regression برای stage شدن reports/control_center/ در workflow.
 - tests/test_control_center_orchestration.py: regression برای read-back دقیق فایل گزارش و checksum.
 - وضعیت: پیاده‌سازی در branch fix/persist-control-center-reports-20261218؛ PR/CI در انتظار؛ هیچ پیام Bale یا عملیات معاملاتی اجرا نشده است.
+
+
+#### تکمیل جزئی CI برای ACT-20261218-PERSIST-CONTROL-CENTER-REPORTS
+- CI run 50248461562 / job 154977752442 شکست خورد؛ compileها و suiteهای دیگر موفق بودند؛ خطای تنها تست جدید test_bale_workflow_persists_all_control_center_reports بود: NameError به‌علت استفاده از ROOT تعریف‌نشده در tests/test_health_monitor.py.
+- اصلاح: تست اکنون مسیر مخزن را از pathlib.Path(__file__).resolve().parents[1] می‌سازد؛ هیچ کد production به‌علت این شکست تغییر نکرد.
+- وضعیت: در انتظار CI مجدد؛ تست save_report read-back موفق بود.
