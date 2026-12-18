@@ -803,3 +803,16 @@
 - وضعیت آزمون: run اولیه PR #83 با head قبلی 0b4b23834a4f5998d3175d4918991cb722ecfc7a، unit-tests در وضعیت queued/in_progress دیده شد؛ پس از commitهای اصلاحی، head جدید هنوز check-run ندارد. بنابراین هیچ PASS CI برای head نهایی ادعا نمی‌شود.
 - head جدید پس از اصلاح: 858eec233b6a7daad870e578c02be604973e9685؛ PR #83 همچنان باز و merge نشده است.
 - اقدام بعدی: PR را برای head نهایی مجدداً فعال کن تا pull_request CI اجرا شود؛ نتیجه را از check-run/job/log بخوان و فقط پس از PASS، طبق مجوز مالک درباره merge تصمیم بگیر.
+
+
+### ACT-20261218T094139Z-POST-PR83-SYNC — پیش از اقدام
+- زمان UTC: 2026-12-18T09:41:39.813Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: همگام‌سازی STATE و CURRENT_TASK و action_ledger با ادغام PR #83 و read-back موفق main؛ حذف وضعیت منسوخ «PR باز/تزریق ناقص» از اسناد جاری.
+- علت: PR #83 با merge commit f8ccae3f1090faed4842dca166dd29f18ba5b9fc ادغام شد؛ CI run 50268405463 و job 155044221558 موفق بودند و regression test تزریق کامل سه سند اجرا شد.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ سپس PR و read-back. بدون تغییر کد/Workflow/Secret/credential/provider/account/PAPER/order.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت وضعیت و شواهد همین کار.
+- ریسک/کنترل: ثبت واقعیت‌های تأییدشده و موارد باز؛ main مستقیم تغییر نمی‌کند؛ هیچ Workflow یا اقدام خارجی اجرا نمی‌شود.
+- شواهد: main HEAD/merge=`f8ccae3f1090faed4842dca166dd29f18ba5b9fc`; PR #83 merged؛ CI run `50268405463` success؛ job `155044221558` success؛ suiteها 15+43+11+14+9+3+14=109 تست PASS؛ تست `test_live_core_documents_fit_and_are_fully_injected` در log برابر ok.
+- پنج سند مرجع مستقیماً از شاخه کاریِ مبتنی بر main پس از merge خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` chars=145433؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` chars=44687؛ docs/STATE.md sha=`04f692cea8f266ee83b8cc714d10f13f75bad880` chars=2634؛ docs/PLAN.md sha=`c420cee83ffb364f082e0453ed8b47d151f0d4b9` chars=4403؛ docs/CURRENT_TASK.md sha=`0afb733a5a97d8fa2866978411b167984dac2d3c` chars=2170؛ مجموع=209326 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از ادغام PR #83 ساخته شد؛ main دست‌نخورده است.
