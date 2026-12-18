@@ -1305,3 +1305,17 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-SASAN-POLICY-GATE — ثبت وضعیت پیش از هر تغییر اجرایی
+- زمان ثبت UTC: 2026-12-18T17:08:17.801Z
+- عامل: دستیار ChatGPT با GitHub connector
+- محرک: دستور مالک برای ادامه کار تا پایان، بدون درخواست مجوزهای تکراری، با رعایت ضدفراموشی.
+- هدف: رفع نقص planning-only و جلوگیری از دسترسی پروژه Sasan به ابزارها/فایل‌ها/گردش‌کارهای Price_bot.
+- اسناد خوانده‌شده از main: PROJECT_CONTROL.md (sha 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead); PROJECT_PLAN.md (sha 0040c81e7a76cd1f41e2256ca7704bf9481958c4); docs/STATE.md (sha 10f7061cf8acb3b57abf7882440a37bd582cb9cb); docs/PLAN.md (sha c2e68532bb4a7810c5a0df33b9357674c806c3b4); docs/CURRENT_TASK.md (sha f230f1749170c615b218c8cdf6b9b0c0d0491771); Sasan README (sha from main read-back); Sasan PROJECT_CONTROL.md (sha 06a909b5da47e57c76794c8796145d70902ddf08); TOOLING_PLAN.md (sha 619e1bacd6845f1cbe77d781d6bd219aa20877d0); control_center/SASAN_MEDIA_CONTROL.md (sha 95774683b88175c20d1f7982b4617578ae883d1d); control_center/config/projects.json (sha a311a33a21e0b879f09a02a7d396256d794862a9).
+- یافته: status ساسان در config برابر registered_in_monorepo_planning_only است؛ شرط analyze در scripts/control_center.py فقط registered_external_pending_connection را تشخیص می‌دهد. ابزارهای read/search/dispatch در مسیرهای مشترک تعریف شده‌اند؛ تست اختصاصی Sasan در tests/test_control_center_orchestration.py یافت نشد. سند Sasan تصریح می‌کند E0-F فقط پس از ارائه diff، ریسک و rollback و تأیید صریح مالک اجرا شود؛ همچنین تغییر در Gateway/poller، workflow بله، secrets، تنظیمات مرکزی حساس و منطق Price_bot محدود/ممنوع است.
+- محدوده پیشنهادی برای بررسی بعدی: Policy Gate صرفاً برای project key=sasan_media، default-deny و ابزارهای خالی؛ تست‌های منفی مستقل؛ بدون تغییر Gateway/poller، workflow/schedule، secrets، Provider، PAPER، dispatch، publish یا main merge. ابتدا باید diff، ریسک و rollback دقیقاً به مالک ارائه و تأیید scope دریافت شود.
+- انحراف رویه‌ای: شاخه کاری `fix/sasan-project-policy-gate-20261218` پیش از درج رکورد پیشینی ساخته شد؛ این نقص ثبت پیشینی پنهان نمی‌شود. پس از کشف، بلافاصله در این رکورد ثبت شد. شاخه از main ساخته شده و در این مرحله هیچ فایل کد/تنظیم/Workflow تغییر نکرده است.
+- وضعیت قبل: main فقط‌خواندنی بررسی شد؛ PR #94 و PR #95 هر دو باز و merge نشده‌اند؛ هیچ runtime isolation اثبات نشده است.
+- نتیجه تا زمان این ثبت: شاخه ایزوله ایجاد شد؛ هیچ تغییر اجرایی یا dispatch انجام نشد. برای رعایت الزام E0-F، پیاده‌سازی تا ارائه و تأیید diff/risk/rollback متوقف است.
+- وضعیت: STOPPED / NO_RUNTIME_CHANGE / NO_DISPATCH / PRE-ACTION_RECORDING_DEVIATION_DISCLOSED.
