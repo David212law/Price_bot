@@ -432,3 +432,12 @@
 - نتیجه: PASSED_WITH_EVIDENCE برای تغییر محدود و regression/CI روی شاخه PR؛ هنوز رفع عملیاتی Bale ادعا نمی‌شود، زیرا PR merge نشده و fallback واقعی به Z.ai با API زنده آزمایش نشده است. متن خام خطای Groq همچنان redacted است و علت دقیق provider-side نامشخص می‌ماند.
 - ایمنی: هیچ dispatch، workflow عملیاتی، Bale message، PAPER، سفارش، حساب یا secret اجرا/تغییر/خوانده نشد.
 - اقدام بعدی: تکمیل PR طبق دروازه merge سند کنترل؛ سپس آزمون کنترل‌شده tool-schema fallback با مقصد Z.ai بدون اجرای tool و بعد E2E عادی Bale برای اثبات گزارش و read-back.
+
+
+#### تأیید نهایی CI و ثبت پیش از ادغام PR #71
+- CI run دوم روی head نهایی PR: run `50246230418`، job `154970435563`، conclusion=success؛ compile موفق و هفت suite با مجموع 93 تست نتیجه OK داشتند؛ هر سه regression جدید در log دیده شدند.
+- read-back وضعیت PR: open، mergeable=true، head پیش از این ثبت `63ca743ba141dd67727aba8bcf6631557a78a0ce`؛ هیچ conflict گزارش نشده است.
+- مجوز/محرک ادغام: دستور مستقیم مالک در این گفتگو برای حل مشکلات بدون درخواست مجوزهای تکراری؛ ادغام محدود به PR #71 پس از دو CI موفق و بدون تغییر مسیر Bale/معاملات.
+- هدف ادغام: فعال‌کردن fallback امن در main تا آزمون‌های کنترل‌شده بعدی ممکن شوند.
+- ریسک/کنترل: squash merge با expected head SHA؛ فقط PR #71. هیچ workflow dispatch، پیام Bale، PAPER، سفارش، secret یا حسابی اجرا/تغییر نمی‌شود.
+- وضعیت پیش از ادغام: APPROVED/RUNNING؛ پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 767adc2663ae8ec5f79950fb1e12903f208eeccc؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md cfaa63041dd11365f2beafa01f287574f5f60af8.
