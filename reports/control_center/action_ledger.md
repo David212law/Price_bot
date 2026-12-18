@@ -994,3 +994,16 @@
 - محدودیت: علت قطعی عدم اجرای schedule خود Watchdog مشخص نشده؛ این PR فقط اسناد و دفتر را همگام می‌کند و هیچ Workflow یا runtime را تغییر نمی‌دهد.
 - ایمنی: هیچ Secret، credential، account، provider، PAPER یا سفارش لمس نشد.
 - اقدام بعدی: read-back همه فایل‌ها از همین شاخه، سپس PR برای بررسی؛ merge خودکار انجام نشود.
+
+
+### ACT-20261218-WORKFLOW-DOC-CONSISTENCY — پیش از اقدام
+- زمان UTC: 2026-12-18T14:46:06.174Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: رفع ناهماهنگی بین فهرست Workflowهای فعال در README و WORKFLOW_CATALOG با موجودی واقعی پنج Workflow در Health Monitor؛ افزودن regression test برای جلوگیری از بازگشت این drift.
+- علت: ممیزی main نشان داد README.md و docs/WORKFLOW_CATALOG.md به‌اشتباه سه Workflow را فعال معرفی می‌کنند و Watchdog را غیرفعال می‌دانند، درحالی‌که scripts/health_monitor.py و tests/test_health_monitor.py موجودی پنج Workflow شامل bale_schedule_watchdog.yml و groq_no_tools_check.yml را الزام می‌کنند.
+- محدوده: شاخه docs/anti-forgetting-evidence-20261218؛ README.md، docs/WORKFLOW_CATALOG.md، tests/test_health_monitor.py، docs/STATE.md، docs/CURRENT_TASK.md و همین دفتر؛ فقط مستندات و regression test. بدون تغییر Workflow اجرایی، کد عملیاتی، Secret، credential، account، provider setting، PAPER، سفارش یا dispatch.
+- مجوز مالک: دستور صریح جاری برای تکمیل ممیزی ضدفراموشی و ادامه بدون درخواست مجوزهای تکراری؛ تغییرات محدود به هم‌راستاسازی مستندات و آزمون کنترل drift در شاخه کاری/PR.
+- ریسک/کنترل: تست باید از EXPECTED_WORKFLOWS مرجع Health Monitor بخواند و وجود مسیر هر پنج Workflow را در README و catalog الزام کند؛ هیچ run/dispatch یا credential لمس نمی‌شود. ادغام در main انجام نمی‌شود.
+- پنج سند مرجع شاخه هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=936acb6526d06723b1508472ad99c0d3bdfdbc2c chars=3233؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=5084c0e48cdcc366957d1902941763dde37c1789 chars=2406؛ مجموع=200249 کاراکتر.
+- وضعیت پیش از اقدام: PR #89 باز؛ branch مبنای تغییر همان PR است؛ main دست‌نخورده؛ پنج Workflow مورد انتظار از health_monitor.EXPECTED_WORKFLOWS استخراج شدند.
+- نتیجه پس از اقدام در همین شناسه افزوده خواهد شد.
