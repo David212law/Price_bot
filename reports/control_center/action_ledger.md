@@ -860,3 +860,14 @@
 - ریسک/کنترل: bootstrap فقط یک‌بار پس از تغییر/ادغام فایل و در اجرای دستی ممکن است؛ همان preflight پنج‌سندی، بررسی run فعال/تازه و آستانه 12 دقیقه پیش از dispatch باقی می‌ماند؛ هیچ Secret provider/Bale، سفارش، حساب یا PAPER run مستقیم اجرا نمی‌شود.
 - پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=63ef76812e56b0c2100a7c284bee628a70450dd0 chars=4449؛ docs/CURRENT_TASK.md sha=784b13359fe448fdeae17cb85ee03ebeb486c99d chars=2062؛ مجموع=209640 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ PR #84 باز است؛ main دست‌نخورده است.
+
+
+### ACT-WATCHDOG-BOOTSTRAP — نتیجه اقدام و اصلاح fingerprint
+- زمان UTC: 2026-12-18T09:45:07.866Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR #84 OPEN / CI_PENDING
+- نتیجه: .github/workflows/bale_schedule_watchdog.yml اکنون workflow_dispatch و push محدود به تغییر همین فایل روی main را در کنار schedule دارد؛ پس از ادغام، تغییر خود فایل یک اجرای bootstrap واقعی ایجاد می‌کند. تست static در tests/test_health_monitor.py بررسی می‌کند push فقط برای main و همین فایل فعال باشد و preflight پنج‌سندی پیش از dispatch باقی بماند.
+- docs/PLAN.md سیاست trigger را ثبت کرد؛ اندازه PLAN=4490 کاراکتر؛ docs/CURRENT_TASK.md=2062 کاراکتر؛ هر دو زیر سقف prompt. STATE=2664 کاراکتر/1 خط.
+- PR: #84، شاخه docs/finalize-context-injection-merge-20261218؛ PR باز است. پس از آخرین commitها CI باید روی head نهایی دوباره بررسی شود.
+- اصلاح fingerprint رکورد پیشین ACT-DOC-CI-TRIGGERS/ACT-WATCHDOG-BOOTSTRAP: fetch مستقیم شاخه نشان داد docs/PLAN.md blob sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` و docs/CURRENT_TASK.md blob sha=`e0d2c9d6d8ba274bb1d7fa4bdc13e69cd82b2006` هستند؛ مقادیر قبلی در رکورد pre-action به اشتباه commit SHA بودند، نه blob SHA. سایر fingerprintها: PROJECT_CONTROL.md `0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead`; PROJECT_PLAN.md `0040c81e7a76cd1f41e2256ca7704bf9481958c4`; docs/STATE.md `a3383c04f0de7751cca43c1acc09305d238d4b36`.
+- ایمنی: فقط watchdog موجود و workflow تست read-only تغییر کرده‌اند؛ هیچ Secret، credential، account، provider، PAPER یا سفارش لمس نشده است. Watchdog فقط همان bale_chat.yml موجود را در صورت stale بودن dispatch می‌کند.
+- اقدام بعدی: PR #84 را روی head نهایی CI کن؛ پس از PASS، merge و read-back main؛ سپس bootstrap run، schedule Bale و Z.ai را با run/job/log مستقل بررسی کن.
