@@ -1333,3 +1333,14 @@
 - نتیجه و مدرک: در پایان همین رکورد با commit/PR/CI و read-back تکمیل خواهد شد.
 - اقدام بعدی: نوشتن طرح معماری حداقلی، معیارهای پذیرش مثبت/منفی و مسیر مهاجرت مرحله‌ای؛ سپس CI و بازبینی. هرگونه تغییر runtime یا مرز مرکزی محافظت‌شده خارج از این مجوز است.
 - وضعیت: RUNNING.
+
+
+#### به‌روزرسانی نتیجه ACT-20261218-ARCH-001
+- سند معماری `docs/PROJECT_ISOLATION_ARCHITECTURE.md` ایجاد شد؛ STATE و CURRENT_TASK همگام شدند.
+- PR #95 ایجاد شد: https://github.com/David212law/Price_bot/pull/95 ؛ شاخه `architecture/project-isolation-simplification-20261218`؛ آخرین head هنگام این ثبت `9fabc22288943b1b877bf58bc17c521831473974`.
+- PR شامل 4 فایل مستنداتی است؛ 185 additions / 24 deletions. فایل ledger پس از اصلاح، تاریخچه قبلی را حفظ می‌کند: main=158866 chars؛ شاخه=161643 chars در read-back پیش از این الحاق.
+- STATE پس از اصلاح بودجه 3906 کاراکتر است؛ CURRENT_TASK=2320 کاراکتر؛ سند معماری=7623 کاراکتر. فایل‌ها از شاخه کاری read-back شدند.
+- CI run `50343763074` در زمان این ثبت queued/in_progress است؛ هنوز PASS/FAIL اعلام نمی‌شود.
+- PR #95 باز و merge نشده؛ هیچ runtime، Gateway، config مرکزی، workflow، schedule، secret، Provider، PAPER، dispatch یا عملیات خارجی تغییر نکرده است.
+- نتیجه مرحله مستنداتی: PR_OPEN / CI_PENDING / READ_BACK_PASS؛ جداسازی runtime هنوز NOT IMPLEMENTED.
+- اقدام بعدی: انتظار برای نتیجه CI؛ پس از PASS، تکمیل رکورد. مرحله Policy Gate فقط پس از مجوز جداگانه runtime.
