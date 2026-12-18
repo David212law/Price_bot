@@ -1224,3 +1224,12 @@
 - هیچ کد اجرایی، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش در این اقدام اجرا/تغییر نشد.
 - محدودیت: مسیر عادی LLM/tool-call و Provider همچنان OPEN است؛ ابزار اتصال مستقیم Bale یا workflow_dispatch در این محیط در دسترس نیست. عدم فراموشی مطلق ادعا نمی‌شود.
 - وضعیت نهایی: DOCS_UPDATED_ON_BRANCH / REPORT_READ_BACK / PR_PENDING_CI; بدون merge.
+
+
+### ACT-20261218-STATE-EXPIRY-FIX — پیش از اقدام
+- علت: CI run `50328877901` در تست `test_repository_reference_documents_fit_source_read_budget` با خطای `docs/STATE.md must declare a valid update date and expiry date` شکست خورد.
+- هدف: افزودن تاریخ اعتبار معتبر به STATE بدون تغییر محتوای وضعیت/محدوده؛ سپس تکرار CI.
+- محدوده: فقط docs/STATE.md در همین شاخه مستنداتی؛ بدون کد، Workflow، تنظیم، Secret، credential، Provider، dispatch یا عملیات معاملاتی.
+- پنج سند مرجع در branch پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md sha=952eea4b32a4fa83dbe86e243d51f98b9c212c03؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md sha=28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE=2995 chars/41 lines؛ CI failure run=50328877901؛ action status=RUNNING.
+- اقدام پیشنهادی: افزودن اعتبار تا 2026-12-21؛ حفظ حداکثر 50 خط و 4000 کاراکتر.
