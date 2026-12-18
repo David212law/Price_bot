@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل T1 ماتریس ابزارهای مستقل؛ آماده‌سازی T3 پس از یافتن مسیر HTTP/MCP read-only قابل استفاده. مانع context budget با PR #67 رفع شد؛ Gateway با PR #68/#69 اصلاح شد؛ fail-open مرحله Health Monitor نیز با PR #70 بسته شد.
+- عنوان: رفع خطای Groq tool schema در مرکز فرماندهی Bale و تکمیل آزمون‌های ضدفراموشی؛ سپس ادامه T1 ابزارهای مستقل. مانع context budget با PR #67، Gateway با PR #68/#69 و fail-open سلامت با PR #70 اصلاح شده‌اند؛ E2E-04 شکست جدید اولیه را در مسیر ابزار خواندنی نشان داد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -24,12 +24,13 @@
 - PR #66 با squash ادغام شد: b432b65dfe4a8a9f758745946651c99e6b229528؛ STATE/PLAN/CURRENT_TASK و action ledger با شواهد Bale و قواعد READ_ONLY_CONTENT همگام شدند.
 - Health Monitor و عامل گزارش‌دهی Bale پس از PR #52/#55 در rerun واقعی PASS شدند.
 - Groq no-tools کوچک/بزرگ و tool-call/follow-up مصنوعی از مسیر تابع production هر دو live PASS شدند.
-- منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock برای Nabeghe و Z.ai پوشش داده شد.
+- منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI runهای 50246106545 و 50246230418 روی head نهایی PR موفق شدند؛ 35 تست orchestration و سه تست جدید مرز fallback PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
 
 ## موارد باز
-1. آزمون زمان‌بندی‌شده production پس از PR #70: پس از اجرای بعدی schedule، conclusion/job و Health Monitor را دوباره‌خوانی و تأیید کن؛ بدون ارسال پیام آزمایشی یا اجرای PAPER.
-2. اگر در اجرای واقعی Groq خطای tool_choice_conflict رخ دهد، بررسی اینکه fallback به Z.ai (با توجه به نبود Nabeghe key) موفق می‌شود؛ fallback live هنوز تحریک نشده است.
-3. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
+1. PR #71 را طبق دروازه merge مالکیت تکمیل کن؛ پس از استقرار، سازگاری زنده tool schema با Z.ai را با fallback کنترل‌شده بررسی کن؛ ابزار فقط باید tool_call را برگرداند و اجرا نشود.
+2. پس از استقرار اصلاح، آزمون عادی Bale برای گزارش/دفتر را تکرار و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
+3. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
+4. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
-ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ سپس T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #70 و آزمون زنده مسیر عادی PASS شده‌اند؛ بازیابی interrupted با regression/CI پوشش داده شده و fault-injection زنده روی poller عملیاتی انجام نمی‌شود؛ اجرای schedule پس از PR #70 هنوز باید بررسی شود. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
+ابتدا اصلاح Groq tool_call_schema را با CI و آزمون provider کنترل‌شده کامل کن؛ سپس ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #70 و آزمون زنده مسیر عادی PASS شده‌اند؛ بازیابی interrupted با regression/CI پوشش داده شده و fault-injection زنده روی poller عملیاتی انجام نمی‌شود؛ اجرای schedule پس از PR #70 هنوز باید بررسی شود. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.

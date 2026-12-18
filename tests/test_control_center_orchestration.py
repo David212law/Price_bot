@@ -339,6 +339,63 @@ class ProviderFailoverTests(unittest.TestCase):
         self.assertEqual(provider.call_args.args[1], "nabeghe")
         self.assertEqual(provider.call_args.args[5], tool_schema)
 
+    def test_initial_read_only_tool_schema_error_uses_zai_fallback(self):
+        expected = {"role": "assistant", "content": "fallback ok", "_provider": "zhipu"}
+        tool_schema = [{
+            "type": "function",
+            "function": {"name": "get_workflow_status", "parameters": {"type": "object"}},
+        }]
+        error = RuntimeError(
+            "groq_HTTP_400 [hint=tool_call_schema stage=initial_or_non_tool_followup tool_count=1]"
+        )
+        with mock.patch.object(
+            control_center, "_provider_completion", side_effect=[error, expected]
+        ) as provider:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                result = control_center.call_groq(
+                    "groq-model", "groq-secret", [{"role": "user", "content": "read status"}],
+                    tool_schema,
+                )
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[1], "zhipu")
+        self.assertEqual(provider.call_args.args[5], tool_schema)
+
+    def test_tool_schema_error_never_falls_back_when_dispatch_is_advertised(self):
+        tool_schema = [{
+            "type": "function",
+            "function": {"name": "dispatch_approved_test", "parameters": {"type": "object"}},
+        }]
+        error = RuntimeError(
+            "groq_HTTP_400 [hint=tool_call_schema stage=initial_or_non_tool_followup]"
+        )
+        with mock.patch.object(control_center, "_provider_completion", side_effect=error) as provider:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "tool_call_schema"):
+                    control_center.call_groq(
+                        "groq-model", "groq-secret", [{"role": "user", "content": "dispatch"}],
+                        tool_schema,
+                    )
+        provider.assert_called_once()
+        self.assertEqual(provider.call_args.args[1], "groq")
+
+    def test_tool_schema_error_after_tool_call_does_not_use_read_only_fallback(self):
+        tool_schema = [{
+            "type": "function",
+            "function": {"name": "read_repo_file", "parameters": {"type": "object"}},
+        }]
+        error = RuntimeError(
+            "groq_HTTP_400 [hint=tool_call_schema stage=after_tool_call]"
+        )
+        with mock.patch.object(control_center, "_provider_completion", side_effect=error) as provider:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "tool_call_schema"):
+                    control_center.call_groq(
+                        "groq-model", "groq-secret", [{"role": "assistant", "tool_calls": [{"id": "c1"}]}],
+                        tool_schema,
+                    )
+        provider.assert_called_once()
+
     def test_groq_tool_choice_conflict_uses_zai_when_nabeghe_missing(self):
         expected = {"role": "assistant", "content": "fallback ok", "_provider": "zhipu"}
         error = RuntimeError("groq_HTTP_400 [hint=tool_choice_conflict stage=after_tool_result]")

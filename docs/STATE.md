@@ -10,7 +10,7 @@
 ## فاز و وضعیت
 - PR #52 با squash در main ادغام شد: `2e58741f7eb985420e0e14b8b78da779af7e39c2`.
 - PR #55 با squash ادغام شد: `ce69ffe27f6053b4083ac014e47142bb4be4aff8`؛ import مستقیم عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند.
-- PR #57 با squash ادغام شد: `5e062f80bb8be2355239441e8862f5d1b76de04b`؛ خطای HTTP 400 با `tool_choice_conflict` اکنون به مسیر fallback مدل‌ها هدایت می‌شود.
+- PR #57 خطای `tool_choice_conflict` را به fallback هدایت کرد؛ PR #71 در شاخه fix/groq-readonly-tool-fallback-20261218 مسیر fallback محدود برای `tool_call_schema` اولیه/فقط read-only را افزود؛ CI runهای `50246106545` و `50246230418` روی head نهایی PR موفق شدند؛ 3 تست مرزی جدید PASS شدند. PR هنوز merge نشده؛ سازگاری زنده Z.ai و E2E عادی پس از استقرار هنوز اثبات نشده و علت دقیق provider به‌دلیل redaction نامشخص است.
 - PR #66 با squash ادغام شد: `b432b65dfe4a8a9f758745946651c99e6b229528`؛ شواهد آزمون واقعی ورودی Bale و قواعد ضدفراموشی برای تفسیر READ_ONLY_CONTENT ثبت شدند. PR #67 با squash در `5db0a32119a250fa0e425661fc148dd2d6d83c46` ادغام شد؛ سقف source-read پنج سند 250,000 و CI run `50186359725` موفق. PR #68 و #69 با squash در `41401014346b360fa4135d9ad8e42ce19cf01db0` و `d61d1fd4f18f9054d3f3fbe58a59b727468f93e4` ادغام شدند؛ CI runهای `50186802852` و `50187001876` موفق و Gateway recovery/anti-duplicate tests اضافه شدند.
 - CI run `50169791293` روی head کد/سند `bda95ab4e87301e013c713e85f37ea60d8abb7b9` موفق؛ شش suite و 74 تست موفق.
 - CI PR #55 دو بار شکست خورد و مانع پنهان را آشکار کرد: fixture قدیمی و سپس نشانگر مفقود در STATE؛ هر دو اصلاح شدند و run نهایی موفق است.
