@@ -951,6 +951,8 @@ def execute_tool(name, arguments, project_id="price_bot"):
     )
     try:
         read_required_project_documents()
+        if project_id == SASAN_MEDIA_PROJECT_ID:
+            load_sasan_media_documents()
         if project_id != "price_bot":
             raise PermissionError("PROJECT_POLICY_DENIED: repository, search, workflow and dispatch tools are unavailable to this project.")
         if name=="read_repo_file": result=read_repo_file(args.get("path",""), args.get("start_line",1), args.get("end_line"))
