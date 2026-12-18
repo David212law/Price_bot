@@ -1233,3 +1233,11 @@
 - پنج سند مرجع در branch پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md sha=952eea4b32a4fa83dbe86e243d51f98b9c212c03؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md sha=28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
 - وضعیت قبل: STATE=2995 chars/41 lines؛ CI failure run=50328877901؛ action status=RUNNING.
 - اقدام پیشنهادی: افزودن اعتبار تا 2026-12-21؛ حفظ حداکثر 50 خط و 4000 کاراکتر.
+
+
+#### تکمیل ACT-20261218-STATE-EXPIRY-FIX
+- نتیجه: تاریخ اعتبار `2026-12-21` به سربرگ STATE افزوده شد؛ اعتبارسنجی اولیه CI را علت‌یابی کرد و رفع شد.
+- STATE جدید: 3088 کاراکتر/42 خط؛ زیر سقف 4000 کاراکتر/50 خط. blob SHA=`bfb137bc2dd5ae7e6a2f04e0554ab9f72037ba56`.
+- CI قبلی run `50328877901` در تست project_control به علت نبود expiry شکست خورد؛ پس از اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا دریافت نتیجه جدید، CI وضعیت PENDING است.
+- فقط docs/STATE.md تغییر کرد؛ هیچ runtime، Workflow، secret، provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
