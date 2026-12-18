@@ -1,31 +1,27 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: ساده‌سازی مرحله‌ای و بدون تغییر رفتار مرکز فرماندهی.
-- مجوز: درخواست صریح مالک برای ساده‌سازی ایجنت؛ فقط تغییرات کوچک، برگشت‌پذیر و در شاخه آزمایشی. merge خودکار ممنوع.
-- مبنای main: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
-- پنج سند مرجع مستقیماً از main در آغاز اقدام خوانده شدند؛ گیت پنج‌سندی، PAPER-only و محدودیت‌های مالکیت/تأیید رعایت می‌شوند.
-- تشخیص: `scripts/control_center.py` چند مسئولیت (context، provider، ابزار GitHub، orchestration و گزارش) را در یک فایل دارد؛ `scripts/bale_gateway.py` ورودی مستقل پیام و recovery است و در این بازطراحی دست‌نخورده می‌ماند.
-- شاخه آزمایشی: `refactor/control-center-modularization-20261218`.
-- مرحله 1 در این شاخه: استخراج pure context builder به `scripts/control_center_context.py` با حفظ importهای سازگار؛ CI run `50332581283` با 113 تست PASS شد.
-- مرحله 2 تکمیل شد: Provider adapter در `scripts/control_center_providers.py`؛ CI run `50333191251` با 7 suite/114 tests PASS. تست‌های موجود monkeypatch/fallback حفظ شدند و آزمون خطای موقت اضافه شد.
-- مرحله 3 تکمیل شد: GitHub adapter در `scripts/control_center_github.py`؛ CI run `50333606838` با 7 suite/114 tests PASS؛ allowlistها و قرارداد ابزار بدون گسترش.
-- مرحله 4 تکمیل شد: audit/report در `scripts/control_center_audit.py` و provider diagnostics در `scripts/control_center_providers.py`؛ CI run `50334525419` با 7 suite/114 tests PASS. control_center.py از 1064 به 331 خط رسید.
-- نقشه هدف و مراحل 1 تا 4 در `docs/CONTROL_CENTER_ARCHITECTURE.md` است.
+- عنوان: بازبینی نهایی ساده‌سازی مرکز فرماندهی و آماده‌سازی PR #94 برای تصمیم مالک.
+- وضعیت پیاده‌سازی: مراحل 1 تا 4 در شاخه `refactor/control-center-modularization-20261218` تکمیل شده‌اند.
+- مبنای main: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`؛ main هنوز تغییر نکرده است.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ تغییرات فقط در شاخه آزمایشی. ادغام خودکار طبق PROJECT_CONTROL ممنوع است.
+- محدوده تغییر: `control_center.py` به 331 خط کاهش یافته و مسئولیت‌ها به چهار ماژول context، Provider، GitHub و audit/report منتقل شده‌اند.
+- آزمون نهایی: CI run `50334525419`، head=`7cf2492bb633fcbd25ef71706724704f0a045a13`، 7 suite/114 tests PASS؛ هر دو compile stage PASS.
+- هیچ تغییر در Gateway، workflow/cron، Secret، provider settings، tool allowlist یا PAPER engine انجام نشده است.
 
 ## موارد تکمیل‌شده
-- پنج سند از main خوانده شد؛ fingerprintها و وضعیت مبنا برای این اقدام ثبت شدند.
-- شاخه آزمایشی از main ایجاد شد.
-- نقشه مسئولیت‌ها و مراحل ساده‌سازی تدوین شد.
+- مرحله 1: `scripts/control_center_context.py`؛ CI run `50332581283`، 113 tests PASS.
+- مرحله 2: `scripts/control_center_providers.py`؛ CI run `50333191251`، 114 tests PASS.
+- مرحله 3: `scripts/control_center_github.py`؛ CI run `50333606838`، 114 tests PASS.
+- مرحله 4: `scripts/control_center_audit.py` و انتقال provider diagnostics؛ CI run `50334525419`، 114 tests PASS.
+- نقشه معماری، STATE، PLAN، CURRENT_TASK و action_ledger در شاخه به‌روز شده‌اند.
 
 ## موارد باز
-1. مرحله 1 پاس شد: CI run `50332581283` با 7 suite/113 tests موفق.
-2. مرحله 4: استخراج audit/report sequence و نازک‌سازی coordinator؛ تمام مسیرها و آزمون‌ها حفظ شوند.
-3. PR #94 باز و main بدون تغییر است؛ پس از PASS نهایی diff بازبینی شود.
-3. مرحله 2 (Provider adapter)، مرحله 3 (GitHub adapter) و مرحله 4 (نازک‌سازی coordinator) هنوز اجرا نشده‌اند.
-4. آزمون واقعی LLM/tool-call Bale، پایداری providerها، scheduleها و compliance عامل خارجی همچنان موضوعات جدا و OPEN هستند.
+1. بازبینی نهایی diff و read-back مستقیم تمام فایل‌های تغییرکرده از شاخه.
+2. PR #94 باید توسط مالک بازبینی و در صورت تأیید ادغام شود؛ دستیار آن را خودکار ادغام نمی‌کند.
+3. آزمون LLM/tool-call واقعی Bale، provider reliability، schedule cadence و compliance عامل خارجی موضوعات جدا و OPEN هستند.
 
 ## اقدام بعدی
-- اجرای CI شاخه/PR و بررسی نتیجه هر job؛ اگر شکست خورد، اصلاح فقط در همین مرحله و اجرای مجدد.
-- پس از PASS، بررسی diff و گزارش شواهد؛ merge خودکار انجام نشود.
-- مراحل بعدی ساده‌سازی را فقط پس از پاس‌شدن مرحله قبل، در همان محدوده و بدون تغییر Gateway/PAPER/Secrets ادامه بده.
+- diff نهایی PR #94 و CI آخرین head را بررسی کن.
+- اطمینان حاصل کن فقط فایل‌های مجاز تغییر کرده‌اند و پنج سند در محدوده بودجه/اعتبار هستند.
+- PR را برای تصمیم مالک آماده نگه دار؛ main تا ادغام مجاز بدون تغییر بماند.
