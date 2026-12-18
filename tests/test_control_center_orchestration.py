@@ -937,5 +937,36 @@ class SasanProjectIsolationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Required Sasan project document is missing"):
                 control_center.load_sasan_media_documents(temp_dir)
 
+    def test_sasan_project_symlink_escape_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = control_center.pathlib.Path(temp_dir)
+            root = base / "repo"
+            outside = base / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "projects").mkdir()
+            (root / "projects" / "sasan_mehregan_media").symlink_to(
+                outside, target_is_directory=True
+            )
+            with self.assertRaisesRegex(RuntimeError, "root symlink escaped"):
+                control_center.load_sasan_media_documents(root)
+
+    def test_sasan_report_path_cannot_escape_through_symlink(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = control_center.pathlib.Path(temp_dir)
+            root = base / "repo"
+            outside = base / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "projects").mkdir()
+            (root / "projects" / "sasan_mehregan_media").mkdir()
+            (root / "projects" / "sasan_mehregan_media" / "reports").symlink_to(
+                outside, target_is_directory=True
+            )
+            with self.assertRaisesRegex(RuntimeError, "escaped its allowed root"):
+                control_center.sasan_project_path(
+                    "projects/sasan_mehregan_media/reports", root
+                )
+
 if __name__ == "__main__":
     unittest.main()
