@@ -23,7 +23,7 @@
 - آزمون زنده `BALE-E2E-20261218-02` پس از PR #68/#69: run `50189971485` و job `154784490151` هر دو success؛ Health Monitor PASS و Gateway step success؛ `.bale_state.json` با `update_id=62`, `message_id=2054`, `status=completed`, `offset=63` در commit `6e52cd58d2e4c0906f50d147c36f92890e626516` ذخیره شد. آزمون 01 نیز offset 59→60 را ثابت کرده بود. مسیر عادی زنده PASS؛ fault-injection زنده برای interrupted recovery انجام نشده و regression آن فقط در CI (10 تست Gateway) اثبات شده است. artifact این run صفر بود.
 
 - PR #61 با trigger محدود push برای diagnostic ادغام شد؛ PR #62 تا #64 آزمون tool-call/follow-up مصنوعی را اضافه و دو خطای محیط آزمایش را اصلاح کردند.
-- Groq live run 50171456520: درخواست‌های 87 و 30,088 بایتی هر دو HTTP 200 / PASS؛ run 50172550557: tool-call و follow-up هر دو PASS و provider هر دو مرحله Groq بود؛ ابزار اجرا نشد.
+- Groq live run 50171456520: درخواست‌های 87 و 30,088 بایتی هر دو HTTP 200 / PASS؛ run 50172550557: tool-call و follow-up هر دو PASS و provider هر دو مرحله Groq بود؛ ابزار اجرا نشد. PR #72 یک probe زنده Z.ai برای schema خواندنی پس از شبیه‌سازی خطای اولیه Groq اضافه می‌کند؛ هنوز CI/اجرا نشده.
 - CI PR #61 تا #64 به‌ترتیب 77، 77، 78 و 78 تست موفق؛ fallback live فعال نشد چون Groq موفق بود. در Actions، Nabeghe key موجود نیست و Z.ai پیکربندی شده است.
 
 ## اقدام‌های بعدی

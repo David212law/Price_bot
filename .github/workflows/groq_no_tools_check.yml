@@ -247,6 +247,104 @@ jobs:
           print("FOLLOWUP_PROVIDER=" + second_provider)
           print("TOOL_EXECUTED=false")
           PY
+      - name: Probe Z.ai read-only tool schema fallback (Groq schema error simulated)
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          ZHIPU_MODEL: glm-4.7-flash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path.cwd()))
+          from scripts import control_center
+
+          zai_key = os.environ.get("ZHIPU_API_KEY", "").strip()
+          if not zai_key:
+              raise SystemExit("ZHIPU_API_KEY secret is missing; no provider request was sent.")
+
+          # Force the configured fallback to Z.ai without reading or printing any secret.
+          os.environ.pop("NABEGHE_API_KEY", None)
+          tool_schema = [
+              item for item in control_center.TOOL_SPECS
+              if item["function"]["name"] == "get_workflow_status"
+          ]
+          if len(tool_schema) != 1:
+              raise SystemExit("Expected exactly one read-only workflow-status schema.")
+
+          original_completion = control_center._provider_completion
+          def controlled_completion(api_url, provider, model, api_key, messages,
+                                    tools=None, extra_payload=None):
+              if provider == "groq":
+                  raise RuntimeError(
+                      "groq_HTTP_400 [hint=tool_call_schema "
+                      "stage=initial_or_non_tool_followup tool_count=1]"
+                  )
+              return original_completion(
+                  api_url, provider, model, api_key, messages, tools, extra_payload
+              )
+
+          messages = [
+              {
+                  "role": "system",
+                  "content": (
+                      "Harmless compatibility test. Call get_workflow_status exactly once "
+                      "with workflow bale_chat.yml. Do not call dispatch_approved_test. "
+                      "The tool is synthetic and MUST NOT be executed. Return only the tool call."
+                  ),
+              },
+              {"role": "user", "content": "Check the read-only status schema."},
+          ]
+
+          control_center._provider_completion = controlled_completion
+          try:
+              response = control_center.call_groq(
+                  "openai/gpt-oss-120b", "diagnostic-primary-intercepted",
+                  messages, tool_schema,
+              )
+          finally:
+              control_center._provider_completion = original_completion
+
+          provider = response.pop("_provider", "unknown")
+          calls = response.get("tool_calls") or []
+          if provider != "zhipu":
+              raise SystemExit("ZAI_TOOL_SCHEMA_FALLBACK_FAIL: unexpected fallback provider.")
+          if len(calls) != 1:
+              raise SystemExit("ZAI_TOOL_SCHEMA_FALLBACK_FAIL: expected exactly one tool call.")
+          call = calls[0]
+          function = call.get("function") or {}
+          if function.get("name") != "get_workflow_status":
+              raise SystemExit("ZAI_TOOL_SCHEMA_FALLBACK_FAIL: unexpected tool name.")
+          try:
+              arguments = json.loads(function.get("arguments") or "{}")
+          except json.JSONDecodeError:
+              raise SystemExit("ZAI_TOOL_SCHEMA_FALLBACK_FAIL: invalid tool arguments.")
+          if arguments.get("workflow") != "bale_chat.yml":
+              raise SystemExit("ZAI_TOOL_SCHEMA_FALLBACK_FAIL: incorrect workflow argument.")
+
+          report = {
+              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "simulated_primary_error": "groq_HTTP_400_tool_call_schema_initial_read_only",
+              "fallback_provider": provider,
+              "fallback_tool": function["name"],
+              "arguments_validated": True,
+              "tool_executed": False,
+              "workflow_dispatched": False,
+              "passed": True,
+          }
+          Path("zai-readonly-tool-schema-fallback-report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print("ZAI_TOOL_SCHEMA_FALLBACK: PASS")
+          print("FALLBACK_PROVIDER=zhipu")
+          print("TOOL_SCHEMA=get_workflow_status")
+          print("TOOL_EXECUTED=false")
+          print("WORKFLOW_DISPATCHED=false")
+          PY
       - name: Upload diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
@@ -255,5 +353,6 @@ jobs:
           path: |
             groq-no-tools-report.json
             groq-tool-call-report.json
+            zai-readonly-tool-schema-fallback-report.json
           if-no-files-found: warn
           retention-days: 14
