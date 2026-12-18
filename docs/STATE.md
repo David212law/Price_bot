@@ -21,7 +21,7 @@
 - main مبنا: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
 - `control_center.py` حدود 1064 خط و چندمسئولیتی است؛ Gateway مسئول دریافت پیام و بازیابی است و باید از منطق مدل جدا بماند.
 - شاخه آزمایشی `refactor/control-center-modularization-20261218` برای جداسازی تدریجی ماژول‌ها ایجاد شده است.
-- مرحله 1: انتقال صرفاً منطق pure ساخت context به `scripts/control_center_context.py`؛ بدون تغییر رفتار/provider/workflow/Gateway/PAPER. نتیجه CI هنوز در انتظار است.
+- مرحله 1: انتقال صرفاً منطق pure ساخت context به `scripts/control_center_context.py`؛ بدون تغییر رفتار/provider/workflow/Gateway/PAPER. آزمون اول به‌درستی سه marker ایمنی حذف‌شده از STATE را رد کرد؛ markerها بازگردانده شدند و CI مجدد در انتظار است.
 - نقشه مراحل بعد در `docs/CONTROL_CENTER_ARCHITECTURE.md` ثبت شده؛ استخراج Provider و GitHub adapter هنوز انجام نشده و OPEN است.
 
 ## موارد باز
@@ -32,9 +32,16 @@
 5. تکمیل و آزمون مراحل 2 تا 4 ساده‌سازی؛ تا قبل از CI و بررسی، main بدون تغییر می‌ماند.
 
 ## قواعد حیاتی
-- PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر حساب مجاز نیست.
+- هیچ معامله واقعی مجاز نیست؛ فقط سبد رژیم جاری فعال باشد. PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر حساب مجاز نیست.
 - Secret/credential خوانده یا چاپ نشود.
 - پیش از هر اقدام، پنج سند شاخه هدف و مجوز همان اقدام بررسی شود؛ اقدامات مهم پیش/پس در action_ledger ثبت شوند.
 - CI، فعال بودن Workflow یا یک schedule موفق به‌تنهایی اثبات cadence یا موفقیت مسیر مدل نیست.
 - حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ هر جلسه کاری با خواندن اسناد شاخه هدف آغاز شود.
 - فایل‌های اجباری: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md.
+
+## فایل‌های اجباری برای مطالعه
+1. PROJECT_CONTROL.md
+2. PROJECT_PLAN.md
+3. docs/STATE.md
+4. docs/PLAN.md
+5. docs/CURRENT_TASK.md
