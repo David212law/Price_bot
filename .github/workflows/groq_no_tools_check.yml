@@ -353,5 +353,6 @@ jobs:
           path: |
             groq-no-tools-report.json
             groq-tool-call-report.json
+            zai-readonly-tool-schema-fallback-report.json
           if-no-files-found: warn
           retention-days: 14
