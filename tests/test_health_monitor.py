@@ -144,7 +144,8 @@ PAPER ONLY
 
 
     def test_bale_workflow_persists_all_control_center_reports(self):
-        workflow = (ROOT / ".github" / "workflows" / "bale_chat.yml").read_text(encoding="utf-8")
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (repo_root / ".github" / "workflows" / "bale_chat.yml").read_text(encoding="utf-8")
         save_step = workflow.split("Save central Bale and PAPER reporting state", 1)[1]
         git_add = next(line for line in save_step.splitlines() if "git add " in line)
         self.assertIn("reports/control_center/", git_add)
