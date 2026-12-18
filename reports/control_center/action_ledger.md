@@ -1032,3 +1032,16 @@
 - پنج سند مرجع شاخه هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=447f0e44a955a51e23a944993b3f49ccf17b86d7 chars=2964؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=aa201dc1a7b0f3e7fcc7b4c1334f09c291f5e7a3 chars=2843؛ مجموع=200417 کاراکتر.
 - وضعیت پیش از اقدام: PR #89 باز؛ همه سه workflow زمان‌بندی‌شده در metadata GitHub دارای state=active هستند؛ run 50275238284 آخرین event=schedule مشاهده‌شده و متعلق به bale_chat.yml است.
 - نتیجه پس از اقدام در همین شناسه افزوده خواهد شد.
+
+
+### ACT-20261218-SCHEDULE-WIDE-LIVENESS-AUDIT — نتیجه و راستی‌آزمایی
+- زمان UTC: 2026-12-18T14:51:52.873Z
+- وضعیت: EVIDENCE_CONFIRMED / DOCUMENTS_UPDATED_ON_BRANCH / CI_PASS / PR_OPEN
+- شواهد Actions API: `GET /repos/David212law/Price_bot/actions/runs?per_page=100&event=schedule&created=>2026-12-18T10:22:50Z` مقدار `total_count=0` و صفر run برگرداند. query گسترده‌تر از 09:00Z فقط یک run داشت: Bale AI Control Center `50275238284` در 10:22:08Z، conclusion=success؛ پس بعد از 10:22:50Z هیچ schedule event در repo ثبت نشده است.
+- وضعیت workflowها: metadata برای `bale_chat.yml` ID=444659098، `bale_schedule_watchdog.yml` ID=459028961 و `automated_regime_paper.yml` ID=447361956 هر سه `state=active` را گزارش کرد. Watchdog آخرین push bootstrap شناخته‌شده `50269397109` را دارد؛ schedule مستقل آن مشاهده نشده. علت actor/platform قطعی نیست.
+- تحلیل ایمنی: Watchdog خودش به schedule GitHub Actions وابسته است؛ بنابراین قادر به بازیابی قطعی اختلال سطح scheduler که مانع اجرای خود Watchdog می‌شود نیست. تغییر cron بیشتر انجام نشد؛ هیچ workflow dispatch، provider request، Secret، credential، account، PAPER یا سفارش انجام نشد.
+- مستندات: STATE و CURRENT_TASK در همین شاخه به‌روزرسانی شدند تا توقف را repo-wide (نه فقط Watchdog) ثبت کنند. STATE=3,408 کاراکتر/42 خط؛ CURRENT_TASK=2,935 کاراکتر/35 خط؛ هر دو زیر سقف 50 خط و بودجه تزریق‌اند.
+- CI: پس از این به‌روزرسانی، run `50319811021` completed/success؛ 111 تست در 7 suite PASS؛ regression test موجودی Workflowها نیز PASS و هیچ failure/traceback ثبت نشد.
+- PR: #89، branch=docs/anti-forgetting-evidence-20261218، head پیش از این رکورد `ac0b99deee01fa4bc3883a009dede8d4b4b56fbb`؛ PR open و mergeable. ledger این نتیجه را append-only ثبت می‌کند؛ merge هنوز انجام نشده است.
+- علت ریشه‌ای: هنوز OPEN. GitHub مستند کرده که schedule می‌تواند به‌علت بار بالا تأخیر بخورد/حذف شود یا با غیرفعال/حذف/deprovision شدن actor متوقف شود؛ شواهد این repo هیچ‌یک را قطعی نمی‌کند.
+- اقدام بعدی: از تغییر cron حدسی خودداری؛ برای رفع کامل، وضعیت actor و تنظیمات Actions مخزن در سطح مالک باید بررسی شود یا یک scheduler مستقل با مجوز جداگانه طراحی شود. PR #89 طبق سیاست صریح merge مخزن نیازمند مجوز merge مالک است؛ پس از merge، read-back از main انجام شود.
