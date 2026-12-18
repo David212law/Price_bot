@@ -848,3 +848,15 @@
 - docs/PLAN.md معیار CI برای تغییر اسناد/دستورالعمل عامل‌ها را ثبت کرد؛ اندازه PLAN=4449 کاراکتر، زیر سقف 4,500. CURRENT_TASK=2062 کاراکتر، زیر سقف 5,500. STATE=2,664 کاراکتر/37 خط، زیر سقف 4,000/50 خط.
 - هیچ Workflow معاملاتی، Bale poller، Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد؛ فقط workflow تست read-only و path filters آن تغییر کردند.
 - اقدام بعدی: PR بساز، CI را بررسی کن و پس از PASS، read-back مستقیم از main انجام بده.
+
+
+### ACT-20261218T094421Z-WATCHDOG-BOOTSTRAP — پیش از اقدام
+- زمان UTC: 2026-12-18T09:44:21.309Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: ایجاد اجرای bootstrap قابل‌راستی‌آزمایی برای Watchdog Bale پس از ادغام، با trigger محدود push روی تغییر خود فایل و امکان workflow_dispatch دستی؛ بدون ساخت poller یا ربات جدید.
+- علت: Watchdog در main active است اما تا این ممیزی هیچ اجرای schedule یا run مستقلی مشاهده نشده؛ افزودن trigger push محدود به فایل خودش باعث می‌شود ادغام اصلاحات Watchdog یک اجرای واقعی قابل بررسی ایجاد کند.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط .github/workflows/bale_schedule_watchdog.yml، تست static متناظر در tests/test_health_monitor.py و همین ledger؛ PR/CI. فقط dispatch همان bale_chat.yml موجود در صورت stale بودن؛ بدون تغییر workflow معاملاتی.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی و رفع شکاف لایونِس بدون درخواست مجوزهای تکراری؛ محدود به Watchdog موجود و مسیر PAPER-safe.
+- ریسک/کنترل: bootstrap فقط یک‌بار پس از تغییر/ادغام فایل و در اجرای دستی ممکن است؛ همان preflight پنج‌سندی، بررسی run فعال/تازه و آستانه 12 دقیقه پیش از dispatch باقی می‌ماند؛ هیچ Secret provider/Bale، سفارش، حساب یا PAPER run مستقیم اجرا نمی‌شود.
+- پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=63ef76812e56b0c2100a7c284bee628a70450dd0 chars=4449؛ docs/CURRENT_TASK.md sha=784b13359fe448fdeae17cb85ee03ebeb486c99d chars=2062؛ مجموع=209640 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ PR #84 باز است؛ main دست‌نخورده است.
