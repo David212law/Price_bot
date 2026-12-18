@@ -395,3 +395,19 @@
 #### تکمیل جزئیات CI برای ACT-013
 - Job log با شناسه 154789022779 بازخوانی شد؛ هفت suite مجموعاً 90 تست را با نتیجه OK اجرا کردند. suite سلامت 10 تست داشت و test_bale_workflow_blocks_when_health_monitor_fails در log اجراشده دیده شد؛ suite Gateway نیز 10 تست موفق داشت.
 - این مدرک، صرفاً صحت regression/CI را ثابت می‌کند؛ اجرای production schedule پس از PR #70 همچنان تا مشاهده run بعدی باز است.
+
+### ACT-20261218T070545Z-82EB0E — پیش از اقدام
+- زمان UTC: 20261218T070545Z
+- عامل: central_manager
+- اقدام: provider_model_request
+- هدف/علت: تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.
+- مجوز: درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح
+- محدوده: ارائه‌دهنده مدل و prompt کنترل‌شده
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261218T070545Z-82EB0E
+- زمان UTC: 2026-12-18T07:05:47Z
+- وضعیت نهایی: FAILED
+- نتیجه: درخواست مدل ناموفق: groq_HTTP_400 [request_id=req_01ma3zh5z8ebn9qzvzpt6bqrfb error_type=invalid_request_error error_code=tool_use_failed error_param=none hint=tool_call_schema stage=initial_or_non_tool_followup payload_bytes=29841 message_count=2 tool_count=1 last_role=user assistant_tool_calls=false tool_choice=auto model=openai_gpt-oss-120b]
+- مدرک: گزارش خطا
