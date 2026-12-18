@@ -3,7 +3,7 @@
 ## کار جاری
 - عنوان: تکمیل ممیزی عملیاتی ضدفراموشی پس از ادغام تزریق کامل زمینه و Watchdog bootstrap.
 - وضعیت زمینه مدل: PR #83 با merge commit f8ccae3f1090faed4842dca166dd29f18ba5b9fc ادغام شد؛ CI run 50268405463، 109 تست/7 suite PASS؛ regression test تزریق کامل STATE/PLAN/CURRENT_TASK موفق.
-- پوشش CI اسناد: PR #84 با merge commit 64c877d1396f0ea9423f0c8f0113e7bdd00b1d7e ادغام شد؛ CI run 50269256641، 110 تست/7 suite PASS؛ تغییر اسناد مرجع و AGENTS/Copilot اکنون CI را trigger می‌کند.
+- پوشش CI اسناد: PR #84 با merge commit 64c877d1396f0ea9423f0c8f0113e7bdd00b1d7e ادغام شد؛ CI run 50269256641، 110 تست/7 suite PASS؛ تغییر اسناد مرجع و AGENTS/Copilot اکنون CI را trigger می‌کند. PR #85 نیز با merge commit ae44b68cad7747822b88c6951e9d740a9a62dd3e ادغام و read-back شد.
 - Watchdog: run 50269397109 (push bootstrap) موفق؛ پنج سند PASS، poller stale به مدت 3,463 ثانیه تشخیص داده و همان bale_chat.yml را dispatch کرد. Bale run 50269417506 نیز success شد؛ Health Monitor و پردازش فرمان‌ها PASS.
 - وضعیت پیام‌ها: .bale_state.json offset=66؛ آخرین update_id=65/message_id=2071؛ در این اجرای جدید update تازه‌ای پردازش نشد.
 - محدوده: ضدفراموشی و PAPER ONLY؛ بدون سفارش، حساب، credential، Secret یا تغییر مسیر معاملاتی.
