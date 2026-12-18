@@ -454,3 +454,10 @@
 - ریسک/کنترل: Groq error در حافظه process شبیه‌سازی می‌شود؛ هیچ درخواست به Groq برای اجرای ابزار فرستاده نمی‌شود؛ API واقعی فقط به Z.ai و با schema get_workflow_status فرستاده می‌شود؛ پاسخ tool_call فقط بررسی می‌شود و هرگز اجرا نمی‌شود. Nabeghe از این probe کنار گذاشته می‌شود تا مقصد Z.ai به‌طور مشخص سنجیده شود. هیچ dispatch، پیام Bale، PAPER، سفارش، حساب یا secret چاپ نمی‌شود.
 - اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 17d009308dc69163931fc29f167be743882d9c3d؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md e813b8fa791c76df0e46f7d033122ed379f8a913.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ workflow عملیاتی هنوز تغییر نکرده است.
+
+
+#### آماده‌سازی probe زنده Z.ai برای ACT-20261218-ZAI-LIVE-TOOL-SCHEMA
+- تغییر: مرحله تشخیصی در .github/workflows/groq_no_tools_check.yml اضافه شد؛ خطای اولیه Groq فقط در حافظه process شبیه‌سازی می‌شود و schema واقعی get_workflow_status به Z.ai فرستاده می‌شود.
+- آزمون فقط پاسخ tool_calls و آرگومان bale_chat.yml را اعتبارسنجی می‌کند؛ اجرای ابزار و dispatch ممنوع است. Nabeghe از این probe کنار گذاشته می‌شود تا Z.ai به‌طور مشخص سنجیده شود.
+- فایل گزارش probe به artifact workflow افزوده شد؛ هیچ credential یا متن حساس در گزارش چاپ نمی‌شود.
+- وضعیت: RUNNING؛ branch test/zai-readonly-tool-schema-fallback-20261218؛ PR هنوز ایجاد نشده و CI/live probe هنوز انجام نشده است.
