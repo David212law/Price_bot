@@ -1305,3 +1305,52 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-ARCH-001 — آغاز ساده‌سازی معماری و مرزبندی پروژه‌ها
+- زمان UTC: 2026-12-18
+- درخواست/مجوز: پاسخ صریح مالک «بله سریعتر انجامش بده» به پیشنهاد ساده‌سازی ساختار ایجنت و جداسازی Price_bot و Sasan Mehregan Media؛ مجوز فعلی محدود به طراحی/مستندسازی و شاخه/PR است.
+- هدف: تعریف معماری حداقلی مشترک با جداسازی واقعی context، فایل‌ها، ابزارها، workflowها و گزارش‌های هر پروژه؛ رفع ریسک planning-only ساسان.
+- علت: در main، وضعیت واقعی Sasan برابر `registered_in_monorepo_planning_only` است اما شرط کد `registered_external_pending_connection` را می‌سنجد؛ ابزارهای انتخابی نیز به مسیرهای عمومی ریپو و workflowهای مشترک دسترسی بالقوه دارند. آزمون اختصاصی Sasan در تست orchestration پیدا نشد.
+- محدوده مجاز این مرحله: شاخه `architecture/project-isolation-simplification-20261218`، سند معماری جدید و همگام‌سازی اسناد وضعیت/برنامه و همین دفتر؛ ساخت PR برای بازبینی.
+- خارج از محدوده: تغییر runtime/code، `scripts/bale_gateway.py`، `scripts/control_center.py`، `control_center/config/*`، workflowها، schedule، secrets، Provider settings، PAPER engine/state، پیام/اجرای زنده Bale، dispatch، معامله و merge.
+- مبنای main هنگام شروع: `4ca0f9276fb26fdd0fa7448a263a69d18a378b69`.
+- پنج سند مرجع خوانده‌شده از main:
+  - `PROJECT_CONTROL.md`: `0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead`
+  - `PROJECT_PLAN.md`: `0040c81e7a76cd1f41e2256ca7704bf9481958c4`
+  - `docs/STATE.md`: `10f7061cf8acb3b57abf7882440a37bd582cb9cb`
+  - `docs/PLAN.md`: `c2e68532bb4a7810c5a0df33b9357674c806c3b4`
+  - `docs/CURRENT_TASK.md`: `f230f1749170c615b218c8cdf6b9b0c0d0491771`
+- اسناد ساسان و تنظیمات بررسی‌شده:
+  - `projects/sasan_mehregan_media/README.md`: `679d588557109d3a40891abb9a383d9ed1a1f61b`
+  - `projects/sasan_mehregan_media/PROJECT_CONTROL.md`: `06a909b5da47e57c76794c8796145d70902ddf08`
+  - `projects/sasan_mehregan_media/TOOLING_PLAN.md`: `619e1bacd6845f1cbe77d781d6bd219aa20877d0`
+  - `control_center/SASAN_MEDIA_CONTROL.md`: `95774683b88175c20d1f7982b4617578ae883d1d`
+  - `control_center/config/projects.json`: `a311a33a21e0b879f09a02a7d396256d794862a9`
+- وضعیت پیش از اقدام: PR #94 باز و صرفاً modularization عمومی؛ منطق `analyze()` و گیت Sasan در آن تغییر نکرده و آزمون اختصاصی Sasan ندارد. PR #94 ادغام نمی‌شود و جایگزین این کار نیست.
+- ریسک/اثر: مستندسازی و پیشنهاد معماری؛ تا قبل از مجوز جداگانه و آزمون‌های ایزوله هیچ رفتار عملیاتی تغییر نمی‌کند. اصل fail-closed، PAPER-only و human approval حفظ می‌شود.
+- وضعیت پیش از اقدام: APPROVED; DOCS/BRANCH/PR ONLY; NO RUNTIME/GATEWAY/WORKFLOW/SECRET/PAPER/DISPATCH/MERGE.
+- نتیجه و مدرک: در پایان همین رکورد با commit/PR/CI و read-back تکمیل خواهد شد.
+- اقدام بعدی: نوشتن طرح معماری حداقلی، معیارهای پذیرش مثبت/منفی و مسیر مهاجرت مرحله‌ای؛ سپس CI و بازبینی. هرگونه تغییر runtime یا مرز مرکزی محافظت‌شده خارج از این مجوز است.
+- وضعیت: RUNNING.
+
+
+#### به‌روزرسانی نتیجه ACT-20261218-ARCH-001
+- سند معماری `docs/PROJECT_ISOLATION_ARCHITECTURE.md` ایجاد شد؛ STATE و CURRENT_TASK همگام شدند.
+- PR #95 ایجاد شد: https://github.com/David212law/Price_bot/pull/95 ؛ شاخه `architecture/project-isolation-simplification-20261218`؛ آخرین head هنگام این ثبت `9fabc22288943b1b877bf58bc17c521831473974`.
+- PR شامل 4 فایل مستنداتی است؛ 185 additions / 24 deletions. فایل ledger پس از اصلاح، تاریخچه قبلی را حفظ می‌کند: main=158866 chars؛ شاخه=161643 chars در read-back پیش از این الحاق.
+- STATE پس از اصلاح بودجه 3906 کاراکتر است؛ CURRENT_TASK=2320 کاراکتر؛ سند معماری=7623 کاراکتر. فایل‌ها از شاخه کاری read-back شدند.
+- CI run `50343763074` در زمان این ثبت queued/in_progress است؛ هنوز PASS/FAIL اعلام نمی‌شود.
+- PR #95 باز و merge نشده؛ هیچ runtime، Gateway، config مرکزی، workflow، schedule، secret، Provider، PAPER، dispatch یا عملیات خارجی تغییر نکرده است.
+- نتیجه مرحله مستنداتی: PR_OPEN / CI_PENDING / READ_BACK_PASS؛ جداسازی runtime هنوز NOT IMPLEMENTED.
+- اقدام بعدی: انتظار برای نتیجه CI؛ پس از PASS، تکمیل رکورد. مرحله Policy Gate فقط پس از مجوز جداگانه runtime.
+
+
+#### تکمیل ACT-20261218-ARCH-001 — مرحله مستنداتی
+- CI اولیه run `50343709316` شکست خورد، چون STATE در آن commit برابر 4002 کاراکتر و سقف تست 4000 بود؛ علت از log مستقیم job تأیید شد. STATE به 3906 کاراکتر کاهش یافت و marker اعتبار آن اصلاح شد.
+- CI نهایی روی head `42f0f4d5325f570df4d34fe4e0857d0f1a6c29b1`: run `50343853393` completed/success؛ هفت suite با 15+43+11+14+9+3+18=113 تست PASS؛ دو مرحله compile/py_compile برای control center و research engine PASS.
+- PR #95 باز، mergeable=true، merged=false؛ آخرین head=`42f0f4d5325f570df4d34fe4e0857d0f1a6c29b1`. PR #94 نیز مستقل باقی است.
+- Read-back: سند معماری 7623 کاراکتر؛ STATE=3906 کاراکتر؛ CURRENT_TASK پس از همگام‌سازی؛ action_ledger تاریخچه اصلی را حفظ کرده و رکورد جدید را append کرده است. PR شامل چهار فایل مستنداتی؛ هیچ فایل runtime/code یا config تغییر نکرد.
+- هیچ Gateway/poller، workflow/schedule، Secret، Provider setting، PAPER engine/state، dispatch، معامله، انتشار یا اتصال خارجی اجرا/تغییر نشد.
+- وضعیت نهایی این مرحله: PASSED_WITH_EVIDENCE / DOCS_ONLY / CI_PASS / READ_BACK_PASS / PR_OPEN_NO_MERGE.
+- مانع مرحله بعد: پیاده‌سازی Policy Gate نیازمند مجوز جداگانه برای تغییر runtime و تنظیمات مرکزی محافظت‌شده است؛ تا آن زمان Sasan باید planning-only تلقی شود و اتصال اجرایی فعال نشود.
