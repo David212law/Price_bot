@@ -28,12 +28,12 @@
 - تست‌های موجود که monkeypatch می‌کنند باید بدون حذف/تضعیف پوشش حفظ شوند.
 - هیچ probe زنده یا تغییر Secret انجام نشد. CI run `50333191251`؛ 7 suite/114 tests PASS. یک تست طبقه‌بندی خطاهای موقت نیز اضافه شد.
 
-### مرحله 3 — جداسازی GitHub tool adapter (جاری)
+### مرحله 3 — جداسازی GitHub tool adapter (PASS)
 - جداسازی read/search/status/dispatch allowlist در ماژول مستقل.
 - dispatch همچنان فقط همان workflowهای مجاز و PAPER/test باقی می‌ماند؛ عملیات نوشتن مخزن و shell اضافه نمی‌شود.
-- fail-closed و ثبت پیش/پس از اقدام حفظ می‌شوند.
+- fail-closed و ثبت پیش/پس از اقدام حفظ شدند. CI run `50333606838`؛ 7 suite/114 tests PASS.
 
-### مرحله 4 — کوچک‌سازی هماهنگ‌کننده
+### مرحله 4 — کوچک‌سازی هماهنگ‌کننده (جاری)
 - پس از استخراج و آزمون مراحل قبل، `control_center.py` به entrypoint نازک و هماهنگ‌کننده تبدیل شود.
 - توالی پنج‌سندی، ثبت ledger، سقف سه tool call، گزارش، و جداسازی deterministic audit از مسیر عادی مدل حفظ شوند.
 
