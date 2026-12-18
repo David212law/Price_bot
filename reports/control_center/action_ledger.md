@@ -1366,3 +1366,15 @@
 - هیچ درخواست زنده Provider، Secret، workflow، Gateway، schedule یا PAPER تغییر نکرد.
 - نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
 - اقدام بعدی: مرحله 3، استخراج GitHub adapter.
+
+
+### ACT-20261218-GITHUB-ADAPTER-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال عملیات GitHub allowlisted از control_center.py به ماژول مستقل برای جداسازی I/O از هماهنگ‌کننده.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 1 و 2 در CI به‌ترتیب 113 و 114 تست PASS شده‌اند؛ ادامه در شاخه PR.
+- محدوده: استخراج github_request/read_repo_file/search_repository/dispatch_approved_test/get_workflow_status به `scripts/control_center_github.py`؛ حفظ facadeهای سازگار و allowlistهای موجود.
+- اسناد خوانده‌شده: پنج سند مرجع در ابتدای مرحله 3 مستقیماً از شاخه آزمایشی خوانده شدند.
+- ریسک/کنترل: حفظ monkeypatch compatibility، allowlist و ثبت اقدام؛ هیچ dispatch جدید، نوشتن مخزن، shell، Gateway، workflow، Secret یا PAPER تغییر نمی‌کند.
+- وضعیت قبل: Provider adapter PASS در run `50333191251`؛ control_center.py حدود 744 خط.
+- وضعیت: RUNNING
