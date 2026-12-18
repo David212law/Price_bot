@@ -14,6 +14,7 @@
 - ChatGPT: ابتدای هر جلسه کاری، STATE، PLAN، CURRENT_TASK و دو سند مرجع را مستقیماً از شاخه هدف بخواند؛ حافظه مدل و خلاصه گفتگو فقط سرنخ‌اند، نه مرجع وضعیت.
 - پیش از هر اقدام/فراخوانی ابزار، اسناد مرتبط و مجوز همان اقدام را دوباره بررسی کند.
 - تمام entrypointهای اجرایی Price_bot باید از یک تابع مشترک fail-closed در `scripts/project_control.py` استفاده کنند؛ اعتبارسنجی محلی پنج سند باید پیش از داده/شبکه، dispatch، گزارش Bale یا هر نوشتن عملیاتی انجام شود.
+- گیت مشترک باید فقط وجود heading را کافی نداند: در `docs/CURRENT_TASK.md` بخش‌های `## کار جاری` و `## اقدام بعدی` باید دقیقاً یک‌بار وجود داشته و هر دو محتوای واقعی و غیر-placeholder داشته باشند؛ بخش خالی/تکراری باید fail-closed شود.
 - entrypointهای تحت پوشش: `scripts/control_center.py`، `scripts/health_monitor.py`، `scripts/trade_reporting_agent.py`، `scripts/research/automated_regime_paper.py` و `scripts/bale_gateway.py`. Gateway باید پیش از بررسی credential یا فراخوانی `getUpdates` گیت را اجرا کند؛ آزمون آن باید ثابت کند سند نامعتبر هیچ درخواست شبکه‌ای ایجاد نمی‌کند.
 - Workflow تشخیصی `.github/workflows/groq_no_tools_check.yml` نیز پیش از هر درخواست provider باید repository را checkout و تابع مشترک `read_required_project_documents()` را اجرا کند؛ هیچ probe شبکه‌ای پیش از PASS گیت مجاز نیست.
 - قرارداد عمومی عامل‌ها در `AGENTS.md` است؛ GitHub Copilot علاوه بر آن از `.github/copilot-instructions.md` استفاده می‌کند. این فایل‌ها فقط برای عامل‌های سازگار راهنما هستند؛ برای هر عامل دیگر باید دستورالعمل معادل واقعاً پیکربندی و بارگذاری پنج سند به‌طور مستقل آزموده شود. وجود فایل دستورالعمل به‌تنهایی اثبات تبعیت همه مدل‌ها نیست.
@@ -41,6 +42,7 @@
 9a. `scripts/bale_gateway.py` مستقیماً و پیش از credential/network گیت پنج‌سندی را اجرا کند؛ آزمون شکست گیت باید ثابت کند `getUpdates` فراخوانی نمی‌شود.
 9b. قرارداد `AGENTS.md` و دستورالعمل Copilot باید عدم درخواست تأیید تکراری برای کار از قبل مجاز را از نیاز به مجوز جداگانه برای اقدامات حساس/خارج از محدوده تفکیک کنند؛ برای عامل‌های غیرسازگار با AGENTS بارگذاری واقعی دستورالعمل جداگانه لازم است.
 9c. Workflow تشخیصی Groq باید در log ترتیب checkout → گیت پنج‌سندی → provider request را ثابت کند؛ سند نامعتبر باید قبل از تماس Groq/Z.ai باعث شکست شود.
+9d. CURRENT_TASK با heading خالی، TODO/TBD، heading تکراری یا اقدام بعدی خالی باید در unit test رد شود؛ سند ناقص نباید به هیچ entrypoint برسد.
 10. هر مسیر زمان‌بندی‌شده/`workflow_run` و مسیر پیام Bale → مسیرهای مستقیم health، PAPER و reporting جداگانه تست شوند؛ صرف CI کنترل‌سنتر برای آن‌ها کافی نیست.
 11. پایان جلسه → STATE و CURRENT_TASK با mergeها، آزمون‌ها، موانع و اقدام بعدی همگام شوند؛ تناقض حل‌نشده مانع PASS است.
 12. READ_ONLY_CONTENT نباید درباره نبود رویداد/لاگ ادعای قطعی کند؛ محدودیت دسترسی گزارشگر را از نتیجه واقعی poller تفکیک کند و شواهد offset/health را لحاظ کند.
