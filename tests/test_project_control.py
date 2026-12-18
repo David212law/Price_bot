@@ -97,6 +97,33 @@ PAPER ONLY
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_empty_current_task_section_blocks(self):
+        from datetime import date
+        from scripts.project_control import read_required_project_documents
+        path = self.root / "docs/CURRENT_TASK.md"
+        path.write_text(self.docs["docs/CURRENT_TASK.md"].replace("شرح کار جاری", "   "), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*کار جاری"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_placeholder_current_task_and_empty_next_action_block(self):
+        from datetime import date
+        from scripts.project_control import read_required_project_documents
+        path = self.root / "docs/CURRENT_TASK.md"
+        path.write_text(self.docs["docs/CURRENT_TASK.md"].replace("شرح کار جاری", "TODO"), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*کار جاری"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+        path.write_text("## کار جاری\nشرح کار جاری\n## اقدام بعدی\n  \n", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*اقدام بعدی"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+    def test_duplicate_current_task_section_blocks(self):
+        from datetime import date
+        from scripts.project_control import read_required_project_documents
+        path = self.root / "docs/CURRENT_TASK.md"
+        path.write_text(self.docs["docs/CURRENT_TASK.md"] + "\\n## کار جاری\\nکار دوم\\n", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "must appear exactly once.*کار جاری"):
+            read_required_project_documents(self.root, today=date(2026, 12, 16))
+
     def test_reads_all_five_complete_documents(self):
         from datetime import date
         from scripts.control_center import (
