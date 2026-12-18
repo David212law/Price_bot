@@ -617,3 +617,35 @@
 - اسناد STATE و CURRENT_TASK در main همگام شدند؛ STATE حداکثر 50 خط باقی ماند. هیچ workflow معاملاتی، Gateway routing، secret، account، PAPER یا سفارش تغییر/اجرا نشد.
 - محدودیت E2E: پس از merge هنوز پیام عادی جدید Bale برای اجرای مسیر deterministic دریافت نشده؛ `[READ_ONLY_CONTENT]` مسیر report/ledger را عمداً اجرا نمی‌کند. اولین پیام عادی بعدی باید REPORT_PATH/sha256 و فایل report و ledger را از main تأیید کند.
 - Z.ai live fallback: run 50246827213 با HTTP 429 و run 50247473413 پس از retry با zhipu_NETWORK_ERROR شکست خورد؛ provider live instability OPEN باقی است؛ deterministic audit مسیر گزارش را از این وابستگی جدا می‌کند.
+
+### ACT-20261218T084836Z-908E87 — پیش از اقدام
+- زمان UTC: 20261218T084836Z
+- عامل: central_manager
+- اقدام: deterministic_read_only_audit
+- هدف/علت: جمع‌آوری مستقیم شواهد read-only برای درخواست گزارش/دفتر؛ بدون وابستگی به tool-call مدل.
+- مجوز: درخواست صریح مالک برای حسابرسی و گزارش؛ فقط GitHub GET و ثبت داخلی گزارش/دفتر
+- محدوده: پنج سند، health/Gateway state، Bale workflow، ledger
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261218T084836Z-908E87
+- زمان UTC: 2026-12-18T08:48:38Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: حسابرسی read-only با GitHub GET تکمیل شد؛ پنج سند، Health Monitor، Gateway، schedule و ledger خوانده شدند.
+- مدرک: گزارش مرکز فرماندهی؛ شناسه دفتر پیش از اقدام: ACT-20261218-PERSIST-CONTROL-CENTER-REPORTS
+
+### ACT-20261218T084838Z-E3F687 — پیش از اقدام
+- زمان UTC: 20261218T084838Z
+- عامل: central_manager
+- اقدام: save_manager_report
+- هدف/علت: ذخیره نتیجه درخواست و خروجی ابزارها برای امکان بررسی مالک.
+- مجوز: درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی
+- محدوده: reports/control_center
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261218T084838Z-E3F687
+- زمان UTC: 2026-12-18T08:48:38Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=3938; sha256=2f7d3e7f9718b50788e2c1713135a12c431257177ae431271fb66dab8dfa3111
+- مدرک: reports/control_center/20261218T084838Z_price_bot.md
