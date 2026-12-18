@@ -21,7 +21,7 @@
 
 ## موارد باز
 1. بازگشت event=schedule برای سه workflow فعال؛ آخرین schedule run در 10:22:08Z و بعد از 10:22:50Z هیچ run ثبت نشده. علت actor/platform قطعی نیست.
-2. PR #89 برای اصلاح drift مستندات و regression test آماده است؛ CI PASS و PR open/mergeable است؛ merge طبق سیاست مخزن نیازمند مجوز صریح مالک است.
+2. PR #89 برای اصلاح drift مستندات و regression test آماده است؛ head=1555f3dc3cec54de6060f8a546aba4e353ab317b، 19 commit جلوتر از main، 0 عقب؛ CI PASS و PR open/mergeable است. سیاست PROJECT_CONTROL.md می‌گوید merge بدون تأیید جداگانه مالک ممنوع است.
 3. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
 4. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
 5. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
