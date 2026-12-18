@@ -1344,3 +1344,13 @@
 - PR #95 باز و merge نشده؛ هیچ runtime، Gateway، config مرکزی، workflow، schedule، secret، Provider، PAPER، dispatch یا عملیات خارجی تغییر نکرده است.
 - نتیجه مرحله مستنداتی: PR_OPEN / CI_PENDING / READ_BACK_PASS؛ جداسازی runtime هنوز NOT IMPLEMENTED.
 - اقدام بعدی: انتظار برای نتیجه CI؛ پس از PASS، تکمیل رکورد. مرحله Policy Gate فقط پس از مجوز جداگانه runtime.
+
+
+#### تکمیل ACT-20261218-ARCH-001 — مرحله مستنداتی
+- CI اولیه run `50343709316` شکست خورد، چون STATE در آن commit برابر 4002 کاراکتر و سقف تست 4000 بود؛ علت از log مستقیم job تأیید شد. STATE به 3906 کاراکتر کاهش یافت و marker اعتبار آن اصلاح شد.
+- CI نهایی روی head `42f0f4d5325f570df4d34fe4e0857d0f1a6c29b1`: run `50343853393` completed/success؛ هفت suite با 15+43+11+14+9+3+18=113 تست PASS؛ دو مرحله compile/py_compile برای control center و research engine PASS.
+- PR #95 باز، mergeable=true، merged=false؛ آخرین head=`42f0f4d5325f570df4d34fe4e0857d0f1a6c29b1`. PR #94 نیز مستقل باقی است.
+- Read-back: سند معماری 7623 کاراکتر؛ STATE=3906 کاراکتر؛ CURRENT_TASK پس از همگام‌سازی؛ action_ledger تاریخچه اصلی را حفظ کرده و رکورد جدید را append کرده است. PR شامل چهار فایل مستنداتی؛ هیچ فایل runtime/code یا config تغییر نکرد.
+- هیچ Gateway/poller، workflow/schedule، Secret، Provider setting، PAPER engine/state، dispatch، معامله، انتشار یا اتصال خارجی اجرا/تغییر نشد.
+- وضعیت نهایی این مرحله: PASSED_WITH_EVIDENCE / DOCS_ONLY / CI_PASS / READ_BACK_PASS / PR_OPEN_NO_MERGE.
+- مانع مرحله بعد: پیاده‌سازی Policy Gate نیازمند مجوز جداگانه برای تغییر runtime و تنظیمات مرکزی محافظت‌شده است؛ تا آن زمان Sasan باید planning-only تلقی شود و اتصال اجرایی فعال نشود.
