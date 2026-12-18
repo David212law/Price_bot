@@ -266,6 +266,107 @@ class DeterministicSequenceTests(unittest.TestCase):
         ])
         self.assertEqual(results[0]["status"], "accepted")
 
+    def test_read_only_audit_report_uses_deterministic_github_reads(self):
+        documents = MandatoryDocumentGateTests()._valid_document_fixture()
+        workflow = (
+            "      - name: Run central repository health monitor\n"
+            "        run: python scripts/health_monitor.py\n"
+            "      - name: Process authorized Bale commands\n"
+            "        run: python scripts/bale_gateway.py\n"
+        )
+        def fake_read(path, start_line=1, end_line=None):
+            if path == ".github/workflows/bale_chat.yml":
+                content = workflow
+                total = len(content.splitlines())
+            elif path == "scripts/health_monitor.py":
+                content = "health monitor source"
+                total = 1
+            elif path == "scripts/bale_gateway.py":
+                content = "os.replace atomic state write"
+                total = 1
+            elif path == "reports/control_center/health_state.json":
+                content = json.dumps({
+                    "status": "PASS", "problems": [],
+                    "checked_at_utc": "2026-12-18T07:00:00Z",
+                })
+                total = 1
+            elif path == ".bale_state.json":
+                content = json.dumps({
+                    "update_id": 88, "message_id": 2100,
+                    "status": "completed", "offset": 89,
+                })
+                total = 1
+            elif path == "reports/control_center/action_ledger.md":
+                content = "### ACT-20261218-OLD-001 — prior action"
+                total = 500
+            else:
+                raise AssertionError(path)
+            return {
+                "path": path, "content": content,
+                "total_lines": total, "total_characters": len(content),
+            }
+
+        task = (
+            "Normal mode read-only audit: inspect Bale health and Gateway, "
+            "latest scheduled workflow, and action ledger; write pre/post audit "
+            "record in the ledger and save the final report."
+        )
+        with mock.patch.object(control_center, "read_required_project_documents", return_value=documents), \
+             mock.patch.object(control_center, "begin_action", return_value="ACT-TEST-1") as begin, \
+             mock.patch.object(control_center, "finish_action") as finish, \
+             mock.patch.object(control_center, "read_repo_file", side_effect=fake_read) as read_file, \
+             mock.patch.object(control_center, "get_workflow_status", return_value={
+                 "status": "completed",
+                 "recent_runs": [{
+                     "id": 123, "event": "schedule", "status": "completed",
+                     "conclusion": "success", "created_at": "2026-12-18T05:00:00Z",
+                 }],
+                 "jobs": [{"name": "Health Monitor", "conclusion": "success"}],
+             }) as status:
+            result = control_center.run_explicit_sequence(task)
+
+        self.assertIsNotNone(result)
+        answer, tool_results = result
+        self.assertIn("deterministic", tool_results[0]["mode"])
+        self.assertIn("Health Monitor: status=PASS", answer)
+        self.assertIn("run_id=123", answer)
+        self.assertIn("ACT-20261218-OLD-001", answer)
+        self.assertIn("PASS", answer)
+        begin.assert_called_once()
+        finish.assert_called_once()
+        status.assert_called_once_with("bale_chat.yml", event="schedule")
+        self.assertTrue(any(call.args[0] == ".bale_state.json" for call in read_file.call_args_list))
+        self.assertTrue(any(call.args[0] == "reports/control_center/action_ledger.md" for call in read_file.call_args_list))
+
+    def test_read_only_audit_requires_report_and_ledger_intent(self):
+        self.assertTrue(control_center._is_read_only_audit_report_request(
+            "read-only audit, save report and action ledger"
+        ))
+        self.assertFalse(control_center._is_read_only_audit_report_request(
+            "read-only status check only"
+        ))
+        self.assertFalse(control_center._is_read_only_audit_report_request(
+            "save report and ledger"
+        ))
+
+    def test_workflow_status_supports_schedule_event_filter(self):
+        with mock.patch.object(control_center, "github_request", side_effect=[
+            {"workflow_runs": [{
+                "id": 456, "event": "schedule", "status": "completed",
+                "conclusion": "success", "created_at": "2026-12-18T05:00:00Z",
+                "run_attempt": 1, "html_url": "https://example.invalid/run/456",
+            }]},
+            {"jobs": [{"name": "Health Monitor", "status": "completed", "conclusion": "success"}]},
+        ]) as request:
+            result = control_center.get_workflow_status("bale_chat.yml", event="schedule")
+        self.assertIn("event=schedule", request.call_args_list[0].args[0])
+        self.assertEqual(result["event"], "schedule")
+        self.assertEqual(result["latest_run_id"], 456)
+
+    def test_workflow_status_rejects_unknown_event_filter(self):
+        with self.assertRaisesRegex(ValueError, "event filter"):
+            control_center.get_workflow_status("bale_chat.yml", event="delete")
+
     def test_non_explicit_request_does_not_dispatch(self):
         self.assertIsNone(control_center.run_explicit_sequence("وضعیت کلی پروژه را بگو"))
 
