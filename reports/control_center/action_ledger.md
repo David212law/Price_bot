@@ -1305,3 +1305,21 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-SASAN-E0-001 — اجرای Policy Gate در شاخه جداگانه (ثبت شفاف اقدام)
+
+- زمان UTC: 2026-12-18؛ اجرای شاخه از حدود 18:13Z.
+- عامل: دستیار ChatGPT با ابزارهای GitHub.
+- محرک: دستور مستقیم مالک برای ادامه کار و تکمیل آن بدون درخواست مجوزهای تکراری.
+- هدف/علت: رفع نقص ثبت‌شده در ممیزی Sasan؛ جلوگیری از افشای ابزارهای مشترک Price_bot به پروژه رسانه و بستن مسیرهای cross-project.
+- محدوده: فقط scripts/control_center.py، tests/test_control_center_orchestration.py و ثبت وضعیت/شواهد در اسناد پروژه؛ شاخه fix/sasan-media-policy-gate-20261218 و PR #96. هیچ merge انجام نشد.
+- مجوز: دستور صریح مالک برای تکمیل کار، تفسیرشده فقط برای ساخت تغییر محدود، شاخه و PR قابل‌بازبینی؛ مجوز merge به main یا تغییر Gateway/Workflow/Secret/Provider/PAPER از آن استنباط نشد.
+- اسناد Price_bot خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md SHA 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead; PROJECT_PLAN.md SHA 0040c81e7a76cd1f41e2256ca7704bf9481958c4; docs/STATE.md SHA 10f7061cf8acb3b57abf7882440a37bd582cb9cb; docs/PLAN.md SHA c2e68532bb4a7810c5a0df33b9357674c806c3b4; docs/CURRENT_TASK.md SHA f230f1749170c615b218c8cdf6b9b0c0d0491771.
+- اسناد Sasan خوانده‌شده از main: README SHA 679d588557109d3a40891abb9a383d9ed1a1f61b; PROJECT_CONTROL SHA 06a909b5da47e57c76794c8796145d70902ddf08; TOOLING_PLAN SHA 619e1bacd6845f1cbe77d781d6bd219aa20877d0.
+- وضعیت قبل: status=registered_in_monorepo_planning_only, repository=null؛ runtime شرط status دیگری را بررسی می‌کرد؛ ابزارهای مشترک read/search/dispatch در مسیر مرکزی قابل انتخاب بودند؛ تست اختصاصی Sasan وجود نداشت.
+- ریسک/اثر: تغییر کنترل دسترسی مرکز فرماندهی در شاخه جدا؛ rollback با بستن PR و عدم merge ممکن است. مسیر Bale و Paper دست‌نخورده باقی ماند.
+- نکته حاکمیتی: رکورد پیشینی دفتر قبل از اولین commit این اقدام ایجاد نشده بود؛ این نقص ثبت اکنون صریحاً افشا و به‌صورت پسینی ثبت شد، نه اینکه به‌عنوان ثبت پیشینی موفق وانمود شود. اقدامات بعدی باید پیش از اجرا در دفتر ثبت شوند.
+- نتایج: شاخه ایجاد شد؛ PR #96 باز و draft؛ هیچ Gateway/Workflow/Secret/Provider/PAPER/order یا حساب خارجی تغییر نکرد.
+- CI: run 50358044651 روی commit 2a22fe0a125d7f02a87d64d1592465316f89ed7a PASS؛ run 50358219145 روی commit 42b087676fc85450aeebb1188f934289d5507919 PASS. این‌ها commitهای میانی‌اند، نه head نهایی. run 50358326776 برای head قبلی fc1e69cb34b5be5bb084c0c3968966004f4f1729 در زمان ثبت queued است؛ head شاخه پس از آن باید دوباره بررسی شود.
+- وضعیت نهایی فعلی: RUNNING / FINAL_CI_PENDING / PR_OPEN_NO_MERGE.
