@@ -845,5 +845,176 @@ class EmptyModelResponseDiagnosticsTests(unittest.TestCase):
         self.assertEqual(len(message["tool_calls"]), 1)
 
 
+
+class SasanProjectIsolationTests(unittest.TestCase):
+    def _sasan_project(self, **overrides):
+        project = {
+            "display_name": "Sasan Mehregan Media",
+            "repository": None,
+            "status": "registered_in_monorepo_planning_only",
+        }
+        project.update(overrides)
+        return project
+
+    def test_sasan_planning_profile_exposes_no_tools_for_any_task(self):
+        for task in (
+            "وضعیت پروژه را بررسی کن",
+            "فایل‌های مخزن را جستجو کن",
+            "workflow را اجرا کن و dispatch بزن",
+            "کد را بخوان و تست کن",
+        ):
+            self.assertEqual(
+                control_center.select_project_tools(
+                    "sasan_media", self._sasan_project(), task
+                ),
+                [],
+            )
+
+    def test_sasan_tool_call_is_denied_before_any_repository_or_workflow_access(self):
+        with mock.patch.object(control_center, "read_required_project_documents", return_value={}), \
+             mock.patch.object(control_center, "begin_action", return_value="ACT-SASAN-DENY"), \
+             mock.patch.object(control_center, "finish_action") as finish, \
+             mock.patch.object(control_center, "read_repo_file") as read_file, \
+             mock.patch.object(control_center, "search_repository") as search, \
+             mock.patch.object(control_center, "dispatch_approved_test") as dispatch, \
+             mock.patch.object(control_center, "get_workflow_status") as status:
+            with self.assertRaisesRegex(PermissionError, "PROJECT_POLICY_DENIED"):
+                control_center.execute_tool(
+                    "read_repo_file", '{"path":"docs/STATE.md"}', "sasan_media"
+                )
+        read_file.assert_not_called()
+        search.assert_not_called()
+        dispatch.assert_not_called()
+        status.assert_not_called()
+        finish.assert_called_once()
+        self.assertEqual(finish.call_args.args[1], "FAILED")
+
+    def test_sasan_invalid_status_or_connected_repository_fails_closed(self):
+        with self.assertRaisesRegex(RuntimeError, "PROFILE_INVALID"):
+            control_center.select_project_tools(
+                "sasan_media",
+                self._sasan_project(status="active"),
+                "read files",
+            )
+        with self.assertRaisesRegex(RuntimeError, "MUST_REMAIN_UNCONNECTED"):
+            control_center.select_project_tools(
+                "sasan_media",
+                self._sasan_project(repository="David212law/Price_bot"),
+                "read files",
+            )
+
+    def test_unknown_project_fails_closed(self):
+        with self.assertRaisesRegex(RuntimeError, "UNKNOWN_OR_INACTIVE"):
+            control_center.select_project_tools(
+                "unknown", {"status": "active"}, "read files"
+            )
+
+    def test_price_bot_read_and_status_tools_remain_available(self):
+        project = {"status": "active"}
+        read_tools = control_center.select_project_tools(
+            "price_bot", project, "فایل‌ها را جستجو کن"
+        )
+        status_tools = control_center.select_project_tools(
+            "price_bot", project, "وضعیت workflow"
+        )
+        self.assertEqual(
+            {item["function"]["name"] for item in read_tools},
+            {"search_repository", "read_repo_file"},
+        )
+        self.assertEqual(
+            {item["function"]["name"] for item in status_tools},
+            {"get_workflow_status"},
+        )
+
+    def test_sasan_document_allowlist_is_confined_to_project_root(self):
+        self.assertTrue(all(
+            path.startswith("projects/sasan_mehregan_media/")
+            for path in control_center.SASAN_MEDIA_DOCUMENTS
+        ))
+
+    def test_missing_sasan_document_blocks_planning_context(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with self.assertRaisesRegex(RuntimeError, "Required Sasan project document is missing"):
+                control_center.load_sasan_media_documents(temp_dir)
+
+    def test_sasan_project_symlink_escape_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = control_center.pathlib.Path(temp_dir)
+            root = base / "repo"
+            outside = base / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "projects").mkdir()
+            (root / "projects" / "sasan_mehregan_media").symlink_to(
+                outside, target_is_directory=True
+            )
+            with self.assertRaisesRegex(RuntimeError, "root symlink escaped"):
+                control_center.load_sasan_media_documents(root)
+
+    def test_sasan_report_path_cannot_escape_through_symlink(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = control_center.pathlib.Path(temp_dir)
+            reports = base / "reports"
+            outside = base / "outside"
+            reports.mkdir()
+            outside.mkdir()
+            (reports / "sasan_media").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, "namespace symlink escaped"):
+                control_center.sasan_report_directory(reports)
+
+    def test_sasan_reports_are_persisted_under_control_center_namespace(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            result = control_center.sasan_report_directory(reports)
+            self.assertEqual(result, reports.resolve() / "sasan_media")
+
+    def test_price_bot_cannot_read_sasan_report_paths(self):
+        with mock.patch.object(control_center, "github_request") as request:
+            with self.assertRaisesRegex(PermissionError, "cannot read Sasan"):
+                control_center.read_repo_file(
+                    "reports/control_center/sasan_media/private.md"
+                )
+        request.assert_not_called()
+
+    def test_price_bot_repository_search_hides_sasan_reports(self):
+        payload = {
+            "items": [
+                {"path": "reports/control_center/sasan_media/private.md", "html_url": "private"},
+                {"path": "reports/control_center/price_bot/report.md", "html_url": "allowed"},
+            ]
+        }
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(payload).encode("utf-8")
+        with mock.patch.object(control_center.urllib.request, "urlopen", return_value=response):
+            results = control_center.search_repository("report", project_id="price_bot")
+        self.assertEqual(results, [
+            {"path": "reports/control_center/price_bot/report.md", "url": "allowed"}
+        ])
+
+
+    def test_sasan_action_ledger_is_project_private(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            with mock.patch.object(control_center, "REPORTS", reports):
+                ledger = control_center.project_action_ledger_path("sasan_media")
+                self.assertEqual(ledger, reports.resolve() / "sasan_media" / "action_ledger.md")
+                self.assertIsNone(control_center.project_action_ledger_path("price_bot"))
+
+    def test_sasan_action_wrappers_use_private_ledger_for_both_phases(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            with mock.patch.object(control_center, "REPORTS", reports), \
+                 mock.patch.object(control_center, "begin_action", return_value="ACT-SASAN-LEDGER") as begin, \
+                 mock.patch.object(control_center, "finish_action") as finish:
+                action_id = control_center.begin_project_action(
+                    "sasan_media", "manager", "test", "reason", "permission", "scope"
+                )
+                control_center.finish_project_action(
+                    "sasan_media", action_id, "PASSED_WITH_EVIDENCE", "result", "evidence"
+                )
+        expected = reports.resolve() / "sasan_media" / "action_ledger.md"
+        self.assertEqual(begin.call_args.kwargs["ledger_path"], expected)
+        self.assertEqual(finish.call_args.kwargs["ledger_path"], expected)
+
 if __name__ == "__main__":
     unittest.main()

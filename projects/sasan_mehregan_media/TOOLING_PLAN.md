@@ -123,3 +123,34 @@ Activepieces پس از E0 می‌تواند انتقال وضعیت‌ها و ا
 **قید قطعی:** هیچ اصلاحی در `scripts/bale_gateway.py`، `.github/workflows/bale_chat.yml`، عامل مستقل محافظت‌شده یا منطق Price_bot انجام نمی‌شود. اگر جداسازی ایمن بدون تغییر این اجزای محافظت‌شده ممکن نباشد، راه‌حل باید به‌صورت مسیر/adapter مستقل در محدوده رسانه طراحی و پیش از اجرا برای تصمیم مالک ارائه شود.
 
 **وضعیت:** فقط خواندن و طراحی؛ هیچ فایل اجرایی، workflow یا تنظیمی تغییر نکرده است.
+
+
+### وضعیت اجرای E0 — 2026-12-18
+- ممیزی read-only قبلی به پیاده‌سازی محدود در شاخه تبدیل شد؛ PR #96 باز است و هنوز merge نشده است.
+- Policy Gate در دو نقطه اعمال شده: انتخاب ابزار بر اساس شناسه/وضعیت پروژه، و بررسی دوباره شناسه پروژه در زمان اجرای ابزار.
+- وضعیت فعلی رسانه همچنان planning-only است: هیچ ابزار repository/search/workflow/dispatch/PAPER به مدل داده نمی‌شود؛ سه سند رسانه‌ای فقط از ریشه مجاز بارگذاری می‌شوند.
+- کنترل symlink برای ریشه پروژه، فایل‌های سند و مسیر گزارش اضافه شده است.
+- 9 تست منفی/مثبت برای ایزولاسیون و حفظ رفتار Price_bot اضافه شده‌اند.
+- شواهد CI روی commitهای میانی شاخه موفق بوده‌اند؛ CI آخرین commit باید جداگانه PASS شود. تا آن زمان E0 باز و PR ادغام‌نشده باقی می‌ماند.
+- هیچ تغییری در Bale Gateway/Poller، workflowها، secrets، Provider، PAPER یا حساب خارجی انجام نشده است.
+
+
+### نتیجه نهایی آزمون CI — PR #96
+- run 50358326776 روی commit fc1e69cb34b5be5bb084c0c3968966004f4f1729 موفق شد؛ 122 تست در 7 suite و هر دو مرحله compile موفق بودند.
+- SHA فایل‌های runtime و test در HEAD فعلی شاخه با commit آزموده‌شده یکسان است؛ commitهای پس از آزمون فقط مستندات و دفتر اقدامات را تغییر داده‌اند.
+- E0 implementation/CI PASS است؛ E2E واقعی فرمان /media از Bale هنوز اجرا نشده و OPEN می‌ماند.
+- PR #96 draft/open/unmerged است؛ تا merge جداگانه، main تغییر نکرده است.
+
+
+### تکمیل namespace گزارش و دفتر رسانه — CI نهایی
+- گزارش‌ها و action ledger رسانه در reports/control_center/sasan_media/ ذخیره می‌شوند؛ این مسیر در commit فعلی Bale workflow پوشش داده می‌شود و نیازی به تغییر workflow ندارد.
+- read_repo_file و search_repository برای Price_bot این namespace را مسدود/فیلتر می‌کنند تا گزارش و دفتر رسانه به مدل Price_bot نشت نکند.
+- action ledger رسانه از ledger ریشه Price_bot جداست و begin/finish در مسیر اختصاصی ثبت می‌شوند.
+- CI run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 موفق شد؛ 127 تست در 7 suite و هر دو compile مرحله PASS.
+- PR #96 ready for review، open و unmerged است. E2E زنده /media از Bale هنوز OPEN است؛ هیچ workflow dispatch نشده است.
+
+
+### اصلاح شمارش تست‌ها و read-back نهایی
+- تست‌های اختصاصی Sasan اکنون 14 موردند؛ CI run 50359454896 مجموع 127 تست در 7 suite را PASS کرد.
+- runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d با فایل‌های شاخه فعلی یکسان‌اند.
+- PR #96 ready for review، open و unmerged است؛ E2E زنده /media از Bale همچنان OPEN است.

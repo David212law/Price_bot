@@ -1305,3 +1305,55 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-SASAN-E0-001 — اجرای Policy Gate در شاخه جداگانه (ثبت شفاف اقدام)
+
+- زمان UTC: 2026-12-18؛ اجرای شاخه از حدود 18:13Z.
+- عامل: دستیار ChatGPT با ابزارهای GitHub.
+- محرک: دستور مستقیم مالک برای ادامه کار و تکمیل آن بدون درخواست مجوزهای تکراری.
+- هدف/علت: رفع نقص ثبت‌شده در ممیزی Sasan؛ جلوگیری از افشای ابزارهای مشترک Price_bot به پروژه رسانه و بستن مسیرهای cross-project.
+- محدوده: فقط scripts/control_center.py، tests/test_control_center_orchestration.py و ثبت وضعیت/شواهد در اسناد پروژه؛ شاخه fix/sasan-media-policy-gate-20261218 و PR #96. هیچ merge انجام نشد.
+- مجوز: دستور صریح مالک برای تکمیل کار، تفسیرشده فقط برای ساخت تغییر محدود، شاخه و PR قابل‌بازبینی؛ مجوز merge به main یا تغییر Gateway/Workflow/Secret/Provider/PAPER از آن استنباط نشد.
+- اسناد Price_bot خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md SHA 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead; PROJECT_PLAN.md SHA 0040c81e7a76cd1f41e2256ca7704bf9481958c4; docs/STATE.md SHA 10f7061cf8acb3b57abf7882440a37bd582cb9cb; docs/PLAN.md SHA c2e68532bb4a7810c5a0df33b9357674c806c3b4; docs/CURRENT_TASK.md SHA f230f1749170c615b218c8cdf6b9b0c0d0491771.
+- اسناد Sasan خوانده‌شده از main: README SHA 679d588557109d3a40891abb9a383d9ed1a1f61b; PROJECT_CONTROL SHA 06a909b5da47e57c76794c8796145d70902ddf08; TOOLING_PLAN SHA 619e1bacd6845f1cbe77d781d6bd219aa20877d0.
+- وضعیت قبل: status=registered_in_monorepo_planning_only, repository=null؛ runtime شرط status دیگری را بررسی می‌کرد؛ ابزارهای مشترک read/search/dispatch در مسیر مرکزی قابل انتخاب بودند؛ تست اختصاصی Sasan وجود نداشت.
+- ریسک/اثر: تغییر کنترل دسترسی مرکز فرماندهی در شاخه جدا؛ rollback با بستن PR و عدم merge ممکن است. مسیر Bale و Paper دست‌نخورده باقی ماند.
+- نکته حاکمیتی: رکورد پیشینی دفتر قبل از اولین commit این اقدام ایجاد نشده بود؛ این نقص ثبت اکنون صریحاً افشا و به‌صورت پسینی ثبت شد، نه اینکه به‌عنوان ثبت پیشینی موفق وانمود شود. اقدامات بعدی باید پیش از اجرا در دفتر ثبت شوند.
+- نتایج: شاخه ایجاد شد؛ PR #96 باز و draft؛ هیچ Gateway/Workflow/Secret/Provider/PAPER/order یا حساب خارجی تغییر نکرد.
+- CI: run 50358044651 روی commit 2a22fe0a125d7f02a87d64d1592465316f89ed7a PASS؛ run 50358219145 روی commit 42b087676fc85450aeebb1188f934289d5507919 PASS. این‌ها commitهای میانی‌اند، نه head نهایی. run 50358326776 برای head قبلی fc1e69cb34b5be5bb084c0c3968966004f4f1729 در زمان ثبت queued است؛ head شاخه پس از آن باید دوباره بررسی شود.
+- وضعیت نهایی فعلی: RUNNING / FINAL_CI_PENDING / PR_OPEN_NO_MERGE.
+
+
+#### تکمیل ACT-20261218-SASAN-E0-001 — CI و read-back
+- CI run 50358326776 completed/success روی commit fc1e69cb34b5be5bb084c0c3968966004f4f1729؛ مجموع 122 تست در 7 suite PASS؛ compile کنترل‌سنتر و PAPER PASS.
+- شمارش suiteها: 15 + 52 + 11 + 14 + 9 + 3 + 18 = 122.
+- SHA فایل runtime آزموده‌شده و read-back فعلی: a32d7f370e453d1db9960a94895991d0629bb935؛ SHA تست: 20b5ac8e66f4219c86b2f43b3698ddb5b7823069؛ برابر بودن هر دو SHA تأیید شد.
+- اسناد PROJECT_CONTROL رسانه و TOOLING_PLAN و این دفتر پس از CI به‌روزرسانی شدند؛ فقط مستندات و دفتر تغییر کردند و فایل اجرایی/تست تغییر نکرد.
+- PR #96 open/draft/unmerged و mergeable=true؛ main دست‌نخورده باقی مانده است. هیچ Bale message، workflow dispatch، PAPER، order، secret، Provider یا حساب خارجی اجرا/تغییر نشد.
+- محدودیت: E2E زنده /media از خود Bale اجرا نشده؛ بنابراین ادغام یا فعال‌سازی در main و compliance زنده Gateway اثبات نشده است.
+- وضعیت نهایی اقدام: PASSED_WITH_EVIDENCE / CI_PASS_122_TESTS / RUNTIME_AND_TEST_READBACK_PASS / BALE_E2E_OPEN / PR_OPEN_NO_MERGE.
+
+
+#### PR #96 — انتقال از Draft به Ready for review
+- پس از PASS شدن CI run 50358326776 و read-back یکسان SHA فایل‌های runtime/test، PR از حالت draft به ready for review تغییر کرد.
+- وضعیت فعلی: open=true، draft=false، mergeable=true، merged=false؛ head=3c5ece9082f9931b0a3b40547f1511916f61a1cd.
+- این تغییر صرفاً وضعیت بازبینی PR بود؛ merge انجام نشد. اجرای زنده Bale /media و تأیید مسیر واقعی هنوز OPEN است.
+
+
+#### اصلاح گزارش‌دهی و ledger پروژه رسانه — تکمیل ACT-20261218-SASAN-E0-001
+- بازبینی read-only workflow Bale نشان داد فقط reports/control_center/ را به Git stage می‌کند؛ ذخیره در projects/sasan_mehregan_media/reports پایدار نمی‌ماند. برای رفع این شکاف، namespace گزارش رسانه به reports/control_center/sasan_media/ منتقل شد؛ این مسیر توسط workflow فعلی commit می‌شود.
+- action ledger رسانه نیز به reports/control_center/sasan_media/action_ledger.md منتقل شد؛ Price_bot با read_repo_file اجازه خواندن این namespace را ندارد و search_repository نتایج آن را حذف می‌کند.
+- CI run 50359296608 روی commit 6a0ed9cc6e39f6c10e936c389ec8799582a11602 دو تست جدید ledger را به علت default argument ثابت در test harness fail کرد. علت دقیق تشخیص داده شد؛ تابع sasan_report_directory اکنون REPORTS را در زمان فراخوانی resolve می‌کند، نه هنگام import.
+- CI نهایی run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 completed/success شد؛ suiteها 15+57+11+14+9+3+18=127 تست PASS؛ compile کنترل‌سنتر و PAPER نیز PASS.
+- این نتیجه شکست قبلی را پنهان نمی‌کند؛ شکست، علت، اصلاح و اجرای موفق بعدی ثبت شدند.
+- محدودیت: مسیر زنده /media از Bale هنوز E2E نشده است؛ workflow/poller dispatch نشد.
+- PR #96 ready for review، open، mergeable=true، merged=false؛ main دست‌نخورده باقی مانده است.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE / CI_PASS_127_TESTS / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
+
+
+#### تصحیح شمارش و read-back نهایی شاخه PR #96
+- 14 تست اختصاصی Sasan در test_control_center_orchestration.py؛ 127 تست کلی در 7 suite.
+- CI run 50359454896 روی runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d موفق شد؛ SHAها با فایل‌های فعلی شاخه برابرند.
+- PR #96 اکنون ready for review، open، mergeable=true، merged=false است؛ head زمان ثبت 87513310590082d61dc841e6b2a593913df8df83. main هنوز runtime قدیمی را دارد.
+- مسیر Bale E2E زنده هنوز آزموده نشده است؛ هیچ پیام Bale یا workflow dispatch انجام نشد.

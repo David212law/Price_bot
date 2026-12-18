@@ -414,3 +414,43 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - commit تکمیل سند ابزارها: `4cb391b65b264ddf2e83ece417c24b67442b7f6e`
 - commit ثبت ممیزی: `114918cb36c57f9091198bbfa5fe097d50b945a3`
 - راستی‌آزمایی: هر دو فایل از `main` دوباره خوانده شدند؛ یافته‌های جدید در TOOLING_PLAN و رکورد اقدام 009 در دفتر موجود است.
+
+
+## 17) اجرای محدود E0 — Policy Gate و جداسازی planning-only (2026-12-18)
+
+### اقدام SM-ACT-20261218-E0-001
+- هدف: رفع نقص واقعی ناسازگاری وضعیت sasan_media و جلوگیری از دسترسی پروژه رسانه به فایل‌ها، جست‌وجوی سراسری، workflowها، dispatch و مسیر PAPER.
+- مجوز: دستور صریح مالک در گفتگو برای ادامه و تکمیل کار بدون درخواست مجوزهای تکراری؛ محدوده مجاز این اقدام فقط شاخه و PR قابل‌بازبینی است. ادغام به main مجوز جداگانه می‌خواهد و انجام نشده است.
+- محدوده تغییر: scripts/control_center.py و تست‌های tests/test_control_center_orchestration.py؛ هیچ تغییری در scripts/bale_gateway.py، .github/workflows/bale_chat.yml، workflowها، secretها، providerها، PAPER engine یا حساب خارجی انجام نشد.
+- طراحی اجراشده در شاخه: وضعیت دقیق registered_in_monorepo_planning_only بررسی می‌شود؛ repository باید null بماند؛ برای رسانه فقط سه سند داخل پوشه خودش به prompt وارد می‌شوند؛ هیچ ابزار مخزن/جست‌وجو/workflow/dispatch/PAPER به مدل ارائه نمی‌شود؛ فراخوانی مستقیم یا دست‌کاری‌شده ابزار در لایه اجرا نیز رد و ثبت می‌شود؛ گزارش رسانه در پوشه گزارش‌های خودش ذخیره می‌شود.
+- حفاظت مسیر: ریشه پروژه، فایل‌های مجاز و پوشه گزارش با resolve و بررسی symlink کنترل می‌شوند؛ خروج از ریشه fail-closed است.
+- آزمون‌ها: 9 تست جدید جداسازی و regression به مجموعه افزوده شد؛ شامل عدم نمایش ابزارها، رد فراخوانی مستقیم، وضعیت نامعتبر، project spoof/unknown، حفظ ابزارهای Price_bot، اسناد مفقود و symlink escape.
+- مدرک: PR #96 — https://github.com/David212law/Price_bot/pull/96
+- وضعیت: پیاده‌سازی در شاخه انجام شده؛ PR باز و ادغام‌نشده است. CI نهایی روی آخرین commit باید PASS شود و سپس read-back نهایی انجام شود.
+- قید: این اقدام E0 را کامل‌شده اعلام نمی‌کند؛ هیچ ابزار اجرایی یا انتشار رسانه فعال نشده است.
+
+
+### نتیجه نهایی آزمون CI — PR #96 (2026-12-18)
+- CI run 50358326776 برای commit fc1e69cb34b5be5bb084c0c3968966004f4f1729 با conclusion=success پایان یافت.
+- هفت مجموعه تست با شمارش 15، 52، 11، 14، 9، 3 و 18؛ مجموع 122 تست؛ همه PASS. Compile کنترل‌سنتر و ماژول‌های PAPER نیز PASS.
+- فایل اجرایی scripts/control_center.py در commit آزموده‌شده SHA a32d7f370e453d1db9960a94895991d0629bb935 و فایل تست SHA 20b5ac8e66f4219c86b2f43b3698ddb5b7823069 هستند؛ همین دو SHA در HEAD فعلی شاخه read-back شدند. commitهای بعدی شاخه فقط اسناد پروژه و action ledger را تغییر داده‌اند.
+- PR #96 همچنان open/draft/unmerged است؛ main هنوز شامل این تغییر اجرایی نیست.
+- محدودیت باقیمانده: آزمون زنده فرمان /media از خود Bale انجام نشده؛ هیچ poller یا workflow برای آزمون dispatch نشد. بنابراین CI و تست‌های ایزوله PASS هستند، اما E2E واقعی مسیر Bale هنوز OPEN است.
+- وضعیت E0: IMPLEMENTATION_AND_CI_PASS / BALE_E2E_OPEN / PR_OPEN_NO_MERGE.
+
+
+### تکمیل نهایی مرز گزارش و دفتر رسانه — CI نهایی (2026-12-18)
+- بازبینی workflow موجود Bale نشان داد فقط reports/control_center/ را commit می‌کند؛ بنابراین گزارش و action ledger رسانه در namespace پایدار reports/control_center/sasan_media/ قرار گرفتند تا بدون تغییر workflow فعلی ذخیره شوند.
+- برای جلوگیری از نشت داده، read_repo_file دسترسی Price_bot به این namespace را رد می‌کند و search_repository نتایج همین مسیر را فیلتر می‌کند؛ هر دو مسیر در تست‌ها پوشش داده شدند.
+- action ledger رسانه نیز مستقل از ledger ریشه Price_bot در همین namespace ثبت می‌شود؛ هر دو مرحله begin/finish از یک مسیر استفاده می‌کنند.
+- CI نهایی run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 با conclusion=success پایان یافت: 127 تست در 7 suite (15، 57، 11، 14، 9، 3، 18) و دو مرحله compile همگی PASS.
+- فایل‌های runtime و tests در HEAD فعلی باید با commit آزموده‌شده SHA-هایشان read-back و برابر بودنشان تأیید شوند؛ commitهای مستنداتی بعدی فقط ledger/docs را تغییر می‌دهند.
+- PR #96 ready for review، open، mergeable و unmerged است. main هنوز تغییر اجرایی نگرفته است.
+- E2E زنده /media از خود Bale انجام نشده؛ این محدودیت باز است و هیچ workflow یا poller برای آزمایش dispatch نشده است.
+- وضعیت: IMPLEMENTATION_AND_CI_PASS_127 / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
+
+
+### اصلاح شمارش تست‌ها و وضعیت نهایی شاخه
+- تعداد تست‌های اختصاصی Sasan در مجموعه SasanProjectIsolationTests اکنون 14 مورد است؛ کل CI برابر 127 تست در 7 suite است.
+- CI run 50359454896 روی runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d موفق شد؛ همین SHAها در شاخه فعلی read-back شدند.
+- PR #96 ready for review، open، mergeable و unmerged؛ head فعلی cf73181184214481588547b53fb7f65d1ecd973e. هیچ تغییری به main نرفته است.
