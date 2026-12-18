@@ -12,10 +12,7 @@
 - PR #55 با squash ادغام شد: `ce69ffe27f6053b4083ac014e47142bb4be4aff8`؛ import مستقیم عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند.
 - PR #57 خطای `tool_choice_conflict` را به fallback هدایت کرد؛ PR #71 با squash در main ادغام شد: `04099f0c19f33b7575815fb412b4870c6f89b1eb`؛ fallback محدود `tool_call_schema` فقط برای درخواست اولیه و schemaهای read-only فعال شد؛ CI نهایی run `50246375223` با 93 تست موفق بود. علت دقیق خطای اولیه Groq به‌دلیل redaction نامشخص باقی مانده است.
 - PR #66 با squash ادغام شد: `b432b65dfe4a8a9f758745946651c99e6b229528`؛ شواهد آزمون واقعی ورودی Bale و قواعد ضدفراموشی برای تفسیر READ_ONLY_CONTENT ثبت شدند. PR #67 با squash در `5db0a32119a250fa0e425661fc148dd2d6d83c46` ادغام شد؛ سقف source-read پنج سند 250,000 و CI run `50186359725` موفق. PR #68 و #69 با squash در `41401014346b360fa4135d9ad8e42ce19cf01db0` و `d61d1fd4f18f9054d3f3fbe58a59b727468f93e4` ادغام شدند؛ CI runهای `50186802852` و `50187001876` موفق و Gateway recovery/anti-duplicate tests اضافه شدند.
-- CI run `50169791293` روی head کد/سند `bda95ab4e87301e013c713e85f37ea60d8abb7b9` موفق؛ شش suite و 74 تست موفق.
-- CI PR #55 دو بار شکست خورد و مانع پنهان را آشکار کرد: fixture قدیمی و سپس نشانگر مفقود در STATE؛ هر دو اصلاح شدند و run نهایی موفق است.
-- CI PR #57: run `50170438920`، head `ee5e7defda43b5473de0238dae0b008394237daf` موفق؛ شش suite و 76 تست موفق.
-- CI run `50167049729` روی head `602c57e7c7f142b821412222d18624fe9026db86` موفق؛ compile و همه تست‌های workflow موفق.
+- CI تاریخی: runهای `50169791293` (74 تست)، `50167049729`، PR #55 پس از اصلاح fixture/STATE و PR #57 run `50170438920` (76 تست) موفق شدند؛ خطاهای اولیه PR #55 در همان شاخه رفع شدند.
 - Health Monitor چهار Workflow فعال را allowlist می‌کند؛ PR #70 با commit `a0771c10d82c17c56d9aa56593950893d36b1bab`، continue-on-error مرحله سلامت را حذف کرد؛ CI run `50191290645` موفق؛ 7 suite و 90 تست، از جمله 10 تست سلامت، PASS شدند.
 - PR #50 به‌علت قدیمی/تکراری بودن و غیرقابل‌ادغام بودن پس از PR #52 بسته شد؛ هیچ محتوایی از آن merge نشد.
 - Groq run قبلی `49915590856` با HTTP 403 / Cloudflare 1010 شکست خورد؛ پس از آن Groq no-tools و tool-call/follow-up در runهای `50171456520` و `50172550557` زنده PASS شدند.
@@ -24,9 +21,7 @@
 
 - PR #61 با trigger محدود push برای diagnostic ادغام شد؛ PR #62 تا #64 آزمون tool-call/follow-up مصنوعی را اضافه و دو خطای محیط آزمایش را اصلاح کردند.
 - Groq live run 50171456520: no-tools کوچک/بزرگ PASS؛ run 50172550557: tool-call/follow-up PASS و tool اجرا نشد. PR #72 با squash در `34598342927be42b6a757dee93a73edb0febceed` ادغام شد؛ probe run `50246827213` به‌علت Z.ai HTTP 429 شکست خورد. PR #73 با squash در `afdd72fb62adbaafd24df2c40691c107ddc0df2a` ادغام شد؛ retry محدود 2/4 ثانیه و CI run `50247072763` با 95 تست PASS؛ probe مجدد `50247473413` پس از retry با `zhipu_NETWORK_ERROR` شکست خورد. PR #74 با squash در `fb3f22903bcf961cd022e0cae12a022532ea817c` ادغام شد و diagnostic را به تغییرات control_center متصل کرد. Z.ai live fallback همچنان OPEN/ناپایدار است؛ هیچ tool اجرا یا dispatch نشد.
-- CI PR #61 تا #64 به‌ترتیب 77، 77، 78 و 78 تست موفق؛ fallback live فعال نشد چون Groq موفق بود. در Actions، Nabeghe key موجود نیست و Z.ai پیکربندی شده است.
-- PR #75 با squash در `c0875e18a47a8e4ab9223745081bf9b2d04d800c` ادغام شد؛ مسیر deterministic read-only audit/report فقط برای درخواست‌های هم‌زمان read-only/report/ledger، پنج سند، Health Monitor، Gateway، آخرین schedule run و ledger را می‌خواند؛ pre/post action ثبت می‌کند؛ CI run `50248032865` با 99 تست PASS.
-- PR #76 با squash در `f37ab7cf972747421c26335278b56048581924c0` ادغام شد؛ Bale workflow اکنون کل `reports/control_center/` را stage می‌کند و save_report فایل را read-back و SHA-256/char count ثبت می‌کند؛ CI run `50248592503` با 101 تست PASS.
+- PR #75 و #76 به‌ترتیب با squash در `c0875e18a47a8e4ab9223745081bf9b2d04d800c` و `f37ab7cf972747421c26335278b56048581924c0` ادغام شدند؛ مسیر deterministic audit فقط برای read-only/report/ledger، پنج سند، Health Monitor، Gateway، schedule و ledger را می‌خواند و pre/post ثبت می‌کند؛ Bale workflow کل reports/control_center/ را commit می‌کند؛ save_report read-back + SHA-256 دارد؛ CI runهای `50248032865` (99 تست) و `50248592503` (101 تست) موفق.
 - مسیر deterministic audit و persistence در main read-back شدند؛ هنوز E2E واقعی پس از ادغام اجرا نشده، چون نیازمند پیام عادی ورودی Bale است؛ `[READ_ONLY_CONTENT]` این مسیر را عمداً دور می‌زند. Z.ai fallback به‌علت network instability همچنان OPEN است.
 
 ## اقدام‌های بعدی
