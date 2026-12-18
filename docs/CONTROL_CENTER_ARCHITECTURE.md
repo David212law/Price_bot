@@ -1,51 +1,58 @@
-# معماری و ساده‌سازی مرکز فرماندهی Price_bot
+# معماری ساده‌شده مرکز فرماندهی Price_bot
 
 ## هدف
-کاهش پیچیدگی نگهداری و عیب‌یابی، بدون تغییر رفتار عملیاتی، تضعیف کنترل‌های ایمنی یا ساخت موتور معاملاتی جدید. این سند نقشه‌ی هدف است؛ اجزای هر مرحله فقط پس از آزمون و بررسی جداگانه جایگزین می‌شوند.
+تفکیک مسئولیت‌ها برای کاهش coupling و سریع‌ترشدن عیب‌یابی، بدون تغییر رفتار عملیاتی، تضعیف کنترل‌های ایمنی یا ساخت موتور معاملاتی جدید.
 
 ## مرز مسئولیت‌ها
 
 | جزء | مسئولیت واحد | خارج از مسئولیت |
 |---|---|---|
-| `scripts/bale_gateway.py` | دریافت پیام، اعتبارسنجی ورودی، deduplication، journal/offset، تحویل پاسخ | تصمیم‌گیری مدل، دسترسی مستقیم به مخزن، منطق معاملاتی |
-| `scripts/control_center.py` | هماهنگی درخواست، اجرای گیت پروژه، انتخاب مسیر مجاز، کنترل سقف ابزار، ثبت نتیجه و گزارش | جزئیات HTTP ارائه‌دهنده، قالب‌بندی prompt، اجرای آزاد shell |
-| `scripts/control_center_context.py` | ساخت context محدود و fingerprint از پنج سندی که قبلاً خوانده و اعتبارسنجی شده‌اند | خواندن شبکه‌ای اسناد، تصمیم مجوز، نوشتن/اجرای ابزار |
-| لایه Provider (مرحله بعد) | یک قرارداد درخواست/پاسخ، timeout/retry محدود، ثبت امن provider/model/error | انتخاب ابزار یا تغییر سیاست مجوز |
-| آداپتور GitHub (مرحله بعد) | فقط عملیات allowlist شده و schemaهای مشخص | دسترسی عمومی/دلخواه به API یا Secret |
-| پژوهش PAPER | اجرای تحقیق و شبیه‌سازی مستقل از ورودی Bale | دریافت پیام یا تصمیم‌گیری مرکز فرماندهی |
+| `scripts/bale_gateway.py` | دریافت پیام، اعتبارسنجی، deduplication، journal/offset، تحویل پاسخ و recovery | تصمیم‌گیری مدل، دسترسی مستقیم به مخزن، منطق معاملاتی |
+| `scripts/control_center.py` | entrypoint، گیت پنج‌سندی، هماهنگی درخواست، کنترل سقف ابزار و اتصال ماژول‌ها | جزئیات HTTP، prompt formatting، fallback، گزارش جزئی |
+| `scripts/control_center_context.py` | excerpt، fingerprint و ساخت brief محدود از اسناد اعتبارسنجی‌شده | I/O شبکه، تصمیم مجوز، اجرای ابزار |
+| `scripts/control_center_providers.py` | HTTP Provider transport، safe error diagnostics، retry محدود، Groq/Nabeghe/Z.ai fallback و diagnostics | انتخاب workflow یا تغییر سیاست مجوز |
+| `scripts/control_center_github.py` | GitHub read/search/status و dispatch فقط برای allowlist فعلی | API عمومی/دلخواه، write آزاد، shell یا Secret |
+| `scripts/control_center_audit.py` | deterministic read-only audit، explicit request sequence و ذخیره/read-back گزارش | transport Provider یا دسترسی آزاد به GitHub |
+| PAPER research | تحقیق و شبیه‌سازی مستقل | دریافت پیام Bale یا تصمیم‌گیری Control Center |
 
-## وضعیت پیاده‌سازی
+## پیاده‌سازی تکمیل‌شده
 
-### مرحله 1 — جداسازی context (PASS)
-- انتقال منطق pure مربوط به excerpt، fingerprint و ساخت brief به `control_center_context.py`.
-- حفظ نام‌های import شده در `control_center.py` برای سازگاری آزمون‌ها و فراخواننده‌های موجود.
-- بدون تغییر متن prompt، اندازه بودجه، ترتیب خواندن پنج سند، provider، ابزارها، workflow، Gateway یا مسیر PAPER.
-- معیار پذیرش: CI run `50332581283`؛ 7 suite/113 tests PASS.
+### مرحله 1 — context
+- منطق pure ساخت excerpt، fingerprint و model brief به `control_center_context.py` منتقل شد.
+- facadeهای import در coordinator حفظ شدند.
+- CI run `50332581283`: 7 suite/113 tests PASS.
 
-### مرحله 2 — جداسازی Provider (PASS)
-- استخراج transport و fallbackها به ماژول مستقل با قرارداد ورودی/خروجی واحد.
-- حفظ رفتار فعلی تا وقتی تست‌های قراردادی برای Groq، Nabeghe و Z.ai و تمام شرایط fallback پاس شوند.
-- تست‌های موجود که monkeypatch می‌کنند باید بدون حذف/تضعیف پوشش حفظ شوند.
-- هیچ probe زنده یا تغییر Secret انجام نشد. CI run `50333191251`؛ 7 suite/114 tests PASS. یک تست طبقه‌بندی خطاهای موقت نیز اضافه شد.
+### مرحله 2 — Provider
+- transport، خطاهای امن، retry/fallback و provider diagnostics در `control_center_providers.py` جمع شدند.
+- سازگاری تست‌های monkeypatch حفظ شد؛ تست طبقه‌بندی خطاهای موقت افزوده شد.
+- CI run `50333191251`: 7 suite/114 tests PASS.
 
-### مرحله 3 — جداسازی GitHub tool adapter (PASS)
-- جداسازی read/search/status/dispatch allowlist در ماژول مستقل.
-- dispatch همچنان فقط همان workflowهای مجاز و PAPER/test باقی می‌ماند؛ عملیات نوشتن مخزن و shell اضافه نمی‌شود.
-- fail-closed و ثبت پیش/پس از اقدام حفظ شدند. CI run `50333606838`؛ 7 suite/114 tests PASS.
+### مرحله 3 — GitHub
+- `github_request`، read/search/status و dispatch allowlist به `control_center_github.py` منتقل شدند.
+- allowlistهای workflow و محدودیت read-only گسترش نیافتند.
+- CI run `50333606838`: 7 suite/114 tests PASS.
 
-### مرحله 4 — کوچک‌سازی هماهنگ‌کننده (PASS)
-- پس از استخراج و آزمون مراحل قبل، `control_center.py` به entrypoint هماهنگ‌کننده تبدیل شد؛ اکنون 331 خط در برابر حدود 1064 خط قبل از بازطراحی.
-- توالی پنج‌سندی، ثبت ledger، سقف سه tool call، گزارش، و جداسازی deterministic audit از مسیر عادی مدل حفظ شوند.
+### مرحله 4 — audit/report و coordinator
+- deterministic audit، explicit sequence و report read-back به `control_center_audit.py` منتقل شدند.
+- Provider diagnostics نیز در Provider module قرار گرفت.
+- `control_center.py` از حدود 1064 خط به 331 خط کاهش یافت.
+- CI run `50334525419`: 7 suite/114 tests PASS.
+- CI نهایی روی آخرین head PR، run `50334839907`: 7 suite/114 tests PASS؛ compile control center و research engine PASS.
 
-## ممنوعیت‌های بازطراحی
-- حذف یا تضعیف گیت پنج‌سندی، fail-closed، action ledger، Gateway at-most-once، atomic state یا recovery.
-- تغییر `bale_chat.yml`، Watchdog، scheduleها، credentialها، Secretها، provider settings یا مسیر PAPER در این بازطراحی.
-- ادغام خودکار PR؛ جایگزینی main پیش از CI کامل و بازبینی diff ممنوع است.
-- هر تغییر رفتار، حذف workflow یا تغییر مسیر عملیاتی باید در اقدام جداگانه با مجوز مستقل بررسی شود.
+## کنترل‌های حفظ‌شده
+- گیت پنج‌سندی، اعتبار/بودجه/انقضا، fail-closed و منع ادامه با اسناد نامعتبر.
+- ثبت pre/post در action ledger، read-back گزارش و سازگاری facadeهای تست.
+- Gateway at-most-once، journal، atomic state و recovery دست‌نخورده‌اند.
+- PAPER-only، tool/workflow allowlist و جداسازی deterministic audit از مسیر عادی مدل حفظ شدند.
 
-- audit/report و provider diagnostics نیز جدا شدند؛ CI run `50334525419` با 7 suite/114 tests PASS. هیچ workflow، Gateway، Secret یا PAPER تغییر نکرد.
+## خارج از محدوده و ممنوعیت‌ها
+- `bale_gateway.py`، workflowها، cron/schedule، Secrets، provider settings و PAPER engine تغییر نکردند.
+- هیچ provider live probe، workflow dispatch یا PAPER اجرا نشده است.
+- حذف fail-closed، ledger، Gateway recovery یا allowlist ممنوع است.
+- ادغام خودکار PR ممنوع؛ main فقط پس از بازبینی و تصمیم مالک جایگزین می‌شود.
 
-## وضعیت اثبات
-- خط مبنا: main در commit `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
-- اندازه مشاهده‌شده پیش از جداسازی: `control_center.py` حدود 1064 خط؛ `bale_gateway.py` حدود 250 خط.
-- مرحله 1 فقط استخراج کد خالص و بدون اثر جانبی است؛ تا پایان CI وضعیت آن تأییدنشده است.
+## وضعیت نهایی
+- مبنای main: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
+- شاخه: `refactor/control-center-modularization-20261218`.
+- PR #94 باز، mergeable و دارای CI موفق است؛ main دست‌نخورده باقی مانده.
+- اندازه فایل‌ها: coordinator=331، context=143، providers=409، GitHub=176، audit=264 خط.
