@@ -7,7 +7,8 @@
 - پنج سند مرجع مستقیماً از main در آغاز اقدام خوانده شدند؛ گیت پنج‌سندی، PAPER-only و محدودیت‌های مالکیت/تأیید رعایت می‌شوند.
 - تشخیص: `scripts/control_center.py` چند مسئولیت (context، provider، ابزار GitHub، orchestration و گزارش) را در یک فایل دارد؛ `scripts/bale_gateway.py` ورودی مستقل پیام و recovery است و در این بازطراحی دست‌نخورده می‌ماند.
 - شاخه آزمایشی: `refactor/control-center-modularization-20261218`.
-- مرحله 1 در این شاخه: استخراج pure context builder به `scripts/control_center_context.py` با حفظ importهای سازگار؛ بدون تغییر prompt، بودجه، provider، tool allowlist، workflow، Gateway یا PAPER.
+- مرحله 1 در این شاخه: استخراج pure context builder به `scripts/control_center_context.py` با حفظ importهای سازگار؛ CI run `50332581283` با 113 تست PASS شد.
+- مرحله 2 جاری: استخراج Provider adapter به `scripts/control_center_providers.py` با حفظ API و تست‌های monkeypatch؛ بدون probe زنده یا تغییر Secret.
 - نقشه هدف و مراحل 1 تا 4 در `docs/CONTROL_CENTER_ARCHITECTURE.md` است.
 
 ## موارد تکمیل‌شده
@@ -16,8 +17,9 @@
 - نقشه مسئولیت‌ها و مراحل ساده‌سازی تدوین شد.
 
 ## موارد باز
-1. مرحله 1 پاس شد: CI run `50332581283` با 7 suite/113 tests موفق؛ دو شکست قبلی (STATE markers و MAX_PROVIDER_REQUEST_BYTES) اصلاح شدند.
-2. ادامه مراحل 2 تا 4 در همین شاخه؛ PR #94 باز می‌ماند و main تا ادغام مجاز بدون تغییر است.
+1. مرحله 1 پاس شد: CI run `50332581283` با 7 suite/113 tests موفق.
+2. مرحله 2: Provider adapter و تست‌های قرارداد/fallback؛ CI کامل لازم است.
+3. مراحل 3 و 4 (GitHub adapter و coordinator نازک) هنوز باز هستند؛ PR #94 باز و main بدون تغییر است.
 3. مرحله 2 (Provider adapter)، مرحله 3 (GitHub adapter) و مرحله 4 (نازک‌سازی coordinator) هنوز اجرا نشده‌اند.
 4. آزمون واقعی LLM/tool-call Bale، پایداری providerها، scheduleها و compliance عامل خارجی همچنان موضوعات جدا و OPEN هستند.
 
