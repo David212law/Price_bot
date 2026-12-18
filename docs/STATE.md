@@ -16,7 +16,7 @@
 - CI PR #55 دو بار شکست خورد و مانع پنهان را آشکار کرد: fixture قدیمی و سپس نشانگر مفقود در STATE؛ هر دو اصلاح شدند و run نهایی موفق است.
 - CI PR #57: run `50170438920`، head `ee5e7defda43b5473de0238dae0b008394237daf` موفق؛ شش suite و 76 تست موفق.
 - CI run `50167049729` روی head `602c57e7c7f142b821412222d18624fe9026db86` موفق؛ compile و همه تست‌های workflow موفق.
-- Health Monitor چهار Workflow فعال را allowlist می‌کند؛ PR #70 با commit `a0771c10d82c17c56d9aa56593950893d36b1bab`، continue-on-error مرحله سلامت را حذف کرد؛ CI run `50191290645` موفق و regression test جدید PASS است.
+- Health Monitor چهار Workflow فعال را allowlist می‌کند؛ PR #70 با commit `a0771c10d82c17c56d9aa56593950893d36b1bab`، continue-on-error مرحله سلامت را حذف کرد؛ CI run `50191290645` موفق؛ 7 suite و 90 تست، از جمله 10 تست سلامت، PASS شدند.
 - PR #50 به‌علت قدیمی/تکراری بودن و غیرقابل‌ادغام بودن پس از PR #52 بسته شد؛ هیچ محتوایی از آن merge نشد.
 - Groq run قبلی `49915590856` با HTTP 403 / Cloudflare 1010 شکست خورد؛ پس از آن Groq no-tools و tool-call/follow-up در runهای `50171456520` و `50172550557` زنده PASS شدند.
 - Bale schedule rerun: run `50154115960`، job `154718272593` با نتیجه success؛ Health Monitor برابر PASS، Gateway موفق، و عامل گزارش‌دهی `daily_digest_sent` ثبت کرد.
