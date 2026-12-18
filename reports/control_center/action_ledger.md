@@ -942,3 +942,10 @@
 - محدودیت: وضعیت actor مرتبط در این بررسی قابل تأیید نیست؛ علت actor/platform قطعی اعلام نمی‌شود. موفقیت push bootstrap run قبلی، schedule مستقل را اثبات نمی‌کند.
 - ایمنی: هیچ Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد؛ فقط Watchdog موجود و تستش تغییر کرد.
 - اقدام بعدی: PR بساز؛ پس از CI PASS و merge، schedule event واقعی را با run/job/log مستقل تأیید کن.
+
+
+### ACT-REACTIVATE-WATCHDOG-CRON — اصلاح دامنه تغییر
+- زمان UTC: 2026-12-18T09:55:59.324Z
+- اصلاح: تلاش برای ویرایش docs/PLAN.md در این شاخه commit ایجاد کرد اما read-back و compare_commits نشان داد محتوای فایل تغییر نکرده است؛ بنابراین ادعای به‌روزرسانی PLAN حذف می‌شود. docs/PLAN.md همچنان sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` و 4,490 کاراکتر است؛ متن rationale تغییر cron در docs/CURRENT_TASK.md و همین ledger ثبت شده است.
+- تغییرات واقعی تأییدشده: .github/workflows/bale_schedule_watchdog.yml cron=`4-59/5 * * * *`؛ tests/test_health_monitor.py assertion همین cron را می‌سنجد؛ docs/CURRENT_TASK.md وضعیت اقدام و معیار پذیرش را ثبت می‌کند.
+- محدودیت: هنوز PR/CI/merge انجام نشده؛ schedule event پس از تغییر cron باید مستقلاً مشاهده شود.
