@@ -142,6 +142,28 @@ PAPER ONLY
         self.assertNotIn("No separate watchdog workflow is active", readme)
         self.assertNotIn("Exactly three workflows", catalog)
 
+    def test_checked_out_active_workflow_files_match_allowlist(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow_dir = repo_root / ".github" / "workflows"
+        active = {path.name for path in workflow_dir.glob("*.yml")} | {
+            path.name for path in workflow_dir.glob("*.yaml")
+        }
+        self.assertEqual(active, health_monitor.EXPECTED_WORKFLOWS)
+
+    def test_workflow_docs_do_not_claim_watchdog_is_inactive(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        readme = (repo_root / "README.md").read_text(encoding="utf-8")
+        catalog = (repo_root / "docs/WORKFLOW_CATALOG.md").read_text(encoding="utf-8")
+        stale_claims = (
+            "There is no separate active watchdog workflow",
+            "There is no active watchdog workflow",
+            "No separate active watchdog workflow",
+            "No active watchdog workflow",
+        )
+        for claim in stale_claims:
+            self.assertNotIn(claim, readme)
+            self.assertNotIn(claim, catalog)
+
     def test_bale_schedule_watchdog_preflights_and_dispatches_only_existing_poller(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         workflow_path = repo_root / ".github" / "workflows" / "bale_schedule_watchdog.yml"
