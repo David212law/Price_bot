@@ -1305,3 +1305,16 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-CONTROL-CENTER-SIMPLIFY — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: کاهش پیچیدگی و زمان عیب‌یابی ایجنت با جداکردن مسئولیت‌ها، بدون تغییر رفتار عملیاتی.
+- مجوز: درخواست صریح مالک برای ساده‌سازی ایجنت؛ محدوده محدود به شاخه آزمایشی، استخراج ماژول خالص و مستندسازی؛ merge خودکار ممنوع.
+- محدوده: `scripts/control_center.py`، ماژول جدید context، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، نقشه معماری و دفتر اقدامات.
+- اسناد خوانده‌شده از main: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md.
+- fingerprint اسناد: PROJECT_CONTROL.md blob=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=f230f1749170c615b218c8cdf6b9b0c0d0491771.
+- وضعیت قبل: main=`61ba6cfa054899c23f19c0742d96f3de3817cc6b`؛ control_center.py حدود 1064 خط؛ bale_gateway.py حدود 250 خط؛ CI baseline گزارش‌شده 113 تست/7 suite.
+- ریسک/کنترل: extraction باید pure و بدون I/O باشد؛ نام‌های import شده در control_center.py برای سازگاری تست‌ها حفظ می‌شوند؛ Gateway، tool allowlist، provider behavior، workflow، cron، secrets و PAPER engine خارج از محدوده‌اند.
+- وضعیت: RUNNING
