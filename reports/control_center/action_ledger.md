@@ -666,3 +666,16 @@
 - نتیجه: گزارش و ledger از main به‌طور مستقل read-back شدند؛ .bale_state.json با update_id=65/message_id=2071/status=completed/offset=66 تأیید شد. اختلاف offset گزارش (65 در 08:48:38Z) با state نهایی (66 در 08:48:40Z) با تقدم خواندن audit بر ذخیره state پس از پردازش پیام سازگار است. docs/STATE.md و docs/CURRENT_TASK.md با شواهد آزمون همگام شدند.
 - تغییرات مستنداتی: docs/STATE.md commit `d344e2238af51002812efa8208755172ce4e322c`؛ docs/CURRENT_TASK.md commit `66b80b6ba8cebfd5ccdd301c6dbe4b49d79a6125`؛ این رکورد دفتر نیز پس از تکمیل به‌روزرسانی شد.
 - محدودیت باز: آخرین schedule run گزارش‌شده `50221023235` success است، اما فهرست کامل runهای schedule پس از آن در این بررسی در دسترس نبود؛ بنابراین «آخرین اجرا» فقط در محدوده داده بازگشتی deterministic audit تأیید شده است. Z.ai live fallback همچنان OPEN است.
+
+
+### ACT-20261218-ANTIFORGET-ENTRYPOINT-GUARD — پیش از اقدام
+- زمان UTC: 2026-12-18T09:02:51.721Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: دستور مستقیم مالک برای تکمیل ممیزی جامع ضدفراموشی ChatGPT، Bale، زمان‌بندی‌ها و GitHub Workflows، بدون درخواست مجوزهای تکراری؛ ممیزی main یک شکاف مشخص در ورودی مستقیم Bale پیدا کرد.
+- هدف: بستن مسیر اجرای مستقیم Gateway بدون مطالعه پنج سند؛ تقویت دستورالعمل عامل‌های کدنویسی و ChatGPT؛ افزودن آزمون regression برای fail-closed بودن Gateway؛ همگام‌سازی اسناد وضعیت و ثبت شواهد زمان‌بندی.
+- علت: scripts/bale_gateway.py در main پیش از getUpdates تابع مشترک read_required_project_documents را فراخوانی نمی‌کند؛ اجرای مستقیم آن می‌تواند گیت مستندشده در docs/PLAN.md را دور بزند.
+- محدوده: branch fix/anti-forgetting-entrypoint-guard-20261218؛ scripts/bale_gateway.py، tests/test_bale_gateway.py، AGENTS.md، .github/copilot-instructions.md، docs/PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و همین دفتر؛ CI و PR. بدون تغییر main مستقیم.
+- مجوز مالک: دستور صریح جاری مالک برای تکمیل ممیزی و اصلاحات ضدفراموشی بدون توقف و درخواست مجوزهای تکراری؛ محدود به همین موضوع.
+- ریسک/کنترل: فقط گیت مطالعه اسناد و دستورالعمل عامل‌ها؛ هیچ Secret/API key خوانده یا چاپ نمی‌شود؛ هیچ workflow زمان‌بندی‌شده/معاملاتی dispatch یا تغییر نمی‌کند؛ هیچ PAPER run، سفارش، حساب صرافی یا credential اجرا/تغییر نمی‌شود؛ merge فقط پس از CI و تطبیق دقیق محدوده تغییرات.
+- اسناد پنج‌گانه مستقیماً از main و پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=859974771b564b1a43cc4ff8ad9dbe3c408b4d2a chars=143482؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=36ae074536bdbf113c7c0b824f35718a63c95b57 chars=6250؛ docs/PLAN.md sha=9380f16e3ef994a3fcbd9f6518d96da953349fc6 chars=6815؛ docs/CURRENT_TASK.md sha=1c364ba3b9191583e271b0ea4b4b04c8455f11a1 chars=5761؛ مجموع=206995 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
