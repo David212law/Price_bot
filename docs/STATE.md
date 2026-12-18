@@ -10,20 +10,19 @@
 ## وضعیت ضدفراموشی
 - گیت مشترک scripts/project_control.py هر پنج سند را کامل می‌خواند؛ بودجه منبع 250,000 کاراکتر، اعتبار STATE، سقف 50 خط و کامل بودن CURRENT_TASK را fail-closed می‌سنجد.
 - گیت در control_center.py، health_monitor.py، trade_reporting_agent.py، automated_regime_paper.py و bale_gateway.py اجرا می‌شود؛ Gateway پیش از credential/network و Workflow تشخیصی Groq/Z.ai پیش از provider request گیت می‌شوند.
-- PR #77/#79/#80 ادغام شدند؛ CI آن‌ها 102/103/107 تست را PASS کرد. E2E عادی Bale-05 موفق بود: update_id=65، message_id=2071، status=completed، offset=66.
-- PR #83 ادغام شد؛ CI run 50268405463 با 109 تست/7 suite PASS؛ تزریق کامل STATE/PLAN/CURRENT_TASK به prompt در regression test اثبات شد.
-- PR #84 ادغام شد؛ CI run 50269256641 با 110 تست/7 suite PASS؛ تغییر اسناد مرجع و AGENTS/Copilot اکنون CI را trigger می‌کند.
-- Watchdog bootstrap run 50269397109 (event=push) موفق؛ پنج سند PASS، poller stale و همان bale_chat.yml موجود dispatch شد. Bale run 50269417506 نیز success شد.
-- PR #87 و #88 ادغام شدند؛ PR #88 cron Watchdog را به syntax مستند start/step یعنی 4/5 * * * * تغییر داد؛ push bootstrap run 50273393279 success شد.
-- Bale AI Control Center یک schedule مستقل موفق دارد: run 50275238284 در 2026-12-18T10:22:08Z؛ job control، Health Monitor، Gateway، daily digest و ذخیره state همگی success شدند.
-- مهم: run 50275238284 متعلق به Bale AI Control Center است، نه Watchdog. در فهرست event=schedule بررسی‌شده، هیچ run با نام Bale Poller Schedule Watchdog مشاهده نشد؛ بنابراین schedule مستقل Watchdog هنوز OPEN است.
-- PR #83/#84 و تست‌های CI اثبات می‌کنند مسیرهای کد مشخص، اسناد کامل را به مدل تزریق می‌کنند؛ این به‌تنهایی تبعیت تمام عامل‌های بیرونی را ثابت نمی‌کند.
+- PR #77/#79/#80/#83/#84 ادغام شدند؛ CI آن‌ها 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
+- PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
+- Bale AI Control Center schedule run 50275238284 در 2026-12-18T10:22:08Z موفق شد؛ Health Monitor، Gateway، daily digest و state save همگی PASS بودند.
+- این Bale schedule، اجرای schedule مستقل Watchdog نیست؛ در شواهد بررسی‌شده، event=schedule برای خود Watchdog هنوز مشاهده نشده و OPEN است.
+- ممیزی مستندات نشان داد README.md و docs/WORKFLOW_CATALOG.md از موجودی واقعی عقب مانده بودند: هر دو سه Workflow را معرفی می‌کردند، درحالی‌که Health Monitor پنج Workflow را الزام می‌کند. اصلاح هر دو سند و regression test همگام‌سازی در PR #89 در حال انجام است؛ CI هنوز باید اجرا شود.
+- AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
 
 ## موارد باز
-1. اجرای schedule مستقل Watchdog: Workflow active و push bootstrap موفق است، اما event=schedule برای خود Watchdog هنوز مشاهده نشده؛ علت actor/platform قطعی نیست.
-2. Z.ai: پس از خطاهای 429 و network error یک probe زنده read-only موفق بوده؛ پایداری چندباره هنوز اثبات نشده است.
-3. fault-injection زنده روی state تولیدی Bale انجام نشده؛ state تولیدی نباید دستکاری شود. بازیابی interrupted، timeout، عدم اجرای دوباره و شکست تحویل در تست ایزوله CI پوشش دارد.
-4. AGENTS.md و Copilot فقط عامل‌های سازگار را پوشش می‌دهند؛ بارگذاری پنج سند در هر عامل خارجی باید جداگانه اثبات شود. حافظه مکالمه و خلاصه مدل منبع حقیقت نیستند.
+1. اجرای schedule مستقل Watchdog و job/log واقعی آن؛ علت عدم مشاهده هنوز قطعی نیست و cron دیگر نباید حدسی تغییر کند.
+2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
+3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
+4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
+5. CI و review برای PR #89 و read-back پس از هر merge.
 
 ## قواعد حیاتی
 - هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
