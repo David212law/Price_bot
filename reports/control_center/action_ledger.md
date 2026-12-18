@@ -491,3 +491,9 @@
 - ریسک/کنترل: حداکثر دو retry اضافی با تأخیرهای کوتاه و ثابت فقط برای zhipu_TEMPORARY_HTTP_429؛ خطاهای دیگر و پس از اتمام retry fail-closed باقی می‌مانند. هیچ متن خام خطا یا credential ثبت نمی‌شود.
 - اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 2e464735f77543a5b77b8e9a1870d529dea22a44؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 6dbc099d45abd8d0d2b6aa7566f0678ecf1d2e20.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ کد main دست‌نخورده است.
+
+
+#### اجرای اصلاح retry محدود Z.ai برای ACT-20261218-ZAI-429-RETRY
+- scripts/control_center.py: call_zhipu اکنون فقط برای zhipu_TEMPORARY_HTTP_429 حداکثر دو retry اضافی با backoff ثابت 2 و 4 ثانیه انجام می‌دهد؛ پس از سه تلاش کل، خطا همچنان fail-closed بالا می‌رود. سایر خطاها retry نمی‌شوند.
+- tests/test_control_center_orchestration.py: دو regression جدید، موفقیت پس از یک 429 و توقف دقیق پس از سه تلاش/دو sleep را پوشش می‌دهند.
+- وضعیت: کد و تست در branch fix/zai-fallback-429-retry-20261218 ثبت شد؛ PR/CI در انتظار؛ هیچ درخواست زنده/provider یا ابزار معاملاتی در این مرحله اجرا نشد.
