@@ -669,16 +669,22 @@ def _is_fallback_eligible_provider_error(error, tools=None):
 
 
 def call_zhipu(messages, tools=None):
-    """Call Z.ai as the final configured fallback; never log credentials or bodies."""
+    """Call Z.ai as the final configured fallback; retry HTTP 429 at most twice."""
     api_key = os.environ.get("ZHIPU_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("zhipu_NOT_CONFIGURED")
     model = os.environ.get("ZHIPU_MODEL", "glm-4.7-flash").strip() or "glm-4.7-flash"
     base_url = os.environ.get("ZHIPU_BASE_URL", "https://api.z.ai/api/paas/v4").rstrip("/")
-    return _provider_completion(
-        base_url + "/chat/completions", "zhipu", model, api_key, messages, tools,
-        extra_payload={"thinking": {"type": "disabled"}}
-    )
+    for attempt in range(3):
+        try:
+            return _provider_completion(
+                base_url + "/chat/completions", "zhipu", model, api_key, messages, tools,
+                extra_payload={"thinking": {"type": "disabled"}}
+            )
+        except RuntimeError as exc:
+            if "zhipu_TEMPORARY_HTTP_429" not in str(exc) or attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def call_groq(model, api_key, messages, tools=None):

@@ -478,3 +478,31 @@
 - Probe هیچ ابزار را اجرا نکرد و هیچ workflow dispatch انجام نشد؛ tool schema فقط برای ارسال به provider بود. هیچ Bale message، PAPER یا سفارش انجام نشد. artifact run 17204119993 ایجاد شد.
 - نتیجه ACT: PARTIAL / FAILED برای اثبات زنده مقصد Z.ai؛ کد fallback و mock CI تأیید شده‌اند، اما سرویس مقصد به‌علت rate limit پاسخ نداد. علت دقیق 429 (quota یا rate limit موقت) از metadata موجود قابل تفکیک نیست.
 - اقدام بعدی: retry محدود با backoff برای HTTP 429 در call_zhipu، تست mock تعداد دفعات retry و سپس اجرای مجدد probe زنده؛ در صورت تداوم 429، fallback زنده تا رفع محدودیت provider OPEN می‌ماند.
+
+
+### ACT-20261218-ZAI-429-RETRY — پیش از اقدام
+- زمان UTC: 2026-12-18T07:18:08.987Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: probe زنده پس از PR #72 نشان داد fallback به Z.ai با HTTP 429 موقت شکست می‌خورد؛ Groq no-tools و tool-call/follow-up در همان run موفق بودند.
+- هدف: افزودن retry محدود و backoff کوتاه فقط برای پاسخ HTTP 429 در Z.ai، با سقف تلاش مشخص؛ حفظ fail-closed پس از اتمام retry و جلوگیری از حلقه یا retry نامحدود.
+- علت: call_zhipu در حال حاضر یک بار تلاش می‌کند و خطای 429 را بدون انتظار مجدد برمی‌گرداند؛ CI mock مسیر fallback را پوشش می‌دهد اما رفتار rate-limit مقصد را مدیریت نمی‌کند.
+- محدوده: scripts/control_center.py و tests/test_control_center_orchestration.py؛ docs/STATE.md، docs/CURRENT_TASK.md و action ledger؛ branch/PR/CI. سپس اجرای مجدد probe provider موجود. هیچ Bale Gateway/Workflow عملیاتی، secrets، حساب، dispatch، PAPER یا سفارش تغییر/اجرا نمی‌شود.
+- مجوز مالک: دستور صریح همین گفتگو برای رفع مشکلات بدون درخواست مجوزهای تکراری؛ محدود به retry ایمن provider و آزمون‌های آن.
+- ریسک/کنترل: حداکثر دو retry اضافی با تأخیرهای کوتاه و ثابت فقط برای zhipu_TEMPORARY_HTTP_429؛ خطاهای دیگر و پس از اتمام retry fail-closed باقی می‌مانند. هیچ متن خام خطا یا credential ثبت نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 2e464735f77543a5b77b8e9a1870d529dea22a44؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 6dbc099d45abd8d0d2b6aa7566f0678ecf1d2e20.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ کد main دست‌نخورده است.
+
+
+#### اجرای اصلاح retry محدود Z.ai برای ACT-20261218-ZAI-429-RETRY
+- scripts/control_center.py: call_zhipu اکنون فقط برای zhipu_TEMPORARY_HTTP_429 حداکثر دو retry اضافی با backoff ثابت 2 و 4 ثانیه انجام می‌دهد؛ پس از سه تلاش کل، خطا همچنان fail-closed بالا می‌رود. سایر خطاها retry نمی‌شوند.
+- tests/test_control_center_orchestration.py: دو regression جدید، موفقیت پس از یک 429 و توقف دقیق پس از سه تلاش/دو sleep را پوشش می‌دهند.
+- وضعیت: کد و تست در branch fix/zai-fallback-429-retry-20261218 ثبت شد؛ PR/CI در انتظار؛ هیچ درخواست زنده/provider یا ابزار معاملاتی در این مرحله اجرا نشد.
+
+
+#### نتیجه CI و پیش از ادغام PR #73
+- PR #73 در وضعیت OPEN و mergeable=true؛ branch fix/zai-fallback-429-retry-20261218؛ head پیش از ثبت: 4d681c91e7f81a18f8b3430feeaeea791f42b69b.
+- CI run 50247072763 / job 154973165682: conclusion=success؛ compile control-center و research modules موفق؛ هفت suite مجموعاً 95 تست را با نتیجه OK اجرا کردند. suite orchestration تعداد 37 تست داشت و هر دو تست جدید retry 429 در log اجرا شدند.
+- تغییر محدود: call_zhipu فقط برای HTTP 429 حداکثر دو retry اضافی با backoff 2/4 ثانیه انجام می‌دهد؛ پس از سه تلاش کل fail-closed باقی می‌ماند.
+- مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به PR #73 پس از CI موفق.
+- ریسک/کنترل: squash merge با expected head SHA؛ هیچ workflow dispatch، پیام Bale، PAPER، سفارش، secret یا حسابی اجرا/تغییر نمی‌شود.
+- پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 2e464735f77543a5b77b8e9a1870d529dea22a44؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 6dbc099d45abd8d0d2b6aa7566f0678ecf1d2e20.
