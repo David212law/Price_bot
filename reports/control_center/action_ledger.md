@@ -424,3 +424,11 @@
 - ریسک/کنترل: fallback فقط وقتی تمام tool schemas موجود در درخواست از allowlist خواندنی (search_repository/read_repo_file/get_workflow_status) باشند؛ هر schema شامل dispatch_approved_test یا ابزار ناشناخته fail-closed و بدون fallback می‌ماند. هیچ ابزار جدیدی به allowlist افزوده نمی‌شود.
 - اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 767adc2663ae8ec5f79950fb1e12903f208eeccc؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md cfaa63041dd11365f2beafa01f287574f5f60af8.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ هنوز کد عملیاتی تغییر نکرده است.
+
+
+#### نتیجه آزمون CI و PR برای ACT-20261218-GROQ-TOOL-FALLBACK
+- PR #71 ایجاد شد: https://github.com/David212law/Price_bot/pull/71؛ branch: fix/groq-readonly-tool-fallback-20261218؛ PR در وضعیت OPEN و هنوز merge نشده است.
+- CI run `50246106545`، job `154970029133`: conclusion=success؛ compile control-center و research modules موفق؛ تمام هفت suite اجرا شدند. suite orchestration تعداد 35 تست داشت و هر سه تست جدید (`test_initial_read_only_tool_schema_error_uses_zai_fallback`، `test_tool_schema_error_never_falls_back_when_dispatch_is_advertised`، `test_tool_schema_error_after_tool_call_does_not_use_read_only_fallback`) با نتیجه OK در log دیده شدند؛ مجموع تست‌های ثبت‌شده در هفت suite 93 است.
+- نتیجه: PASSED_WITH_EVIDENCE برای تغییر محدود و regression/CI روی شاخه PR؛ هنوز رفع عملیاتی Bale ادعا نمی‌شود، زیرا PR merge نشده و fallback واقعی به Z.ai با API زنده آزمایش نشده است. متن خام خطای Groq همچنان redacted است و علت دقیق provider-side نامشخص می‌ماند.
+- ایمنی: هیچ dispatch، workflow عملیاتی، Bale message، PAPER، سفارش، حساب یا secret اجرا/تغییر/خوانده نشد.
+- اقدام بعدی: تکمیل PR طبق دروازه merge سند کنترل؛ سپس آزمون کنترل‌شده tool-schema fallback با مقصد Z.ai بدون اجرای tool و بعد E2E عادی Bale برای اثبات گزارش و read-back.
