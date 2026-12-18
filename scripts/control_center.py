@@ -82,17 +82,6 @@ def get_workflow_status(workflow, event=None):
     return _github_runtime.get_workflow_status(workflow, event)
 
 
-_diagnostic_content_length = _provider_runtime._diagnostic_content_length
-_diagnostic_error_category = _provider_runtime._diagnostic_error_category
-_diagnostic_provider_call = _provider_runtime._diagnostic_provider_call
-_diagnostic_fallback_path = _provider_runtime._diagnostic_fallback_path
-
-
-def diagnose_providers():
-    _provider_runtime.bind(globals())
-    return _provider_runtime.diagnose_providers()
-
-
 try:
     from scripts import control_center_audit as _audit_runtime
 except ModuleNotFoundError:
@@ -137,6 +126,18 @@ _is_read_only_tool_schema = _provider_runtime._is_read_only_tool_schema
 _is_fallback_eligible_provider_error = _provider_runtime._is_fallback_eligible_provider_error
 _is_temporary_provider_error = _provider_runtime._is_temporary_provider_error
 _provider_completion = _provider_runtime._provider_completion
+
+
+_diagnostic_content_length = _provider_runtime._diagnostic_content_length
+_diagnostic_error_category = _provider_runtime._diagnostic_error_category
+_diagnostic_provider_call = _provider_runtime._diagnostic_provider_call
+_diagnostic_fallback_path = _provider_runtime._diagnostic_fallback_path
+
+
+def diagnose_providers():
+    _provider_runtime.bind(globals())
+    return _provider_runtime.diagnose_providers()
+
 
 
 def call_zhipu(messages, tools=None):
