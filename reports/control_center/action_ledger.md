@@ -1350,3 +1350,10 @@
 - محدودیت: مسیر زنده /media از Bale هنوز E2E نشده است؛ workflow/poller dispatch نشد.
 - PR #96 ready for review، open، mergeable=true، merged=false؛ main دست‌نخورده باقی مانده است.
 - وضعیت اقدام: PASSED_WITH_EVIDENCE / CI_PASS_127_TESTS / REPORT_AND_LEDGER_NAMESPACE_ISOLATED / BALE_E2E_OPEN / PR_READY_NO_MERGE.
+
+
+#### تصحیح شمارش و read-back نهایی شاخه PR #96
+- 14 تست اختصاصی Sasan در test_control_center_orchestration.py؛ 127 تست کلی در 7 suite.
+- CI run 50359454896 روی runtime SHA 1a353b61d2b0934b2bdad3be7d43245e4bc3f6f4 و test SHA 82c6b4b7b5d71543b57fdfb359197e7d8aa0a18d موفق شد؛ SHAها با فایل‌های فعلی شاخه برابرند.
+- PR #96 اکنون ready for review، open، mergeable=true، merged=false است؛ head زمان ثبت 87513310590082d61dc841e6b2a593913df8df83. main هنوز runtime قدیمی را دارد.
+- مسیر Bale E2E زنده هنوز آزموده نشده است؛ هیچ پیام Bale یا workflow dispatch انجام نشد.
