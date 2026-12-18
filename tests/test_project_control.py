@@ -109,7 +109,7 @@ PAPER ONLY
         from datetime import date
         from scripts.project_control import read_required_project_documents
         path = self.root / "docs/CURRENT_TASK.md"
-        path.write_text(self.docs["docs/CURRENT_TASK.md"].replace("شرح کار جاری", "TODO"), encoding="utf-8")
+        path.write_text(self.docs["docs/CURRENT_TASK.md"].replace("شرح کار جاری", "- TODO"), encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "section is empty or placeholder-only.*کار جاری"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
         path.write_text("## کار جاری\nشرح کار جاری\n## اقدام بعدی\n  \n", encoding="utf-8")
@@ -120,7 +120,7 @@ PAPER ONLY
         from datetime import date
         from scripts.project_control import read_required_project_documents
         path = self.root / "docs/CURRENT_TASK.md"
-        path.write_text(self.docs["docs/CURRENT_TASK.md"] + "\\n## کار جاری\\nکار دوم\\n", encoding="utf-8")
+        path.write_text(self.docs["docs/CURRENT_TASK.md"] + "\n## کار جاری\nکار دوم\n", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "must appear exactly once.*کار جاری"):
             read_required_project_documents(self.root, today=date(2026, 12, 16))
 
