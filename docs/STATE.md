@@ -14,7 +14,7 @@
 - PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
 - Bale AI Control Center schedule run 50275238284 در 2026-12-18T10:22:08Z موفق شد؛ Health Monitor، Gateway، daily digest و state save همگی PASS بودند.
 - این Bale schedule، اجرای schedule مستقل Watchdog نیست؛ در شواهد بررسی‌شده، event=schedule برای خود Watchdog هنوز مشاهده نشده و OPEN است.
-- ممیزی مستندات نشان داد README.md و docs/WORKFLOW_CATALOG.md از موجودی واقعی عقب مانده بودند: هر دو سه Workflow را معرفی می‌کردند، درحالی‌که Health Monitor پنج Workflow را الزام می‌کند. اصلاح هر دو سند و regression test همگام‌سازی در PR #89 در حال انجام است؛ CI هنوز باید اجرا شود.
+- ممیزی مستندات نشان داد README.md و docs/WORKFLOW_CATALOG.md از موجودی واقعی عقب مانده بودند: هر دو سه Workflow را معرفی می‌کردند، درحالی‌که Health Monitor پنج Workflow را الزام می‌کند. اصلاح هر دو سند و regression test همگام‌سازی در PR #89 انجام شد؛ CI run 50319076706 برای commit شاخه PR با 111 تست در 7 suite موفق شد و تست جدید نیز PASS شد. همگام‌سازی نهایی STATE/CURRENT_TASK یک CI پیگیری دیگر را trigger می‌کند.
 - AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
 
 ## موارد باز
@@ -22,7 +22,7 @@
 2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
 3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
 4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
-5. CI و review برای PR #89 و read-back پس از هر merge.
+5. CI پیگیری پس از همگام‌سازی نهایی و review PR #89؛ read-back از main پس از هر merge.
 
 ## قواعد حیاتی
 - هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
