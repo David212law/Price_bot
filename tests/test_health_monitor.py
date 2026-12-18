@@ -142,7 +142,9 @@ PAPER ONLY
         self.assertIn("read_required_project_documents()", workflow[gate:dispatch])
         self.assertIn("PROJECT_DOCUMENTS_READ=5", workflow[gate:dispatch])
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn('branches:\\n      - main\\n    paths:\\n      - ".github/workflows/bale_schedule_watchdog.yml"', workflow)
+        push_trigger = workflow[workflow.index("  push:"):workflow.index("  schedule:")]
+        self.assertIn("- main", push_trigger)
+        self.assertIn('".github/workflows/bale_schedule_watchdog.yml"', push_trigger)
         self.assertIn("cron: '3-59/5 * * * *'", workflow)
         self.assertIn("actions: write", workflow)
         self.assertIn('workflow_id: "bale_chat.yml"', workflow)
