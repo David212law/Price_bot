@@ -599,3 +599,12 @@
 - CI run 50248461562 / job 154977752442 شکست خورد؛ compileها و suiteهای دیگر موفق بودند؛ خطای تنها تست جدید test_bale_workflow_persists_all_control_center_reports بود: NameError به‌علت استفاده از ROOT تعریف‌نشده در tests/test_health_monitor.py.
 - اصلاح: تست اکنون مسیر مخزن را از pathlib.Path(__file__).resolve().parents[1] می‌سازد؛ هیچ کد production به‌علت این شکست تغییر نکرد.
 - وضعیت: در انتظار CI مجدد؛ تست save_report read-back موفق بود.
+
+
+#### نتیجه CI و پیش از ادغام PR #76
+- PR #76: https://github.com/David212law/Price_bot/pull/76؛ head 31e5dd8513a098a186b18cc15ee7de86c849e7e1؛ open و mergeable=true.
+- CI run 50248592503 / job 154978190736: conclusion=success؛ compile control-center/research موفق؛ هفت suite مجموعاً 101 تست را با نتیجه OK اجرا کردند. suite orchestration تعداد 42 تست داشت؛ test_save_report_reads_back_exact_written_content PASS و suite health تعداد 11 تست داشت؛ test_bale_workflow_persists_all_control_center_reports PASS.
+- تغییرات: workflow کل reports/control_center/ را stage می‌کند؛ save_report پس از write، exact read-back و SHA-256/char count را ثبت می‌کند.
+- مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به persistence گزارش/دفتر پس از CI موفق.
+- کنترل ریسک: squash merge با expected head SHA؛ فقط گزارش داخلی/ledger stage می‌شود؛ هیچ dispatch، PAPER، سفارش، حساب یا secret.
+- پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md ff84945629e21d1ddc99f56e68faaa5087ec4bac.
