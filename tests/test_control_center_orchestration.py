@@ -1,11 +1,38 @@
 import io
 import json
+import tempfile
 import unittest
 from urllib.error import HTTPError
 from unittest import mock
 
 from scripts import control_center
 from scripts import bale_gateway
+
+
+class SaveReportReadbackTests(unittest.TestCase):
+    def test_save_report_reads_back_exact_written_content(self):
+        documents = MandatoryDocumentGateTests()._valid_document_fixture()
+        with tempfile.TemporaryDirectory(dir=control_center.ROOT) as temp_dir:
+            output = __import__("io").StringIO()
+            args = mock.Mock(project="price_bot")
+            with mock.patch.object(control_center, "REPORTS", control_center.pathlib.Path(temp_dir)), \
+                 mock.patch.object(control_center, "read_required_project_documents", return_value=documents), \
+                 mock.patch.object(control_center, "begin_action", return_value="ACT-REPORT-TEST"), \
+                 mock.patch.object(control_center, "finish_action") as finish, \
+                 mock.patch("sys.stdout", output):
+                result = control_center.save_report(
+                    args, {"display_name": "Price_bot"}, "read-only report request",
+                    "deterministic answer", [{"mode": "read_only"}],
+                )
+            self.assertEqual(result, 0)
+            report_files = list(control_center.pathlib.Path(temp_dir).glob("*.md"))
+            self.assertEqual(len(report_files), 1)
+            report = report_files[0].read_text(encoding="utf-8")
+            self.assertIn("deterministic answer", report)
+            self.assertIn("REPORT_SHA256=", output.getvalue())
+            self.assertIn("REPORT_CHARS=", output.getvalue())
+            finish.assert_called_once()
+            self.assertIn("sha256=", finish.call_args.args[2])
 
 
 class MandatoryDocumentGateTests(unittest.TestCase):
