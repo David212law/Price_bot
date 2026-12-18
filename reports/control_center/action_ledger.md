@@ -679,6 +679,25 @@
 - ریسک/کنترل: فقط گیت مطالعه اسناد و دستورالعمل عامل‌ها؛ هیچ Secret/API key خوانده یا چاپ نمی‌شود؛ هیچ workflow زمان‌بندی‌شده/معاملاتی dispatch یا تغییر نمی‌کند؛ هیچ PAPER run، سفارش، حساب صرافی یا credential اجرا/تغییر نمی‌شود؛ merge فقط پس از CI و تطبیق دقیق محدوده تغییرات.
 - اسناد پنج‌گانه مستقیماً از main و پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=859974771b564b1a43cc4ff8ad9dbe3c408b4d2a chars=143482؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=36ae074536bdbf113c7c0b824f35718a63c95b57 chars=6250؛ docs/PLAN.md sha=9380f16e3ef994a3fcbd9f6518d96da953349fc6 chars=6815؛ docs/CURRENT_TASK.md sha=1c364ba3b9191583e271b0ea4b4b04c8455f11a1 chars=5761؛ مجموع=206995 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+
+
+#### تکمیل ACT-20261218-GROQ-DIAGNOSTIC-GATE — ادغام و اجرای واقعی
+- زمان UTC: 2026-12-18T09:10Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE.
+- PR #79 با squash merge در main: `db2edacd1687735931656c44ba74a83e74c6ce70`.
+- CI PR #79: run `50263411317`، 7 suite و 103 تست؛ regression ترتیب checkout → گیت پنج‌سندی → provider request PASS.
+- Push-triggered live diagnostic run `50263510795`، job `155027737602`: checkout و preflight موفق؛ log صریح `PROJECT_DOCUMENT_GATE: PASS` و `PROJECT_DOCUMENTS_READ=5`؛ Groq no-tools PASS؛ tool-call/follow-up PASS؛ Z.ai read-only schema fallback PASS با `FALLBACK_PROVIDER=zhipu`، `tool_executed=false` و `workflow_dispatched=false`. هیچ سفارش یا اجرای tool انجام نشد.
+- محدودیت: این یک probe زنده موفق پس از خطاهای قبلی HTTP 429/network است؛ ثبات تکرارشونده هنوز اثبات نشده.
+
+#### تکمیل ACT-20261218-CURRENT-TASK-COMPLETENESS — ادغام و آزمون نهایی
+- زمان UTC: 2026-12-18T09:13:35Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE.
+- CI اولیه `50263802350` به‌علت fixture قدیمی Health Monitor که CURRENT_TASK خالی می‌ساخت FAILED شد؛ شکست ثبت شد و fixture با محتوای معتبر اصلاح شد؛ گیت fail-closed شل نشد.
+- PR #80 با squash merge در main: `99e981d523b60f5d5bc015a9a072a6bdff827aed`.
+- CI نهایی PR #80: run `50263993876`، job `155029341608`، 7 suite و 107 تست success؛ تست‌های empty current task، placeholder/TODO، empty next action، duplicate heading و integration Health Monitor همگی PASS.
+- Read-back مستقیم main پس از PR #80: `scripts/project_control.py` sha `74998ba6b77d7d49e0bf361acff6f557b0a17d13`؛ `tests/test_project_control.py` sha `c079f142c5117d247979af20df7da107ad453b77`؛ `tests/test_health_monitor.py` sha `d35675b840b7e0c3ea69beb9a179c9086456a29f`؛ `docs/PLAN.md` sha `e4a6c33cec6ed699833e84ff2bf4729adf6b5963`؛ `PROJECT_CONTROL.md` sha `eedfe3b53c1427f7e08ed9b1da72ca64578b2bd9`.
+- محدودیت‌های باقیمانده: Bale schedule آخرین‌بار run `50221023235` در 03:57:34Z اجرا شده؛ Workflow state=active اما schedule جدیدتر در فهرست مشاهده نشد. Z.ai یک probe موفق دارد اما پایداری چنداجرایی نامعلوم است. fault-injection زنده روی state تولیدی و پیکربندی عامل‌های خارجی انجام نشده.
+
 - نتیجه میان‌مرحله‌ای: PR #77 با 7 فایل و 104 addition / 29 deletion باز شد؛ diff فقط Gateway، تست Gateway، AGENTS.md، Copilot instructions، دو سند حاکمیتی/برنامه و همین دفتر را تغییر می‌دهد؛ هیچ Workflow یا فایل معاملاتی تغییر نکرد. CI run 50262521482 / job 155024439789: success؛ 7 suite و 102 تست؛ regression `test_main_fails_closed_before_polling_when_project_documents_are_invalid` در log اجرا و PASS شد.
 - ممیزی schedule: run 50232083022 (Automated Regime Research and Paper Replay, schedule, 2026-12-18T05:25:10Z) success؛ job research-paper success و artifact automated-regime-paper-50232083022 موجود (31,292 bytes). Downstream Bale workflow_run 50232334935 success؛ health, download artifact, gateway, reporting agent و state persistence همه success. Bale schedule run 50221023235 (03:57:34Z) success؛ تازه‌ترین Bale workflow_dispatch 50260111721 (08:48:21Z) success. در 100 رکورد اخیر schedule، run جدیدتری از Bale بعد از 50221023235 مشاهده نشد.
 - محدودیت‌ها: اجرای زنده Gateway پس از افزودن گیت و fault-injection روی state تولیدی انجام نشده؛ از دست‌کاری state واقعی خودداری شد. Z.ai همچنان OPEN؛ هیچ provider secret خوانده یا چاپ نشد.
@@ -725,3 +744,16 @@
 - وضعیت: FAILED (اصلاح‌پذیر در fixture؛ گیت fail-closed طبق طراحی عمل کرد).
 - مدرک: CI run `50263802350`، job `155028696864`؛ 12 تست مجموعه health monitor اجرا شد و `test_monitor_does_not_notify_when_state_is_unchanged` به‌علت fixture قدیمی با CURRENT_TASK خالی fail شد. خطا از `read_required_project_documents` و شرط جدید `## کار جاری` آمد؛ نه از سند واقعی main.
 - اقدام اصلاحی: fixture در `tests/test_health_monitor.py` باید برای هر دو بخش CURRENT_TASK محتوای غیرخالی معتبر بسازد؛ گیت production تغییر/شل نمی‌شود. آزمون integration اضافی برای خالی بودن بخش نیز افزوده می‌شود.
+
+
+### ACT-20261218-ANTIFORGET-FINALIZE-V2 — پیش از اقدام
+- زمان UTC: 2026-12-18T09:14:56.379Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: PR #79 و PR #80 پس از CI موفق ادغام شدند؛ لازم است وضعیت نهایی، شواهد provider و محدودیت‌های باقی‌مانده در STATE/CURRENT_TASK/PROJECT_CONTROL ثبت شود.
+- هدف: ثبت نهایی گیت Groq provider diagnostics، اعتبارسنجی محتوای CURRENT_TASK، نتایج CI، اجرای زنده Z.ai و وضعیت cron Bale؛ بدون شروع T1/T3.
+- علت: وضعیت اسناد main هنوز PR #79/#80 و موفقیت جدید Z.ai را منعکس نمی‌کند.
+- محدوده: branch docs/finalize-anti-forgetting-audit-v2-20261218؛ فقط PROJECT_CONTROL.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ PR/CI. بدون تغییر کد/Workflow/Secret/معاملات.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل مرحله ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت شواهد و وضعیت همین مرحله.
+- ریسک/کنترل: مستندسازی شواهد موجود؛ هیچ provider request، workflow dispatch، PAPER run، سفارش، credential یا account انجام/تغییر نمی‌شود.
+- اسناد پنج‌گانه مستقیماً از main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=eedfe3b53c1427f7e08ed9b1da72ca64578b2bd9 chars=144921؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=8e7350f3b70a727ed03fb01914e5fca3aaa06ede chars=6719؛ docs/PLAN.md sha=e4a6c33cec6ed699833e84ff2bf4729adf6b5963 chars=8179؛ docs/CURRENT_TASK.md sha=90b3efe0c4459e2e366a17938c0ad208fca9b064 chars=2651؛ مجموع=206613 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
