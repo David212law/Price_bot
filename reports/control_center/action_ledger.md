@@ -1355,3 +1355,14 @@
 - ریسک/کنترل: حفظ monkeypatch compatibility و تمام تست‌های موجود؛ هیچ probe Provider، تغییر API key، workflow، Gateway، schedule یا PAPER انجام نمی‌شود.
 - وضعیت قبل: مرحله 1 در PR #94، CI run `50332581283`، 7 suite/113 tests PASS؛ head قبلی `f32d27131833f2acc6418818c417f445568b7f56`.
 - وضعیت: RUNNING
+
+
+#### نتیجه مرحله 2 — Provider adapter
+- CI run `50333191251`، head=`86a6dd671eda04f6c7d5dae4d4a06d4eb2a262d7`، conclusion=success.
+- 7 suite/114 tests PASS؛ شمار suiteها: 15+44+11+14+9+3+18؛ failure/error صفر.
+- Provider transport، safe HTTP diagnostics، read-only schema fallback و call_groq/call_zhipu به `scripts/control_center_providers.py` منتقل شدند؛ facadeهای سازگار در control_center.py باقی ماندند تا تست‌های monkeypatch موجود حفظ شوند.
+- تست جدید طبقه‌بندی خطاهای موقت اضافه شد؛ یک helper مفقود برای تشخیص retryable errors نیز اکنون صریح و آزموده است.
+- `control_center.py` از 950 خط به 744 خط رسید؛ ماژول Provider جدید 282 خط است.
+- هیچ درخواست زنده Provider، Secret، workflow، Gateway، schedule یا PAPER تغییر نکرد.
+- نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
+- اقدام بعدی: مرحله 3، استخراج GitHub adapter.
