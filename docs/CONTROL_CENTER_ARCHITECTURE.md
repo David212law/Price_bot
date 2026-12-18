@@ -55,4 +55,4 @@
 - مبنای main: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
 - شاخه: `refactor/control-center-modularization-20261218`.
 - PR #94 باز، mergeable و دارای CI موفق است؛ main دست‌نخورده باقی مانده.
-- اندازه فایل‌ها: coordinator=331، context=143، providers=409، GitHub=176، audit=264 خط.
+- اندازه فایل‌ها: coordinator=331، context=142، providers=408، GitHub=175، audit=263 خط.
