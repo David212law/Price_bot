@@ -662,4 +662,7 @@
 - ریسک/اثر: فقط مستندات وضعیت و دفتر ممیزی؛ بدون اجرای workflow، dispatch، PAPER، سفارش یا عملیات صرافی.
 - شواهد پیش از اقدام: پنج سند مرجع از main خوانده شدند؛ گزارش reports/control_center/20261218T084838Z_price_bot.md موجود و 3938 کاراکتر؛ ledger دارای دو رکورد ACT-20261218T084836Z-908E87 و ACT-20261218T084838Z-E3F687 با وضعیت PASSED_WITH_EVIDENCE؛ .bale_state.json دارای update_id=65، message_id=2071، status=completed، offset=66 و processed_at_utc=2026-12-18T08:48:40+00:00.
 - یافته احتیاطی: گزارش audit در 08:48:38Z offset=65 را ثبت کرده و Gateway state در 08:48:40Z به offset=66 رسیده؛ اختلاف دو ثانیه‌ای با پردازش پیام همان آزمون سازگار است و نباید به‌عنوان خطا گزارش شود.
-- وضعیت پیش از اقدام: RUNNING
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: گزارش و ledger از main به‌طور مستقل read-back شدند؛ .bale_state.json با update_id=65/message_id=2071/status=completed/offset=66 تأیید شد. اختلاف offset گزارش (65 در 08:48:38Z) با state نهایی (66 در 08:48:40Z) با تقدم خواندن audit بر ذخیره state پس از پردازش پیام سازگار است. docs/STATE.md و docs/CURRENT_TASK.md با شواهد آزمون همگام شدند.
+- تغییرات مستنداتی: docs/STATE.md commit `d344e2238af51002812efa8208755172ce4e322c`؛ docs/CURRENT_TASK.md commit `66b80b6ba8cebfd5ccdd301c6dbe4b49d79a6125`؛ این رکورد دفتر نیز پس از تکمیل به‌روزرسانی شد.
+- محدودیت باز: آخرین schedule run گزارش‌شده `50221023235` success است، اما فهرست کامل runهای schedule پس از آن در این بررسی در دسترس نبود؛ بنابراین «آخرین اجرا» فقط در محدوده داده بازگشتی deterministic audit تأیید شده است. Z.ai live fallback همچنان OPEN است.
