@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: مسیر deterministic read-only audit/report و persistence گزارش در main ادغام و CI شده‌اند؛ اقدام جاری، تأیید E2E واقعی در اولین پیام عادی بعدی Bale و read-back گزارش/ledger است. Z.ai با وجود retry محدود هنوز در probe زنده network error می‌دهد و جداگانه OPEN می‌ماند.
+- عنوان: E2E عادی Bale پس از PR #76 با شناسه BALE-E2E-20261218-05 تأیید شد؛ گزارش و ledger از main read-back شدند. Z.ai با وجود retry محدود هنوز در probe زنده network error می‌دهد و جداگانه OPEN می‌ماند.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -29,10 +29,10 @@
 - PR #76 ادغام شد: `f37ab7cf972747421c26335278b56048581924c0`؛ workflow اکنون گزارش‌های Markdown را همراه ledger commit می‌کند؛ save_report read-back + SHA-256؛ CI 50248592503، 101 تست PASS.
 
 ## موارد باز
-1. در اولین پیام عادی بعدی که از Bale دریافت می‌شود، مسیر deterministic audit را تأیید کن؛ سپس REPORT_PATH، REPORT_SHA256، فایل Markdown و آخرین شناسه ledger را از main read-back کن؛ بدون PAPER/سفارش.
+1. [x] E2E عادی پس از PR #76: `BALE-E2E-20261218-05`؛ deterministic audit، ذخیره گزارش، ledger و read-back از main تأیید شدند. گزارش 3,938 کاراکتر؛ SHA-256 و شناسه‌های ACT-20261218T084836Z-908E87 / ACT-20261218T084838Z-E3F687 در گزارش و ledger ثبت شده‌اند. `.bale_state.json`: update_id=65، message_id=2071، status=completed، offset=66. گزارش audit offset=65 را دو ثانیه پیش از ثبت state نهایی خوانده است.
 2. Z.ai network error را جداگانه OPEN نگه دار؛ retry نامحدود یا fallback به schemaهای نوشتنی ممنوع.
 3. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
 4. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
-در اولین پیام عادی بعدی Bale، مسیر deterministic audit را اجرا و ذخیره گزارش/دفتر را از main تأیید کن؛ Z.ai live fallback تا رفع network instability باز می‌ماند؛ سپس ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ T3 فقط از مسیر HTTP/MCP read-only واقعی. وضعیت Bale: اصلاحات PR #67 تا #70 و آزمون زنده مسیر عادی PASS شده‌اند؛ بازیابی interrupted با regression/CI پوشش داده شده و fault-injection زنده روی poller عملیاتی انجام نمی‌شود؛ اجرای schedule پس از PR #70 هنوز باید بررسی شود. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
+اکنون E2E عادی Bale پس از PR #76 PASS_WITH_EVIDENCE است؛ گزارش و ledger در main read-back شدند. اقدام بعدی: ادامه T1 برای یافتن ابزارهای مستقل واجد شرایط در strategy discovery، regime detection، statistical validation، portfolio/risk و execution simulation؛ T3 فقط از مسیر HTTP/MCP read-only واقعی. Z.ai live fallback تا رفع network instability OPEN می‌ماند. اجرای schedule پس از PR #70 همچنان نیازمند بررسی مستقل تازه است. حالت READ_ONLY_CONTENT برای تأیید ثبت دفتر/گزارش کافی نیست.
