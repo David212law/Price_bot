@@ -411,3 +411,16 @@
 - وضعیت نهایی: FAILED
 - نتیجه: درخواست مدل ناموفق: groq_HTTP_400 [request_id=req_01ma3zh5z8ebn9qzvzpt6bqrfb error_type=invalid_request_error error_code=tool_use_failed error_param=none hint=tool_call_schema stage=initial_or_non_tool_followup payload_bytes=29841 message_count=2 tool_count=1 last_role=user assistant_tool_calls=false tool_choice=auto model=openai_gpt-oss-120b]
 - مدرک: گزارش خطا
+
+
+### ACT-20261218-GROQ-TOOL-FALLBACK — پیش از اقدام
+- زمان UTC: 2026-12-18T07:10:58.619Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: شکست آزمون عادی Bale BALE-E2E-20261218-04 با groq_HTTP_400، error_code=tool_use_failed، hint=tool_call_schema، stage=initial_or_non_tool_followup، tool_count=1؛ درخواست پیش از نخستین فراخوانی ابزار متوقف شد.
+- هدف: رفع امن شکست اولیه فراخوانی ابزارهای صرفاً خواندنی با fallback محدود و قابل آزمون؛ حفظ fail-closed برای ابزارهای نوشتن/dispatch؛ جلوگیری از وابستگی غیرضروری درخواست‌های حسابرسی/گزارش به فراخوانی مدل.
+- علت: کد فعلی فقط خطای tool_choice_conflict را fallback می‌کند؛ خطای tool_call_schema حتی در مرحله اولیه و با ابزار خواندنی fallback نمی‌شود. متن خام ارائه‌دهنده عمداً redacted است، بنابراین علت دقیق schema هنوز اثبات نشده و اصلاح باید محدود به مسیر safe read-only باشد.
+- محدوده: scripts/control_center.py و tests/test_control_center_orchestration.py؛ سپس docs/STATE.md و docs/CURRENT_TASK.md و همین دفتر؛ branch مستقل و PR/CI. بدون تغییر Bale Gateway/Workflow، secrets، حساب، dispatch، PAPER یا سفارش.
+- مجوز مالک: دستور صریح همین گفتگو برای رفع مشکلات بدون درخواست مجوزهای تکراری، با رعایت ضدفراموشی؛ محدوده محدود به اصلاح ایمن و آزمون‌پذیر مرکز فرماندهی.
+- ریسک/کنترل: fallback فقط وقتی تمام tool schemas موجود در درخواست از allowlist خواندنی (search_repository/read_repo_file/get_workflow_status) باشند؛ هر schema شامل dispatch_approved_test یا ابزار ناشناخته fail-closed و بدون fallback می‌ماند. هیچ ابزار جدیدی به allowlist افزوده نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 767adc2663ae8ec5f79950fb1e12903f208eeccc؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md cfaa63041dd11365f2beafa01f287574f5f60af8.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ هنوز کد عملیاتی تغییر نکرده است.
