@@ -839,3 +839,12 @@
 - ریسک/کنترل: trigger فقط workflow تست read-only را اجرا می‌کند؛ هیچ Workflow معاملاتی یا Bale poller dispatch نمی‌شود. شاخه و PR؛ main مستقیم تغییر نمی‌کند.
 - پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=c420cee83ffb364f082e0453ed8b47d151f0d4b9 chars=4403؛ docs/CURRENT_TASK.md sha=32544a297432b10c16c02f362d701d53573f5ac4 chars=1936؛ مجموع=209323 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از merge PR #83 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-DOC-CI-TRIGGERS — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:43:13.614Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / PR_PENDING
+- تغییرات: .github/workflows/control_center_tests.yml اکنون برای تغییر PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، AGENTS.md و .github/copilot-instructions.md trigger می‌شود. تست tests/test_health_monitor.py::test_control_center_ci_triggers_on_authoritative_docs_and_agent_instructions همین قرارداد را بررسی می‌کند.
+- docs/PLAN.md معیار CI برای تغییر اسناد/دستورالعمل عامل‌ها را ثبت کرد؛ اندازه PLAN=4449 کاراکتر، زیر سقف 4,500. CURRENT_TASK=2062 کاراکتر، زیر سقف 5,500. STATE=2,664 کاراکتر/37 خط، زیر سقف 4,000/50 خط.
+- هیچ Workflow معاملاتی، Bale poller، Secret، credential، account، provider، PAPER یا سفارش تغییر/اجرا نشد؛ فقط workflow تست read-only و path filters آن تغییر کردند.
+- اقدام بعدی: PR بساز، CI را بررسی کن و پس از PASS، read-back مستقیم از main انجام بده.
