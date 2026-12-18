@@ -441,3 +441,16 @@
 - هدف ادغام: فعال‌کردن fallback امن در main تا آزمون‌های کنترل‌شده بعدی ممکن شوند.
 - ریسک/کنترل: squash merge با expected head SHA؛ فقط PR #71. هیچ workflow dispatch، پیام Bale، PAPER، سفارش، secret یا حسابی اجرا/تغییر نمی‌شود.
 - وضعیت پیش از ادغام: APPROVED/RUNNING؛ پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 767adc2663ae8ec5f79950fb1e12903f208eeccc؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md cfaa63041dd11365f2beafa01f287574f5f60af8.
+
+
+### ACT-20261218-ZAI-LIVE-TOOL-SCHEMA — پیش از اقدام
+- زمان UTC: 2026-12-18T07:14:51.632Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: پس از ادغام PR #71 و موفقیت CI، نیاز به اثبات زنده سازگاری مقصد Z.ai با schema واقعی ابزار خواندنی کنترل‌سنتر؛ تست‌های PR فقط mock بودند.
+- هدف: افزودن یک probe تشخیصی کنترل‌شده که خطای اولیه Groq از نوع tool_call_schema را شبیه‌سازی کند، سپس schema واقعی get_workflow_status را فقط به Z.ai ارسال کند و پاسخ tool_call را اعتبارسنجی کند، بدون اجرای ابزار.
+- علت: جداسازی اثبات کد fallback از اثبات قابلیت provider مقصد؛ جلوگیری از ادعای رفع کامل Bale بر اساس mock/CI.
+- محدوده: فقط افزودن مرحله به .github/workflows/groq_no_tools_check.yml؛ branch/PR/CI و یک اجرای workflow_dispatch تشخیصی پس از ادغام. هیچ workflow معاملاتی یا Bale poller تغییر نمی‌کند.
+- مجوز مالک: دستور صریح همین گفتگو برای حل مشکلات بدون درخواست مجوزهای تکراری؛ آزمون صرفاً تشخیصی و read-only است.
+- ریسک/کنترل: Groq error در حافظه process شبیه‌سازی می‌شود؛ هیچ درخواست به Groq برای اجرای ابزار فرستاده نمی‌شود؛ API واقعی فقط به Z.ai و با schema get_workflow_status فرستاده می‌شود؛ پاسخ tool_call فقط بررسی می‌شود و هرگز اجرا نمی‌شود. Nabeghe از این probe کنار گذاشته می‌شود تا مقصد Z.ai به‌طور مشخص سنجیده شود. هیچ dispatch، پیام Bale، PAPER، سفارش، حساب یا secret چاپ نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 17d009308dc69163931fc29f167be743882d9c3d؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md e813b8fa791c76df0e46f7d033122ed379f8a913.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ workflow عملیاتی هنوز تغییر نکرده است.
