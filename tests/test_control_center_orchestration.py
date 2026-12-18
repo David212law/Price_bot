@@ -845,10 +845,6 @@ class EmptyModelResponseDiagnosticsTests(unittest.TestCase):
         self.assertEqual(len(message["tool_calls"]), 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ProviderRetryClassificationTests(unittest.TestCase):
     def test_temporary_provider_errors_are_classified_for_bounded_retry(self):
         self.assertTrue(control_center._is_temporary_provider_error(
@@ -863,3 +859,7 @@ class ProviderRetryClassificationTests(unittest.TestCase):
         self.assertFalse(control_center._is_temporary_provider_error(
             RuntimeError("groq_HTTP_401")
         ))
+
+
+if __name__ == "__main__":
+    unittest.main()
