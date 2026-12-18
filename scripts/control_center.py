@@ -176,17 +176,28 @@ def load_json(path):
     with path.open("r", encoding="utf-8") as f: return json.load(f)
 
 
+def sasan_project_path(relative_path, root=ROOT):
+    """Resolve a path only when both the project root and target stay inside the project."""
+    root = pathlib.Path(root).resolve()
+    project_root = (root / SASAN_MEDIA_ROOT).resolve()
+    try:
+        project_root.relative_to(root)
+    except ValueError as exc:
+        raise RuntimeError("Sasan project root symlink escaped the repository.") from exc
+    candidate = (root / str(relative_path)).resolve()
+    try:
+        candidate.relative_to(project_root)
+    except ValueError as exc:
+        raise RuntimeError("Sasan project path escaped its allowed root.") from exc
+    return candidate
+
+
 def load_sasan_media_documents(root=ROOT):
     """Load only the media project's own planning documents; fail closed on gaps."""
     root = pathlib.Path(root).resolve()
-    project_root = (root / SASAN_MEDIA_ROOT).resolve()
     documents = {}
     for relative_path in SASAN_MEDIA_DOCUMENTS:
-        candidate = (root / relative_path).resolve()
-        try:
-            candidate.relative_to(project_root)
-        except ValueError as exc:
-            raise RuntimeError("Sasan project document escaped its allowed root.") from exc
+        candidate = sasan_project_path(relative_path, root)
         if not candidate.is_file():
             raise RuntimeError("Required Sasan project document is missing: " + relative_path)
         try:
@@ -1112,7 +1123,7 @@ def analyze(args):
     )
     try:
         read_required_project_documents()
-        report_dir = (ROOT / SASAN_MEDIA_ROOT / "reports") if args.project == SASAN_MEDIA_PROJECT_ID else REPORTS
+        report_dir = sasan_project_path(SASAN_MEDIA_ROOT + "/reports") if args.project == SASAN_MEDIA_PROJECT_ID else REPORTS
         report_dir.mkdir(parents=True,exist_ok=True)
         path=report_dir/f"{timestamp}_{args.project}.md"
         report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
