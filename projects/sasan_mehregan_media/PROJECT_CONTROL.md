@@ -428,3 +428,12 @@ Gifts، Subscriptions، Creator Marketplace، برنامه‌های پاداش �
 - مدرک: PR #96 — https://github.com/David212law/Price_bot/pull/96
 - وضعیت: پیاده‌سازی در شاخه انجام شده؛ PR باز و ادغام‌نشده است. CI نهایی روی آخرین commit باید PASS شود و سپس read-back نهایی انجام شود.
 - قید: این اقدام E0 را کامل‌شده اعلام نمی‌کند؛ هیچ ابزار اجرایی یا انتشار رسانه فعال نشده است.
+
+
+### نتیجه نهایی آزمون CI — PR #96 (2026-12-18)
+- CI run 50358326776 برای commit fc1e69cb34b5be5bb084c0c3968966004f4f1729 با conclusion=success پایان یافت.
+- هفت مجموعه تست با شمارش 15، 52، 11، 14، 9، 3 و 18؛ مجموع 122 تست؛ همه PASS. Compile کنترل‌سنتر و ماژول‌های PAPER نیز PASS.
+- فایل اجرایی scripts/control_center.py در commit آزموده‌شده SHA a32d7f370e453d1db9960a94895991d0629bb935 و فایل تست SHA 20b5ac8e66f4219c86b2f43b3698ddb5b7823069 هستند؛ همین دو SHA در HEAD فعلی شاخه read-back شدند. commitهای بعدی شاخه فقط اسناد پروژه و action ledger را تغییر داده‌اند.
+- PR #96 همچنان open/draft/unmerged است؛ main هنوز شامل این تغییر اجرایی نیست.
+- محدودیت باقیمانده: آزمون زنده فرمان /media از خود Bale انجام نشده؛ هیچ poller یا workflow برای آزمون dispatch نشد. بنابراین CI و تست‌های ایزوله PASS هستند، اما E2E واقعی مسیر Bale هنوز OPEN است.
+- وضعیت E0: IMPLEMENTATION_AND_CI_PASS / BALE_E2E_OPEN / PR_OPEN_NO_MERGE.
