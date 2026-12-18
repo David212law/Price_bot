@@ -461,3 +461,12 @@
 - آزمون فقط پاسخ tool_calls و آرگومان bale_chat.yml را اعتبارسنجی می‌کند؛ اجرای ابزار و dispatch ممنوع است. Nabeghe از این probe کنار گذاشته می‌شود تا Z.ai به‌طور مشخص سنجیده شود.
 - فایل گزارش probe به artifact workflow افزوده شد؛ هیچ credential یا متن حساس در گزارش چاپ نمی‌شود.
 - وضعیت: RUNNING؛ branch test/zai-readonly-tool-schema-fallback-20261218؛ PR هنوز ایجاد نشده و CI/live probe هنوز انجام نشده است.
+
+
+#### نتیجه CI و پیش از ادغام PR #72
+- PR #72: https://github.com/David212law/Price_bot/pull/72؛ تغییرات محدود به workflow تشخیصی Groq/Z.ai، trigger مسیر CI و اسناد وضعیت/دفتر است.
+- CI run 50246698947 / job 154971945754: conclusion=success؛ compile موفق و هفت suite مجموعاً 93 تست را با نتیجه OK اجرا کردند.
+- Read-back PR: open، mergeable=true؛ head cf5c6fb0bbc0835955317fd00c094d318317cf6b.
+- مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به probe provider read-only پس از CI موفق.
+- کنترل ریسک: probe پس از ادغام فقط خطای Groq را در process شبیه‌سازی و schema get_workflow_status را به Z.ai می‌فرستد؛ tool_call فقط بررسی می‌شود؛ tool اجرا نمی‌شود و هیچ workflow dispatch، پیام Bale، PAPER یا سفارش انجام نمی‌شود.
+- وضعیت پیش از ادغام: APPROVED/RUNNING؛ پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 17d009308dc69163931fc29f167be743882d9c3d؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md e813b8fa791c76df0e46f7d033122ed379f8a913.
