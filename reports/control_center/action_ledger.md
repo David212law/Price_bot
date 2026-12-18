@@ -1241,3 +1241,12 @@
 - CI قبلی run `50328877901` در تست project_control به علت نبود expiry شکست خورد؛ پس از اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا دریافت نتیجه جدید، CI وضعیت PENDING است.
 - فقط docs/STATE.md تغییر کرد؛ هیچ runtime، Workflow، secret، provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
 - وضعیت: FIX_COMMITTED / AWAITING_CI.
+
+
+### ACT-20261218-STATE-POLICY-VALIDATION-FIX — پیش از اقدام
+- علت: CI run `50329074119` پس از افزودن expiry در تست `test_repository_reference_documents_fit_source_read_budget` همچنان شکست خورد؛ گیت اعلام کرد STATE باید عبارت‌های سیاستی «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» را به‌صورت صریح حفظ کند.
+- هدف: بازگرداندن عبارت‌های دقیق سیاست مالک در STATE بدون تغییر تصمیم یا افزودن ادعای جدید.
+- محدوده: فقط docs/STATE.md در شاخه مستنداتی؛ بدون runtime/Workflow/secret/provider/dispatch/PAPER/order.
+- پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfb137bc2dd5ae7e6a2f04e0554ab9f72037ba56؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- وضعیت قبل: STATE 3088 chars/1 lines؛ CI run 50329074119 failed به علت دو عبارت الزامی.
+- وضعیت: RUNNING.
