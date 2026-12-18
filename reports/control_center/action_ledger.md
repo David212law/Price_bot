@@ -1334,3 +1334,12 @@
 - اصلاح: `MAX_PROVIDER_REQUEST_BYTES = 64_000` صریحاً در `control_center.py` باقی ماند؛ Provider behavior و سقف 64KB تغییر نکرد.
 - اقدام: STATE و CURRENT_TASK به‌روزرسانی شدند؛ اجرای کامل CI سوم لازم است.
 - وضعیت: RUNNING.
+
+
+#### نتیجه مرحله 1 — جداسازی context
+- CI run: `50332581283`، head=`f32d27131833f2acc6418818c417f445568b7f56`، event=pull_request، conclusion=success.
+- Job `unit-tests`: checkout، setup، dependency install، compile control center، compile research engine و تمام تست‌ها PASS.
+- شمار تست‌ها: 15+43+11+14+9+3+18 = 113 تست در 7 suite؛ failure/error صفر.
+- فایل‌های تغییرکرده: ماژول خالص `scripts/control_center_context.py`، `scripts/control_center.py` با حفظ API/import سازگار، docs و ledger.
+- نتیجه: مرحله 1 PASSED_WITH_EVIDENCE در شاخه PR؛ main دست‌نخورده؛ ادغام خودکار انجام نشد.
+- اقدام بعدی: استخراج Provider adapter با حفظ monkeypatch compatibility و تمام تست‌های fallback.
