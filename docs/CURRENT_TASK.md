@@ -1,29 +1,26 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: بستن شواهد ضدفراموشی بدون ادعای موفقیت اثبات‌نشده.
-- پنج سند مرجع در ابتدای این اقدام مستقیماً از main خوانده شدند؛ گیت پنج‌سندی fail-closed در entrypointهای اصلی پیاده‌سازی شده است.
-- Gateway journal/recovery at-most-once و تست‌های ایزوله خطا/بازیابی در CI وجود دارند؛ هیچ state تولیدی برای fault-injection دستکاری نشود.
-- Bale E2E-05 و E2E-04 مسیر deterministic_read_only_audit را پوشش دادند؛ مسیر عادی LLM/tool-call همچنان OPEN است.
-- E2E-04: run=50327046479، event=workflow_dispatch، conclusion=success؛ Health Monitor PASS؛ Gateway state: update_id=66، message_id=2076، status=completed، offset=67.
-- گزارش اصلی E2E-04 اشتباهاً گفت dispatch رخ نداده و در مسیر زمان‌دار ذخیره شد؛ گزارش اصلاح‌شده با مسیر دقیق `reports/control_center/BALE-E2E-20261218-04.md` از طریق PR #93 در main ادغام شد (merge commit `284748541ee5fc3a8a06483437af9dffe59b35e4`).
-- Health Monitor در run 50327046479، job 155244638050، PASS و problems=[] بود.
-- آخرین schedule event بررسی‌شده: PAPER run=50321669487 در 15:01:33Z success؛ Bale schedule run=50275238284 در 10:22:08Z success. تداوم cadence اثبات نشده است.
+- عنوان: انتظار برای بازبینی و تصمیم مالک درباره PR #94.
+- وضعیت پیاده‌سازی: ساده‌سازی چهارمرحله‌ای مرکز فرماندهی در شاخه `refactor/control-center-modularization-20261218` تکمیل شده است.
+- مبنای main: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`؛ main بدون تغییر است.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ تغییرات در شاخه جدا آماده شده‌اند. ادغام خودکار طبق PROJECT_CONTROL ممنوع است.
+- نتیجه: `control_center.py` از حدود 1064 به 331 خط کاهش یافته و مسئولیت‌ها به context، Provider، GitHub و audit/report تفکیک شده‌اند.
+- CI نهایی روی آخرین head کد PR: run `50334839907`، 7 suite/114 tests PASS؛ compile control center و research engine PASS.
+- بازبینی diff و read-back انجام شد: 11 فایل تغییرکرده؛ هیچ workflow، Gateway، cron، Secret، provider setting، allowlist یا PAPER engine تغییر نکرده است.
 
 ## موارد تکمیل‌شده
-- گیت پنج‌سندی، اعتبار/بودجه/انقضا و fail-closed برای entrypointهای شناخته‌شده.
-- ثبت pre/post action، Gateway journal، atomic state و جلوگیری از replay خودکار درخواست نامشخص.
-- regression tests برای تزریق کامل context و fault/recovery ایزوله؛ CIهای قبلی تا 113 تست/7 suite موفق.
-- اصلاح مستندات برای تفکیک deterministic audit از مسیر عادی مدل؛ گزارش تصحیح‌شده E2E-04 در main قرار گرفت؛ PR #93 با CI موفق ادغام شد.
+- مرحله 1: `scripts/control_center_context.py`؛ CI run `50332581283`، 113 tests PASS.
+- مرحله 2: `scripts/control_center_providers.py`؛ CI run `50333191251`، 114 tests PASS.
+- مرحله 3: `scripts/control_center_github.py`؛ CI run `50333606838`، 114 tests PASS.
+- مرحله 4: `scripts/control_center_audit.py` و انتقال provider diagnostics؛ CI run `50334525419`، 114 tests PASS.
+- CI آخرین head مستندات/PR نیز run `50334839907` با 114 تست PASS است.
+- نقشه معماری، STATE، PLAN، CURRENT_TASK و action_ledger در شاخه نهایی read-back شده‌اند.
 
 ## موارد باز
-1. مسیر عادی LLM/tool-call Bale و تشخیص Provider واقعی با یک آزمون مجزا؛ Provider در E2E-04 فراخوانی نشد.
-2. چند probe مستقل و متوالی Z.ai/Nabeghe؛ اگر ابزار مجاز برای اجرای provider diagnostic در دسترس نبود، NOT VERIFIED بماند.
-3. schedule مستقل Bale و Watchdog و تکرار schedule PAPER؛ cadence پایدار هنوز ثابت نشده.
-4. آزمون compliance عامل‌های خارجی با receipt/hash/version؛ تا زمان آزمون، OPEN.
+1. تصمیم مالک برای بازبینی و ادغام PR #94؛ دستیار آن را خودکار ادغام نمی‌کند.
+2. آزمون LLM/tool-call واقعی Bale، provider reliability، schedule cadence و compliance عامل خارجی موضوعات جدا و OPEN هستند.
 
 ## اقدام بعدی
-- شواهد PR #93 و فایل گزارش از main read-back شدند؛ 113 تست/7 suite در CI run 50329403195 PASS شد.
-- مسیر عادی مدل فقط از ورودی واقعی Bale و با ثبت امن provider/model/error بررسی شود؛ deterministic audit را به‌جای آن قبول نکن.
-- برای provider diagnostic یا schedule از dispatch حدسی استفاده نکن؛ فقط مسیر مجاز و شواهد واقعی.
-- merge خودکار PRها ممنوع؛ state تولیدی، Secret و مسیر معاملاتی تغییر نکند.
+- مالک PR #94 را بازبینی و در صورت تأیید ادغام کند.
+- تا پیش از آن، main دست‌نخورده بماند؛ هیچ workflow، Gateway، Secret یا PAPER تغییر نکند.

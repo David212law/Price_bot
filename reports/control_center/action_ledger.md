@@ -1305,3 +1305,129 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+
+### ACT-20261218-CONTROL-CENTER-SIMPLIFY — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: کاهش پیچیدگی و زمان عیب‌یابی ایجنت با جداکردن مسئولیت‌ها، بدون تغییر رفتار عملیاتی.
+- مجوز: درخواست صریح مالک برای ساده‌سازی ایجنت؛ محدوده محدود به شاخه آزمایشی، استخراج ماژول خالص و مستندسازی؛ merge خودکار ممنوع.
+- محدوده: `scripts/control_center.py`، ماژول جدید context، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، نقشه معماری و دفتر اقدامات.
+- اسناد خوانده‌شده از main: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md.
+- fingerprint اسناد: PROJECT_CONTROL.md blob=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=f230f1749170c615b218c8cdf6b9b0c0d0491771.
+- وضعیت قبل: main=`61ba6cfa054899c23f19c0742d96f3de3817cc6b`؛ control_center.py حدود 1064 خط؛ bale_gateway.py حدود 250 خط؛ CI baseline گزارش‌شده 113 تست/7 suite.
+- ریسک/کنترل: extraction باید pure و بدون I/O باشد؛ نام‌های import شده در control_center.py برای سازگاری تست‌ها حفظ می‌شوند؛ Gateway، tool allowlist، provider behavior، workflow، cron، secrets و PAPER engine خارج از محدوده‌اند.
+- وضعیت: RUNNING
+
+
+#### نتیجه آزمون اولیه و اصلاح گیت
+- زمان UTC: 2026-12-18T15:57Z
+- CI run `50332208666` در آزمون `test_repository_reference_documents_fit_source_read_budget` متوقف شد؛ validator سه marker الزامی STATE را تشخیص داد: `هیچ معامله واقعی مجاز نیست`، `فقط سبد رژیم جاری فعال باشد` و `## فایل‌های اجباری برای مطالعه`.
+- علت: خلاصه‌سازی STATE در شاخه آزمایشی این markerها را حذف کرده بود؛ validator fail-closed درست عمل کرد.
+- اصلاح: هر سه marker به STATE بازگردانده شدند؛ تعداد خطوط STATE=48 و طول docs/PLAN=4215 کاراکتر (زیر سقف 4500).
+- وضعیت اقدام: RUNNING؛ CI کامل مجدد لازم است.
+
+
+#### نتیجه اجرای دوم CI و اصلاح کد
+- CI run `50332425101` در مرحله test_control_center_orchestration شکست خورد: چهار تست Provider به `NameError: MAX_PROVIDER_REQUEST_BYTES` رسیدند.
+- علت: استخراج context بازه‌ای را حذف کرده بود که ثابت اندازه درخواست Provider در همان بازه تعریف شده بود؛ منطق Provider تغییری نکرده بود، اما ثابت لازم از coordinator حذف شده بود.
+- اصلاح: `MAX_PROVIDER_REQUEST_BYTES = 64_000` صریحاً در `control_center.py` باقی ماند؛ Provider behavior و سقف 64KB تغییر نکرد.
+- اقدام: STATE و CURRENT_TASK به‌روزرسانی شدند؛ اجرای کامل CI سوم لازم است.
+- وضعیت: RUNNING.
+
+
+#### نتیجه مرحله 1 — جداسازی context
+- CI run: `50332581283`، head=`f32d27131833f2acc6418818c417f445568b7f56`، event=pull_request، conclusion=success.
+- Job `unit-tests`: checkout، setup، dependency install، compile control center، compile research engine و تمام تست‌ها PASS.
+- شمار تست‌ها: 15+43+11+14+9+3+18 = 113 تست در 7 suite؛ failure/error صفر.
+- فایل‌های تغییرکرده: ماژول خالص `scripts/control_center_context.py`، `scripts/control_center.py` با حفظ API/import سازگار، docs و ledger.
+- نتیجه: مرحله 1 PASSED_WITH_EVIDENCE در شاخه PR؛ main دست‌نخورده؛ ادغام خودکار انجام نشد.
+- اقدام بعدی: استخراج Provider adapter با حفظ monkeypatch compatibility و تمام تست‌های fallback.
+
+
+### ACT-20261218-PROVIDER-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: جداسازی لایه Provider از control_center.py برای کاهش coupling و سریع‌ترشدن عیب‌یابی Groq/Nabeghe/Z.ai.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 1 در CI با 113 تست PASS شده؛ ادامه فقط در شاخه آزمایشی و بدون تغییر رفتار/Secret/شبکه زنده.
+- محدوده: استخراج transport/fallback/helperها به `scripts/control_center_providers.py`، حفظ facadeهای سازگار در control_center.py، افزودن آزمون طبقه‌بندی خطاهای موقت.
+- اسناد خوانده‌شده: پنج سند مرجع از شاخه `refactor/control-center-modularization-20261218`؛ آخرین نسخه‌ها در آغاز این اقدام خوانده شدند.
+- ریسک/کنترل: حفظ monkeypatch compatibility و تمام تست‌های موجود؛ هیچ probe Provider، تغییر API key، workflow، Gateway، schedule یا PAPER انجام نمی‌شود.
+- وضعیت قبل: مرحله 1 در PR #94، CI run `50332581283`، 7 suite/113 tests PASS؛ head قبلی `f32d27131833f2acc6418818c417f445568b7f56`.
+- وضعیت: RUNNING
+
+
+#### نتیجه مرحله 2 — Provider adapter
+- CI run `50333191251`، head=`86a6dd671eda04f6c7d5dae4d4a06d4eb2a262d7`، conclusion=success.
+- 7 suite/114 tests PASS؛ شمار suiteها: 15+44+11+14+9+3+18؛ failure/error صفر.
+- Provider transport، safe HTTP diagnostics، read-only schema fallback و call_groq/call_zhipu به `scripts/control_center_providers.py` منتقل شدند؛ facadeهای سازگار در control_center.py باقی ماندند تا تست‌های monkeypatch موجود حفظ شوند.
+- تست جدید طبقه‌بندی خطاهای موقت اضافه شد؛ یک helper مفقود برای تشخیص retryable errors نیز اکنون صریح و آزموده است.
+- `control_center.py` از 950 خط به 744 خط رسید؛ ماژول Provider جدید 282 خط است.
+- هیچ درخواست زنده Provider، Secret، workflow، Gateway، schedule یا PAPER تغییر نکرد.
+- نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
+- اقدام بعدی: مرحله 3، استخراج GitHub adapter.
+
+
+### ACT-20261218-GITHUB-ADAPTER-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال عملیات GitHub allowlisted از control_center.py به ماژول مستقل برای جداسازی I/O از هماهنگ‌کننده.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 1 و 2 در CI به‌ترتیب 113 و 114 تست PASS شده‌اند؛ ادامه در شاخه PR.
+- محدوده: استخراج github_request/read_repo_file/search_repository/dispatch_approved_test/get_workflow_status به `scripts/control_center_github.py`؛ حفظ facadeهای سازگار و allowlistهای موجود.
+- اسناد خوانده‌شده: پنج سند مرجع در ابتدای مرحله 3 مستقیماً از شاخه آزمایشی خوانده شدند.
+- ریسک/کنترل: حفظ monkeypatch compatibility، allowlist و ثبت اقدام؛ هیچ dispatch جدید، نوشتن مخزن، shell، Gateway، workflow، Secret یا PAPER تغییر نمی‌کند.
+- وضعیت قبل: Provider adapter PASS در run `50333191251`؛ control_center.py حدود 744 خط.
+- وضعیت: RUNNING
+
+
+#### نتیجه مرحله 3 — GitHub adapter
+- CI run `50333606838`، head=`19e5aa480851ff04a105593cb9f6c92e3790604d`، conclusion=success.
+- 7 suite/114 tests PASS؛ failure/error صفر.
+- `github_request`، `read_repo_file`، `search_repository`، `dispatch_approved_test` و `get_workflow_status` به `scripts/control_center_github.py` منتقل شدند؛ facadeهای سازگار و allowlistهای قبلی حفظ شدند.
+- `control_center.py` از 744 خط به 638 خط رسید؛ ماژول GitHub جدید 176 خط است.
+- هیچ workflow dispatch، GitHub write، Secret، Gateway، schedule یا PAPER تغییر/اجرا نشد.
+- نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
+- اقدام بعدی: مرحله 4، استخراج audit/report sequence و نازک‌سازی coordinator.
+
+
+### ACT-20261218-AUDIT-REPORT-MODULE — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال deterministic audit، explicit request routing و گزارش داخلی به ماژول مستقل و تبدیل control_center.py به هماهنگ‌کننده نازک‌تر.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مراحل 1 تا 3 در CI پاس شده‌اند؛ ادامه فقط در شاخه PR.
+- محدوده: استخراج `_is_read_only_audit_report_request`، `run_read_only_audit_sequence`، `run_explicit_sequence` و `save_report` به `scripts/control_center_audit.py`؛ حفظ facadeهای سازگار.
+- اسناد خوانده‌شده: پنج سند مرجع در ابتدای مرحله 4 مستقیماً از شاخه آزمایشی خوانده شدند.
+- ریسک/کنترل: حفظ ترتیب گیت پنج‌سندی، ledger پیش/پس، fail-closed، مسیر deterministic، سقف ابزار، read-back گزارش و PAPER-only؛ هیچ عملیات زنده/dispatch جدید/Secret/Gateway تغییر نمی‌کند.
+- وضعیت قبل: GitHub adapter PASS در run `50333606838`; Provider adapter PASS در `50333191251`; control_center.py حدود 638 خط.
+- وضعیت: RUNNING
+
+
+### ACT-20261218-PROVIDER-DIAGNOSTICS-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال orchestration تشخیص Provider و fallback probes به همان ماژول Provider تا جزئیات provider از coordinator جدا بماند.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 4 audit/report در CI run `50333993824` با 7 suite/114 tests PASS شد.
+- محدوده: انتقال `_diagnostic_content_length`، `_diagnostic_error_category`، `_diagnostic_provider_call`، `_diagnostic_fallback_path` و `diagnose_providers` به `scripts/control_center_providers.py`؛ حفظ facadeهای سازگار و تست‌ها.
+- ریسک/کنترل: حفظ monkeypatch compatibility، عدم اجرای probe زنده در این refactor، هیچ تغییر Secret/provider setting/workflow/Gateway/PAPER.
+- وضعیت قبل: control_center.py حدود 442 خط؛ provider module 282 خط؛ 7 suite/114 tests PASS.
+- وضعیت: RUNNING
+
+
+#### نتیجه اجرای اولیه استخراج Provider diagnostics و اصلاح ترتیب import
+- CI run `50334323602` در اولین suite با 7 خطای `NameError: _provider_runtime is not defined` متوقف شد.
+- علت: facadeهای diagnose_providers پیش از import ماژول Provider قرار گرفته بودند؛ خطای ترتیب import در entrypoint.
+- اصلاح: import و aliasهای Provider اکنون پیش از تعریف facadeهای diagnostics قرار می‌گیرند.
+- هیچ مسیر Provider/شبکه/Secret اجرا یا تغییر نکرد؛ CI کامل مجدد لازم است.
+- وضعیت: RUNNING.
+
+
+#### نتیجه نهایی مرحله 4 — audit/report و provider diagnostics
+- CI run `50334525419`، head=`7cf2492bb633fcbd25ef71706724704f0a045a13`، conclusion=success.
+- تمام مراحل CI: dependency install، compile control center، compile research engine و 7 test suites PASS؛ شمار تست‌ها 15+44+11+14+9+3+18=114؛ failure/error صفر.
+- deterministic audit، explicit request sequence و save_report به `scripts/control_center_audit.py` منتقل شدند.
+- provider diagnostics/fallback probes به `scripts/control_center_providers.py` منتقل شدند.
+- `control_center.py` از حدود 1064 خط به 331 خط رسید؛ ماژول‌ها: context 142، Provider 408، GitHub 175، audit 263 خط.
+- مرحله‌های 1 تا 4: PASSED_WITH_EVIDENCE در PR #94.
+- عدم تغییر: Gateway، workflow/cron، Secrets، provider settings، tool allowlists، PAPER engine و main branch؛ هیچ provider live probe یا PAPER dispatch انجام نشد.
+- PR #94 باز می‌ماند؛ ادغام خودکار طبق PROJECT_CONTROL ممنوع است و باید diff توسط مالک بازبینی شود.
+- اقدام بعدی: read-back نهایی، بازبینی diff و اصلاح عنوان/شرح PR؛ پس از آن PR آماده تصمیم مالک است.
