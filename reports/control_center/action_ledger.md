@@ -1133,3 +1133,15 @@
 - CI run 50321668448 completed/success روی head PR #90؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ failure/traceback صفر.
 - محدوده: docs/STATE.md، docs/CURRENT_TASK.md، action_ledger.md. هیچ runtime/workflow/cron/secret/account/provider/PAPER/order/dispatch تغییر نکرد.
 - اقدام بعدی: ادغام PR #90 طبق دستور تکمیل کارهای ضدفراموشی؛ سپس read-back از main و CI post-merge.
+
+
+### ACT-20261218-SCHEDULE-RECOVERY-AND-PR90-CLOSEOUT — پیش از اقدام
+- زمان UTC: 2026-12-18T15:04Z
+- هدف: ثبت رویداد schedule جدید automated_regime_paper، نتیجه PAPER و تحویل گزارش به Bale؛ همچنین ثبت ادغام PR #90 و بستن ادعای stale در action ledger.
+- علت: پس از PR #89/#90، Actions API یک schedule event جدید برای automated_regime_paper.yml و یک workflow_run event موفق برای Bale را نشان داد؛ بنابراین STATE قبلی که آخرین schedule run را 50275238284 می‌دانست stale شده است.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md در شاخه کاری؛ بدون تغییر workflow، cron، secret، credential، account، provider setting، PAPER code، order یا dispatch.
+- اختیار: دستور جاری مالک برای تکمیل کارهای ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت شواهد و اسناد وضعیت.
+- پنج سند مرجع در branch هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=89b6524ad94ed5a8def1ed6f287be1f77bf854f4 (3703/43)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=200cd33987bdcf2cfba1ff0f8fa0c6832058362f (2829/34).
+- شواهد تازه: schedule run 50321669487، event=schedule، path=automated_regime_paper.yml، created=15:01:33Z، completed/success؛ read-only preflight، research، artifact upload همگی success. سپس Bale run 50322031799، event=workflow_run، completed/success؛ health monitor، PAPER artifact download، processing، PAPER report، state save success؛ daily digest skipped (نه شکست). بعد از 15:00Z تا زمان query فقط همین یک schedule event ثبت شده؛ schedule مستقل bale_chat و watchdog هنوز اثبات نشده.
+- PR #90 با merge commit f35bb6cd9a8707f226f8317e59a4949a1582dca5 ادغام شد؛ CI post-merge run 50321808925 completed/success؛ 113 تست در 7 suite، failure/traceback صفر.
+- اقدام بعدی: به‌روزرسانی STATE/CURRENT_TASK و ledger در این شاخه؛ CI؛ PR docs-only و read-back پس از ادغام.
