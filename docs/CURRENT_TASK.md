@@ -15,7 +15,7 @@
 - ایمنی: هیچ Secret خوانده/چاپ نشده؛ Gateway/poller و workflow معاملاتی تغییر نکردند؛ هیچ PAPER، سفارش یا عملیات صرافی اجرا نشد.
 
 ## کار تکمیل‌شده
-- PR #70 با squash در `a0771c10d82c17c56d9aa56593950893d36b1bab` ادغام شد؛ CI run `50191290645` موفق؛ `continue-on-error` از Health Monitor حذف و regression test ترتیب/توقف امن اضافه شد.
+- PR #70 با squash در `a0771c10d82c17c56d9aa56593950893d36b1bab` ادغام شد؛ CI run `50191290645` موفق؛ 7 suite و 90 تست PASS؛ `continue-on-error` حذف و regression test ترتیب/توقف امن اضافه شد.
 - آزمون زنده `BALE-E2E-20261218-02`: run `50189971485` و job `154784490151` موفق؛ Health Monitor PASS؛ update_id=62، message_id=2054، status=completed، offset=63 در commit `6e52cd58d2e4c0906f50d147c36f92890e626516` ثبت شد.
 - PR #68 با squash در `41401014346b360fa4135d9ad8e42ce19cf01db0` ادغام شد؛ CI run `50186802852` موفق؛ 9 تست اختصاصی Gateway: offset، state خراب، نوشتن اتمیک، شکست ارسال، timeout و عدم اجرای دوباره.
 - PR #69 با squash در `d61d1fd4f18f9054d3f3fbe58a59b727468f93e4` ادغام شد؛ CI run `50187001876` موفق؛ 10 تست اختصاصی Gateway؛ بازیابی صف جدید پس از interrupted قبلی نیز پوشش داده شد.
