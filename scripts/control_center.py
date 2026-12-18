@@ -194,9 +194,9 @@ def sasan_project_path(relative_path, root=ROOT):
     return candidate
 
 
-def sasan_report_directory(reports_root=REPORTS):
+def sasan_report_directory(reports_root=None):
     """Use the existing persisted control-center report tree with a private project namespace."""
-    reports_root = pathlib.Path(reports_root).resolve()
+    reports_root = pathlib.Path(REPORTS if reports_root is None else reports_root).resolve()
     candidate = (reports_root / SASAN_REPORT_NAMESPACE).resolve()
     try:
         candidate.relative_to(reports_root)
