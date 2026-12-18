@@ -1,25 +1,30 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: بازیابی schedule متوقف‌شده Watchdog پس از تکمیل ضدفراموشی.
-- زمینه مدل: PR #83 ادغام شد؛ CI run 50268405463 با 109 تست/7 suite PASS؛ regression test تزریق کامل STATE/PLAN/CURRENT_TASK موفق.
-- پوشش CI: PR #84 ادغام شد؛ CI run 50269256641 با 110 تست/7 suite PASS؛ تغییر اسناد مرجع و AGENTS/Copilot اکنون CI را trigger می‌کند.
-- Watchdog bootstrap: run 50269397109 success؛ پنج سند PASS، poller stale به مدت 3,463 ثانیه تشخیص داده و همان bale_chat.yml را dispatch کرد. Bale run 50269417506 نیز success شد؛ Health Monitor و پردازش فرمان‌ها PASS.
-- وضعیت cron: PR #87 مقدار را به 4-59/5 تغییر داد و ادغام شد؛ push run 50271091955 success و poller fresh (629 ثانیه) تشخیص داده شد. بااین‌حال تا 10:09:13Z schedule مستقل مشاهده نشد.
-- محدوده PR جاری: syntax cron به نمونه رسمی GitHub یعنی 4/5 تغییر می‌کند؛ cadence پنج‌دقیقه‌ای، preflight و threshold 12 دقیقه ثابت می‌ماند. هیچ Secret، credential، account، provider، PAPER یا سفارش تغییر نمی‌کند.
+- عنوان: تکمیل ممیزی ضدفراموشی با تمرکز بر لایونِس Watchdog و اثبات تبعیت عامل‌ها.
+- گیت مشترک پنج‌سندی fail-closed، اعتبار STATE، بودجه مطالعه و یکتایی/غیرخالی بودن CURRENT_TASK پیاده‌سازی شده است.
+- PR #77/#79/#80/#83/#84 ادغام شدند؛ CI به‌ترتیب 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
+- PR #87/#88 ادغام شدند؛ cron Watchdog اکنون 4/5 * * * * است. Push bootstrap run 50273393279 موفق شد.
+- Bale schedule run 50275238284 در 10:22:08Z موفق بود؛ این اجرای Bale AI Control Center است، نه Watchdog. در event=schedule فهرست بررسی‌شده، اجرای مستقل Watchdog دیده نشد.
+- هیچ ادعای رفع کامل فراموشی یا تبعیت تمام مدل‌ها/عامل‌های خارجی مجاز نیست؛ هدف، fail-closed و عدم اتکا به حافظه مکالمه است.
 
 ## کار تکمیل‌شده
-- گیت پنج‌سندی fail-closed، اعتبار STATE، بودجه منبع و CURRENT_TASK یکتا/غیرخالی.
-- گیت Gateway پیش از credential/network؛ گیت Workflow تشخیصی Groq/Z.ai پیش از provider request.
-- تزریق کامل STATE/PLAN/CURRENT_TASK به prompt؛ CI regression test PASS.
-- PR #77: 102 تست PASS؛ PR #79: 103 تست PASS؛ PR #80: 107 تست PASS.
-- PR #83: CI 109 تست/7 suite PASS؛ PR #84: CI 110 تست/7 suite PASS؛ PR #85 و #86 اسناد/ledger همگام و ادغام شدند؛ PR #87 cron change ادغام شد.
+- گیت پنج‌سندی در entrypointهای عملیاتی و تشخیصی مشخص.
+- Gateway پیش از credential/network گیت می‌شود؛ مسیر deterministic audit برای READ_ONLY/report/ledger مستقل از LLM موجود است.
+- journal و recovery at-most-once، ثبت in_progress پیش از اجرا، offset پس از تعیین تکلیف، atomic state و fail-closed در state خراب.
+- E2E عادی Bale-05 با شواهد update_id=65، message_id=2071، status=completed، offset=66 موفق.
+- PR #83/#84: تزریق کامل context و CI روی تغییر اسناد مرجع؛ 109 و 110 تست موفق.
+- PR #87/#88: اصلاح cron و syntax Watchdog؛ push bootstrap موفق.
+- Bale schedule run 50275238284: Health Monitor، Gateway، daily digest و state save موفق.
 
 ## موارد باز
-1. اجرای schedule event جدید پس از syntax ساده‌شده؛ باید run event=schedule و log/job PASS شود.
-2. چند اجرای مستقل موفق Z.ai برای اثبات پایداری.
-3. fault-injection فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
-4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا آن زمان compliance آن‌ها OPEN است.
+1. اجرای schedule event مستقل برای خود Bale Poller Schedule Watchdog؛ push bootstrap یا schedule خود Bale جایگزین آن نیست. علت عدم اجرای schedule قطعی نیست.
+2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback.
+3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
+4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
 
 ## اقدام بعدی
-CI syntax جدید را بررسی کن؛ پس از PASS، PR را ادغام و دست‌کم یک schedule event واقعی را از GitHub Actions تأیید کن. اگر schedule باز هم اجرا نشد، actor/platform را به‌عنوان مانع OPEN ثبت کن؛ T1/T3 و اتصال ابزارها شروع نشوند.
+- ابتدا schedule event و job/log اجرای خود Watchdog را از GitHub Actions پایش کن؛ اگر پس از بازه معقول همچنان وجود نداشت، فقط با شواهد دقیق actor/platform را به‌عنوان مانع ثبت کن و تغییرات cron حدسی بیشتری انجام نده.
+- Z.ai را فقط با probeهای read-only و بدون اجرای tool یا dispatch، در چند اجرای مستقل ارزیابی کن.
+- عامل‌های خارجی را فقط از مسیرهای واقعی قابل‌اتصال و با آزمون receipt/hash/version ارزیابی کن؛ تا آن زمان آن‌ها را compliant فرض نکن.
+- هیچ‌گاه state تولیدی را برای fault-injection دستکاری نکن؛ تست‌ها را ایزوله نگه دار.
