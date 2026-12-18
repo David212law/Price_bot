@@ -563,3 +563,12 @@
 - get_workflow_status اکنون فیلتر event اختیاری schedule/workflow_dispatch/push دارد؛ event ناشناخته رد می‌شود.
 - مسیر قبل از هر خواندن یک pre-action ledger ثبت می‌کند و پس از موفقیت/شکست آن را تکمیل می‌کند؛ analyze سپس save_report موجود را اجرا می‌کند. مسیر هیچ LLM/tool-call، dispatch، PAPER یا سفارش ندارد.
 - تست‌های جدید: route deterministic، guard تشخیص intent، event=schedule و رد event نامعتبر؛ وضعیت در انتظار CI.
+
+
+#### نتیجه CI و پیش از ادغام PR #75
+- PR #75: https://github.com/David212law/Price_bot/pull/75؛ head 7b11b101d285880cf46c210f89d85dac1e215a31؛ open و mergeable=true.
+- CI run 50248032865 / job 154976314365: conclusion=success؛ compile control-center/research موفق؛ هفت suite مجموعاً 99 تست را با نتیجه OK اجرا کردند. suite orchestration تعداد 41 تست داشت و هر چهار regression جدید (deterministic audit route, intent gate, schedule filter, invalid event rejection) در log اجرا شدند.
+- مسیر جدید فقط برای درخواست‌های هم‌زمان read-only/report/ledger فعال می‌شود؛ پنج سند پیش از هر GitHub GET validate می‌شوند؛ فایل‌ها ثابت و غیرحساس‌اند؛ schedule query از event=schedule استفاده می‌کند.
+- مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به مسیر گزارش/دفتر read-only پس از CI موفق.
+- ریسک/کنترل: squash merge با expected head SHA؛ نوشتن فقط ledger و گزارش داخلی؛ هیچ dispatch، PAPER، سفارش، حساب یا secret.
+- پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md a3965320611cd9aec75b52de781a3f462e4d18fd.
