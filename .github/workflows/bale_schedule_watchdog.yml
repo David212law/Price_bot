@@ -1,6 +1,12 @@
 name: Bale Poller Schedule Watchdog
 
 on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/bale_schedule_watchdog.yml"
   schedule:
     - cron: '3-59/5 * * * *'
 
