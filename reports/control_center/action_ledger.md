@@ -352,3 +352,12 @@
 - اسناد پیش از اقدام خوانده شدند: PROJECT_CONTROL.md (blob 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a)، PROJECT_PLAN.md (0040c81e7a76cd1f41e2256ca7704bf9481958c4)، docs/STATE.md (ca3d107e4c9635f20297d4b21f682f3fd1f2d954)، docs/PLAN.md (9380f16e3ef994a3fcbd9f6518d96da953349fc6)، docs/CURRENT_TASK.md (8da93ae879561461e87ec90f8e932e34dbc41ce5).
 - شواهد اولیه: run 50189971485، workflow Bale AI Control Center، event=workflow_dispatch، conclusion=success؛ job 154784490151 success. مراحل Health Monitor، پردازش Bale و ذخیره state موفق؛ reporting steps برای این event به‌درستی skipped. .bale_state.json: update_id=62، message_id=2054، status=completed، offset=63. commit state 6e52cd58d2e4c0906f50d147c36f92890e626516. health_state: PASS، problems=[]، checked_at_utc=2026-12-18T00:11:18.219162+00:00. artifact count=0.
 - وضعیت پیش از همگام‌سازی دفاتر: RUNNING؛ ثبت شواهد و اصلاح STATE/CURRENT_TASK هنوز انجام نشده است.
+
+
+#### نتیجه نهایی ACT-20261218-012
+- پنج سند مرجع در main پیش از اقدام خوانده شدند؛ docs/PLAN.md از قبل آزمون‌های ضدفراموشی و الزامات Gateway را پوشش می‌داد و به تغییر سیاستی نیاز نداشت. PROJECT_CONTROL.md و PROJECT_PLAN.md نیز اسناد قواعد/اهداف هستند و عمداً برای ثبت رویداد روزانه تغییر نکردند.
+- run 50189971485 و job 154784490151 هر دو conclusion=success؛ Health Monitor step success؛ Process authorized Bale commands step success؛ Save central Bale and PAPER reporting state step success. سه step شرطی مربوط به PAPER/reporting برای workflow_dispatch skipped شدند؛ هیچ PAPER اجرا نشد. Artifacts=0.
+- state read-back: update_id=62، message_id=2054، status=completed، offset=63؛ commit 6e52cd58d2e4c0906f50d147c36f92890e626516. health_state read-back: status=PASS، problems=[]، checked_at_utc=2026-12-18T00:11:18.219162+00:00.
+- docs/STATE.md به‌روزرسانی شد (commit 0cd9a465f36a7698e7becd2015b63f026266941e؛ 49 خط، زیر سقف 50 خط) و docs/CURRENT_TASK.md به‌روزرسانی شد (commit f0e16c624f59966e5bdc0fe37306c2d7e726a8db). تغییرات شامل نتیجه E2E-02، مرز شواهد و اقدام بعدی است.
+- محدودیت باقی‌مانده: مسیر عادی زنده تأیید شد؛ fault-injection زنده برای interrupted recovery عمداً روی poller عملیاتی انجام نشد. بازیابی interrupted با 10 regression test در CI پوشش داده شده است. نبود artifact مانع دریافت شواهد مستقیم از فایل گزارش داخل runner است؛ metadata و job/state commit مستقل موجودند.
+- وضعیت ACT-012: PASSED_WITH_EVIDENCE برای آزمون مسیر عادی زنده و همگام‌سازی اسناد؛ قابلیت بازیابی پس از crash در محیط production هنوز فقط با regression/CI اثبات شده و به‌عنوان محدودیت باز باقی می‌ماند. هیچ کد، Workflow، secret، حساب، PAPER یا سفارش تغییر/اجرا نشد.
