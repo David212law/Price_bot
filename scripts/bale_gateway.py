@@ -13,6 +13,11 @@ import sys
 import urllib.parse
 import urllib.request
 
+try:
+    from scripts.project_control import read_required_project_documents
+except ModuleNotFoundError:
+    from project_control import read_required_project_documents
+
 TOKEN = os.environ.get("BALE_BOT_TOKEN", "").strip()
 OWNER_CHAT = str(os.environ.get("BALE_CHAT_ID", "")).strip()
 API = "https://tapi.bale.ai/bot" + TOKEN
@@ -229,6 +234,9 @@ def handle_update(update, state, state_path=STATE, sender=send, executor=subproc
 
 
 def main():
+    # The gateway is an operational entrypoint too: validate the five current
+    # project documents before checking credentials or making any network call.
+    read_required_project_documents()
     if not TOKEN or not OWNER_CHAT:
         raise SystemExit("Bale credentials are not configured.")
     state = load_state()

@@ -666,3 +666,19 @@
 - نتیجه: گزارش و ledger از main به‌طور مستقل read-back شدند؛ .bale_state.json با update_id=65/message_id=2071/status=completed/offset=66 تأیید شد. اختلاف offset گزارش (65 در 08:48:38Z) با state نهایی (66 در 08:48:40Z) با تقدم خواندن audit بر ذخیره state پس از پردازش پیام سازگار است. docs/STATE.md و docs/CURRENT_TASK.md با شواهد آزمون همگام شدند.
 - تغییرات مستنداتی: docs/STATE.md commit `d344e2238af51002812efa8208755172ce4e322c`؛ docs/CURRENT_TASK.md commit `66b80b6ba8cebfd5ccdd301c6dbe4b49d79a6125`؛ این رکورد دفتر نیز پس از تکمیل به‌روزرسانی شد.
 - محدودیت باز: آخرین schedule run گزارش‌شده `50221023235` success است، اما فهرست کامل runهای schedule پس از آن در این بررسی در دسترس نبود؛ بنابراین «آخرین اجرا» فقط در محدوده داده بازگشتی deterministic audit تأیید شده است. Z.ai live fallback همچنان OPEN است.
+
+
+### ACT-20261218-ANTIFORGET-ENTRYPOINT-GUARD — پیش از اقدام
+- زمان UTC: 2026-12-18T09:02:51.721Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: دستور مستقیم مالک برای تکمیل ممیزی جامع ضدفراموشی ChatGPT، Bale، زمان‌بندی‌ها و GitHub Workflows، بدون درخواست مجوزهای تکراری؛ ممیزی main یک شکاف مشخص در ورودی مستقیم Bale پیدا کرد.
+- هدف: بستن مسیر اجرای مستقیم Gateway بدون مطالعه پنج سند؛ تقویت دستورالعمل عامل‌های کدنویسی و ChatGPT؛ افزودن آزمون regression برای fail-closed بودن Gateway؛ همگام‌سازی اسناد وضعیت و ثبت شواهد زمان‌بندی.
+- علت: scripts/bale_gateway.py در main پیش از getUpdates تابع مشترک read_required_project_documents را فراخوانی نمی‌کند؛ اجرای مستقیم آن می‌تواند گیت مستندشده در docs/PLAN.md را دور بزند.
+- محدوده: branch fix/anti-forgetting-entrypoint-guard-20261218؛ scripts/bale_gateway.py، tests/test_bale_gateway.py، AGENTS.md، .github/copilot-instructions.md، docs/PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و همین دفتر؛ CI و PR. بدون تغییر main مستقیم.
+- مجوز مالک: دستور صریح جاری مالک برای تکمیل ممیزی و اصلاحات ضدفراموشی بدون توقف و درخواست مجوزهای تکراری؛ محدود به همین موضوع.
+- ریسک/کنترل: فقط گیت مطالعه اسناد و دستورالعمل عامل‌ها؛ هیچ Secret/API key خوانده یا چاپ نمی‌شود؛ هیچ workflow زمان‌بندی‌شده/معاملاتی dispatch یا تغییر نمی‌کند؛ هیچ PAPER run، سفارش، حساب صرافی یا credential اجرا/تغییر نمی‌شود؛ merge فقط پس از CI و تطبیق دقیق محدوده تغییرات.
+- اسناد پنج‌گانه مستقیماً از main و پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=859974771b564b1a43cc4ff8ad9dbe3c408b4d2a chars=143482؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=36ae074536bdbf113c7c0b824f35718a63c95b57 chars=6250؛ docs/PLAN.md sha=9380f16e3ef994a3fcbd9f6518d96da953349fc6 chars=6815؛ docs/CURRENT_TASK.md sha=1c364ba3b9191583e271b0ea4b4b04c8455f11a1 chars=5761؛ مجموع=206995 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل از main ایجاد شد؛ main دست‌نخورده است.
+- نتیجه میان‌مرحله‌ای: PR #77 با 7 فایل و 104 addition / 29 deletion باز شد؛ diff فقط Gateway، تست Gateway، AGENTS.md، Copilot instructions، دو سند حاکمیتی/برنامه و همین دفتر را تغییر می‌دهد؛ هیچ Workflow یا فایل معاملاتی تغییر نکرد. CI run 50262521482 / job 155024439789: success؛ 7 suite و 102 تست؛ regression `test_main_fails_closed_before_polling_when_project_documents_are_invalid` در log اجرا و PASS شد.
+- ممیزی schedule: run 50232083022 (Automated Regime Research and Paper Replay, schedule, 2026-12-18T05:25:10Z) success؛ job research-paper success و artifact automated-regime-paper-50232083022 موجود (31,292 bytes). Downstream Bale workflow_run 50232334935 success؛ health, download artifact, gateway, reporting agent و state persistence همه success. Bale schedule run 50221023235 (03:57:34Z) success؛ تازه‌ترین Bale workflow_dispatch 50260111721 (08:48:21Z) success. در 100 رکورد اخیر schedule، run جدیدتری از Bale بعد از 50221023235 مشاهده نشد.
+- محدودیت‌ها: اجرای زنده Gateway پس از افزودن گیت و fault-injection روی state تولیدی انجام نشده؛ از دست‌کاری state واقعی خودداری شد. Z.ai همچنان OPEN؛ هیچ provider secret خوانده یا چاپ نشد.

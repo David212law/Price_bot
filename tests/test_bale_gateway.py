@@ -8,6 +8,18 @@ from unittest import mock
 from scripts import bale_gateway
 
 
+class BaleGatewayEntrypointGovernanceTests(unittest.TestCase):
+    def test_main_fails_closed_before_polling_when_project_documents_are_invalid(self):
+        with mock.patch.object(bale_gateway, "read_required_project_documents",
+                               side_effect=RuntimeError("Required project document is missing")):
+            with mock.patch.object(bale_gateway, "TOKEN", "test-token"), \
+                 mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"), \
+                 mock.patch.object(bale_gateway, "api") as api_call:
+                with self.assertRaisesRegex(RuntimeError, "Required project document"):
+                    bale_gateway.main()
+        api_call.assert_not_called()
+
+
 class BaleGatewayStateTests(unittest.TestCase):
     def test_legacy_offset_state_is_backward_compatible(self):
         with tempfile.TemporaryDirectory() as directory:
