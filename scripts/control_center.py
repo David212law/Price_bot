@@ -21,6 +21,9 @@ MONITORED_WORKFLOWS = APPROVED_WORKFLOWS | {"bale_chat.yml"}
 
 READ_ONLY_CONTENT_PREFIX = "[READ_ONLY_CONTENT]"
 
+# Kept in the coordinator until the provider adapter is extracted.
+MAX_PROVIDER_REQUEST_BYTES = 64_000
+
 
 def read_required_project_documents(root=ROOT, today=None):
     """Compatibility wrapper around the shared project-wide fail-closed gate."""
