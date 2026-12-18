@@ -1078,3 +1078,14 @@
 - پنج سند مرجع در branch مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=df294009eaec21d2b784906235bf4049d9bc1461 (3512/42)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=fa4d3756d5798091b435623601bb4394cda8f5e3 (3124/35).
 - وضعیت قبل: PR #89 open; head=d8a12e1599fa857fa137ed952c738c5c82ba2ee6; latest CI run 50320560922 success; 23 commits ahead, 0 behind.
 - اقدام بعدی: افزودن تست exact active workflow files و ردکردن ادعاهای متناقض watchdog؛ سپس CI و read-back.
+
+
+### ACT-20261218-ACTIVE-WORKFLOW-DRIFT-GUARD — نتیجه
+- زمان UTC: 2026-12-18T15:04Z
+- وضعیت: IMPLEMENTED_ON_BRANCH / CI_PASS
+- تغییر: tests/test_health_monitor.py اکنون تست می‌کند که فایل‌های top-level فعال در checkout دقیقاً با health_monitor.EXPECTED_WORKFLOWS برابر باشند و README/catalog هیچ‌یک از چهار عبارت صریحاً مدعی غیرفعال‌بودن Watchdog را نداشته باشند.
+- read-back: tests/test_health_monitor.py=12,960 کاراکتر/271 خط؛ docs/STATE.md=3,654 کاراکتر/42 خط؛ docs/CURRENT_TASK.md=3,166 کاراکتر/35 خط. STATE زیر سقف 50 خط و هر دو سند در بودجه prompt هستند.
+- CI روی head تست جدید f572ef7a10f127134c4580c673c18e7f8922883d: run 50320978541 completed/success؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ هر دو تست جدید test_checked_out_active_workflow_files_match_allowlist و test_workflow_docs_do_not_claim_watchdog_is_inactive PASS؛ compile دو گروه ماژول موفق؛ failure/traceback صفر.
+- PR #89 open و mergeable؛ تغییرات STATE/CURRENT_TASK و ledger پس از اجرای فوق نیازمند CI نهایی روی head نهایی هستند.
+- دستور مستقیم کاربر در همین گفتگو: ادامه و تکمیل کارهای ضدفراموشی بدون درخواست مجوزهای تکراری. این اختیار فقط همین محدوده را پوشش می‌دهد؛ PAPER ONLY، عدم تغییر Secrets/accounts/providers، عدم سفارش و عدم تغییر Workflow اجرایی محفوظ است.
+- اقدام بعدی: PR body و ledger را با شواهد جدید همگام کن؛ CI روی head نهایی را PASS بگیر؛ سپس ادغام PR ضدفراموشی طبق دستور صریح تکمیل کار و read-back از main انجام شود.
