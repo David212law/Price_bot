@@ -1089,3 +1089,15 @@
 - PR #89 open و mergeable؛ تغییرات STATE/CURRENT_TASK و ledger پس از اجرای فوق نیازمند CI نهایی روی head نهایی هستند.
 - دستور مستقیم کاربر در همین گفتگو: ادامه و تکمیل کارهای ضدفراموشی بدون درخواست مجوزهای تکراری. این اختیار فقط همین محدوده را پوشش می‌دهد؛ PAPER ONLY، عدم تغییر Secrets/accounts/providers، عدم سفارش و عدم تغییر Workflow اجرایی محفوظ است.
 - اقدام بعدی: PR body و ledger را با شواهد جدید همگام کن؛ CI روی head نهایی را PASS بگیر؛ سپس ادغام PR ضدفراموشی طبق دستور صریح تکمیل کار و read-back از main انجام شود.
+
+
+### ACT-20261218-MERGE-PR89 — پیش از ادغام
+- زمان UTC: 2026-12-18T15:05Z
+- هدف: انتقال اصلاحات مستندات و regression guards ضدفراموشی از شاخه کاری به main پس از تکمیل CI.
+- اختیار: دستور مستقیم و جاری مالک در همین گفتگو برای «تمام کردن کارهای ضدفراموشی بدون درخواست مجوز و کمک»؛ این دستور برای ادغام PR #89 در همین محدوده به‌عنوان تأیید صریح مالک ثبت می‌شود. هیچ محدوده دیگری از آن استنباط نمی‌شود.
+- پنج سند مرجع در شاخه هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=7f26a36a0d3a9a37f8818100c26cb111fec6e540 (3654/42)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=4fd6d4c9a3174ba582e44158aaab1090e2c2cdd9 (3166/35).
+- وضعیت PR: #89 open، mergeable=true، draft=false، head=ad6f488597dd71472b985693b28bb11dfa80b58a، base main=21b0295a9c62e6083eae2804bd2360df5407f231، 28 ahead/0 behind؛ reviews=0، review threads=0.
+- CI نهایی روی همان head: run 50321202235 completed/success؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ هر دو regression جدید PASS؛ compile دو گروه ماژول موفق؛ failure/traceback صفر.
+- محدوده ادغام: README.md، docs/WORKFLOW_CATALOG.md، tests/test_health_monitor.py، docs/STATE.md، docs/CURRENT_TASK.md و reports/control_center/action_ledger.md. هیچ Workflow اجرایی، cron، Secret، credential، account، provider setting، PAPER، order یا dispatch تغییر نکرده است.
+- ریسک/کنترل: ادغام با expected_head_sha برای جلوگیری از ادغام head تغییرکرده؛ پس از ادغام، main و پنج سند و فایل‌های PR دوباره خوانده و وضعیت ثبت می‌شود.
+- اقدام بعدی: ادغام PR #89 با روش squash؛ سپس read-back از main و CI post-merge.
