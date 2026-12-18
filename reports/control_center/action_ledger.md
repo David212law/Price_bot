@@ -506,3 +506,16 @@
 - مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به PR #73 پس از CI موفق.
 - ریسک/کنترل: squash merge با expected head SHA؛ هیچ workflow dispatch، پیام Bale، PAPER، سفارش، secret یا حسابی اجرا/تغییر نمی‌شود.
 - پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 2e464735f77543a5b77b8e9a1870d529dea22a44؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 6dbc099d45abd8d0d2b6aa7566f0678ecf1d2e20.
+
+
+### ACT-20261218-PROVIDER-DIAGNOSTIC-TRIGGER — پیش از اقدام
+- زمان UTC: 2026-12-18T07:20:15.298Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: PR #73 retry محدود HTTP 429 را در main ادغام کرد؛ برای آزمون زنده مجدد، workflow تشخیصی Groq/Z.ai فقط روی push تغییر خود workflow یا workflow_dispatch اجرا می‌شود و تغییر کد کنترل‌سنتر آن را خودکار فعال نمی‌کند.
+- هدف: افزودن scripts/control_center.py به push path filter workflow تشخیصی تا تغییرات آینده در منطق provider/fallback به‌طور خودکار با probe سازگاری زنده (بدون اجرای tool) بررسی شوند؛ این تغییر یک‌بار نیز probe فعلی را پس از ادغام فعال می‌کند.
+- علت: اثبات عملی retry تازه پس از ادغام PR #73، بدون دستکاری یا dispatch دستی workflowهای دیگر.
+- محدوده: فقط .github/workflows/groq_no_tools_check.yml و اسناد وضعیت/دفتر؛ branch/PR/CI. هیچ Bale Gateway/Workflow، workflow معاملاتی، secret، حساب، dispatch PAPER یا سفارش تغییر/اجرا نمی‌شود.
+- مجوز مالک: دستور صریح همین گفتگو برای حل مشکلات بدون درخواست مجوزهای تکراری؛ تغییر محدود به trigger آزمون provider سازگار با مسیر کد.
+- ریسک/کنترل: اجرای خودکار فقط روی تغییر control_center.py در main؛ probe هیچ ابزار واقعی را اجرا نمی‌کند، فقط schema خواندنی را به provider می‌فرستد و tool_call را اعتبارسنجی می‌کند؛ هیچ dispatch یا سفارش انجام نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 095fc45fa494c2f5b271094a2be765e2c97fb50f.
+- وضعیت پیش از اقدام: RUNNING؛ branch مستقل ایجاد شد؛ workflow main دست‌نخورده است.
