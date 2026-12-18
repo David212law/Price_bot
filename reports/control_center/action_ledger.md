@@ -1250,3 +1250,11 @@
 - پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfb137bc2dd5ae7e6a2f04e0554ab9f72037ba56؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
 - وضعیت قبل: STATE 3088 chars/1 lines؛ CI run 50329074119 failed به علت دو عبارت الزامی.
 - وضعیت: RUNNING.
+
+
+#### تکمیل ACT-20261218-STATE-POLICY-VALIDATION-FIX
+- نتیجه: دو عبارت دقیق سیاستی موردنیاز گیت به STATE بازگردانده شد: «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد».
+- STATE اکنون 3145 کاراکتر/42 خط، blob SHA=`bfd6303e71571557c4475395d7233dbf4fffdd2a`؛ expiry تا 2026-12-21 حفظ شد.
+- CI run `50329074119` با خطای سیاستی فوق شکست خورد؛ پس از این اصلاح، اجرای CI جدید باید نتیجه نهایی را تعیین کند. تا آن زمان CI=PENDING.
+- فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
