@@ -133,3 +133,10 @@ Activepieces پس از E0 می‌تواند انتقال وضعیت‌ها و ا
 - 9 تست منفی/مثبت برای ایزولاسیون و حفظ رفتار Price_bot اضافه شده‌اند.
 - شواهد CI روی commitهای میانی شاخه موفق بوده‌اند؛ CI آخرین commit باید جداگانه PASS شود. تا آن زمان E0 باز و PR ادغام‌نشده باقی می‌ماند.
 - هیچ تغییری در Bale Gateway/Poller، workflowها، secrets، Provider، PAPER یا حساب خارجی انجام نشده است.
+
+
+### نتیجه نهایی آزمون CI — PR #96
+- run 50358326776 روی commit fc1e69cb34b5be5bb084c0c3968966004f4f1729 موفق شد؛ 122 تست در 7 suite و هر دو مرحله compile موفق بودند.
+- SHA فایل‌های runtime و test در HEAD فعلی شاخه با commit آزموده‌شده یکسان است؛ commitهای پس از آزمون فقط مستندات و دفتر اقدامات را تغییر داده‌اند.
+- E0 implementation/CI PASS است؛ E2E واقعی فرمان /media از Bale هنوز اجرا نشده و OPEN می‌ماند.
+- PR #96 draft/open/unmerged است؛ تا merge جداگانه، main تغییر نکرده است.
