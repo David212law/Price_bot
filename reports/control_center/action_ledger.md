@@ -525,3 +525,12 @@
 - PR #73 با squash در main ادغام شد: merge commit afdd72fb62adbaafd24df2c40691c107ddc0df2a؛ CI run 50247072763 / job 154973165682 موفق؛ 7 suite و 95 تست PASS، شامل دو regression retry.
 - تغییر عملیاتی: call_zhipu برای zhipu_TEMPORARY_HTTP_429 حداکثر دو retry اضافی با backoff 2 و 4 ثانیه دارد؛ سایر خطاها retry نمی‌شوند؛ پس از سه تلاش کل fail-closed باقی می‌ماند.
 - PR جدید trigger provider diagnostic در حال آماده‌سازی است تا push تغییر scripts/control_center.py به‌صورت خودکار workflow groq_no_tools_check را اجرا کند و retry تازه را بدون dispatch دستی آزمایش کند.
+
+
+#### نتیجه CI و پیش از ادغام PR #74
+- PR #74: https://github.com/David212law/Price_bot/pull/74؛ head fecdbc304e85928b473f2151dc2abd5ac460588a؛ open و mergeable=true.
+- CI run 50247355027 / job 154974072950: conclusion=success؛ compile control-center/research و هفت suite تست موفق شدند.
+- تغییر محدود: push path filter در groq_no_tools_check.yml اکنون scripts/control_center.py را نیز دنبال می‌کند؛ در نتیجه merge این PR یک probe live جدید را فعال می‌کند و تغییرات بعدی provider logic نیز تست می‌شوند.
+- مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به trigger آزمون read-only provider پس از CI موفق.
+- کنترل ریسک: probe فقط schema خواندنی get_workflow_status را به Z.ai می‌فرستد؛ پاسخ tool_call اعتبارسنجی می‌شود، اما tool اجرا نمی‌شود؛ هیچ dispatch، پیام Bale، PAPER یا سفارش انجام نمی‌شود.
+- پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 095fc45fa494c2f5b271094a2be765e2c97fb50f.
