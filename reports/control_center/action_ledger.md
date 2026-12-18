@@ -361,3 +361,15 @@
 - docs/STATE.md به‌روزرسانی شد (commit 0cd9a465f36a7698e7becd2015b63f026266941e؛ 49 خط، زیر سقف 50 خط) و docs/CURRENT_TASK.md به‌روزرسانی شد (commit f0e16c624f59966e5bdc0fe37306c2d7e726a8db). تغییرات شامل نتیجه E2E-02، مرز شواهد و اقدام بعدی است.
 - محدودیت باقی‌مانده: مسیر عادی زنده تأیید شد؛ fault-injection زنده برای interrupted recovery عمداً روی poller عملیاتی انجام نشد. بازیابی interrupted با 10 regression test در CI پوشش داده شده است. نبود artifact مانع دریافت شواهد مستقیم از فایل گزارش داخل runner است؛ metadata و job/state commit مستقل موجودند.
 - وضعیت ACT-012: PASSED_WITH_EVIDENCE برای آزمون مسیر عادی زنده و همگام‌سازی اسناد؛ قابلیت بازیابی پس از crash در محیط production هنوز فقط با regression/CI اثبات شده و به‌عنوان محدودیت باز باقی می‌ماند. هیچ کد، Workflow، secret، حساب، PAPER یا سفارش تغییر/اجرا نشد.
+
+
+### ACT-20261218-013 — بستن مسیر fail-open در Health Monitor درگاه Bale
+- زمان UTC: 2026-12-18.
+- عامل: ChatGPT / GitHub repository connector.
+- محرک: بازبینی کد پس از E2E-02 نشان داد مرحله Health Monitor در bale_chat.yml دارای continue-on-error=true است؛ در نتیجه FAIL سلامت می‌تواند به Gateway اجازه ادامه poll/پردازش بدهد.
+- هدف: تضمین توقف workflow پیش از poller وقتی Health Monitor با خطا/FAIL پایان می‌یابد؛ هم‌راستاسازی با fail-closed و جلوگیری از مصرف پیام در وضعیت ناسالم.
+- محدوده پیشنهادی: حذف continue-on-error از همان مرحله در .github/workflows/bale_chat.yml و افزودن regression test ایستا که blocking بودن Health Monitor و ترتیب آن پیش از Gateway را اثبات کند؛ branch/PR/CI و read-back. هیچ تغییر دیگری.
+- مجوز: دستور صریح مالک در همین گفتگو برای رفع کامل مشکلات ایجنت Bale بدون درخواست مجوزهای تکراری؛ تغییر محدود و برگشت‌پذیر با PR و CI.
+- ریسک/کنترل: اگر Health Monitor FAIL شود، کل job متوقف و پیام جدید پردازش/مصرف نمی‌شود؛ ممکن است درخواست منتظر poll بعدی بماند که رفتار ایمن‌تر از ادامه در وضعیت ناسالم است. بدون تغییر token/secret، متن پیام، PAPER، سفارش یا حساب.
+- اسناد پیش از اقدام: پنج سند مرجع main همین نوبت خوانده شدند؛ PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bc4402e5e7273640e0c6f1d0635e32cafeae97b8؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 3b852eb52e154966e78b122cced602d21c4ef400.
+- وضعیت پیش از اقدام: RUNNING؛ branch هنوز ساخته نشده و فایل عملیاتی تغییر نکرده است.
