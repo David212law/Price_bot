@@ -625,8 +625,18 @@ def save_report(args,project,task,answer,results):
         path=REPORTS/f"{stamp}_{args.project}.md"
         report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
         path.write_text(report,encoding="utf-8")
-        finish_action(action_id, "PASSED_WITH_EVIDENCE", "گزارش درخواست ذخیره شد.", str(path.relative_to(ROOT)))
+        read_back = path.read_text(encoding="utf-8")
+        if read_back != report:
+            raise RuntimeError("REPORT_READBACK_MISMATCH")
+        report_sha256 = hashlib.sha256(read_back.encode("utf-8")).hexdigest()
+        finish_action(
+            action_id, "PASSED_WITH_EVIDENCE",
+            "گزارش درخواست ذخیره و read-back شد؛ chars=" + str(len(read_back)) + "; sha256=" + report_sha256,
+            str(path.relative_to(ROOT)),
+        )
         print("REPORT_PATH="+str(path.relative_to(ROOT)))
+        print("REPORT_CHARS="+str(len(read_back)))
+        print("REPORT_SHA256="+report_sha256)
         print(report)
         return 0
     except Exception as exc:
