@@ -1267,3 +1267,11 @@
 - پنج سند مرجع در branch خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md bfd6303e71571557c4475395d7233dbf4fffdd2a؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
 - وضعیت قبل: STATE 3145 chars/1 lines؛ CI run 50329243910 queued/running؛ validator requirement identified by direct source read.
 - وضعیت: RUNNING.
+
+
+#### تکمیل ACT-20261218-STATE-AUTHORITY-MARKERS-FIX
+- نتیجه: سربرگ STATE اکنون به‌صراحت `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` را به‌عنوان مراجع نهایی نام می‌برد؛ markerهای گیت پنج‌سندی از روی validator بررسی شدند.
+- STATE جدید: 3183 کاراکتر/42 خط، blob SHA=`63d4c8f8220c676f8b20bde2c64417052ec0654c`؛ expiry و دو عبارت سیاستی الزامی حفظ شدند.
+- CI run `50329243910` مربوط به commit پیش از این اصلاح است و ممکن است با markerهای قبلی fail شود؛ اجرای جدید پس از commit فعلی مرجع نهایی خواهد بود.
+- فقط docs/STATE.md تغییر کرد؛ هیچ کد، Workflow، secret، Provider، dispatch یا عملیات معاملاتی تغییر/اجرا نشد.
+- وضعیت: FIX_COMMITTED / AWAITING_CI.
