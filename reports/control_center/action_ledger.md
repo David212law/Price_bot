@@ -608,3 +608,12 @@
 - مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به persistence گزارش/دفتر پس از CI موفق.
 - کنترل ریسک: squash merge با expected head SHA؛ فقط گزارش داخلی/ledger stage می‌شود؛ هیچ dispatch، PAPER، سفارش، حساب یا secret.
 - پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md ff84945629e21d1ddc99f56e68faaa5087ec4bac.
+
+
+#### تکمیل ACT-20261218-DETERMINISTIC-READONLY-AUDIT و ACT-20261218-PERSIST-CONTROL-CENTER-REPORTS
+- PR #75 با squash در main ادغام شد: c0875e18a47a8e4ab9223745081bf9b2d04d800c؛ CI run 50248032865 / job 154976314365 موفق؛ 7 suite و 99 تست PASS.
+- PR #76 با squash در main ادغام شد: f37ab7cf972747421c26335278b56048581924c0؛ CI run 50248592503 / job 154978190736 موفق؛ 7 suite و 101 تست PASS.
+- Read-back main: scripts/control_center.py blob 6d5cff49e0ed07c09166c902e37567274afd28d0 شامل deterministic audit, schedule event filter و report read-back؛ .github/workflows/bale_chat.yml blob 85210f590413d0edd2f3bad12ae502bb53d2eb72 شامل git add reports/control_center/؛ tests/test_control_center_orchestration.py blob 55a1e4c43e9a5f971a3d4f25dd36a7a4a1da5c94؛ tests/test_health_monitor.py blob d7a9190d6f83c5c5cb44ad387850fda2d2655807.
+- اسناد STATE و CURRENT_TASK در main همگام شدند؛ STATE حداکثر 50 خط باقی ماند. هیچ workflow معاملاتی، Gateway routing، secret، account، PAPER یا سفارش تغییر/اجرا نشد.
+- محدودیت E2E: پس از merge هنوز پیام عادی جدید Bale برای اجرای مسیر deterministic دریافت نشده؛ `[READ_ONLY_CONTENT]` مسیر report/ledger را عمداً اجرا نمی‌کند. اولین پیام عادی بعدی باید REPORT_PATH/sha256 و فایل report و ledger را از main تأیید کند.
+- Z.ai live fallback: run 50246827213 با HTTP 429 و run 50247473413 پس از retry با zhipu_NETWORK_ERROR شکست خورد؛ provider live instability OPEN باقی است؛ deterministic audit مسیر گزارش را از این وابستگی جدا می‌کند.
