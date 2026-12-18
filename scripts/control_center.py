@@ -23,6 +23,8 @@ READ_ONLY_CONTENT_PREFIX = "[READ_ONLY_CONTENT]"
 
 SASAN_MEDIA_PROJECT_ID = "sasan_media"
 SASAN_MEDIA_ROOT = "projects/sasan_mehregan_media"
+SASAN_REPORT_NAMESPACE = "sasan_media"
+SASAN_REPORT_PATH = "reports/control_center/sasan_media"
 SASAN_MEDIA_DOCUMENTS = (
     "projects/sasan_mehregan_media/README.md",
     "projects/sasan_mehregan_media/PROJECT_CONTROL.md",
@@ -192,6 +194,22 @@ def sasan_project_path(relative_path, root=ROOT):
     return candidate
 
 
+def sasan_report_directory(reports_root=REPORTS):
+    """Use the existing persisted control-center report tree with a private project namespace."""
+    reports_root = pathlib.Path(reports_root).resolve()
+    candidate = (reports_root / SASAN_REPORT_NAMESPACE).resolve()
+    try:
+        candidate.relative_to(reports_root)
+    except ValueError as exc:
+        raise RuntimeError("Sasan report namespace symlink escaped its report root.") from exc
+    return candidate
+
+
+def is_sasan_report_path(path):
+    normalized = pathlib.PurePosixPath(str(path)).as_posix()
+    return normalized == SASAN_REPORT_PATH or normalized.startswith(SASAN_REPORT_PATH + "/")
+
+
 def load_sasan_media_documents(root=ROOT):
     """Load only the media project's own planning documents; fail closed on gaps."""
     root = pathlib.Path(root).resolve()
@@ -272,6 +290,8 @@ def read_repo_file(path, start_line=1, end_line=None):
     path = str(path).strip()
     if not path or path.startswith("/") or ".." in pathlib.PurePosixPath(path).parts:
         raise ValueError("Invalid repository-relative path.")
+    if is_sasan_report_path(path):
+        raise PermissionError("PROJECT_POLICY_DENIED: Price_bot cannot read Sasan project reports.")
     start_line = int(start_line or 1)
     if start_line < 1: raise ValueError("start_line must be >= 1.")
     if end_line is not None:
@@ -297,7 +317,7 @@ def _is_rate_limited(exc):
         return "rate limit" in detail or "secondary rate" in detail
     return False
 
-def search_repository(query):
+def search_repository(query, project_id="price_bot"):
     query = str(query).strip()[:160]
     if not query: raise ValueError("Search query is empty.")
     q = urllib.parse.quote(query + " repo:" + REPO)
@@ -307,7 +327,10 @@ def search_repository(query):
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             data = json.loads(response.read().decode())
-        return [{"path": x.get("path"), "url": x.get("html_url")} for x in data.get("items", [])[:8]]
+        results = [{"path": x.get("path"), "url": x.get("html_url")} for x in data.get("items", [])]
+        if project_id == "price_bot":
+            results = [item for item in results if not is_sasan_report_path(item.get("path", ""))]
+        return results[:8]
     except urllib.error.HTTPError as exc:
         if not _is_rate_limited(exc): raise
         tree = github_request("git/trees/main?recursive=1")
@@ -315,7 +338,7 @@ def search_repository(query):
         matches = []
         for item in tree.get("tree", []):
             path = item.get("path", "")
-            if item.get("type") == "blob" and all(term in path.lower() for term in terms):
+            if item.get("type") == "blob" and not (project_id == "price_bot" and is_sasan_report_path(path)) and all(term in path.lower() for term in terms):
                 matches.append({"path": path, "url": f"https://github.com/{REPO}/blob/main/{path}"})
                 if len(matches) >= 8: break
         return {"matches": matches, "fallback": "repository_tree",
@@ -967,7 +990,7 @@ def execute_tool(name, arguments, project_id="price_bot"):
         if project_id != "price_bot":
             raise PermissionError("PROJECT_POLICY_DENIED: repository, search, workflow and dispatch tools are unavailable to this project.")
         if name=="read_repo_file": result=read_repo_file(args.get("path",""), args.get("start_line",1), args.get("end_line"))
-        elif name=="search_repository": result=search_repository(args.get("query",""))
+        elif name=="search_repository": result=search_repository(args.get("query",""), project_id=project_id)
         elif name=="dispatch_approved_test": result=dispatch_approved_test(args.get("workflow",""))
         elif name=="get_workflow_status": result=get_workflow_status(args.get("workflow",""))
         else: raise ValueError("Tool not permitted.")
@@ -1119,11 +1142,11 @@ def analyze(args):
         "central_manager", "save_manager_report",
         "ذخیره گزارش نهایی تحلیل مدل و ابزارها؛ ثبت پیشینی برای قابلیت ممیزی.",
         "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی",
-        "reports/control_center",
+        (SASAN_REPORT_PATH if args.project == SASAN_MEDIA_PROJECT_ID else "reports/control_center"),
     )
     try:
         read_required_project_documents()
-        report_dir = sasan_project_path(SASAN_MEDIA_ROOT + "/reports") if args.project == SASAN_MEDIA_PROJECT_ID else REPORTS
+        report_dir = sasan_report_directory() if args.project == SASAN_MEDIA_PROJECT_ID else REPORTS
         report_dir.mkdir(parents=True,exist_ok=True)
         path=report_dir/f"{timestamp}_{args.project}.md"
         report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
