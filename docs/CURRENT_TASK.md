@@ -27,8 +27,8 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI runهای 50246106545 و 50246230418 روی head نهایی PR موفق شدند؛ 35 تست orchestration و سه تست جدید مرز fallback PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
 
 ## موارد باز
-1. مسیر deterministic audit/report را فقط برای درخواست‌های read-only دارای قصد گزارش/دفتر پیاده و با تست پوشش بده؛ ابزارهای خواندنی ثابت و گزارش/ledger با ثبت پیش/پس از اقدام.
-2. پس از CI و merge، آزمون عادی Bale برای ذخیره گزارش/دفتر را اجرا و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
+1. تکمیل CI برای مسیر deterministic audit/report؛ سپس review مسیر ثابت فایل‌ها، event=schedule و ثبت pre/post action.
+2. پس از merge، آزمون عادی Bale برای ذخیره گزارش/دفتر را اجرا و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
 3. Z.ai network error را جداگانه OPEN نگه دار؛ retry نامحدود یا fallback به schemaهای نوشتنی ممنوع.
 4. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
 4. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
