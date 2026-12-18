@@ -1168,3 +1168,28 @@
 - Schedule query بعد از 15:00Z همچنان فقط یک event دارد: automated_regime_paper run 50321669487. برای bale_chat و bale_schedule_watchdog event=schedule جدیدی مشاهده نشد. یک PAPER schedule موفق و downstream workflow_run موفق، بازیابی کامل cadence پنج‌دقیقه‌ای را اثبات نمی‌کند.
 - PR #91: docs/schedule-recovery-evidence-20261218؛ فایل‌های تغییرکرده docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ CI PASS. موارد باز عملیاتی در اسناد باقی مانده‌اند.
 - اقدام بعدی: PR #91 را پس از read-back و CI ادغام کن؛ سپس سه فایل را از main دوباره بخوان. زمان‌بندی Bale/Watchdog و probeهای Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
+
+
+### ACT-20261218-PR91-CLOSEOUT — پیش از اقدام
+- زمان UTC: 2026-12-18؛ اقدام مستنداتی پس از بررسی مستقیم main.
+- هدف: همگام‌سازی STATE و CURRENT_TASK با ادغام PR #91؛ تفکیک آزمون‌های ایزوله بازیابی از fault-injection تولیدی؛ ثبت مرز شواهد E2E-05 و محدودیت‌های مسیر عادی LLM/Bale.
+- علت: PR #91 با merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7` ادغام شده، اما STATE/CURRENT_TASK هنوز آن را ثبت نکرده‌اند. CI run `50322540663` موفق و 113 تست/7 suite را گزارش می‌کند. تست‌های gateway شامل corrupt-state, atomic-write, ack failure, interrupted-not-replayed, failed-delivery retry و timeout در TemporaryDirectory/mock هستند؛ این پوشش ایزوله است و fault-injection روی state تولیدی انجام نشده.
+- محدوده: فقط `docs/STATE.md`, `docs/CURRENT_TASK.md`, `reports/control_center/action_ledger.md` در شاخه مستنداتی جدا؛ ساخت PR و CI خودکار. بدون تغییر runtime/code/workflow/cron/secret/credential/account/provider setting، بدون dispatch، پیام زنده Bale، PAPER یا سفارش.
+- اختیار: دستور جاری مالک برای تکمیل ضروریات ضدفراموشی بدون درخواست مجوزهای تکراری؛ merge همچنان تابع قاعده صریح PROJECT_CONTROL و بدون اقدام خودکار باقی می‌ماند.
+- پنج سند مرجع در branch هدف خوانده شدند: PROJECT_CONTROL.md sha=`0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead` (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=`0040c81e7a76cd1f41e2256ca7704bf9481958c4` (44687/403)؛ docs/STATE.md sha=`39b8d683affc174aa3994b01d508778a1c511df7` (3737/44)؛ docs/PLAN.md sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` (4490/59)؛ docs/CURRENT_TASK.md sha=`7b4d3666259044445a99d60d615d536f7eb5276f` (3091/36).
+- شواهد PR #91: merged=true؛ merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7`; head `9b55bf75ef283db90b8b045acc2d68483f29f431`. CI run `50322540663` completed/success، 7 suite و 113 تست؛ آزمون‌های gateway fault/recovery با state موقت و mock اجرا شدند.
+- مبنای کار: branch از main پس از ادغام PR #91 ساخته شد. هرگونه تغییر فقط پس از ثبت این پیش‌اقدام انجام می‌شود.
+- وضعیت پیش از اقدام: APPROVED; DOCS-ONLY BRANCH/PR/CI; NO MERGE; NO PROVIDER/WORKFLOW DISPATCH; NO LIVE BALE; NO PAPER/ORDER.
+
+
+#### تکمیل ACT-20261218-PR91-CLOSEOUT
+- وضعیت: DOCS_UPDATED_ON_BRANCH / PR_OPEN_CI_PASS؛ بدون ادغام.
+- STATE بازنویسی و در محدوده مجاز نگه داشته شد: sha=`14d511bc9257535f31a2003ba4ad15c47140845e`، 3319 کاراکتر/1 خط؛ زیر سقف 4,000 کاراکتر و 50 خط.
+- CURRENT_TASK: sha=`6e20895872f983621e439e910fd55c77863ab9f8`، 3669 کاراکتر/1 خط؛ زیر سقف 5,500 کاراکتر و 50 خط. عبارت E2E-05 به‌درستی به مسیر deterministic read-only audit محدود شد؛ ادعای موفقیت مسیر عادی LLM حذف شد.
+- action_ledger پیش‌اقدام را ثبت کرده است؛ این تکمیل، PR #91 و CI را به وضعیت مرجع وصل می‌کند. docs/PLAN.md، PROJECT_CONTROL.md و PROJECT_PLAN.md بدون تغییر ماندند.
+- پذیرش: سه فایل مستنداتی فقط در شاخه جدا تغییر کردند؛ هیچ runtime، Workflow، cron، Secret، credential، account، provider، dispatch، پیام زنده Bale، PAPER یا سفارش تغییر/اجرا نشد.
+- PR #92 در `2026-12-18T15:16:23Z` باز شد؛ سه فایل مستنداتی تغییرکرده و base آن merge commit PR #91 است. PR page وضعیت open و mergeable=true را نشان داد.
+- CI PR #92: run `50324541030`، job `155235849253`، completed/success؛ هفت suite با 15+43+11+14+9+3+18=113 تست؛ هیچ FAILED/Traceback/ERROR مشاهده نشد. شش آزمون Gateway مورد اشاره در لاگ با `ok` اجرا شدند.
+- read-back شاخه PR: STATE sha=`14d511bc9257535f31a2003ba4ad15c47140845e` (3319 chars/42 lines)؛ CURRENT_TASK sha=`6809a34fcba929ef4766c9b65de71fb40b05616b` (3669 chars/38 lines). Ledger نیز از همان شاخه بازخوانی شد.
+- اقدام بعدی: ادغام PR #92 طبق قاعده PROJECT_CONTROL نیازمند تأیید جداگانه مالک است؛ هیچ merge انجام نشد.
+- وضعیت نهایی این اقدام: PASSED_WITH_EVIDENCE برای تغییرات مستنداتی و CI؛ PR #92 باز و بدون ادغام باقی است.

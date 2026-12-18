@@ -8,32 +8,30 @@
 پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست.
 
 ## وضعیت ضدفراموشی
-- گیت مشترک scripts/project_control.py هر پنج سند را کامل می‌خواند؛ بودجه منبع 250,000 کاراکتر، اعتبار STATE، سقف 50 خط و کامل بودن CURRENT_TASK را fail-closed می‌سنجد.
-- گیت در control_center.py، health_monitor.py، trade_reporting_agent.py، automated_regime_paper.py و bale_gateway.py اجرا می‌شود؛ Gateway پیش از credential/network و Workflow تشخیصی Groq/Z.ai پیش از provider request گیت می‌شوند.
-- PR #77/#79/#80/#83/#84 ادغام شدند؛ CI آن‌ها 102/103/107/109/110 تست را PASS کرد؛ regression تزریق کامل STATE/PLAN/CURRENT_TASK به prompt PASS است.
-- PR #87/#88 ادغام شدند؛ cron Watchdog برابر 4/5 * * * * است؛ push bootstrap run 50273393279 موفق شد.
-- PR #89 ادغام شد: README و WORKFLOW_CATALOG با پنج Workflow فعال همگام شدند؛ regression guardها وجود هر پنج مسیر در اسناد، نبود ادعای غیرفعال‌بودن Watchdog و تطبیق inventory واقعی checkout با EXPECTED_WORKFLOWS را کنترل می‌کنند؛ CI 113 تست/7 suite PASS.
-- PR #90 ادغام شد: وضعیت STATE/CURRENT_TASK پس از PR #89 اصلاح شد؛ CI post-merge run 50321808925 با 113 تست/7 suite موفق.
-- schedule run جدید 50321669487 برای automated_regime_paper.yml در 15:01:33Z ثبت و completed/success شد؛ read-only preflight، research و artifact upload همگی success.
-- پس از آن Bale workflow_run=50322031799 در 15:03:24Z completed/success شد؛ Health Monitor، PAPER artifact download، processing، PAPER report و state save موفق؛ daily digest به‌دلیل شرط روزانه skipped شد.
-- بعد از 15:00Z تا زمان آخرین query فقط یک event=schedule (همان automated_regime_paper) ثبت شده؛ schedule مستقل bale_chat و bale_schedule_watchdog هنوز اثبات نشده‌اند. این یک نشانه بازیابی جزئی است، نه اثبات سلامت همه scheduleها.
-- سه workflow زمان‌بندی‌شده در metadata GitHub همچنان active هستند: bale_chat.yml (ID 444659098)، bale_schedule_watchdog.yml (ID 459028961)، automated_regime_paper.yml (ID 447361956). علت تأخیر/توقف کامل scheduleها قطعی نیست؛ تنظیمات Actions از connector قابل‌خواندن نبود؛ cron حدسی بیشتری تغییر نمی‌کند.
-- پنج سند مرجع، README/catalog/test و ledger پس از PR #89 و پنج سند مرجع پس از PR #90 از main read-back شدند.
-- AGENTS.md موجود است و قرارداد پنج‌سندی را تعریف می‌کند؛ Copilot instructions نیز آن را تکمیل می‌کند. وجود این فایل‌ها تبعیت تمام عامل‌های خارجی را اثبات نمی‌کند.
+- گیت مشترک `scripts/project_control.py` هر پنج سند را کامل می‌خواند؛ سقف منبع 250,000 کاراکتر، اعتبار STATE، سقف 50 خط و کامل/یکتای CURRENT_TASK را fail-closed بررسی می‌کند.
+- گیت در control_center، health_monitor، trade_reporting_agent، automated_regime_paper و bale_gateway اجرا می‌شود؛ Gateway پیش از credential/network و Workflow تشخیصی Groq/Z.ai پیش از provider request گیت می‌شوند.
+- PRهای #77/#79/#80/#83/#84 ادغام شدند؛ CI تا 110 تست PASS و تزریق کامل STATE/PLAN/CURRENT_TASK به prompt آزموده شد.
+- PRهای #87/#88 ادغام شدند؛ cron Watchdog برابر `4/5 * * * *` است؛ push bootstrap موفق بود.
+- PRهای #89/#90/#91 ادغام شدند؛ inventory پنج Workflow و regression guardها همگام شدند. PR #91 با merge commit `cc5d2d247e126ad08cc9405f1c39fc8f65faf0d7`؛ CI run `50322540663` با 113 تست/7 suite PASS.
+- تست‌های ایزوله Gateway برای state خراب، atomic write، شکست ACK، interrupted-not-replayed، شکست تحویل/retry و timeout در CI PASS هستند؛ همگی با state موقت/mock اجرا شده‌اند، نه state تولیدی.
+- Bale E2E-05 مسیر deterministic read-only audit را با پنج سند، hash/اندازه، Health Monitor، report و ledger تأیید کرد؛ این مدرک مسیر عادی LLM/tool-call یا پایداری provider را اثبات نمی‌کند.
+- schedule run `50321669487` برای automated_regime_paper در 15:01:33Z موفق شد؛ preflight، research و artifact upload PASS. Bale downstream run `50322031799` نیز report/state save را با موفقیت انجام داد؛ daily digest طبق شرط روزانه skipped بود.
+- پس از 15:00Z فقط همان یک event=schedule دیده شد؛ schedule مستقل bale_chat و bale_schedule_watchdog و تکرار schedule PAPER اثبات نشده‌اند. این بازیابی جزئی است، نه cadence پایدار.
+- سه workflow زمان‌بندی‌شده در metadata فعال‌اند: bale_chat (444659098)، bale_schedule_watchdog (459028961)، automated_regime_paper (447361956). علت اختلال schedule قطعی نیست؛ cron حدسی بیشتری تغییر نمی‌کند.
+- AGENTS.md و Copilot instructions قرارداد پنج‌سندی را تعریف می‌کنند؛ تبعیت تمام عامل‌های خارجی با وجود این فایل‌ها ثابت نمی‌شود.
 
 ## موارد باز
-1. اجرای schedule مستقل bale_chat.yml و bale_schedule_watchdog.yml و تکرار موفق schedule automated_regime_paper؛ فقط یک schedule event جدید پس از توقف قبلی دیده شده است.
-2. چند probe مستقل و متوالی Z.ai برای اثبات پایداری fallback؛ فقط اجرای read-only و بدون اجرای tool/dispatch.
-3. fault-injection بازیابی interrupted فقط در محیط ایزوله؛ state تولیدی دستکاری نشود.
-4. اثبات بارگذاری پنج سند در هر عامل خارجی؛ تا زمان آزمون همان عامل، compliance آن OPEN است.
+1. چند اجرای مستقل schedule برای Bale، Watchdog و PAPER؛ فقط یک event جدید پس از توقف قبلی ثبت شده است.
+2. چند probe مستقل و متوالی Z.ai؛ فقط read-only و بدون اجرای tool/dispatch.
+3. اثبات مسیر عادی LLM/tool-call در عامل Bale و بارگذاری پنج سند در همان مسیر؛ E2E-05 فقط deterministic audit را پوشش می‌دهد.
 
 ## قواعد حیاتی
-- هیچ معامله واقعی مجاز نیست؛ فقط PAPER. PAPER ONLY.
-- فقط سبد رژیم جاری فعال باشد؛ هیچ سفارش واقعی، برداشت، انتقال وجه، تغییر حساب یا دسترسی به Secret.
-- پیش از هر اقدام، پنج سند شاخه هدف و مجوز همان اقدام بررسی شود؛ اقدام مهم پیش/پس در action_ledger ثبت شود.
-- CI، فایل فعال، push bootstrap یا dispatch پذیرفته‌شده به‌تنهایی اثبات schedule زنده نیست.
-- حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ در هر جلسه کاری اسناد شاخه هدف دوباره خوانده شوند.
-- هدف، fail-closed و کاهش وابستگی به حافظه مکالمه است؛ عدم فراموشی مطلق برای هیچ مدل یا عامل خارجی تضمین‌شدنی نیست.
+- PAPER ONLY؛ هیچ معامله واقعی، برداشت، انتقال وجه یا تغییر حساب مجاز نیست.
+- فقط سبد رژیم جاری فعال باشد؛ هیچ Secret/credential خوانده یا چاپ نشود.
+- پیش از هر اقدام، پنج سند شاخه هدف و مجوز همان اقدام بررسی شود؛ اقدامات مهم پیش/پس در action_ledger ثبت شوند.
+- CI، فعال بودن Workflow، push bootstrap یا dispatch پذیرفته‌شده به‌تنهایی اثبات schedule زنده نیست.
+- حافظه مکالمه و خلاصه مدل مرجع وضعیت نیستند؛ هر جلسه کاری با خواندن اسناد شاخه هدف آغاز شود.
+- هدف کاهش وابستگی به حافظه و fail-closed است؛ عدم فراموشی مطلق برای هیچ مدل یا عامل خارجی تضمین‌شدنی نیست.
 
 ## فایل‌های اجباری برای مطالعه
 1. docs/STATE.md
