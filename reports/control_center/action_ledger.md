@@ -895,3 +895,15 @@
 - docs/STATE.md به 2990 کاراکتر/39 خط و docs/CURRENT_TASK.md به 2210 کاراکتر/29 خط همگام شدند؛ docs/PLAN.md=4,490 کاراکتر. هر سه زیر بودجه تزریق‌اند.
 - ایمنی: هیچ معامله واقعی، PAPER research dispatch، Secret، credential، account یا provider call انجام نشد؛ Watchdog فقط poller موجود Bale را dispatch کرد.
 - اقدام بعدی: PR بساز؛ CI و read-back را بررسی کن؛ سپس schedule event مستقل و Z.ai را پایش کن.
+
+
+### ACT-20261218T095041Z-PR85-CLOSEOUT — پیش از اقدام
+- زمان UTC: 2026-12-18T09:50:41.989Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: بستن رکورد PR #85 پس از merge و ثبت read-back نهایی main؛ همگام‌سازی CURRENT_TASK با merge commit و وضعیت عملیاتی باز.
+- علت: PR #85 با CI موفق ادغام شد؛ main head=ae44b68cad7747822b88c6951e9d740a9a62dd3e؛ پنج سند و ledger از main read-back شدند.
+- محدوده: شاخه docs/closeout-pr85-20261218؛ فقط docs/CURRENT_TASK.md و reports/control_center/action_ledger.md؛ PR/CI/read-back. بدون تغییر کد/Workflow/Secret/credential/account/provider/PAPER/order.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به ثبت closeout و وضعیت واقعی.
+- ریسک/کنترل: ثبت merge و شواهد دقیق؛ schedule مستقل هنوز OPEN می‌ماند؛ هیچ workflow dispatch جدید انجام نمی‌شود.
+- پنج سند مرجع مستقیماً از شاخه کاری مبتنی بر main پس از PR #85 خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 chars=2990؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=e5c789573751a175421f3c453c8484841fb488fb chars=2210؛ مجموع=199810 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch کاری از main پس از merge PR #85 ساخته شد؛ main دست‌نخورده است.
