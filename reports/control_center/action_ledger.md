@@ -383,3 +383,10 @@
 - Read-back main: .github/workflows/bale_chat.yml blob 8deb084b6aadf26604b134c5bc950eac407d9c91 بدون continue-on-error؛ tests/test_health_monitor.py blob 385ff76ca54533b77ea98f88203e02237d11a34e دارای regression test؛ PR #70 merged=true.
 - محدودیت: رفتار fail-closed در CI و ساختار workflow تأیید شد؛ هنوز scheduled production run پس از PR #70 برای تأیید عملی مسیر سالم ثبت نشده است. fault-injection زنده عمداً روی poller عملیاتی اجرا نمی‌شود؛ سناریوهای interrupted در تست‌های Gateway پوشش داده شده‌اند.
 - وضعیت ACT-013: PASSED_WITH_EVIDENCE برای اصلاح، CI و read-back؛ تأیید scheduled production run پس از merge در پیگیری باقی است. هیچ secret، حساب، PAPER یا سفارش واقعی استفاده نشد.
+
+
+#### همگام‌سازی نهایی دفاتر ACT-013
+- docs/STATE.md به commit `d2fdbc1490bb271b7130dffb05f1f5c3e5f7b1f9` به‌روزرسانی شد؛ 49 خط باقی ماند.
+- docs/CURRENT_TASK.md به commit `e1ff65bf4659b1309acba4554163fa42785dd45a` به‌روزرسانی شد؛ PR #70 و CI موفق ثبت شدند و اجرای schedule پس از merge به‌عنوان پیگیری باقی ماند.
+- docs/PLAN.md تغییر نکرد؛ قواعد A2/A3 و آزمون‌های ضدفراموشی از قبل این کنترل fail-closed را پوشش می‌دهند. PROJECT_CONTROL.md و PROJECT_PLAN.md نیز به‌عنوان اسناد مرجع قواعد/اهداف دست‌نخورده ماندند.
+- بازخوانی نهایی پنج سند و سه دفتر وضعیت/اقدام از main پس از تغییرات لازم است؛ تا آن زمان این addendum پیش‌ثبت شده است.
