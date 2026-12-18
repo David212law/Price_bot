@@ -1200,3 +1200,15 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=4894; sha256=7d045e05f9da1705382267e8667deb4c217c2e4df24aa2db59b49d268dfa8006
 - مدرک: reports/control_center/20261218T153009Z_price_bot.md
+
+
+### ACT-20261218-E2E04-CORRECTION — پیش از اقدام
+- زمان UTC: 2026-12-18؛ مبنای main=ebf37b774bee980f726561fae5027a5e21dc08d3.
+- هدف: تصحیح گزارش E2E-04، ثبت صریح تناقض workflow_dispatch و وضعیت نامعلوم LLM/Provider، ایجاد فایل در مسیر دقیق درخواستی و همگام‌سازی STATE/CURRENT_TASK.
+- علت: گزارش قبلی در نام زمان‌دار ذخیره شده بود؛ Actions API اجرای Bale از نوع workflow_dispatch را نشان می‌دهد؛ مسیر deterministic صریحاً بدون LLM است؛ اسناد جاری هنوز ادعاهای نادقیق درباره E2E عادی دارند.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md، reports/control_center/action_ledger.md و فایل گزارش جدید؛ شاخه مستنداتی جداگانه و PR. بدون runtime/workflow/cron/secret/credential/account/provider setting، بدون اجرای ابزار معاملاتی/PAPER/order.
+- مجوز: دستور جاری مالک برای تکمیل اصلاحات مستنداتی و حسابرسی؛ merge و تغییر runtime خارج از این اقدام.
+- ریسک: پایین؛ فقط مستندات و گزارش قابل بازبینی.
+- پنج سند مرجع main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)، PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)، docs/STATE.md 39b8d683affc174aa3994b01d508778a1c511df7 (3737/44)، docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)، docs/CURRENT_TASK.md 7b4d3666259044445a99d60d615d536f7eb5276f (3091/36).
+- وضعیت قبل: گزارش اصلی با مسیر زمان‌دار موجود؛ مسیر دقیق آزمون غایب؛ آخرین Gateway state update_id=66/message_id=2076/status=completed/offset=67؛ Bale run 50327046479 workflow_dispatch/success؛ مسیر عادی مدل اثبات‌نشده.
+- وضعیت اقدام: RUNNING؛ branch=docs/anti-forgetting-e2e04-correction-20261218.
