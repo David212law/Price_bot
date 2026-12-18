@@ -1285,3 +1285,13 @@
 - PR #93 open، mergeable=true، merged=false. طبق قاعده merge صریح و جداگانه، ادغام انجام نشد.
 - مسیر عادی LLM/tool-call، Provider واقعی و schedule cadence هنوز OPEN هستند؛ هیچ ادعای تکمیل مطلق ضدفراموشی وجود ندارد.
 - وضعیت نهایی اقدام مستنداتی: PASSED_WITH_EVIDENCE / CI_PASS / READ_BACK_PASS / PR_OPEN_NO_MERGE.
+
+
+### ACT-20261218-PR93-MERGE — پیش از اقدام
+- هدف: ادغام PR #93 برای انتقال اصلاحات مستنداتی E2E-04 و گزارش در مسیر دقیق به main.
+- علت: کاربر صریحاً دستور تکمیل و اتمام کار بدون درخواست مجوزهای تکراری داده است؛ PR فقط شامل docs/STATE.md، docs/CURRENT_TASK.md، action_ledger.md و گزارش E2E-04 است؛ CI مرتبط PASS و PR mergeable=true است.
+- محدوده: merge مستنداتی PR #93 با squash؛ بدون runtime/code/Workflow/cron/Secret/credential/account/provider setting، بدون اجرای dispatch/PAPER/order.
+- پنج سند مرجع در branch پیش از اقدام خوانده شدند: PROJECT_CONTROL.md 0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 63d4c8f8220c676f8b20bde2c64417052ec0654c؛ docs/PLAN.md c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md 28e6e2d3f61ad6e8d1c4a55e230bcd26799d00eb.
+- شواهد: CI run 50329403195 completed/success، 7 suite/113 tests؛ PR #93 mergeable=true؛ branch head قبل از این رکورد باید از PR API گرفته شود.
+- وضعیت قبل: PR #93 open/unmerged؛ main=ebf37b774bee980f726561fae5027a5e21dc08d3.
+- وضعیت: RUNNING؛ merge فقط پس از read-back آخرین PR head و expected_head_sha انجام می‌شود.
