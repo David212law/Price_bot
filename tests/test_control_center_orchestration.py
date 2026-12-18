@@ -991,5 +991,30 @@ class SasanProjectIsolationTests(unittest.TestCase):
             {"path": "reports/control_center/price_bot/report.md", "url": "allowed"}
         ])
 
+
+    def test_sasan_action_ledger_is_project_private(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            with mock.patch.object(control_center, "REPORTS", reports):
+                ledger = control_center.project_action_ledger_path("sasan_media")
+                self.assertEqual(ledger, reports.resolve() / "sasan_media" / "action_ledger.md")
+                self.assertIsNone(control_center.project_action_ledger_path("price_bot"))
+
+    def test_sasan_action_wrappers_use_private_ledger_for_both_phases(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            with mock.patch.object(control_center, "REPORTS", reports), \
+                 mock.patch.object(control_center, "begin_action", return_value="ACT-SASAN-LEDGER") as begin, \
+                 mock.patch.object(control_center, "finish_action") as finish:
+                action_id = control_center.begin_project_action(
+                    "sasan_media", "manager", "test", "reason", "permission", "scope"
+                )
+                control_center.finish_project_action(
+                    "sasan_media", action_id, "PASSED_WITH_EVIDENCE", "result", "evidence"
+                )
+        expected = reports.resolve() / "sasan_media" / "action_ledger.md"
+        self.assertEqual(begin.call_args.kwargs["ledger_path"], expected)
+        self.assertEqual(finish.call_args.kwargs["ledger_path"], expected)
+
 if __name__ == "__main__":
     unittest.main()
