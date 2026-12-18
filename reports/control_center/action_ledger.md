@@ -1122,3 +1122,14 @@
 - اصلاح docs/STATE و docs/CURRENT_TASK در شاخه پس از merge انجام شد تا وضعیت PR #89 باز/در انتظار ادغام نماند؛ این تغییرات در PR پیگیری docs ثبت خواهند شد. STATE=3703 chars/43 lines؛ CURRENT_TASK=2829 chars/34 lines.
 - موارد باز عملیاتی: schedule eventهای GitHub بعد از 10:22:50Z؛ چند اجرای مستقل Z.ai؛ fault-injection ایزوله؛ اثبات بارگذاری پنج سند در عامل‌های خارجی. هیچ‌کدام به‌عنوان حل‌شده ادعا نمی‌شوند.
 - اقدام بعدی: PR پیگیری برای ثبت وضعیت post-merge در STATE/CURRENT_TASK/ledger؛ CI و read-back پس از ادغام آن. هیچ تغییر runtime/workflow/cron/secret/account/provider/PAPER/order/dispatch انجام نشد.
+
+
+### ACT-20261218-MERGE-PR90 — پیش از ادغام
+- زمان UTC: 2026-12-18T15:02Z
+- هدف: ثبت نهایی وضعیت پس از ادغام PR #89 در STATE/CURRENT_TASK و جلوگیری از باقی‌ماندن ادعای PR باز در منبع حقیقت.
+- اختیار: همان دستور مستقیم مالک برای تکمیل کارهای ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدوده فقط این PR مستنداتی است.
+- پنج سند مرجع در branch پیگیری خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=7f26a36a0d3a9a37f8818100c26cb111fec6e540 (3654/42)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=4fd6d4c9a3174ba582e44158aaab1090e2c2cdd9 (3166/35).
+- PR #90: open، mergeable=true، head=a9ec29bc8728a854a3101e7638070cb053b5685c؛ base=main at e49ff38351c233de2810ed08da0d6abf21d47335؛ changed_files=3؛ docs only.
+- CI run 50321668448 completed/success روی head PR #90؛ 7 suite با 15+43+11+14+9+3+18=113 تست؛ failure/traceback صفر.
+- محدوده: docs/STATE.md، docs/CURRENT_TASK.md، action_ledger.md. هیچ runtime/workflow/cron/secret/account/provider/PAPER/order/dispatch تغییر نکرد.
+- اقدام بعدی: ادغام PR #90 طبق دستور تکمیل کارهای ضدفراموشی؛ سپس read-back از main و CI post-merge.
