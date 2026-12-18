@@ -1019,3 +1019,16 @@
 - محدودیت/مانع: merge انجام نشد؛ قرارداد مخزن ادغام را فقط با مجوز صریح مالک مجاز می‌داند. هیچ workflow اجرایی، Secret، credential، account، provider setting، PAPER، سفارش یا dispatch تغییر/اجرا نشد.
 - موارد باز ضدفراموشی: schedule event مستقل خود Watchdog هنوز اثبات نشده؛ پایداری چندباره Z.ai و compliance عامل‌های خارجی اثبات نشده؛ fault-injection فقط در CI ایزوله مجاز است و state تولیدی دستکاری نمی‌شود.
 - اقدام بعدی: PR #89 برای ادغام با رعایت مجوز صریح مالک آماده است؛ پس از ادغام، پنج سند مرجع و فایل‌های تغییرکرده از main read-back شوند. پایش Watchdog schedule و probeهای Z.ai همچنان مستقل و OPEN باقی می‌مانند.
+
+
+### ACT-20261218-SCHEDULE-WIDE-LIVENESS-AUDIT — پیش از ثبت شواهد
+- زمان UTC: 2026-12-18T14:50:51.076Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: تعیین دامنه واقعی توقف scheduleها پس از cron اصلاح‌شده؛ تفکیک نقص Watchdog از توقف عمومی eventهای زمان‌بندی‌شده مخزن.
+- علت: بررسی کامل Actions API با event=schedule و بازه created > 2026-12-18T10:22:50Z نتیجه total_count=0 داد؛ بنابراین فقط Watchdog نیست که event زمان‌بندی‌شده‌اش مشاهده نمی‌شود.
+- محدوده: شاخه docs/anti-forgetting-evidence-20261218؛ فقط docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ read-only GitHub Actions API. بدون تغییر cron، workflow، Secret، credential، account، provider، PAPER، سفارش یا dispatch.
+- مجوز مالک: دستور مستقیم برای تکمیل ممیزی ضدفراموشی؛ ثبت شواهد و اصلاح اسناد وضعیت در شاخه کاری.
+- ریسک/کنترل: هیچ cron حدسی دیگری تغییر نمی‌کند؛ هیچ workflow dispatch یا provider request انجام نمی‌شود؛ علت actor/platform تا مدرک قطعی OPEN می‌ماند.
+- پنج سند مرجع شاخه هدف مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=447f0e44a955a51e23a944993b3f49ccf17b86d7 chars=2964؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=aa201dc1a7b0f3e7fcc7b4c1334f09c291f5e7a3 chars=2843؛ مجموع=200417 کاراکتر.
+- وضعیت پیش از اقدام: PR #89 باز؛ همه سه workflow زمان‌بندی‌شده در metadata GitHub دارای state=active هستند؛ run 50275238284 آخرین event=schedule مشاهده‌شده و متعلق به bale_chat.yml است.
+- نتیجه پس از اقدام در همین شناسه افزوده خواهد شد.
