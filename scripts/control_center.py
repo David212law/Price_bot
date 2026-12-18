@@ -1031,7 +1031,9 @@ def analyze(args):
           +"هر پنج سند کامل توسط برنامه خوانده و اعتبارسنجی شده‌اند؛ متن زیر گزیده‌ای محدود و ساختاریافته برای کنترل حجم درخواست است، نه جایگزین اسناد. "
           +"برای هر جزئیات غایب یا بخش علامت‌گذاری‌شده، فقط از ابزار read_repo_file با مسیر و محدوده خطوط استفاده کن؛ درباره متن ارسال‌نشده ادعای مطالعه جزئی نکن. "
           +"پیش از هر ابزار، پنج سند کامل دوباره خوانده و اعتبارسنجی می‌شوند.\n"+project_context)
-    if read_only_content:
+    if read_only_content and args.project == SASAN_MEDIA_PROJECT_ID:
+        system += "\n\nحالت READ_ONLY_CONTENT: فقط اسناد پروژه رسانه که در همین prompt آمده‌اند را خلاصه کن؛ هیچ ابزار یا workflow درخواست نکن؛ هیچ تغییری را ادعا نکن."
+    elif read_only_content:
         system += "\n\nحالت READ_ONLY_CONTENT: فقط پنج سند بارگذاری‌شده را خلاصه کن؛ هیچ ابزار یا workflow درخواست نکن؛ هیچ تغییری را ادعا نکن؛ اگر پاسخ کافی نیست، محدودیت را صریح بگو."
     messages=[{"role":"system","content":system},{"role":"user","content":task}]
     tool_results=[]
@@ -1088,8 +1090,10 @@ def analyze(args):
         read_required_project_documents()
         stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         fingerprints=[]
-        for relative_path in REQUIRED_PROJECT_DOCUMENTS:
-            content=project_documents[relative_path]
+        audit_documents = sasan_documents if args.project == SASAN_MEDIA_PROJECT_ID else project_documents
+        audit_paths = SASAN_MEDIA_DOCUMENTS if args.project == SASAN_MEDIA_PROJECT_ID else REQUIRED_PROJECT_DOCUMENTS
+        for relative_path in audit_paths:
+            content=audit_documents[relative_path]
             fingerprints.append(f"- {relative_path}: chars={len(content)} sha256={hashlib.sha256(content.encode('utf-8')).hexdigest()}")
         report=("# گزارش READ_ONLY_CONTENT\n\n"+f"- زمان: {stamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\n\n"
           "## اسناد خوانده‌شده و اثر انگشت محتوایی\n\n"+"\n".join(fingerprints)+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
