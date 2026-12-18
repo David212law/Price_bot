@@ -883,3 +883,15 @@
 - ریسک/کنترل: ثبت تفاوت bootstrap success و schedule liveness؛ schedule واقعی هنوز OPEN است؛ no new update processed را با failed polling اشتباه نگیریم.
 - پنج سند مرجع مستقیماً از شاخه کاری مبتنی بر main پس از PR #84 خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=3baccce2df459d263293180bf55fa22ae2f2b271 chars=2188؛ مجموع=199462 کاراکتر.
 - وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از merge PR #84 ساخته شد؛ main دست‌نخورده است.
+
+
+### ACT-WATCHDOG-BOOTSTRAP-VERIFY — نتیجه اقدام
+- زمان UTC: 2026-12-18T09:47:57.387Z
+- وضعیت: VERIFIED_WITH_EVIDENCE / PR_PENDING
+- Watchdog run: `50269397109`, event=push، status=completed، conclusion=success؛ job `155047560522` تمام مراحل را PASS کرد. Log تأیید کرد `PROJECT_DOCUMENTS_READ=5`، آخرین Bale run به مدت 3,463 ثانیه stale بود و `bale_chat.yml` موجود dispatch شد.
+- Bale poller run: `50269417506`, event=workflow_dispatch، status=completed، conclusion=success؛ job `155047645082` شامل Health Monitor success و Process authorized Bale commands success بود؛ PAPER artifact/report و daily digest به‌درستی skipped شدند چون event از نوع workflow_dispatch بود.
+- Read-back state: `.bale_state.json` برابر offset=66، last_processed.update_id=65، message_id=2071، status=completed؛ این run پیام تازه‌ای پردازش نکرد. موفقیت poller اثبات شد، نه دریافت پیام جدید.
+- محدودیت: هنوز schedule event مستقل برای Watchdog یا Bale مشاهده نشده؛ bootstrap push success را جای schedule PASS نگذار. Z.ai فقط یک probe زنده موفق دارد و عامل‌های خارجی compliant اثبات نشده‌اند.
+- docs/STATE.md به 2990 کاراکتر/39 خط و docs/CURRENT_TASK.md به 2210 کاراکتر/29 خط همگام شدند؛ docs/PLAN.md=4,490 کاراکتر. هر سه زیر بودجه تزریق‌اند.
+- ایمنی: هیچ معامله واقعی، PAPER research dispatch، Secret، credential، account یا provider call انجام نشد؛ Watchdog فقط poller موجود Bale را dispatch کرد.
+- اقدام بعدی: PR بساز؛ CI و read-back را بررسی کن؛ سپس schedule event مستقل و Z.ai را پایش کن.
