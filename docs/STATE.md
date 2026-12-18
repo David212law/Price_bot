@@ -1,7 +1,7 @@
 # وضعیت جاری پروژه Price_bot
 
-> آخرین به‌روزرسانی: 2026-12-17 (UTC)
-> اعتبار: تا 2026-12-20؛ پس از آن پنج سند مرجع دوباره خوانده شوند.
+> آخرین به‌روزرسانی: 2026-12-18 (UTC)
+> اعتبار: تا 2026-12-21؛ پس از آن پنج سند مرجع دوباره خوانده شوند.
 > مرجع نهایی: `PROJECT_CONTROL.md` و `PROJECT_PLAN.md` در شاخه هدف.
 
 ## مأموریت
@@ -20,7 +20,7 @@
 - PR #50 به‌علت قدیمی/تکراری بودن و غیرقابل‌ادغام بودن پس از PR #52 بسته شد؛ هیچ محتوایی از آن merge نشد.
 - Groq run قبلی `49915590856` با HTTP 403 / Cloudflare 1010 شکست خورد؛ پس از آن Groq no-tools و tool-call/follow-up در runهای `50171456520` و `50172550557` زنده PASS شدند.
 - Bale schedule rerun: run `50154115960`، job `154718272593` با نتیجه success؛ Health Monitor برابر PASS، Gateway موفق، و عامل گزارش‌دهی `daily_digest_sent` ثبت کرد.
-- آزمون واقعی `BALE-E2E-20261218-01`: پاسخ دارای شناسه آزمون در بله دریافت شد؛ commit `51039da5f2b466ed5360526b1c6c8a04c36d19d4` در `22:41:18Z` offset را از 59 به 60 رساند و health_state را در `22:41:13Z` با PASS تازه کرد. دریافت واقعی update و اجرای Gateway تأیید می‌شود؛ تطبیق دقیق update_id/message_id با شناسه آزمون به‌علت نبود این metadata در artifact، هنوز قابل اثبات مستقل نیست.
+- آزمون زنده `BALE-E2E-20261218-02` پس از PR #68/#69: run `50189971485` و job `154784490151` هر دو success؛ Health Monitor PASS و Gateway step success؛ `.bale_state.json` با `update_id=62`, `message_id=2054`, `status=completed`, `offset=63` در commit `6e52cd58d2e4c0906f50d147c36f92890e626516` ذخیره شد. آزمون 01 نیز offset 59→60 را ثابت کرده بود. مسیر عادی زنده PASS؛ fault-injection زنده برای interrupted recovery انجام نشده و regression آن فقط در CI (10 تست Gateway) اثبات شده است. artifact این run صفر بود.
 
 - PR #61 با trigger محدود push برای diagnostic ادغام شد؛ PR #62 تا #64 آزمون tool-call/follow-up مصنوعی را اضافه و دو خطای محیط آزمایش را اصلاح کردند.
 - Groq live run 50171456520: درخواست‌های 87 و 30,088 بایتی هر دو HTTP 200 / PASS؛ run 50172550557: tool-call و follow-up هر دو PASS و provider هر دو مرحله Groq بود؛ ابزار اجرا نشد.
@@ -29,7 +29,7 @@
 ## اقدام‌های بعدی
 1. [x] راستی‌آزمایی اجرای مجدد Bale پس از PR #55/#57؛ Health Monitor و عامل گزارش‌دهی هر دو موفق شدند.
 2. [x] آزمون زنده Groq no-tools کوچک/بزرگ و tool-call/follow-up با مسیر production؛ هر دو موفق. fallback live نیازمند وقوع خطای Groq است و هنوز اجرا نشده.
-3. [x] آزمون واقعی Bale: پاسخ با شناسه آزمون دریافت شد؛ offset از 59 به 60 و health_state به PASS تغییر کرد؛ شواهد و محدودیت تطبیق پیام ثبت شدند.
+3. [x] آزمون زنده عادی Bale پس از PR #68/#69: update_id/message_id/status/offset و Health Monitor با run/job و commit واقعی تطبیق داده شدند؛ مسیر عادی PASS.
 4. [ ] تکمیل T1؛ Gainium برای چرخه کامل رد/OPEN، Yahoo Finance فقط cached cross-check، و connector مستقیم venueها هنوز موجود نیست؛ سپس T3 read-only.
 
 ## قواعد حیاتی
@@ -39,7 +39,7 @@
 - ابزارمحور و حداقل کدنویسی؛ نصب/import به معنی پذیرش نیست.
 - هیچ Secret/API key در چت یا گزارش چاپ نشود؛ Gateway و workflow بله محافظت شوند.
 - فقط سبد رژیم جاری فعال باشد؛ در نبود سبد واجد شرایط عدم معامله.
-- CI به‌تنهایی اجرای واقعی Bale یا سازگاری API را اثبات نمی‌کند؛ برای Bale باید پاسخ، offset و health/job evidence با هم تطبیق داده شوند.
+- CI به‌تنهایی اجرای واقعی Bale یا سازگاری API را اثبات نمی‌کند؛ برای Bale باید پاسخ، offset و health/job evidence با هم تطبیق داده شوند. E2E عادی پس از PR #68/#69 PASS است؛ fault-injection زنده برای interrupted recovery انجام نشده و regression آن در CI پوشش دارد. حالت `[READ_ONLY_CONTENT]` ابزارها و ثبت گزارش کنترل‌سنتر را غیرفعال می‌کند و برای اثبات ثبت دفتر مناسب نیست.
 
 ## فایل‌های اجباری برای مطالعه
 1. `docs/STATE.md`
