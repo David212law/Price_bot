@@ -847,3 +847,19 @@ class EmptyModelResponseDiagnosticsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProviderRetryClassificationTests(unittest.TestCase):
+    def test_temporary_provider_errors_are_classified_for_bounded_retry(self):
+        self.assertTrue(control_center._is_temporary_provider_error(
+            RuntimeError("groq_TEMPORARY_HTTP_503")
+        ))
+        self.assertTrue(control_center._is_temporary_provider_error(
+            RuntimeError("zhipu_NETWORK_ERROR")
+        ))
+        self.assertTrue(control_center._is_temporary_provider_error(
+            RuntimeError("nabeghe_EMPTY_CONTENT_RESPONSE")
+        ))
+        self.assertFalse(control_center._is_temporary_provider_error(
+            RuntimeError("groq_HTTP_401")
+        ))
