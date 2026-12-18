@@ -1343,3 +1343,15 @@
 - فایل‌های تغییرکرده: ماژول خالص `scripts/control_center_context.py`، `scripts/control_center.py` با حفظ API/import سازگار، docs و ledger.
 - نتیجه: مرحله 1 PASSED_WITH_EVIDENCE در شاخه PR؛ main دست‌نخورده؛ ادغام خودکار انجام نشد.
 - اقدام بعدی: استخراج Provider adapter با حفظ monkeypatch compatibility و تمام تست‌های fallback.
+
+
+### ACT-20261218-PROVIDER-EXTRACTION — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: جداسازی لایه Provider از control_center.py برای کاهش coupling و سریع‌ترشدن عیب‌یابی Groq/Nabeghe/Z.ai.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مرحله 1 در CI با 113 تست PASS شده؛ ادامه فقط در شاخه آزمایشی و بدون تغییر رفتار/Secret/شبکه زنده.
+- محدوده: استخراج transport/fallback/helperها به `scripts/control_center_providers.py`، حفظ facadeهای سازگار در control_center.py، افزودن آزمون طبقه‌بندی خطاهای موقت.
+- اسناد خوانده‌شده: پنج سند مرجع از شاخه `refactor/control-center-modularization-20261218`؛ آخرین نسخه‌ها در آغاز این اقدام خوانده شدند.
+- ریسک/کنترل: حفظ monkeypatch compatibility و تمام تست‌های موجود؛ هیچ probe Provider، تغییر API key، workflow، Gateway، schedule یا PAPER انجام نمی‌شود.
+- وضعیت قبل: مرحله 1 در PR #94، CI run `50332581283`، 7 suite/113 tests PASS؛ head قبلی `f32d27131833f2acc6418818c417f445568b7f56`.
+- وضعیت: RUNNING
