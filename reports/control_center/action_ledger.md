@@ -1066,3 +1066,15 @@
 - PR #89: open، mergeable=true، 22 commit ahead و 0 behind؛ body با شواهد نهایی به‌روزرسانی شد.
 - محدودیت: PROJECT_CONTROL.md merge بدون تأیید جداگانه مالک را ممنوع می‌کند؛ merge انجام نشد. schedule liveness، چند اجرای مستقل Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
 - اقدام بعدی: PR برای review/تأیید جداگانه مالک آماده است؛ پس از merge، read-back پنج سند مرجع و فایل‌های PR از main الزامی است.
+
+
+### ACT-20261218-ACTIVE-WORKFLOW-DRIFT-GUARD — پیش از اقدام
+- زمان UTC: 2026-12-18T15:02Z
+- هدف: سخت‌تر کردن regression coverage تا drift مستندات و inventory واقعی فایل‌های Workflow، قبل از merge تشخیص داده شود.
+- علت: بررسی مستقیم main نشان داد health_monitor.inspect_repository موجودی واقعی top-level workflowها را کنترل می‌کند، اما تست واحد فعلی بیشتر allowlist و وجود مسیرها در مستندات را بررسی می‌کند؛ لازم است خود تست نیز inventory checkout و عبارات متناقض watchdog را صریحاً کنترل کند.
+- محدوده: فقط tests/test_health_monitor.py در شاخه کاری docs/anti-forgetting-evidence-20261218؛ بدون تغییر runtime/workflow/cron/secrets/credentials/accounts/providers/PAPER/orders/dispatch.
+- اختیار: ادامه کار ضدفراموشی در محدوده مجاز و اصلاح تست/مستندات؛ merge همچنان تابع مجوز جداگانه مالک طبق AGENTS.md و PROJECT_CONTROL.md است.
+- ریسک: پایین؛ فقط regression test. تست روی filesystem checkout و اسناد repo اجرا می‌شود.
+- پنج سند مرجع در branch مستقیماً خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead (145433 chars/1293 lines)؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 (44687/403)؛ docs/STATE.md sha=df294009eaec21d2b784906235bf4049d9bc1461 (3512/42)؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 (4490/59)؛ docs/CURRENT_TASK.md sha=fa4d3756d5798091b435623601bb4394cda8f5e3 (3124/35).
+- وضعیت قبل: PR #89 open; head=d8a12e1599fa857fa137ed952c738c5c82ba2ee6; latest CI run 50320560922 success; 23 commits ahead, 0 behind.
+- اقدام بعدی: افزودن تست exact active workflow files و ردکردن ادعاهای متناقض watchdog؛ سپس CI و read-back.
