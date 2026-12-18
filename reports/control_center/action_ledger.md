@@ -1388,3 +1388,15 @@
 - هیچ workflow dispatch، GitHub write، Secret، Gateway، schedule یا PAPER تغییر/اجرا نشد.
 - نتیجه: PASSED_WITH_EVIDENCE در PR #94؛ main دست‌نخورده.
 - اقدام بعدی: مرحله 4، استخراج audit/report sequence و نازک‌سازی coordinator.
+
+
+### ACT-20261218-AUDIT-REPORT-MODULE — پیش‌ثبت اقدام
+- زمان UTC: 2026-12-18
+- عامل: دستیار
+- هدف/علت: انتقال deterministic audit، explicit request routing و گزارش داخلی به ماژول مستقل و تبدیل control_center.py به هماهنگ‌کننده نازک‌تر.
+- مجوز: درخواست صریح مالک برای ساده‌سازی؛ مراحل 1 تا 3 در CI پاس شده‌اند؛ ادامه فقط در شاخه PR.
+- محدوده: استخراج `_is_read_only_audit_report_request`، `run_read_only_audit_sequence`، `run_explicit_sequence` و `save_report` به `scripts/control_center_audit.py`؛ حفظ facadeهای سازگار.
+- اسناد خوانده‌شده: پنج سند مرجع در ابتدای مرحله 4 مستقیماً از شاخه آزمایشی خوانده شدند.
+- ریسک/کنترل: حفظ ترتیب گیت پنج‌سندی، ledger پیش/پس، fail-closed، مسیر deterministic، سقف ابزار، read-back گزارش و PAPER-only؛ هیچ عملیات زنده/dispatch جدید/Secret/Gateway تغییر نمی‌کند.
+- وضعیت قبل: GitHub adapter PASS در run `50333606838`; Provider adapter PASS در `50333191251`; control_center.py حدود 638 خط.
+- وضعیت: RUNNING
