@@ -534,3 +534,11 @@
 - مجوز/محرک ادغام: دستور مستقیم مالک برای تکمیل رفع مشکل بدون درخواست مجوزهای تکراری؛ ادغام محدود به trigger آزمون read-only provider پس از CI موفق.
 - کنترل ریسک: probe فقط schema خواندنی get_workflow_status را به Z.ai می‌فرستد؛ پاسخ tool_call اعتبارسنجی می‌شود، اما tool اجرا نمی‌شود؛ هیچ dispatch، پیام Bale، PAPER یا سفارش انجام نمی‌شود.
 - پنج سند مرجع main همین نوبت خوانده شدند: PROJECT_CONTROL.md 859974771b564b1a43cc4ff8ad9dbe3c408b4d2a؛ PROJECT_PLAN.md 0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md 60fc87e156813468cf6acd968c2aaa399ec4a1ac؛ docs/PLAN.md 9380f16e3ef994a3fcbd9f6518d96da953349fc6؛ docs/CURRENT_TASK.md 095fc45fa494c2f5b271094a2be765e2c97fb50f.
+
+
+#### نتیجه اجرای مجدد probe پس از PR #73 و #74
+- PR #74 با squash در main ادغام شد: merge commit fb3f22903bcf961cd022e0cae12a022532ea817c؛ CI run 50247355027 موفق.
+- Push-triggered diagnostic run 50247473413 / job 154974467008: no-tools Groq و tool-call/follow-up Groq هر دو PASS؛ probe Z.ai پس از اجرای retry محدود با zhipu_NETWORK_ERROR شکست خورد. خطا پس از انتظار/تلاش مجدد شبکه بود؛ raw response/credential ثبت نشد.
+- هیچ tool اجرا نشد، هیچ workflow dispatch انجام نشد؛ هیچ Bale message، PAPER یا سفارش انجام نشد. artifact run 17204827330 ثبت شد.
+- نتیجه: retry bounded از نظر unit tests PASS است اما Z.ai provider-side live path هنوز FAIL/OPEN است. این نشان می‌دهد fallback به سرویس ناپایدار نباید تنها مسیر گزارش‌دهی Bale باشد.
+- اقدام بعدی: deterministic read-only audit/report path در scripts/control_center.py بساز تا درخواست‌های حسابرسی/گزارش مشخص‌شده مستقیماً از GitHub read-only داده جمع کنند، pre/post action ledger بنویسند و گزارش ذخیره کنند، بدون درخواست tool-call از مدل؛ سپس E2E عادی Bale را تست کن.
