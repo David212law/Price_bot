@@ -44,7 +44,8 @@ def _require_nonempty_section(content: str, heading: str, relative_path: str) ->
         if not value or value.startswith(">"):
             continue
         value = re.sub(r"^[-*+]\s*", "", value)
-        value = re.sub(r"^\\[\s*[xX]?\s*\\]\s*", "", value).strip()
+        if value.startswith(("[ ]", "[x]", "[X]")):
+            value = value[3:].strip()
         if value.lower() in {"todo", "tbd", "—", "-", "...", "n/a"}:
             continue
         if value:
