@@ -16,7 +16,7 @@
 - نقشه مسئولیت‌ها و مراحل ساده‌سازی تدوین شد.
 
 ## موارد باز
-1. اجرای کامل CI و آزمون‌های regression برای مرحله 1.
+1. اجرای کامل CI و آزمون‌های regression برای مرحله 1؛ دو شکست قبلی در اصلاح STATE markers و حفظ MAX_PROVIDER_REQUEST_BYTES شناسایی و اصلاح شدند.
 2. بررسی diff و نتیجه PR؛ main تا زمان بررسی و ادغام مجاز، بدون تغییر باقی می‌ماند.
 3. مرحله 2 (Provider adapter)، مرحله 3 (GitHub adapter) و مرحله 4 (نازک‌سازی coordinator) هنوز اجرا نشده‌اند.
 4. آزمون واقعی LLM/tool-call Bale، پایداری providerها، scheduleها و compliance عامل خارجی همچنان موضوعات جدا و OPEN هستند.
