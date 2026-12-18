@@ -21,7 +21,7 @@
 - main مبنا: `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
 - `control_center.py` حدود 1064 خط و چندمسئولیتی است؛ Gateway مسئول دریافت پیام و بازیابی است و باید از منطق مدل جدا بماند.
 - شاخه آزمایشی `refactor/control-center-modularization-20261218` برای جداسازی تدریجی ماژول‌ها ایجاد شده است.
-- مرحله 1: انتقال صرفاً منطق pure ساخت context به `scripts/control_center_context.py`؛ بدون تغییر رفتار/provider/workflow/Gateway/PAPER. آزمون اول به‌درستی سه marker ایمنی حذف‌شده از STATE را رد کرد؛ markerها بازگردانده شدند و CI مجدد در انتظار است.
+- مرحله 1: انتقال صرفاً منطق pure ساخت context به `scripts/control_center_context.py`؛ بدون تغییر رفتار/provider/workflow/Gateway/PAPER. CI اول markerهای اجباری STATE را درست رد کرد؛ پس از اصلاح، اجرای دوم به‌دلیل انتقال ناخواسته ثابت MAX_PROVIDER_REQUEST_BYTES شکست خورد. ثابت به کنترل‌سنتر بازگردانده شد؛ CI سوم در انتظار است.
 - نقشه مراحل بعد در `docs/CONTROL_CENTER_ARCHITECTURE.md` ثبت شده؛ استخراج Provider و GitHub adapter هنوز انجام نشده و OPEN است.
 
 ## موارد باز
