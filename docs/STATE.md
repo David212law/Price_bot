@@ -26,7 +26,7 @@
 - هیچ تغییر در Gateway، workflow/cron، Secret، provider settings، allowlist، PAPER engine یا main انجام نشده است؛ ادغام خودکار ممنوع است.
 
 ## موارد باز
-1. بازبینی نهایی diff و read-back تمام فایل‌های PR #94؛ سپس تصمیم مالک درباره ادغام.
+1. PR #94 از نظر diff و read-back بررسی شد؛ فقط تصمیم مالک برای review/merge باقی است.
 2. آزمون واقعی مسیر عادی LLM/tool-call در Bale و تشخیص Provider/model واقعی.
 3. چند اجرای مستقل Z.ai/Nabeghe و اثبات پایداری fallback.
 4. schedule مستقل Bale، Watchdog و PAPER؛ cadence پایدار هنوز ثابت نشده.
