@@ -140,3 +140,11 @@ Activepieces پس از E0 می‌تواند انتقال وضعیت‌ها و ا
 - SHA فایل‌های runtime و test در HEAD فعلی شاخه با commit آزموده‌شده یکسان است؛ commitهای پس از آزمون فقط مستندات و دفتر اقدامات را تغییر داده‌اند.
 - E0 implementation/CI PASS است؛ E2E واقعی فرمان /media از Bale هنوز اجرا نشده و OPEN می‌ماند.
 - PR #96 draft/open/unmerged است؛ تا merge جداگانه، main تغییر نکرده است.
+
+
+### تکمیل namespace گزارش و دفتر رسانه — CI نهایی
+- گزارش‌ها و action ledger رسانه در reports/control_center/sasan_media/ ذخیره می‌شوند؛ این مسیر در commit فعلی Bale workflow پوشش داده می‌شود و نیازی به تغییر workflow ندارد.
+- read_repo_file و search_repository برای Price_bot این namespace را مسدود/فیلتر می‌کنند تا گزارش و دفتر رسانه به مدل Price_bot نشت نکند.
+- action ledger رسانه از ledger ریشه Price_bot جداست و begin/finish در مسیر اختصاصی ثبت می‌شوند.
+- CI run 50359454896 روی commit 39e09468a9620e24f3c498d9d7e02b5240de2de0 موفق شد؛ 127 تست در 7 suite و هر دو compile مرحله PASS.
+- PR #96 ready for review، open و unmerged است. E2E زنده /media از Bale هنوز OPEN است؛ هیچ workflow dispatch نشده است.
