@@ -10,7 +10,7 @@
 - مرحله 1 در این شاخه: استخراج pure context builder به `scripts/control_center_context.py` با حفظ importهای سازگار؛ CI run `50332581283` با 113 تست PASS شد.
 - مرحله 2 تکمیل شد: Provider adapter در `scripts/control_center_providers.py`؛ CI run `50333191251` با 7 suite/114 tests PASS. تست‌های موجود monkeypatch/fallback حفظ شدند و آزمون خطای موقت اضافه شد.
 - مرحله 3 تکمیل شد: GitHub adapter در `scripts/control_center_github.py`؛ CI run `50333606838` با 7 suite/114 tests PASS؛ allowlistها و قرارداد ابزار بدون گسترش.
-- مرحله 4 جاری: انتقال deterministic audit/report orchestration به ماژول مستقل و کوچک‌سازی control_center.py.
+- مرحله 4 تکمیل شد: audit/report در `scripts/control_center_audit.py` و provider diagnostics در `scripts/control_center_providers.py`؛ CI run `50334525419` با 7 suite/114 tests PASS. control_center.py از 1064 به 331 خط رسید.
 - نقشه هدف و مراحل 1 تا 4 در `docs/CONTROL_CENTER_ARCHITECTURE.md` است.
 
 ## موارد تکمیل‌شده
