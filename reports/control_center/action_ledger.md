@@ -827,3 +827,15 @@
 - محدودیت‌های باقی‌مانده: Watchdog active و static CI test PASS اما اجرای زمان‌بندی واقعی هنوز مشاهده نشده؛ آخرین Bale schedule run `50221023235` در `03:57:34Z`; Z.ai فقط یک probe زنده موفق دارد؛ fault-injection زنده روی state تولیدی انجام نشده؛ عامل‌های خارجی compliant اثبات نشده‌اند.
 - ایمنی: فقط مستندات وضعیت و دفتر اقدامات تغییر کردند؛ هیچ Workflow، Secret، credential، account، provider، PAPER یا سفارش اجرا/تغییر نشد.
 - اقدام بعدی: PR مستندسازی را باز کن؛ پس از ادغام، main را دوباره بخوان؛ سپس Watchdog/schedule و Z.ai را با شواهد مستقل پایش کن.
+
+
+### ACT-20261218T094237Z-DOC-CI-TRIGGERS — پیش از اقدام
+- زمان UTC: 2026-12-18T09:42:37.846Z
+- عامل: ChatGPT / GitHub repository connector
+- هدف: افزودن triggerهای pull_request برای اسناد مرجع و دستورالعمل‌های عامل‌ها، تا تغییر STATE/PLAN/CURRENT_TASK/PROJECT_PLAN/AGENTS/Copilot بدون اجرای CI از زیر آزمون عبور نکند.
+- علت: control_center_tests.yml اکنون برای tests و PROJECT_CONTROL trigger دارد، اما تغییر docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، PROJECT_PLAN.md، AGENTS.md یا Copilot instructions به‌تنهایی CI را فعال نمی‌کند؛ این یک شکاف ضدفراموشی است.
+- محدوده: شاخه docs/finalize-context-injection-merge-20261218؛ فقط .github/workflows/control_center_tests.yml، tests/test_health_monitor.py، docs/PLAN.md، docs/CURRENT_TASK.md و action_ledger.md؛ PR/CI. بدون تغییر Workflow معاملاتی، secrets، credential، account، provider، PAPER یا سفارش.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به تضمین آزمون خودکار تغییرات اسناد مرجع.
+- ریسک/کنترل: trigger فقط workflow تست read-only را اجرا می‌کند؛ هیچ Workflow معاملاتی یا Bale poller dispatch نمی‌شود. شاخه و PR؛ main مستقیم تغییر نمی‌کند.
+- پنج سند مرجع مستقیماً از شاخه کاری پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=a3383c04f0de7751cca43c1acc09305d238d4b36 chars=2664؛ docs/PLAN.md sha=c420cee83ffb364f082e0453ed8b47d151f0d4b9 chars=4403؛ docs/CURRENT_TASK.md sha=32544a297432b10c16c02f362d701d53573f5ac4 chars=1936؛ مجموع=209323 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ شاخه کاری از main پس از merge PR #83 ساخته شد؛ main دست‌نخورده است.
