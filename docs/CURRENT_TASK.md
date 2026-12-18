@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: تکمیل CI و راستی‌آزمایی retry محدود HTTP 429 در Z.ai؛ سپس تکرار probe زنده و آزمون عادی Bale برای گزارش/دفتر. مانع context budget با PR #67، Gateway با PR #68/#69 و fail-open سلامت با PR #70 اصلاح شده‌اند؛ E2E-04 شکست جدید اولیه را در مسیر ابزار خواندنی نشان داد.
+- عنوان: ساخت مسیر قطعی read-only برای حسابرسی و گزارش Bale بدون tool-call مدل؛ سپس آزمون کامل ذخیره گزارش/دفتر. Z.ai با وجود retry محدود هنوز در probe زنده network error می‌دهد. مانع context budget با PR #67، Gateway با PR #68/#69 و fail-open سلامت با PR #70 اصلاح شده‌اند؛ E2E-04 شکست جدید اولیه را در مسیر ابزار خواندنی نشان داد.
 - PR #55 ادغام شد: import عامل گزارش‌دهی و نشانگر دقیق PAPER-only در STATE اصلاح شدند؛ CI run 50169791293، شش suite و 74 تست موفق.
 - PR #57 ادغام شد: خطای Groq HTTP 400 با hint=tool_choice_conflict به مسیر fallback هدایت می‌شود؛ CI run 50170438920، شش suite و 76 تست موفق.
 - PR #61 ادغام شد: diagnostic با push محدود به تغییر فایل خودش اجرا می‌شود؛ CI run 50171381338، شش suite و 77 تست موفق.
@@ -27,9 +27,10 @@
 - منطق fallback برای خطای مشخص tool_choice_conflict با دو تست mock پوشش داده شده بود؛ اصلاح جدید برای tool_call_schema فقط در درخواست اولیه‌ای که تمام ابزارهای اعلام‌شده read-only هستند fallback می‌کند؛ dispatch و schemaهای ناشناخته خارج از این مسیر می‌مانند. CI runهای 50246106545 و 50246230418 روی head نهایی PR موفق شدند؛ 35 تست orchestration و سه تست جدید مرز fallback PASS شدند. PR #71 هنوز merge نشده و آزمون زنده Z.ai انجام نشده است.
 
 ## موارد باز
-1. PR trigger تشخیصی را CI/merge کن؛ سپس probe زنده Z.ai را با retry محدود تکرار کن؛ ابزار باید فقط tool_call برگرداند و هرگز اجرا نشود.
-2. پس از PASS probe، آزمون عادی Bale برای ذخیره گزارش/دفتر را تکرار و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
-3. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
+1. مسیر deterministic audit/report را فقط برای درخواست‌های read-only دارای قصد گزارش/دفتر پیاده و با تست پوشش بده؛ ابزارهای خواندنی ثابت و گزارش/ledger با ثبت پیش/پس از اقدام.
+2. پس از CI و merge، آزمون عادی Bale برای ذخیره گزارش/دفتر را اجرا و read-back فایل گزارش و ledger را تأیید کن؛ بدون PAPER/سفارش.
+3. Z.ai network error را جداگانه OPEN نگه دار؛ retry نامحدود یا fallback به schemaهای نوشتنی ممنوع.
+4. اجرای زمان‌بندی‌شده production پس از PR #70 را با conclusion/job و Health Monitor بازخوانی کن؛ بدون پیام آزمایشی یا PAPER.
 4. ادامه T1: جست‌وجوی ابزار مستقل برای strategy discovery/regime/validation/portfolio-risk و تعیین مسیر HTTP/MCP read-only. T3 تا وقتی connector یا HTTP client قابل اجرا وجود ندارد شروع نمی‌شود.
 
 ## اقدام بعدی
