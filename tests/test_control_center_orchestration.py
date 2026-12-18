@@ -304,6 +304,36 @@ class ProviderRequestSizeTests(unittest.TestCase):
 
 
 class ProviderFailoverTests(unittest.TestCase):
+    def test_zai_retries_http_429_with_bounded_backoff(self):
+        expected = {"role": "assistant", "content": "fallback ok", "_provider": "zhipu"}
+        tool_schema = [{
+            "type": "function",
+            "function": {"name": "get_workflow_status", "parameters": {"type": "object"}},
+        }]
+        with mock.patch.object(
+            control_center, "_provider_completion",
+            side_effect=[RuntimeError("zhipu_TEMPORARY_HTTP_429"), expected],
+        ) as provider, mock.patch.object(control_center.time, "sleep") as sleep:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                result = control_center.call_zhipu(
+                    [{"role": "user", "content": "read status"}], tool_schema
+                )
+        self.assertIs(result, expected)
+        self.assertEqual(provider.call_count, 2)
+        sleep.assert_called_once_with(2)
+        self.assertEqual(provider.call_args.args[5], tool_schema)
+
+    def test_zai_http_429_retry_stops_after_three_total_attempts(self):
+        error = RuntimeError("zhipu_TEMPORARY_HTTP_429")
+        with mock.patch.object(
+            control_center, "_provider_completion", side_effect=[error, error, error]
+        ) as provider, mock.patch.object(control_center.time, "sleep") as sleep:
+            with mock.patch.dict("os.environ", {"ZHIPU_API_KEY": "zai-secret"}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "zhipu_TEMPORARY_HTTP_429"):
+                    control_center.call_zhipu([{"role": "user", "content": "read status"}])
+        self.assertEqual(provider.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+
     def test_groq_success_keeps_nabeghe_unused(self):
         expected = {"role": "assistant", "content": "ok"}
         with mock.patch.object(control_center, "_provider_completion", return_value=expected) as provider:
