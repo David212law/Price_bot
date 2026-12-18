@@ -954,19 +954,42 @@ class SasanProjectIsolationTests(unittest.TestCase):
     def test_sasan_report_path_cannot_escape_through_symlink(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             base = control_center.pathlib.Path(temp_dir)
-            root = base / "repo"
+            reports = base / "reports"
             outside = base / "outside"
-            root.mkdir()
+            reports.mkdir()
             outside.mkdir()
-            (root / "projects").mkdir()
-            (root / "projects" / "sasan_mehregan_media").mkdir()
-            (root / "projects" / "sasan_mehregan_media" / "reports").symlink_to(
-                outside, target_is_directory=True
-            )
-            with self.assertRaisesRegex(RuntimeError, "escaped its allowed root"):
-                control_center.sasan_project_path(
-                    "projects/sasan_mehregan_media/reports", root
+            (reports / "sasan_media").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, "namespace symlink escaped"):
+                control_center.sasan_report_directory(reports)
+
+    def test_sasan_reports_are_persisted_under_control_center_namespace(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            reports = control_center.pathlib.Path(temp_dir) / "reports"
+            result = control_center.sasan_report_directory(reports)
+            self.assertEqual(result, reports.resolve() / "sasan_media")
+
+    def test_price_bot_cannot_read_sasan_report_paths(self):
+        with mock.patch.object(control_center, "github_request") as request:
+            with self.assertRaisesRegex(PermissionError, "cannot read Sasan"):
+                control_center.read_repo_file(
+                    "reports/control_center/sasan_media/private.md"
                 )
+        request.assert_not_called()
+
+    def test_price_bot_repository_search_hides_sasan_reports(self):
+        payload = {
+            "items": [
+                {"path": "reports/control_center/sasan_media/private.md", "html_url": "private"},
+                {"path": "reports/control_center/price_bot/report.md", "html_url": "allowed"},
+            ]
+        }
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(payload).encode("utf-8")
+        with mock.patch.object(control_center.urllib.request, "urlopen", return_value=response):
+            results = control_center.search_repository("report", project_id="price_bot")
+        self.assertEqual(results, [
+            {"path": "reports/control_center/price_bot/report.md", "url": "allowed"}
+        ])
 
 if __name__ == "__main__":
     unittest.main()
