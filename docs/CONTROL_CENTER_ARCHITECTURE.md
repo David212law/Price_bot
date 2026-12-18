@@ -33,8 +33,8 @@
 - dispatch همچنان فقط همان workflowهای مجاز و PAPER/test باقی می‌ماند؛ عملیات نوشتن مخزن و shell اضافه نمی‌شود.
 - fail-closed و ثبت پیش/پس از اقدام حفظ شدند. CI run `50333606838`؛ 7 suite/114 tests PASS.
 
-### مرحله 4 — کوچک‌سازی هماهنگ‌کننده (جاری)
-- پس از استخراج و آزمون مراحل قبل، `control_center.py` به entrypoint نازک و هماهنگ‌کننده تبدیل شود.
+### مرحله 4 — کوچک‌سازی هماهنگ‌کننده (PASS)
+- پس از استخراج و آزمون مراحل قبل، `control_center.py` به entrypoint هماهنگ‌کننده تبدیل شد؛ اکنون 331 خط در برابر حدود 1064 خط قبل از بازطراحی.
 - توالی پنج‌سندی، ثبت ledger، سقف سه tool call، گزارش، و جداسازی deterministic audit از مسیر عادی مدل حفظ شوند.
 
 ## ممنوعیت‌های بازطراحی
@@ -42,6 +42,8 @@
 - تغییر `bale_chat.yml`، Watchdog، scheduleها، credentialها، Secretها، provider settings یا مسیر PAPER در این بازطراحی.
 - ادغام خودکار PR؛ جایگزینی main پیش از CI کامل و بازبینی diff ممنوع است.
 - هر تغییر رفتار، حذف workflow یا تغییر مسیر عملیاتی باید در اقدام جداگانه با مجوز مستقل بررسی شود.
+
+- audit/report و provider diagnostics نیز جدا شدند؛ CI run `50334525419` با 7 suite/114 tests PASS. هیچ workflow، Gateway، Secret یا PAPER تغییر نکرد.
 
 ## وضعیت اثبات
 - خط مبنا: main در commit `61ba6cfa054899c23f19c0742d96f3de3817cc6b`.
