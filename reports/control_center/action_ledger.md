@@ -1056,3 +1056,13 @@
 - سیاست قطعی: PROJECT_CONTROL.md، بندهای 943، 984، 1011، 1081، 1102 و 1144 تصریح می‌کند no merge without separate owner approval / MERGE_AWAITING_OWNER_APPROVAL. دستور کلی ادامه کار، این شرط اختصاصی را به‌تنهایی حذف نمی‌کند. PR برای review آماده است؛ merge عمداً انجام نشد.
 - هیچ تغییر Workflow اجرایی، cron، Secret، credential، account، provider setting، PAPER، order یا dispatch انجام نشد.
 - وضعیت نهایی این دور: workflow inventory docs/test implemented on branch; CI passes through head 1555f3d; schedule liveness unresolved; Z.ai multi-run reliability unresolved; external-agent compliance unresolved; PR #89 open pending final CI and separate owner merge approval.
+
+
+### ACT-20261218-PR89-CI-FINAL — نتیجه اجرای نهایی پس از همگام‌سازی اسناد
+- زمان UTC: 2026-12-18T14:55Z
+- head آزمایش‌شده: 563fd0e0d17dc46e894168b8f5494d00b55cf834
+- run: 50320410564؛ event=pull_request؛ job unit-tests completed/success.
+- آزمون‌ها: 7 suite با 15، 43، 11، 14، 9، 3 و 16 تست؛ جمع 111 تست. compile دو گروه ماژول موفق؛ test_workflow_inventory_docs_match_health_monitor_allowlist اجرا و PASS؛ هیچ failure/traceback در log.
+- PR #89: open، mergeable=true، 22 commit ahead و 0 behind؛ body با شواهد نهایی به‌روزرسانی شد.
+- محدودیت: PROJECT_CONTROL.md merge بدون تأیید جداگانه مالک را ممنوع می‌کند؛ merge انجام نشد. schedule liveness، چند اجرای مستقل Z.ai و compliance عامل‌های خارجی همچنان OPEN هستند.
+- اقدام بعدی: PR برای review/تأیید جداگانه مالک آماده است؛ پس از merge، read-back پنج سند مرجع و فایل‌های PR از main الزامی است.
