@@ -1326,3 +1326,11 @@
 - علت: خلاصه‌سازی STATE در شاخه آزمایشی این markerها را حذف کرده بود؛ validator fail-closed درست عمل کرد.
 - اصلاح: هر سه marker به STATE بازگردانده شدند؛ تعداد خطوط STATE=48 و طول docs/PLAN=4215 کاراکتر (زیر سقف 4500).
 - وضعیت اقدام: RUNNING؛ CI کامل مجدد لازم است.
+
+
+#### نتیجه اجرای دوم CI و اصلاح کد
+- CI run `50332425101` در مرحله test_control_center_orchestration شکست خورد: چهار تست Provider به `NameError: MAX_PROVIDER_REQUEST_BYTES` رسیدند.
+- علت: استخراج context بازه‌ای را حذف کرده بود که ثابت اندازه درخواست Provider در همان بازه تعریف شده بود؛ منطق Provider تغییری نکرده بود، اما ثابت لازم از coordinator حذف شده بود.
+- اصلاح: `MAX_PROVIDER_REQUEST_BYTES = 64_000` صریحاً در `control_center.py` باقی ماند؛ Provider behavior و سقف 64KB تغییر نکرد.
+- اقدام: STATE و CURRENT_TASK به‌روزرسانی شدند؛ اجرای کامل CI سوم لازم است.
+- وضعیت: RUNNING.
