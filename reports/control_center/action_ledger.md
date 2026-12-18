@@ -949,3 +949,14 @@
 - اصلاح: تلاش برای ویرایش docs/PLAN.md در این شاخه commit ایجاد کرد اما read-back و compare_commits نشان داد محتوای فایل تغییر نکرده است؛ بنابراین ادعای به‌روزرسانی PLAN حذف می‌شود. docs/PLAN.md همچنان sha=`c2e68532bb4a7810c5a0df33b9357674c806c3b4` و 4,490 کاراکتر است؛ متن rationale تغییر cron در docs/CURRENT_TASK.md و همین ledger ثبت شده است.
 - تغییرات واقعی تأییدشده: .github/workflows/bale_schedule_watchdog.yml cron=`4-59/5 * * * *`؛ tests/test_health_monitor.py assertion همین cron را می‌سنجد؛ docs/CURRENT_TASK.md وضعیت اقدام و معیار پذیرش را ثبت می‌کند.
 - محدودیت: هنوز PR/CI/merge انجام نشده؛ schedule event پس از تغییر cron باید مستقلاً مشاهده شود.
+
+
+### ACT-20261218T100933Z-WATCHDOG-CRON-SYNTAX — پیش از اقدام
+- زمان UTC: 2026-12-18T10:09:33.895Z
+- هدف: ساده‌سازی cron به syntax نمونه رسمی GitHub برای step از دقیقه آغازین، چون پس از commit تغییر cron قبلی نیز هنوز schedule event جدید مشاهده نشده است.
+- علت: PR #87 با cron `4-59/5 * * * *` ادغام شد و push bootstrap success داشت، اما تا 10:09:13Z هیچ event=schedule جدید برای Watchdog دیده نشد. GitHub docs مثال رسمی `20/15 * * * *` را برای start/step نشان می‌دهد؛ مقدار `4/5 * * * *` همان cadence پنج‌دقیقه‌ای را با syntax صریح‌تر می‌دهد.
+- محدوده: شاخه fix/watchdog-cron-posix-step-20261218؛ فقط .github/workflows/bale_schedule_watchdog.yml، تست static و CURRENT_TASK و ledger؛ PR/CI. بدون تغییر cadence، threshold، preflight یا مقصد dispatch.
+- مجوز مالک: دستور مستقیم جاری برای تکمیل ضدفراموشی بدون درخواست مجوزهای تکراری؛ محدود به Watchdog موجود.
+- کنترل ایمنی: فقط Bale poller موجود در صورت stale بودن؛ بدون Secret، credential، account، provider، PAPER یا سفارش.
+- پنج سند مرجع مستقیماً از شاخه کاری مبتنی بر main پیش از اقدام خوانده شدند: PROJECT_CONTROL.md sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead chars=145433؛ PROJECT_PLAN.md sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4 chars=44687؛ docs/STATE.md sha=052cb7da1eaff5a916d19400a509501893786881 chars=2990؛ docs/PLAN.md sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4 chars=4490؛ docs/CURRENT_TASK.md sha=a7eeaf36688d33fbf8590fe5967ccc81f357644c chars=2010؛ مجموع=199610 کاراکتر.
+- وضعیت پیش از اقدام: RUNNING؛ branch کاری از main پس از PR #87 ساخته شد؛ main دست‌نخورده است.
