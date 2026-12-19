@@ -1355,3 +1355,18 @@
 - docs/CURRENT_TASK.md: chars=2399; git_blob_sha=f230f1749170c615b218c8cdf6b9b0c0d0491771
 - وضعیت پیش از اقدام: گیت پنج‌سندی در کد وجود دارد، اما fingerprintها در ledger/report ثبت نمی‌شوند.
 - وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261219-ANTI-FORGETTING-FINGERPRINTS
+- زمان UTC: 2026-12-19
+- نتیجه: گیت خودکار پیش از ثبت اقدام در مسیر تولیدی اضافه شد؛ ref/commit و fingerprint پنج سند در رکورد پیشینی ثبت می‌شود. گزارش مرکز فرماندهی نیز وضعیت گیت و پنج SHA-256 را نشان می‌دهد.
+- fingerprint اسناد شاخه کاری هنگام تکمیل:
+  - PROJECT_CONTROL.md: chars=145433; sha256=682d800aab0d49a108c64c48aa07d1a7f21ce8785f369ef6f7ab71342545fb2b
+  - PROJECT_PLAN.md: chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+  - docs/STATE.md: chars=3313; sha256=9053bb8c0b1bc13fc683e2138deaeb912f9636d97e34d807b0d79f23eb4dbe80
+  - docs/PLAN.md: chars=4490; sha256=a3d2ad6d448c6765ba800dade731b8892a5f3fe85e84a3a1523b7a32012fa3c5
+  - docs/CURRENT_TASK.md: chars=2935; sha256=f27ef02569daf172695888bbcbb9915c0491f1eed7af4a3250ccd428b102d4f9
+- CI: run=50479421648؛ job=155758018109؛ conclusion=success؛ compile کنترل‌سنتر و موتور PAPER موفق؛ 7 suite با تعداد 16، 43، 11، 14، 9، 3 و 18؛ مجموع 114 تست؛ همه PASS.
+- فایل‌های تغییرکرده: scripts/project_control.py، scripts/control_center.py، tests/test_project_control.py، tests/test_control_center_orchestration.py، docs/CURRENT_TASK.md، reports/control_center/action_ledger.md.
+- محدودیت: PR #97 باز است و هنوز در main ادغام نشده؛ آزمون زنده Bale پس از ادغام لازم است. هیچ Workflow dispatch، PAPER یا سفارش واقعی اجرا نشد.
+- وضعیت نهایی شاخه: PASSED_WITH_EVIDENCE؛ وضعیت استقرار main: AWAITING_MERGE.
