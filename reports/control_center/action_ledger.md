@@ -1897,3 +1897,13 @@
 - اصلاح: commit `d7c29672d92a9e480647f1545e5ff8f48ae668b5`; read-back نشان داد chars=11958 و upload step count=1.
 - ریسک/کنترل: فقط آزمایش synthetic؛ main، production، secret، permissions، billing، PAPER و trading تغییر نکردند؛ ادغام PR #107 ممنوع.
 - وضعیت: YAML_TAIL_CORRECTED_ON_EXPERIMENT_BRANCH / FRESH_RUN_REQUIRED.
+
+
+### ACT-20261219-QWEN-CODE-EXPERIMENT-PUSH-TRIGGER — پیش‌ثبت محدودسازی اجرای آزمایش
+- زمان: 2026-12-19؛ timestamp دقیق در commit ثبت می‌شود.
+- عامل: ChatGPT / GitHub repository connector
+- هدف: اجرای خودکار آزمایش text-only پس از هر اصلاح روی شاخه آزمایشی، بدون dispatch دستی یا نیاز به دخالت مالک.
+- محدوده پیشنهادی: فقط `.github/workflows/agent_lab_qwen.yml`؛ افزودن رویداد push با allowlist دقیق branch برابر `experiment/qwen-code-multi-agent-20261219`؛ رویداد pull_request به main و workflow_dispatch فعلی حفظ می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش مستقل در همین branch؛ بدون ادغام PR #107.
+- کنترل: هیچ push-trigger روی main یا شاخه‌های دیگر فعال نمی‌شود؛ permissions فقط contents:read؛ secrets فقط GROQ_API_KEY موجود؛ no shell/network/GitHub/trading/Bale agent tools؛ no payment/billing; PAPER ONLY.
+- وضعیت پیش از اقدام: APPROVED_WITHIN_EXPERIMENT_SCOPE / PUSH_TRIGGER_NOT_YET_ADDED.
