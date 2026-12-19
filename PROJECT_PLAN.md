@@ -370,7 +370,7 @@
 - آزمون مستقل GET به Wallex از محیط اجرای فعلی به علت خطای DNS/network (Temporary failure in name resolution) اجرا نشد.
 - در ابزارهای متصل فعلی، درخواست HTTP عمومی دلخواه برای GET/POST به چهار صرافی در دسترس نیست؛ بنابراین Hyperliquid POST نیز از این محیط قابل اجرا نیست.
 - جست‌وجوی Plugin Directory برای TradingView و crypto exchange market-data/trading connector، اتصال تخصصی سازگار پیدا نکرد. Windsor.ai موجود است اما connectorهای بازار کریپتو، داده مرجع بازار هستند نه اتصال معاملاتی venue.
-- نتیجه: هیچ endpoint زنده‌ای هنوز CONNECTED/PASS اعلام نمی‌شود؛ proof-of-connection چهار venue همچنان OPEN است. هیچ فایل اجرایی، credential، حساب یا سفارش ایجاد نشده است.
+- نتیجه به‌روزشده 2026-12-19: ابزار وب/ChatGPT درخواست HTTP دلخواه ندارد؛ بااین‌حال GitHub Actions در run 50447741320 داده عمومی هر چهار venue را خوانده است. P2 run 48865483217 شش بازار را PASS_WITH_WARNINGS ثبت کرد؛ T3 کامل به‌علت نبود cross-check مستقل، دو gap recovery و دو fee تأییدنشده Wallex همچنان OPEN است.
 
 ### اتصال ChatGPT از طریق Windsor.ai — گزینه cross-check
 - connector موجود: yahoo_finance_price؛ نیازمند تنظیم ticker list، بدون فیلد حساس در فرم اتصال. فقط برای cross-check قیمت‌های مرجع مثل BTC-USD/ETH-USD؛ نه جایگزین قیمت/دفتر سفارش/کارمزد/funding صرافی.
@@ -387,9 +387,9 @@
 
 ### وضعیت مرحله
 - ثبت برنامه: انجام شد و read-back شد.
-- اتصال عمومی چهار venue: مسدود به علت نبود HTTP client دلخواه در محیط فعلی و عدم دسترسی شبکه از runtime.
-- اتصال Yahoo Finance cross-check از طریق Windsor.ai: آماده ارائه لینک؛ منتظر اقدام مالک برای تکمیل فرم.
-- هیچ اتصال حساب صرافی، کلید API، دسترسی معامله، خرید، نصب، تغییر کد/Workflow یا سفارش انجام نشده است.
+- دریافت داده عمومی چهار venue در GitHub Actions runtime مشاهده شد؛ CCXT برای Aster/Hyperliquid/KuCoin و REST برای Wallex، نه connector مستقیم ChatGPT.
+- T3 کامل: OPEN؛ freshness/gap/cross-check مستقل و دو fee Wallex هنوز نیازمند شواهد هستند. Yahoo Finance cross-check هنوز متصل نیست.
+- هیچ اتصال حساب صرافی، کلید API، دسترسی معامله، خرید، نصب، تغییر کد/Workflow یا سفارش جدید در این مرحله انجام نشده است.
 
 
 ## تکمیل ممیزی T1 و وضعیت اتصال — 2026-12-18
