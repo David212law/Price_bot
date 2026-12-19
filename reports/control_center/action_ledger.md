@@ -1648,7 +1648,6 @@
 - هیچ workflow dispatch جدید، PAPER، سفارش واقعی، secret/credential یا اتصال venue اجرا نشد.
 - نتیجه: MERGED / CI_PASS / MAIN_READBACK_PASS / LIVE_BALE_E2E_OPEN / READY_FOR_PUBLIC_READ_ONLY_T3.
 
-
 ### ACT-20261219T140000Z-T3-RUNTIME-READBACK — پیش از ثبت شواهد اتصال عمومی
 - زمان UTC: 2026-12-19T14:00:00Z
 - عامل: ChatGPT / GitHub repository connector
@@ -1737,3 +1736,18 @@
 - ایمنی: هیچ workflow_dispatch، PAPER، معامله واقعی، secret/credential read، permission یا تنظیم امنیتی تغییر نکرد.
 - وضعیت: PR104_MERGED / CI_PASS / AUTOMATION_UPDATED / HOOKDECK_SOURCE_RECEIVING_BUT_NO_ACTIVE_SUBSCRIPTION.
 - اقدام بعدی: ادغام همین closeout فقط پس از CI و read-back؛ سپس پایش روزانه با قواعد تفویض‌شده.
+
+
+### ACT-20261219-MULTI-AGENT-FREE-PLAN — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: دستور صریح مالک برای آغاز طراحی مدیران/ایجنت‌های خودکار رایگان و ثبت اهداف و برنامه اجرایی با رعایت قواعد ضدفراموشی.
+- هدف: تدوین برنامه مرحله‌ای برای استفاده از ایجنت‌های آماده کدنویسی و بازبینی مستقل، کاهش کدنویسی اختصاصی و رفع وابستگی عملیاتی به ایجنت اختصاصی Bale؛ بدون ادعای رایگان/نامحدود بودن تا زمان راستی‌آزمایی سهمیه‌ها.
+- محدوده مجاز این اقدام: مستندسازی در شاخه مستقل و PR؛ ارزیابی read-only قابلیت‌ها و شرایط رایگان Qwen Code، Gemini CLI و امکانات GitHub. هیچ نصب، اتصال حساب، افزودن secret، هزینه، تغییر permission/Workflow، اجرای PAPER یا معامله واقعی در این مرحله مجاز نیست.
+- مجوز مالک: درخواست صریح همین گفتگو برای شروع و ثبت اهداف/برنامه اجرایی؛ این مجوز فعلاً برای برنامه‌ریزی و مستندسازی است، نه خرید/اتصال credential/تغییر امنیتی/فعال‌سازی عامل خارجی.
+- ریسک/کنترل: ابزارها نامزد ارزیابی‌اند نه انتخاب عملیاتی؛ سهمیه رایگان، نیاز به کارت/کلید، پشتیبانی headless و شرایط استفاده باید قبل از فعال‌سازی مستند شود. اتمام سهمیه یا ابهام → توقف امن؛ پرداخت خودکار ممنوع.
+- قواعد ثابت: پنج سند مرجع، action ledger پیش/پس، شاخه و PR، بازبینی مستقل، مجوزهای محدود، حفظ Bale فعلی بدون حذف، PAPER ONLY.
+- HEAD مبنا: 7dc9da567c681eaa34376c350a246aceeefb5c99.
+- پنج سند مرجع از main خوانده شدند؛ blob SHAها: PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- اندازه محتوا (کاراکتر): PROJECT_CONTROL.md=147083; PROJECT_PLAN.md=44905; docs/STATE.md=3883; docs/PLAN.md=4468; docs/CURRENT_TASK.md=4452.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی نصب/متصل نشده و هیچ Workflow/معامله‌ای اجرا نشده است.
+- نتیجه و شواهد: در تکمیل همین رکورد پس از ایجاد شاخه، PR، CI و read-back درج می‌شود.
