@@ -43,13 +43,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run central repository health monitor
-        if: steps.gateway.outputs.repo_write_allowed != 'false'
-        env:
-          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
-        run: python scripts/health_monitor.py
-
       - name: Download completed PAPER artifact
         if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
         uses: actions/download-artifact@v4
@@ -76,6 +69,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/bale_gateway.py
+
+      - name: Run central repository health monitor
+        if: steps.gateway.outputs.repo_write_allowed != 'false'
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: python scripts/health_monitor.py
 
       - name: Send PAPER report through the central Bale workflow
         if: ${{ github.event_name == 'workflow_run' }}
