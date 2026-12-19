@@ -1711,3 +1711,13 @@
 - هفت suite به‌ترتیب 17،45،14،14،9،3،21 تست اجرا کردند؛ مجموع 123/123 PASS؛ compile کنترل‌سنتر و PAPER نیز PASS.
 - تست شکست‌خورده قبلی `test_live_core_documents_fit_and_are_fully_injected` در اجرای اصلاح‌شده PASS شد.
 - وضعیت این رکورد: CORRECTED / CI_PASS_ON_PREVIOUS_HEAD; پس از این ثبت مستند، CI نهایی PR روی head جدید نیز باید بررسی شود.
+
+
+### ACT-20261219T170800Z-BALE-SCOPE-ALIGNMENT — رفع تعارض حفاظتی
+- زمان UTC: 2026-12-19T17:08:00Z
+- عامل: ChatGPT / GitHub repository connector
+- علت: بازبینی بندهای 7 و 8 نشان داد متن قدیمی حفاظت Bale نیازمند تصریح استثنای تفویض‌شده برای اسکریپت‌های کنترل‌سنتر/Gateway بود.
+- اصلاح: بند 8 روشن کرد `.github/workflows/bale_chat.yml` خارج از اختیار خودکار است؛ تغییر ضروری `scripts/control_center.py` و `scripts/bale_gateway.py` فقط در محدوده بند 7 و گیت بند 11 مجاز است؛ secrets هرگز خوانده/چاپ نمی‌شوند.
+- محدوده: PROJECT_CONTROL.md و docs/CURRENT_TASK.md در شاخه automation/guarded-auto-repair-20261219؛ main دست‌نخورده.
+- مجوز: تفویض صریح مالک در 2026-12-19؛ هیچ Workflow، secret، permission، PAPER یا معامله‌ای تغییر نکرد.
+- وضعیت: SCOPE_ALIGNED_ON_BRANCH / CI_FINAL_PENDING.
