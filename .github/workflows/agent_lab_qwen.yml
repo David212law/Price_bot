@@ -83,7 +83,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/qwen-agent-lab/writer/.qwen
-          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/writer/AGENT_BRIEF.md
           cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
           cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
           {
@@ -98,11 +97,11 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "core": ["read_file", "edit", "write_file"],
+              "core": ["write_file"],
               "approvalMode": "auto-edit"
             },
             "permissions": {
-              "deny": ["run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
+              "deny": ["read_file", "edit", "run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
             }
           }
           JSON
@@ -119,7 +118,21 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/writer
-          qwen -p "Read AGENT_BRIEF.md. This is a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Implement only the writer task in AGENT_BRIEF.md by editing discount.py; preserve its function name and signature, reject booleans/non-numeric/negative/non-finite prices and invalid discounts with ValueError, and round the result to two decimals. Do not edit any other file or run commands. Finish with a concise report." --core-tools read_file,edit,write_file --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          BRIEF="$(cat /tmp/qwen-agent-lab/AGENT_BRIEF.md)"
+          SOURCE="$(cat discount.py)"
+          PROMPT=$(cat <<EOF
+          Project brief, summarized from the five fully-read main documents:
+          $BRIEF
+
+          Task: In this disposable workspace only, rewrite discount.py. Preserve function name/signature. Calculate price * (1 - discount_percent / 100), round to 2 decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, and non-finite/out-of-range discounts. Do not access credentials, network, production, trading, exchanges, accounts, GitHub APIs, or Bale. Do not run commands or edit other files.
+
+          Current discount.py:
+          $SOURCE
+
+          Use the write_file tool to write only discount.py with the corrected implementation. Finish with a concise report.
+          EOF
+          )
+          qwen -p "$PROMPT" --core-tools write_file --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
           test -s discount.py
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
