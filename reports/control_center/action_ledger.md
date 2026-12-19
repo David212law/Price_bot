@@ -1513,3 +1513,91 @@
 - نتیجه: PR #101 با squash merge موفق شد؛ merge commit=1c74b6beabf1d4796c7bf3c67b05f262d713d439؛ main read-back شد.
 - CI run 50485717360 موفق؛ 116 تست/7 suite و compile کنترل‌سنتر/PAPER PASS.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK.
+
+### ACT-20261219T131911Z-671C36 — پیش از اقدام
+- زمان UTC: 20261219T131911Z
+- عامل: central_manager
+- اقدام: provider_model_request
+- هدف/علت: تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.
+- مجوز: درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح
+- محدوده: ارائه‌دهنده مدل و prompt کنترل‌شده
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- منبع اسناد: ref=main; commit=500ceefd884a82df325da344de6296d1598b5808
+- سند: docs/STATE.md; chars=3658; sha256=ef3b6953702dd8be48db364c71650e14042ea3e7f651e616aa53fa2cc6fc3d5b
+- سند: docs/PLAN.md; chars=4413; sha256=0abaf3052e62156b557e5e88271b458c7d24bbe377152a22fe70bb02fac522e6
+- سند: docs/CURRENT_TASK.md; chars=2732; sha256=6811a88bc7563f3ac5cf995cf6d2d3d66e81a9ec2b6d1f6d5d4694b389370ae4
+- سند: PROJECT_CONTROL.md; chars=146250; sha256=85f14603cdb88ff646a08b3372ae730b84266d57ba4b5dfd7401f955ba5a93fb
+- سند: PROJECT_PLAN.md; chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T131911Z-671C36
+- زمان UTC: 2026-12-19T13:19:12Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.
+- مدرک: گزارش مرکز فرماندهی
+
+### ACT-20261219T131912Z-C7B98F — پیش از اقدام
+- زمان UTC: 20261219T131912Z
+- عامل: central_manager
+- اقدام: get_workflow_status
+- هدف/علت: اجرای ابزار مجاز برای پاسخ به درخواست مالک؛ ثبت پیشینی برای قابلیت ممیزی.
+- مجوز: درخواست مالک در محدوده ابزار allowlist؛ عملیات نوشتن/تغییر خارج از allowlist ممنوع
+- محدوده: bale_chat.yml
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- منبع اسناد: ref=main; commit=500ceefd884a82df325da344de6296d1598b5808
+- سند: docs/STATE.md; chars=3658; sha256=ef3b6953702dd8be48db364c71650e14042ea3e7f651e616aa53fa2cc6fc3d5b
+- سند: docs/PLAN.md; chars=4413; sha256=0abaf3052e62156b557e5e88271b458c7d24bbe377152a22fe70bb02fac522e6
+- سند: docs/CURRENT_TASK.md; chars=2732; sha256=6811a88bc7563f3ac5cf995cf6d2d3d66e81a9ec2b6d1f6d5d4694b389370ae4
+- سند: PROJECT_CONTROL.md; chars=146250; sha256=85f14603cdb88ff646a08b3372ae730b84266d57ba4b5dfd7401f955ba5a93fb
+- سند: PROJECT_PLAN.md; chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T131912Z-C7B98F
+- زمان UTC: 2026-12-19T13:19:13Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: {"workflow": "bale_chat.yml", "status": "in_progress", "conclusion": null, "latest_run_id": 50492210104, "event": "workflow_dispatch", "created_at": "2026-12-19T13:18:55Z", "url": "https://github.com/David212law/Price_bot/actions/runs/50492210104", "jobs": [{"name": "control", "status": "in_progress", "conclusion": null}], "workflow_level_failure_or_no_jobs": false, "recent_runs": [{"id": 50492210104, "event": "workflow_dispatch", "status": "in_progress", "conclusion": null, "created_at": "2026-12-19T13:18:55Z", "run_attempt": 1, "url": "https://github.com/David212law/Price_bot/actions/runs/50492210104"}, {"id": 50484267362, "event": "workflow_dispatch", "status": "completed", "conclusion": "success", "created_at": "2026-12-19T11:55:33Z", "run_attempt": 1, "url": "https://github.com/David212law/Price_bot/actions/runs/50484267362"}, {"id": 50478633509, "event": "workflow_dispatch", "statu
+- مدرک: گزارش مرکز فرماندهی؛ هدف: bale_chat.yml
+
+### ACT-20261219T131913Z-A62911 — پیش از اقدام
+- زمان UTC: 20261219T131913Z
+- عامل: central_manager
+- اقدام: provider_model_request
+- هدف/علت: تحلیل درخواست و تصمیم‌گیری برای انتخاب ابزار مجاز.
+- مجوز: درخواست مالک؛ بدون تغییر مخزن مگر ابزار مجاز و مجوز صریح
+- محدوده: ارائه‌دهنده مدل و prompt کنترل‌شده
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- منبع اسناد: ref=main; commit=500ceefd884a82df325da344de6296d1598b5808
+- سند: docs/STATE.md; chars=3658; sha256=ef3b6953702dd8be48db364c71650e14042ea3e7f651e616aa53fa2cc6fc3d5b
+- سند: docs/PLAN.md; chars=4413; sha256=0abaf3052e62156b557e5e88271b458c7d24bbe377152a22fe70bb02fac522e6
+- سند: docs/CURRENT_TASK.md; chars=2732; sha256=6811a88bc7563f3ac5cf995cf6d2d3d66e81a9ec2b6d1f6d5d4694b389370ae4
+- سند: PROJECT_CONTROL.md; chars=146250; sha256=85f14603cdb88ff646a08b3372ae730b84266d57ba4b5dfd7401f955ba5a93fb
+- سند: PROJECT_PLAN.md; chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T131913Z-A62911
+- زمان UTC: 2026-12-19T13:19:18Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: پاسخ مدل دریافت شد؛ تصمیم و ابزارهای بعدی در گزارش ثبت می‌شوند.
+- مدرک: گزارش مرکز فرماندهی
+
+### ACT-20261219T131918Z-48E1C9 — پیش از اقدام
+- زمان UTC: 20261219T131918Z
+- عامل: central_manager
+- اقدام: save_manager_report
+- هدف/علت: ذخیره گزارش نهایی تحلیل مدل و ابزارها؛ ثبت پیشینی برای قابلیت ممیزی.
+- مجوز: درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی
+- محدوده: reports/control_center
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- منبع اسناد: ref=main; commit=500ceefd884a82df325da344de6296d1598b5808
+- سند: docs/STATE.md; chars=3658; sha256=ef3b6953702dd8be48db364c71650e14042ea3e7f651e616aa53fa2cc6fc3d5b
+- سند: docs/PLAN.md; chars=4413; sha256=0abaf3052e62156b557e5e88271b458c7d24bbe377152a22fe70bb02fac522e6
+- سند: docs/CURRENT_TASK.md; chars=2732; sha256=6811a88bc7563f3ac5cf995cf6d2d3d66e81a9ec2b6d1f6d5d4694b389370ae4
+- سند: PROJECT_CONTROL.md; chars=146250; sha256=85f14603cdb88ff646a08b3372ae730b84266d57ba4b5dfd7401f955ba5a93fb
+- سند: PROJECT_PLAN.md; chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T131918Z-48E1C9
+- زمان UTC: 2026-12-19T13:19:18Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: گزارش نهایی ذخیره شد.
+- مدرک: reports/control_center/20261219T131918Z_price_bot.md
