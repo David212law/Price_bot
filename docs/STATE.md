@@ -15,6 +15,7 @@
 - PR #102 با squash merge در main: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ مسیر عادی گزارش از save_report واحد، ref/commit، پنج SHA-256 و مدل/provider استفاده می‌کند و snapshot پیش/پس کنترل می‌شود.
 - PR #102 همچنین preflight سلامت بدون نوشتن را قبل از Gateway اجرا می‌کند؛ برای درخواست صریح فقط‌خواندنی، health-state و commit مخزن skip می‌شوند و offset/journal، action_ledger و watermark گزارش در GitHub Actions cache خارج از git نگهداری می‌شوند.
 - CI نهایی PR #102: run 50493569158، هفت suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و PAPER PASS.
+- داده عمومی venueها در run 50447741320 از runtime دریافت شد: Aster، Hyperliquid، KuCoin و Wallex؛ P2 branch run 48865483217 روی 6 بازار PASS_WITH_WARNINGS بود (0 data failure، 2 fee تأییدنشده و 2 history trim). T3 کامل هنوز به cross-check و رفع هشدارهای Wallex نیاز دارد.
 - این شواهد CI هستند؛ پذیرش زنده مسیر پیام Bale و cache پس از ادغام هنوز انجام نشده است.
 - عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شدنی نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
 
