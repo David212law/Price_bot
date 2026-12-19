@@ -1337,3 +1337,21 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=1661; sha256=6709b16c796b38e8402cc51b48c025f99c00bd06812a36938d656f5b38fdefbf
 - مدرک: reports/control_center/20261219T105433Z_price_bot.md
+
+
+### ACT-20261219-OWNER-REQUESTED-MERGE-POLICY — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: اصلاح سیاست ادغام تا درخواست صریح مالک برای PR مشخص یا batch روشن، مجوز کافی باشد و تأیید مجدد لازم نباشد.
+- هدف/علت: جلوگیری از توقف‌های تکراری در حالی که کنترل مالکیت، گیت اسناد، CI و قابلیت بازگشت حفظ شود.
+- محدوده: فقط PROJECT_CONTROL.md، docs/CURRENT_TASK.md و action_ledger.md؛ شاخه مستقل و PR؛ بدون تغییر کد، Workflow، secret، Provider، state تولیدی، PAPER یا سفارش.
+- مجوز: درخواست صریح مالک در پیام جاری برای اصلاح قاعده ادغام بر مبنای درخواست خود مالک و تکمیل کار.
+- پنج سند خوانده‌شده مستقیم از main پیش از اقدام:
+  - PROJECT_CONTROL.md: chars=145433; blob_sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead
+  - PROJECT_PLAN.md: chars=44687; blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+  - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+  - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+  - docs/CURRENT_TASK.md: chars=2399; blob_sha=f230f1749170c615b218c8cdf6b9b0c0d0491771
+- وضعیت پیش از اقدام: PR #97 باز و mergeable=true؛ 114 تست/7 suite در CI موفق طبق شواهد PR؛ main هنوز فاقد fingerprintهای #97 است.
+- ریسک/اثر: تغییر مستنداتی در حاکمیت؛ ادغام فقط با درخواست صریح مالک و پس از گیت، CI، بررسی head و read-back مجاز می‌شود.
+- وضعیت: RUNNING
