@@ -1907,3 +1907,16 @@
 - مجوز: تأیید قبلی مالک برای آزمایش مستقل در همین branch؛ بدون ادغام PR #107.
 - کنترل: هیچ push-trigger روی main یا شاخه‌های دیگر فعال نمی‌شود؛ permissions فقط contents:read؛ secrets فقط GROQ_API_KEY موجود؛ no shell/network/GitHub/trading/Bale agent tools؛ no payment/billing; PAPER ONLY.
 - وضعیت پیش از اقدام: APPROVED_WITHIN_EXPERIMENT_SCOPE / PUSH_TRIGGER_NOT_YET_ADDED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526260885 — ثبت شکست بودجه و اصلاح بعدی پیش از اقدام
+- زمان: 2026-12-19؛ timestamp دقیق در GitHub Actions و commit ثبت است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526260885 روی head `461a58dfac37d09a68e9e267458ed0b6c4b15c46` با conclusion=failure.
+- هدف/علت: تشخیص علت باقی‌ماندن HTTP 413 پس از حذف tool calling و تعیین آخرین اصلاح کم‌هزینه و محدود.
+- شواهد: پنج سند main، setup، نصب CLI و workspace PASS؛ writer با HTTP 413، Requested 7727 در برابر 7000 ITPM متوقف شد؛ صفر tool call و صفر فایل ویرایش‌شده؛ تست/reviewer skipped؛ artifact=17325655355.
+- تشخیص: مقدار `tools.core=["__none__"]` ابزارها را به‌طور مؤثر از registry حذف نکرده و سربار context اولیه همچنان بالاتر از حد است.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین branch؛ استفاده از تنظیم مستند `tools.disabled` برای پنهان‌کردن built-in tools، کوتاه‌سازی بیشتر prompt و حفظ model/provider settings؛ writer خروجی متنی یک code fence؛ reviewer خروجی متنی verdict؛ تست‌ها بیرون از مدل.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر setting ناشناخته باشد، ابزارها هنوز حاضر باشند، یا درخواست از سقف Free عبور کند، اجرا fail-closed؛ هیچ پرداخت/upgrade/billing، secret، permission، main، production، PAPER یا trading تغییر نمی‌کند.
+- وضعیت: FAILED_HTTP_413_7727_TOKENS / DISABLED_TOOL_REGISTRY_FIX_PLANNED.
