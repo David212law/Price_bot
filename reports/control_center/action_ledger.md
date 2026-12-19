@@ -1434,7 +1434,7 @@
 - منبع اسناد: ref=main; commit=0bf8e70fd568287db6320655aca4240f04e76dda
 - پنج سند مرجع خوانده‌شده مستقیم از همان commit:
   - PROJECT_CONTROL.md: chars=146250; blob_sha=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5
-  - PROJECT_PLAN.md: chars=44687; blob_sha=4f8e... (blob SHA از read-back ثبت شود)
+  - PROJECT_PLAN.md: chars=44687; blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
   - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
   - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
   - docs/CURRENT_TASK.md: chars=3387; blob_sha=1edf291ae3141b528ad20a9f3df0884ad4afdb7e
