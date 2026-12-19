@@ -1999,3 +1999,16 @@
 - اصلاح workflow در commit `a105555f859818b4f5bf03a4ce46ba14f9c4872f`: `get_goal` به `--exclude-tools` افزوده شد و system prompt منع صریح function/tool calls را دارد؛ `--max-tool-calls 0` حفظ شد.
 - گزارش تفصیلی: `reports/control_center/agent_trials/ACT-20261220-QWEN-CODE-RUN-50536855509.md` با commit `2b5c70b977abd627ab8fec8a6b8cc89703660d11`.
 - وضعیت: FAILED_UNEXPECTED_GET_GOAL_CALL / ZERO_TOOL_EXECUTIONS / EXPLICIT_EXCLUSION_COMMITTED / RETRY_PENDING.
+
+
+### ACT-20261220-QWEN-CODE-RUN-50536968174 — ثبت دومین functionCall داخلی و اصلاح fail-closed
+- زمان UTC: 2026-12-19T20:39Z (بر اساس timestamp اجرای GitHub Actions).
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50536968174 روی head `834a01b63aef64dc2b70c0d01bfd077b918a6b46` با conclusion=failure.
+- هدف/علت: ادامه حذف کامل ابزارهای داخلی Qwen CLI از آزمایش text-only.
+- شواهد: پنج سند main، setup، CLI install و workspace موفق؛ transcript یک functionCall با نام `update_goal` را ثبت کرد؛ usage_record: 1 request، 1,899 input tokens، 88 output tokens، صفر tool execution/file edit؛ CLI به علت سقف صفر ابزار fail-closed شد. Artifact=17330095116.
+- تشخیص: افزودن `get_goal` به exclusion باعث شد آن ابزار دیگر فراخوانی نشود، اما مدل ابزار داخلی دیگری با نام `update_goal` را صدا زد. هیچ کدی تولید یا تغییر داده نشد.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین branch؛ افزودن `update_goal` به `--exclude-tools` و منع صریح ابزارهای goal/task management در system prompt؛ `--max-tool-calls 0` حفظ شود.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر هر function call دیگری رخ دهد، اجرا متوقف می‌شود؛ هیچ ابزار اجرا نمی‌شود؛ no shell/network/GitHub/trading/Bale access; no billing/upgrade; main/production/PAPER/secrets/permissions unchanged.
+- وضعیت پیش از اصلاح: FAILED_UNEXPECTED_UPDATE_GOAL_CALL / ZERO_TOOL_EXECUTIONS / SECOND_INTERNAL_TOOL_IDENTIFIED.
