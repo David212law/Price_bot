@@ -22,6 +22,7 @@
 - Gateway journal، atomic state و recovery at-most-once؛ read-only cache برای offset، ledger و reporter watermark.
 
 ## موارد باز
+- CI PR #104 run 50514392192: compile موفق، اما 1/45 آزمون control-center به علت عبور docs/PLAN.md از سقف 4500 کاراکتر شکست خورد؛ تغییر افزوده از docs/PLAN.md حذف شد تا بودجه مرجع حفظ شود. اجرای CI مجدد لازم است.
 1. آزمون زنده همان Bale bot پس از ادغام برای اثبات read-only بدون repo commit و حفظ cache.
 2. تکمیل T3: timestamp/schema/freshness/gap/rate-limit و cross-check مستقل؛ حل fee/history warningهای Wallex بدون حدس.
 3. بررسی P2 refresh branch و اجرای proof workflow از طریق push مجاز؛ branch فعلی بدون run است.
