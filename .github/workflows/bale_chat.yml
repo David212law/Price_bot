@@ -43,6 +43,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Validate repository health before Bale polling
+        run: python scripts/health_monitor.py --no-state-write --no-bale
+
       - name: Download completed PAPER artifact
         if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
         uses: actions/download-artifact@v4
