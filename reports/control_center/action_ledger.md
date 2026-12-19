@@ -1675,3 +1675,17 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+### ACT-20261220T-DIAG403 — پیش‌ثبت اصلاح تشخیصی Groq
+- زمان UTC: 2026-12-20
+- عامل: ChatGPT / GitHub repository connector
+- اقدام: add_safe_groq_http_error_diagnostics
+- هدف/علت: تشخیص علت واقعی HTTP 403 در فراخوانی Groq؛ اجرای قبلی فقط status را نشان داده و response body/request ID را ثبت نکرده است.
+- محدوده: شاخه مستقل `fix/groq-http403-diagnostics-20261220`؛ فقط `scripts/groq_agent.py` و همین دفتر؛ بدون تغییر `main`، Workflowها، PR #108، Bale، secrets، permissions، PAPER یا منطق معاملاتی.
+- مجوز: تأیید صریح مالک در همین گفتگو برای آماده‌سازی اصلاحیه تشخیصی؛ بدون اجرای Workflow و بدون ادغام.
+- ریسک/اثر: تغییر فقط در نحوه گزارش خطای درخواست Groq؛ هیچ درخواست API یا مصرف سهمیه در این اقدام انجام نمی‌شود. اطلاعات حساس، هدر Authorization و کلیدها نباید ثبت شوند.
+- مبنای main: `da95ad7a06c8f1772dc1c4ccc81a083b226f93b1`.
+- پنج سند مرجع: PROJECT_CONTROL.md=`1bc5796238c1f689294a7dae1cf530b80e63a261`; PROJECT_PLAN.md=`d69c1d1939454d1fbba2b188a9a1b5cb554223d0`; docs/STATE.md=`be5bcd9552b35a34457312f11b17f461b3974862`; docs/PLAN.md=`6b002c40f5f81689b8000272c418457c8f88361a`; docs/CURRENT_TASK.md=`622e2fdaad757bd34468ae67bb83f52d15c9e5fa`.
+- وضعیت پیش از اقدام: APPROVED; read-only evidence review complete; PR #108 remains Draft/unmerged; failed Groq request in run 50545675345 reported HTTP 403.
+- وضعیت: RUNNING; no workflow dispatch, provider request, test workflow, or merge authorized.
