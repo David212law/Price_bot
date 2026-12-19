@@ -1601,3 +1601,15 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش نهایی ذخیره شد.
 - مدرک: reports/control_center/20261219T131918Z_price_bot.md
+
+
+### ACT-20261219T160000Z-B4E91A — پیش از اقدام
+- زمان UTC: 2026-12-19T16:00:00Z
+- عامل: ChatGPT / GitHub repository connector
+- اقدام: fix_bale_readonly_snapshot_and_report_evidence
+- هدف/علت: رفع نقص گزارش مسیر عادی LLM/tool-call که ref/commit و پنج fingerprint را در گزارش نهایی درج نمی‌کرد؛ جلوگیری از commit تغییرات مخزن برای درخواست‌های صریح READ-ONLY؛ حفظ offset/journal تحویل برای جلوگیری از replay.
+- محدوده: شاخه مستقل fix/bale-readonly-snapshot-20261219؛ scripts/control_center.py، scripts/bale_gateway.py، .github/workflows/bale_chat.yml، تست‌های مرتبط و docs/STATE.md، docs/CURRENT_TASK.md، docs/PLAN.md در صورت نیاز.
+- مجوز: درخواست صریح مالک در گفتگو برای حل کامل مشکلات ضدفراموشی/Bale و آماده‌سازی اتصال ابزارها؛ فقط این اصلاحات. PAPER، سفارش واقعی، secret، credential و اتصال venue ممنوع.
+- ریسک/اثر: تغییر کنترل‌شده مسیر گزارش و ذخیره state؛ حفظ سیاست fail-closed، at-most-once و PAPER ONLY؛ هیچ workflow dispatch یا PAPER اجرا نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md؛ HEAD مبنا=1869927f7fb57374bad50b38470d26ca5b227328.
+- وضعیت پیش از اقدام: APPROVED؛ فقط شاخه و PR، بدون merge تا CI و read-back.
