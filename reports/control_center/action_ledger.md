@@ -1440,3 +1440,15 @@
   - docs/CURRENT_TASK.md: chars=3387; blob_sha=1edf291ae3141b528ad20a9f3df0884ad4afdb7e
 - وضعیت قبل: main=0bf8e70fd568287db6320655aca4240f04e76dda; گزارش زنده قبلی ref/commit=824fdd1fbec455dc3ff964a5e5cd6641d48072a0؛ محتوای CURRENT_TASK با main فعلی برابر و با commit گزارش‌شده متفاوت بود؛ Gateway offset پس از تعیین تکلیف پیام ذخیره می‌شود.
 - وضعیت: RUNNING
+
+
+### ACT-20261219-PR100-MERGE — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: squash merge کردن PR #100 برای تثبیت اصلاح snapshot پنج سند و گزارش دقیق read-only.
+- هدف/علت: اصلاح کد و regression tests تکمیل شد؛ CI run 50485444572 روی head فعلی PR completed/success است؛ 7 suite با 17، 44، 11، 14، 9، 3 و 18 تست (مجموع 116) PASS و compile کنترل‌سنتر و موتور PAPER نیز موفق‌اند.
+- محدوده: فقط PR #100 و تغییرات ثبت‌شده در آن؛ بدون تغییر Gateway/poller، Workflow، secret، provider config، حساب، offset تولیدی، dispatch، PAPER یا سفارش.
+- مجوز: درخواست جاری مالک برای تکمیل ضدفراموشی و آماده‌سازی اتصال ابزارها؛ batch اصلاح snapshot و آزمون‌های آن روشن است؛ طبق قاعده مالک‌محور main، تأیید مجدد لازم نیست.
+- پنج سند مرجع main پیش از ادغام: commit=0bf8e70fd568287db6320655aca4240f04e76dda؛ PROJECT_CONTROL.md blob=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=1edf291ae3141b528ad20a9f3df0884ad4afdb7e.
+- بررسی پیش از merge: PR باید open، mergeable، بدون تعارض و head دقیقاً برابر SHA بررسی‌شده باشد؛ merge با expected_head_sha و سپس read-back از main الزامی است.
+- وضعیت: RUNNING
