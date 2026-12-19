@@ -1669,3 +1669,10 @@
 - مجوز: محدوده قبلی مالک برای «P2 را در شاخه جداگانه پیاده‌سازی و آزمایش کن»؛ این اقدام فقط branch-only و public read-only است؛ merge/معامله واقعی مجاز نیست.
 - ممنوع: private endpoints، API key/secret، سفارش، PAPER replay، workflowهای عملیاتی یا فعال‌سازی زمان‌بندی؛ فقط P2 data integrity workflow با push trigger.
 - وضعیت پیش از اقدام: APPROVED_FOR_BRANCH_ONLY; base main=a642c23f3dab99d4254466cd1c5cec9e465931df.
+
+
+#### نتیجه ACT-20261219T141000Z-P2-REFRESH
+- شاخه work/p2-data-integrity-2026-12-19 از main فعلی ساخته شد؛ چهار فایل P2 (automated_regime_paper.py، data_integrity_preflight.py، data_quality.py، test_data_quality.py) و workflow مخصوص P2 روی شاخه قرار گرفتند.
+- branch filter workflow برای همین شاخه افزوده شد؛ پس از push، GitHub Actions هیچ run جدیدی برای این branch نشان نداد. اجرای دستی workflow انجام نشد و هیچ dispatch/PAPER/trade انجام نشد.
+- این branch در وضعیت UNTESTED_AFTER_REFRESH / NOT_MERGED باقی می‌ماند؛ run قدیمی 48865483217 فقط evidence شاخه قدیمی work/p2-data-integrity-2026-12-11 است و به این branch جدید تعمیم داده نمی‌شود.
+- نتیجه: BRANCH_REFRESHED / LIVE_RUN_NOT_TRIGGERED / NO_MERGE.
