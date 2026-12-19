@@ -1765,3 +1765,18 @@
 - هیچ درخواست مدل ارسال نشد؛ هیچ workflow آزمایشی، Secret، متغیر، permission، تنظیم حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
 - وضعیت: BRANCH_CREATED / PREFLIGHT_RECORDED / PROVIDER_BILLING_GATE_BLOCKED / MODEL_EXECUTION_NOT_STARTED.
 - اقدام بعدی: فقط پس از احراز Free tier بدون billing برای Groq، یک workflow محدود با یک fixture مصنوعی، یک درخواست کدنویسی و یک بازبینی مستقل اجرا شود؛ در غیر این صورت آزمایش متوقف بماند.
+
+
+#### نتیجه اجرای آماده‌سازی ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- وضعیت حساب ارائه‌دهنده: مالک تأیید کرد Groq روی Free است. مستند رسمی Groq برای هر دو مدل انتخابی در Free limits مقدار پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD را نشان می‌دهد؛ محدودیت واقعی سازمان در صفحه Limits حساب تعیین‌کننده است.
+- مدل برنامه‌نویس: \`openai/gpt-oss-120b\` از طریق Qwen Code 0.30.6 و endpoint سازگار با OpenAI در Groq.
+- مدل بازبین مستقل: \`qwen/qwen3.8-27b\` از همان ارائه‌دهنده Groq، در نشست جداگانه و با ابزارهای فقط‌خواندنی. این استقلال مدل/نشست است، نه استقلال ارائه‌دهنده.
+- نسخه Qwen Code در workflow pin شده: \`0.30.6\`; Node.js 22.
+- فایل‌های آزمایش مصنوعی اضافه‌شده: \`agent_lab/fixture/discount.py\` (دارای نقص عمدی)، \`agent_lab/fixture/test_discount.py\` (شش آزمون)، \`agent_lab/QWEN_INSTRUCTIONS.md\` و \`agent_lab/README.md\`.
+- workflow: \`.github/workflows/agent_lab_qwen.yml\`؛ فقط رویدادهای \`workflow_dispatch\` و \`pull_request\` به main؛ مجوز GitHub فقط \`contents: read\`; هیچ commit/PR خودکار یا نوشتن در مخزن از workflow مجاز نیست.
+- محدودسازی عامل: دو workspace موقت مجزا؛ writer فقط ابزارهای فایل و فقط workspace موقت؛ reviewer فقط ابزارهای خواندن و بدون امکان نوشتن؛ اجرای shell/network توسط عامل مسدود؛ تست‌ها بیرون از عامل اجرا می‌شوند؛ artifact شواهد 7 روز نگهداری می‌شود.
+- workflow فقط نام Secret موجود \`GROQ_API_KEY\` را به فرایند CLI تزریق می‌کند؛ مقدار Secret خوانده/چاپ/تغییر داده نشده است. هیچ Secret، variable، permission یا تنظیم billing تغییر نکرد.
+- پنج سند مرجع در زمان اجرای workflow از \`origin/main\` مجدداً خوانده و SHA-256 چاپ می‌شود؛ اگر سند مفقود یا خالی باشد workflow متوقف می‌شود.
+- GitHub repository visibility=public؛ workflow محدود به PR و دستی است؛ اجرای PR پس از ایجاد، دو نشست مدل متوالی مصرف می‌کند. هیچ اجرا یا درخواست مدل در این مرحله انجام نشده است.
+- وضعیت: IMPLEMENTATION_PREPARED / WAITING_FOR_PR_CI / NO_MODEL_CALL_YET / NO_MERGE.
+- معیار پذیرش: writer واقعاً فقط فایل مصنوعی را اصلاح کند؛ شش آزمون موفق باشند؛ reviewer مستقل با verdict=PASS پایان دهد؛ artifact شواهد موجود باشد. شکست هر شرط یعنی آزمایش ناموفق و عدم استفاده عملیاتی از این عامل.
