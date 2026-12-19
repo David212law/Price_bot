@@ -1370,3 +1370,20 @@
 - فایل‌های تغییرکرده: scripts/project_control.py، scripts/control_center.py، tests/test_project_control.py، tests/test_control_center_orchestration.py، docs/CURRENT_TASK.md، reports/control_center/action_ledger.md.
 - محدودیت: PR #97 باز است و هنوز در main ادغام نشده؛ آزمون زنده Bale پس از ادغام لازم است. هیچ Workflow dispatch، PAPER یا سفارش واقعی اجرا نشد.
 - وضعیت نهایی شاخه: PASSED_WITH_EVIDENCE؛ وضعیت استقرار main: AWAITING_MERGE.
+
+
+### ACT-20261219-ANTI-FORGETTING-FINGERPRINTS-MERGE — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: squash merge کردن PR #97 برای فعال‌سازی fingerprint پنج سند در ledger و گزارش مرکز فرماندهی.
+- هدف/علت: تکمیل بخش کدنویسی/شواهد ضدفراموشی که مالک خواسته است؛ CI همان head کد را با 114 تست/7 suite موفق تأیید کرده است.
+- مجوز: درخواست صریح مالک در پیام جاری برای اصلاح قاعده ادغام و اتمام کار؛ PR #97 بخشی از batch روشن تکمیل ضدفراموشی است؛ طبق قاعده PR #98 که اکنون در main ادغام شده، تأیید مجدد لازم نیست.
+- پنج سند مرجع main خوانده‌شده پیش از اقدام:
+  - PROJECT_CONTROL.md: chars=146250; blob_sha=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5
+  - PROJECT_PLAN.md: chars=44687; blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+  - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+  - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+  - docs/CURRENT_TASK.md: chars=2763; blob_sha=91a078e4a29cf9368d08d11873e079478fb5b5dc
+- شواهد: PR #97 head=3b74e0425e2d5074538085437fb469cf8ec0ce28; CI run 50479517413, job 155758310338, success؛ 114 تست در 7 suite؛ mergeability بعد از به‌روزرسانی main باید از API نهایی تأیید شود.
+- محدوده: فقط squash merge PR #97؛ هیچ workflow dispatch، PAPER، سفارش، secret، Provider یا تغییر حساب.
+- وضعیت: RUNNING
