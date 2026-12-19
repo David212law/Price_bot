@@ -79,7 +79,7 @@ class BaleGatewayUpdateTests(unittest.TestCase):
             "/price فقط وضعیت آخرین اجرای workflow را بخوان؛ "
             "هیچ dispatch، تغییر فایل یا اجرای PAPER انجام نده."
         )
-        with mock.patch.dict("os.environ", {"GITHUB_OUTPUT": str(output_path)}), \\
+        with mock.patch.dict("os.environ", {"GITHUB_OUTPUT": str(output_path)}), \
              mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
             result = bale_gateway.handle_update(
                 self.update, self.state, self.state_path,
