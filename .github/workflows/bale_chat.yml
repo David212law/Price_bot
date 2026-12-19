@@ -33,7 +33,9 @@ jobs:
       - name: Restore and persist Bale delivery journal
         uses: actions/cache@v4
         with:
-          path: .bale_state.json
+          path: |
+            .bale_state.json
+            reports/trade_reporting_agent/state.json
           key: ${{ runner.os }}-bale-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ runner.os }}-bale-state-
