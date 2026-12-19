@@ -1695,3 +1695,17 @@
 - وضعیت پیش از اقدام: `main` روی `da95ad7a06c8f1772dc1c4ccc81a083b226f93b1`؛ شاخه آزمایشی و PR هم‌نام موجود نبود؛ هیچ Workflow اجرا نشده است.
 - معیار پذیرش: Workflow دستی و opt-in؛ Qwen pinned به نسخه `0.30.6`؛ فقط Groq API موجود؛ Plan/read-only؛ عدم تغییر فایل/branch/repo توسط Qwen؛ artifact گزارش؛ PR Draft؛ main و Workflowهای فعلی دست‌نخورده.
 - وضعیت: `RUNNING` — رکورد پیشینی؛ نتیجه و شواهد پس از ایجاد شاخه/PR در همین اقدام تکمیل می‌شود.
+
+
+#### نتیجه ACT-20261220-001
+- زمان تکمیل (UTC): 2026-12-19T22:05:44.802Z
+- شاخه مستقل ساخته شد: `experiment/qwen-code-groq-readonly-20261220`.
+- commit شاخه: `95a6b3c827004acb571e1ac453270b4c20490a15`.
+- Workflow افزوده شد: `.github/workflows/qwen_code_readonly_eval.yml`; blob SHA `d2ea5c23c7cef0afc4cd39c5f3393ad990113690`.
+- گیت‌های ایستا با read-back تأیید شدند: فقط `workflow_dispatch`؛ ورودی دقیق `RUN_READ_ONLY_TEST)؛ Qwen `0.30.6)؛ Groq از Secret موجود؛ `--approval-mode plan)؛ `contents: read)؛ بدون trigger خودکار pull_request.
+- Draft PR #108 ایجاد و read-back شد: https://github.com/David212law/Price_bot/pull/108 ؛ باز، Draft، base=main، head همین شاخه، 2 فایل تغییرکرده، merge نشده.
+- main پس از ایجاد PR همچنان روی `da95ad7a06c8f1772dc1c4ccc81a083b226f93b1) است؛ هیچ فایل یا Workflow در main تغییر نکرد.
+- هیچ Workflow dispatch یا اجرای Qwen انجام نشد؛ بنابراین هنوز هیچ مصرف سهمیه Groq و هیچ artifact اجرایی وجود ندارد.
+- محدودیت اجرا: GitHub برای اجرای `workflow_dispatch) لازم دارد فایل Workflow ابتدا روی default branch موجود باشد؛ بنابراین این PR تا پیش از merge قابل اجرای دستی از مسیر معمول نیست. این محدودیت به مالک گزارش شد؛ merge انجام نشد.
+- هیچ تغییر در Bale، Control Center، PAPER، secrets، credentials، branch protection یا Activepieces انجام نشد.
+- وضعیت اقدام: `PASSED_WITH_EVIDENCE) برای ایجاد شاخه و Draft PR؛ آزمون عملی Qwen همچنان `OPEN) و منوط به تصمیم بعدی مالک است.
