@@ -1476,3 +1476,11 @@
   - docs/CURRENT_TASK.md: chars=3387; blob_sha=1edf291ae3141b528ad20a9f3df0884ad4afdb7e
 - وضعیت قبل: PR #100 merged؛ main=7839e271691d4739c55e191f50ccb306ff44cf09؛ STATE=42 lines؛ CI snapshot-fix=116 tests/7 suites PASS؛ live Bale acceptance OPEN.
 - وضعیت: RUNNING
+
+
+### ACT-20261219-CI-STATE-DATE-FIX — ثبت نتیجه و اصلاح
+- محرک: CI run 50485650465 در PR #101 در test_repository_reference_documents_fit_source_read_budget شکست خورد؛ آزمون تاریخ ثابت 2026-12-18 داشت، در حالی که STATE پس از به‌روزرسانی مستندات تاریخ 2026-12-19 را ثبت می‌کرد و validator آن را برای تاریخ آزمون آینده می‌دید.
+- اصلاح: تاریخ ثابت آزمون به 2026-12-19 همگام شد؛ فقط tests/test_project_control.py تغییر کرد. این اصلاح پس از مشاهده خطای CI و پیش از هر اجرای بعدی ثبت می‌شود؛ رکورد پیشینی مستقل برای این اصلاح کوچک به‌موقع ثبت نشده و این انحراف پنهان نمی‌شود.
+- محدوده: یک مقدار تاریخ در تست؛ بدون تغییر runtime، Gateway، Workflow، secret، provider، account، dispatch، PAPER یا سفارش.
+- اقدام بعدی: CI جدید PR #101 باید همه suiteها را PASS کند؛ تا آن زمان ادغام مستندات متوقف است.
+- وضعیت: AWAITING_CI
