@@ -25,7 +25,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "recovered_strategies"))
 
-from scripts.project_control import read_required_project_documents
+from scripts.research.data_quality import (
+    FOUR_HOURS_MS, aggregate_hourly_to_4h, extract_taker_fee, latest_contiguous_segment,
+    normalize_ohlcv, parse_wallex_udf, validate_candles,
+)
+
 
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 1500
@@ -41,7 +45,7 @@ MAX_TEST_DRAWDOWN = 0.25
 SLIPPAGE_BPS_PER_SIDE = float(os.getenv("PAPER_SLIPPAGE_BPS_PER_SIDE", "2.0"))
 PAPER_EXPOSURE = float(os.getenv("PAPER_EXPOSURE", "0.10"))
 STARTING_EQUITY = float(os.getenv("PAPER_STARTING_EQUITY", "10000"))
-EXCHANGES = ("aster", "hyperliquid", "kucoin", "wallex")
+EXCHANGES = ("aster", "hyperliquid", "kucoin", "kucoinfutures", "wallex")
 REGIMES = ("bullish", "bearish", "ranging")
 MIN_ENSEMBLE_MEMBERS = 2
 MAX_ENSEMBLE_MEMBERS = 3
@@ -58,27 +62,12 @@ def to_ms(value):
 
 
 def normalize_candles(rows):
-    clean = {}
-    for row in rows:
-        try:
-            if isinstance(row, dict):
-                t = to_ms(row.get("t", row.get("timestamp")))
-                o, h, l, c = (float(row[k]) for k in ("o", "h", "l", "c"))
-                v = float(row.get("v", 0) or 0)
-            else:
-                t = to_ms(row[0])
-                o, h, l, c = map(float, row[1:5])
-                v = float(row[5] or 0) if len(row) > 5 else 0.0
-            if not all(math.isfinite(x) for x in (o, h, l, c, v)):
-                continue
-            if min(o, h, l, c) <= 0 or v < 0:
-                continue
-            if h < max(o, l, c) or l > min(o, h, c):
-                continue
-            clean[t] = {"t": t, "o": o, "h": h, "l": l, "c": c, "v": v}
-        except (TypeError, ValueError, KeyError, IndexError, OverflowError):
-            continue
-    return [clean[t] for t in sorted(clean)][-CANDLE_LIMIT:]
+    candles, diagnostics = normalize_ohlcv(rows)
+    if diagnostics["invalid_rows"]:
+        raise ValueError(f"Invalid OHLCV rows rejected: {diagnostics}")
+    if diagnostics["duplicate_rows"]:
+        raise ValueError(f"Duplicate OHLCV timestamps rejected: {diagnostics}")
+    return candles[-CANDLE_LIMIT:]
 
 
 def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
@@ -119,7 +108,7 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
             "symbol": symbol, "market": market, "base": base,
             "quote_volume_24h": quote_volume,
         })
-    preferred_quote = {"aster": "USDT", "hyperliquid": "USDC", "kucoin": "USDT"}.get(exchange_id, "USDT")
+    preferred_quote = {"aster": "USDT", "hyperliquid": "USDC", "kucoin": "USDT", "kucoinfutures": "USDT"}.get(exchange_id, "USDT")
     btc = sorted(
         [row for row in candidates if row["base"] in ("BTC", "XBT")],
         key=lambda row: (row["market"].get("quote") == preferred_quote,
@@ -135,8 +124,8 @@ def select_market_candidates(markets, tickers, exchange_id, max_assets=MAX_ASSET
     return selected
 
 
-def fetch_closed_candles(exchange, symbol):
-    interval_ms = 4 * 60 * 60 * 1000
+def fetch_closed_candles(exchange, symbol, return_diagnostics=False):
+    interval_ms = FOUR_HOURS_MS
     latest = exchange.fetch_ohlcv(symbol, TIMEFRAME, limit=2)
     if not latest:
         raise RuntimeError("Exchange returned no recent candles")
@@ -165,8 +154,17 @@ def fetch_closed_candles(exchange, symbol):
     candles = normalize_candles(raw)
     closed_before = int(time.time() * 1000) - interval_ms
     candles = [row for row in candles if row["t"] <= closed_before]
+    candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
     if len(candles) < 300:
-        raise RuntimeError(f"Only {len(candles)} valid closed {TIMEFRAME} candles")
+        raise RuntimeError(
+            f"Only {len(candles)} candles remain in latest contiguous segment "
+            f"after trimming {history_trim['discarded_before_latest_gap']} older bars"
+        )
+    quality = validate_candles(candles, FOUR_HOURS_MS)
+    if quality["status"] != "PASS":
+        raise RuntimeError(f"Invalid {TIMEFRAME} cadence: {quality['issues']}")
+    if return_diagnostics:
+        return candles, {"quality": quality, "history_trim": history_trim}
     return candles
 
 
@@ -197,13 +195,15 @@ def load_ccxt_markets(exchange_id, max_assets=MAX_ASSETS_PER_EXCHANGE):
     for candidate in candidates:
         symbol = candidate["symbol"]
         try:
-            candles = fetch_closed_candles(exchange, symbol)
+            candles, data_quality = fetch_closed_candles(exchange, symbol, return_diagnostics=True)
             fee_rate, fee_source = resolve_taker_fee(exchange, candidate["market"])
             jobs.append({
                 "symbol": symbol, "candles": candles,
                 "is_spot": exchange_id == "kucoin",
                 "quote_volume_24h": candidate["quote_volume_24h"],
                 "fee_rate_per_side": fee_rate, "fee_source": fee_source,
+                "fee_verified": not (fee_source.startswith("proxy") or fee_source.startswith("unverified")),
+                "data_quality": data_quality,
             })
         except Exception as exc:
             errors.append({
@@ -225,29 +225,122 @@ def load_ccxt_market(exchange_id):
     return exchange, job["symbol"], job["candles"], job["is_spot"]
 
 
-def load_wallex():
+def fetch_wallex_hourly(symbol, days=None):
+    """Fetch Wallex 1h UDF bars in bounded chunks; resolution=240 is not trusted."""
     import requests
 
-    symbol = os.getenv("WALLEX_SYMBOL", "BTCTMN")
-    end = int(time.time())
-    start = end - 540 * 86400
-    response = requests.get(
-        "https://api.wallex.ir/v1/udf/history",
-        params={"symbol": symbol, "resolution": "240", "from": start, "to": end},
-        timeout=30,
-    )
+    if days is None:
+        days = math.ceil((CANDLE_LIMIT * 4 + 48) / 24)
+    end_s = int(time.time())
+    cursor = end_s - days * 86400
+    by_time = {}
+    while cursor < end_s:
+        chunk_end = min(cursor + 14 * 86400, end_s)
+        response = requests.get(
+            "https://api.wallex.ir/v1/udf/history",
+            params={"symbol": symbol, "resolution": "60", "from": cursor, "to": chunk_end},
+            timeout=30,
+        )
+        response.raise_for_status()
+        hourly, _ = parse_wallex_udf(response.json())
+        for candle in hourly:
+            by_time[candle["t"]] = candle
+        cursor = chunk_end
+        time.sleep(0.20)
+    hourly = [by_time[t] for t in sorted(by_time)]
+    if not hourly:
+        raise RuntimeError(f"No valid Wallex 1h candles for {symbol}")
+    return hourly
+
+
+def load_wallex_markets():
+    """Load configured Wallex spot symbols from complete 1h bars."""
+    import requests
+
+    response = requests.get("https://api.wallex.ir/v1/markets", timeout=30)
     response.raise_for_status()
     payload = response.json()
-    if payload.get("s") != "ok":
-        raise RuntimeError(f"Wallex history status: {payload.get('s')}")
-    rows = zip(payload.get("t", []), payload.get("o", []),
-               payload.get("h", []), payload.get("l", []),
-               payload.get("c", []), payload.get("v", []))
-    candles = normalize_candles(list(rows))
-    if len(candles) < 300:
-        raise RuntimeError(f"Only {len(candles)} valid Wallex 4h candles")
-    return None, symbol, candles, True
+    available = (payload.get("result") or {}).get("symbols") or {}
+    if not isinstance(available, dict):
+        raise RuntimeError("Unrecognized Wallex market metadata response")
 
+    configured = os.getenv("WALLEX_SYMBOLS")
+    legacy = os.getenv("WALLEX_SYMBOL")
+    symbols = ([item.strip().upper() for item in configured.split(",") if item.strip()]
+               if configured else ([legacy.strip().upper()] if legacy else ["BTCTMN", "BTCUSDT"]))
+    jobs, errors = [], []
+    days = math.ceil((CANDLE_LIMIT * 4 + 48) / 24)
+    for symbol in symbols:
+        metadata = available.get(symbol)
+        if metadata is None:
+            errors.append({"exchange": "wallex", "symbol": symbol, "error": "market_not_listed"})
+            continue
+        try:
+            hourly = fetch_wallex_hourly(symbol, days=days)
+            candles, aggregation = aggregate_hourly_to_4h(hourly, now_ms=int(time.time() * 1000))
+            candles = candles[-CANDLE_LIMIT:]
+            initial_quality = validate_candles(candles, FOUR_HOURS_MS)
+            gap_recovery = {
+                "status": "NOT_NEEDED" if not initial_quality.get("gap_details") else "NOT_RECOVERED",
+                "source_gap_details": initial_quality.get("gap_details", []),
+                "reason": (
+                    "Lower-timeframe UDF probes did not return a complete 4h window; "
+                    "the gap remains explicit and no synthetic candle is created."
+                    if initial_quality.get("gap_details") else None
+                ),
+            }
+            candles, history_trim = latest_contiguous_segment(candles, FOUR_HOURS_MS)
+            if len(candles) < 300:
+                raise RuntimeError(
+                    f"Only {len(candles)} Wallex candles remain in latest contiguous segment "
+                    f"after trimming {history_trim['discarded_before_latest_gap']} older bars"
+                )
+            quality = validate_candles(candles, FOUR_HOURS_MS)
+            if quality["status"] != "PASS":
+                raise RuntimeError(f"Wallex {symbol} 4h cadence failed: {quality['issues']}")
+            data_quality = {"quality": quality, "history_trim": history_trim, "aggregation": aggregation, "gap_recovery": gap_recovery}
+            fee, fee_source = extract_taker_fee(metadata)
+            fee_verified = fee is not None
+            if fee is None:
+                override = os.getenv("WALLEX_TAKER_FEE_RATE")
+                if override:
+                    candidate = float(override)
+                    if not 0 <= candidate <= 0.05:
+                        raise ValueError("WALLEX_TAKER_FEE_RATE must be between 0 and 0.05")
+                    fee, fee_source, fee_verified = candidate, "wallex_explicit_environment_override", True
+                else:
+                    fee, fee_source = 0.0006, "unverified_proxy_6bps_per_side"
+            stats = metadata.get("stats") or {}
+            try:
+                base_volume_24h = float(stats["24h_volume"]) if stats.get("24h_volume") is not None else None
+            except (TypeError, ValueError):
+                base_volume_24h = None
+            try:
+                quote_volume_24h = float(stats["24h_quoteVolume"]) if stats.get("24h_quoteVolume") is not None else None
+            except (TypeError, ValueError):
+                quote_volume_24h = None
+            jobs.append({
+                "symbol": symbol, "candles": candles, "is_spot": True,
+                "quote_volume_24h": quote_volume_24h,
+                "base_volume_24h": base_volume_24h,
+                "fee_rate_per_side": fee, "fee_source": fee_source,
+                "fee_verified": fee_verified,
+                "data_quality": data_quality,
+            })
+        except Exception as exc:
+            errors.append({"exchange": "wallex", "symbol": symbol,
+                           "error": f"{type(exc).__name__}: {exc}"[:400]})
+    if not jobs:
+        detail = "; ".join(row["error"] for row in errors)
+        raise RuntimeError(f"No Wallex market passed data checks: {detail}")
+    return jobs, errors
+
+
+def load_wallex():
+    """Backward-compatible single-market loader."""
+    jobs, _ = load_wallex_markets()
+    job = jobs[0]
+    return None, job["symbol"], job["candles"], True
 
 def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
     """Merge recent public funding history with recovered historical coverage."""
@@ -287,6 +380,7 @@ def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
         except Exception as exc:
             print(f"FUNDING_PUBLIC_FETCH_WARNING {exchange_id}: {type(exc).__name__}: {exc}")
 
+    funding_exchange_id = "kucoin" if exchange_id == "kucoinfutures" else exchange_id
     names = {
         "aster": "recovered_data/aster/BTCUSDT_funding.json",
         "hyperliquid": "recovered_data/hyperliquid/BTC_funding.json",
@@ -295,8 +389,8 @@ def load_funding(exchange_id, exchange, symbol, candles, is_spot=False):
     market_base = symbol.split("/")[0].split(":")[0].upper()
     market_quote = symbol.split("/")[1].split(":")[0].upper() if "/" in symbol else ""
     recovered_quotes = {"aster": "USDT", "hyperliquid": "USDC", "kucoin": "USDT"}
-    expected_quote = recovered_quotes.get(exchange_id, "USDT")
-    path = ROOT / names[exchange_id] if market_base in ("BTC", "XBT") and market_quote == expected_quote else None
+    expected_quote = recovered_quotes.get(funding_exchange_id, "USDT")
+    path = ROOT / names[funding_exchange_id] if market_base in ("BTC", "XBT") and market_quote == expected_quote else None
     if path is not None and path.exists():
         raw = json.loads(path.read_text(encoding="utf-8"))
         recovered_count = 0
@@ -743,7 +837,8 @@ def paper_replay(selections, cutoff):
 
 def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                  errors, incomplete, selections, diagnostics, paper,
-                 fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side"):
+                 fee_rate_per_side=0.0006, fee_source="proxy_6bps_per_side",
+                 data_quality=None):
     stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
     symbol_slug = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in symbol).strip("_")
     out = ROOT / "reports" / "automated_regime_paper" / stamp / exchange_id / symbol_slug
@@ -755,11 +850,17 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
         "short_selling_allowed": not is_spot,
         "candles": len(candles), "first_candle_utc": datetime.fromtimestamp(candles[0]["t"]/1000, timezone.utc).isoformat(),
         "last_candle_utc": datetime.fromtimestamp(candles[-1]["t"]/1000, timezone.utc).isoformat(),
+        "data_quality": data_quality or {"quality": validate_candles(candles, FOUR_HOURS_MS)},
+        "volume_unit": ("wallex_udf_native_volume_sum_unverified_unit" if exchange_id == "wallex"
+                        else "ccxt_unified_ohlcv_native; not cross-venue normalized"),
         "funding_source": funding_source,
         "strategy_runs_with_trades": len(evaluated),
         "strategy_errors": len(errors), "incomplete_trade_records": incomplete,
         "training_fraction": TRAIN_FRACTION,
-        "fee_model": {"source": fee_source, "taker_fee_per_side": fee_rate_per_side},
+        "fee_model": {
+            "source": fee_source, "taker_fee_per_side": fee_rate_per_side,
+            "verified": not (fee_source.startswith("proxy") or fee_source.startswith("unverified")),
+        },
         "slippage_bps_per_side": SLIPPAGE_BPS_PER_SIDE,
         "funding_costs": "historical funding applied by side for perpetual venues; spot venues have no funding charge",
         "regime_distribution": dict(Counter(classify_regimes(candles))),
@@ -786,22 +887,19 @@ def save_reports(exchange_id, symbol, candles, funding_source, is_spot, evaluate
 
 
 def main():
-    read_required_project_documents(ROOT)
     all_summaries, failures, markets_requested = [], [], []
     for exchange_id in EXCHANGES:
         if exchange_id == "wallex":
+            exchange = None
             try:
-                exchange, symbol, candles, is_spot = load_wallex()
-                market_jobs = [{
-                    "symbol": symbol, "candles": candles, "is_spot": is_spot,
-                    "quote_volume_24h": None,
-                    "fee_rate_per_side": float(os.getenv("WALLEX_TAKER_FEE_RATE", "0.0006")),
-                    "fee_source": "wallex_fee_proxy_or_user_override",
-                }]
+                market_jobs, market_errors = load_wallex_markets()
+                failures.extend(market_errors)
+                for error in market_errors:
+                    print("MARKET_FAILED", json.dumps(error, ensure_ascii=False))
             except Exception as exc:
-                failures.append({"exchange": exchange_id, "symbol": os.getenv("WALLEX_SYMBOL", "BTCTMN"),
+                failures.append({"exchange": exchange_id, "symbol": None,
                                  "error": f"{type(exc).__name__}: {exc}"[:400]})
-                print("MARKET_FAILED", json.dumps(failures[-1], ensure_ascii=False))
+                print("EXCHANGE_FAILED", json.dumps(failures[-1], ensure_ascii=False))
                 continue
         else:
             try:
@@ -843,6 +941,7 @@ def main():
                     exchange_id, symbol, candles, funding_source, is_spot, evaluated,
                     errors, incomplete, selections, diagnostics, paper,
                     fee_rate_per_side=fee_rate, fee_source=fee_source,
+                    data_quality=job.get("data_quality"),
                 )
                 all_summaries.append({
                     "exchange": exchange_id, "symbol": symbol,
@@ -852,7 +951,10 @@ def main():
                     "paper_trades": paper["executed_trades"],
                     "paper_return": paper["net_return"],
                     "quote_volume_24h": job.get("quote_volume_24h"),
+                    "base_volume_24h": job.get("base_volume_24h"),
                     "fee_rate_per_side": fee_rate, "fee_source": fee_source,
+                    "fee_verified": job.get("fee_verified", not (fee_source.startswith("proxy") or fee_source.startswith("unverified"))),
+                    "data_quality": job.get("data_quality"),
                     "report": str(out.relative_to(ROOT)),
                     "funding_source": funding_source,
                 })
@@ -875,7 +977,8 @@ def main():
         "markets_requested": markets_requested,
         "market_selection_policy": (
             f"BTC plus up to {MAX_ASSETS_PER_EXCHANGE - 1} highest-24h-quote-volume "
-            "USDT/USDC spot/perpetual markets per CCXT venue; Wallex currently BTCTMN only."
+            "USDT/USDC markets per CCXT product venue (KuCoin spot and futures separate); "
+            "Wallex BTCTMN/BTCUSDT use 1h UDF bars aggregated to complete 4h candles."
         ),
         "failures": failures,
         "safety": "Research and paper simulation only; no live orders, withdrawals or secret readback.",
