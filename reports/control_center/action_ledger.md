@@ -1689,3 +1689,15 @@
 - پنج سند مرجع: PROJECT_CONTROL.md=`1bc5796238c1f689294a7dae1cf530b80e63a261`; PROJECT_PLAN.md=`d69c1d1939454d1fbba2b188a9a1b5cb554223d0`; docs/STATE.md=`be5bcd9552b35a34457312f11b17f461b3974862`; docs/PLAN.md=`6b002c40f5f81689b8000272c418457c8f88361a`; docs/CURRENT_TASK.md=`622e2fdaad757bd34468ae67bb83f52d15c9e5fa`.
 - وضعیت پیش از اقدام: APPROVED; read-only evidence review complete; PR #108 remains Draft/unmerged; failed Groq request in run 50545675345 reported HTTP 403.
 - وضعیت: RUNNING; no workflow dispatch, provider request, test workflow, or merge authorized.
+
+
+#### نتیجه ACT-20261220T-DIAG403 — آماده‌سازی اصلاحیه تشخیصی
+- نتیجه: PATCH_PREPARED_NOT_EXECUTED؛ شاخه مستقل ساخته شد و فقط `scripts/groq_agent.py` تغییر کرد.
+- commitهای شاخه: پیش‌ثبت دفتر `45fc956699b07d63d7a9d9d862a6d02b257ecb44`؛ اصلاح تشخیصی `ab350383f8450741239f1e8240b17b67c4c6af60`؛ اصلاح regex پاک‌سازی داده حساس `234b327e7326ec5c6f15dc8246a71f179d7562a8`؛ آخرین اصلاح نهایی `d37f556a6c78f3851e136ae5aa9b546a8e6d1008`.
+- قابلیت ثبت‌شده: مدل درخواست، HTTP status/reason، شناسه درخواست ارائه‌دهنده در صورت وجود، Retry-After، فیلدهای ساختاریافته error، و دسته‌بندی خطاهای شبکه/timeout؛ متن خام پاسخ ثبت نمی‌شود و کلیدها/Bearer tokenها پاک‌سازی می‌شوند.
+- رفتار اصلی درخواست و ترتیب fallback مدل‌ها تغییر نکرد؛ User-Agent عمداً تغییر نکرد تا علت 403 با یک تغییر مستقل دیگر مخلوط نشود.
+- محدودیت آزمون: هیچ Python test، provider request، GitHub Actions workflow یا Groq call اجرا نشد؛ بنابراین صحت runtime هنوز اثبات نشده و OPEN است.
+- PR ساخته نشد: ایجاد PR رویداد `pull_request: opened` را فعال می‌کند و Workflow موجود `AI Assistant (Groq)` را اجرا خواهد کرد؛ برای رعایت مجوز «بدون اجرای Workflow» از ایجاد PR خودداری شد.
+- مدرک: شاخه `fix/groq-http403-diagnostics-20261220`؛ فایل `scripts/groq_agent.py`؛ آخرین blob SHA `3b09287dd3ec6df09f548699e1abef6450f8a9c9`.
+- main و PR #108 دست‌نخورده و بدون ادغام باقی ماندند؛ هیچ Workflow dispatch یا مصرف سهمیه Groq از این اقدام انجام نشد.
+- وضعیت: PREPARED / NOT_RUNTIME_TESTED / NOT_MERGED.
