@@ -1972,3 +1972,10 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic در همین branch؛ بدون ادغام PR #107.
 - ریسک/کنترل: یک اجرای آزمایشی دیگر با سقف تلاش محدود؛ اگر تست‌ها fail شوند، fail-closed و توقف/ارزیابی provider جایگزین؛ no billing/upgrade; هیچ secret/permission/main/production/PAPER/trading/Bale تغییر نمی‌کند.
 - وضعیت پیش از اصلاح: WRITER_OUTPUT_CREATED / 4_OF_6_TESTS_PASS / NAN_VALIDATION_DEFECT / REVIEWER_SKIPPED.
+
+
+#### نتیجه تکمیلی ACT-20261220-QWEN-CODE-RUN-50526802083
+- artifact `17325695815` بررسی شد؛ فایل writer و patch موجود بود؛ تست‌ها دقیقاً 4/6 سبز و دو مورد NaN ناموفق بودند؛ reviewer به‌درستی skipped شد.
+- اصلاح prompt در commit `7a7ddb7cd72c519a95d1f5701efe9bf512316091`: الزام صریح `math.isfinite` برای هر دو ورودی و رد NaN/±Infinity؛ هیچ test fixture یا فایل production تغییر نکرد.
+- گزارش تفصیلی در `reports/control_center/agent_trials/ACT-20261220-QWEN-CODE-RUN-50526802083.md` با commit `5d8937da9a8c5779baee1b30165bf54d288d972e`.
+- وضعیت: TEXT_ONLY_WRITER_OPERATIONAL_IN_SYNTHETIC_TEST / 4_OF_6_TESTS_PASS / NAN_FIX_COMMITTED / RETRY_PENDING; هنوز reviewer یا پذیرش چندایجنتی اثبات نشده است.
