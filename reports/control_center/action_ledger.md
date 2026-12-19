@@ -1337,3 +1337,21 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=1661; sha256=6709b16c796b38e8402cc51b48c025f99c00bd06812a36938d656f5b38fdefbf
 - مدرک: reports/control_center/20261219T105433Z_price_bot.md
+
+
+### ACT-20261219-ANTI-FORGETTING-FINGERPRINTS — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: افزودن fingerprint خودکار پنج سند به دفتر پیش/پس از اقدام و گزارش‌های مرکز فرماندهی؛ افزودن آزمون‌های regression.
+- هدف/علت: گزارش تشخیصی 20261219T105433Z نتیجه Providerها را نشان داد، اما مدرک قابل ممیزی خواندن پنج سند در گزارش/دفتر نمایش داده نشد. گیت فعلی در کد وجود دارد، ولی evidence ناقص است.
+- محدوده: scripts/project_control.py، scripts/control_center.py، تست‌های مرتبط، docs/PLAN.md، docs/CURRENT_TASK.md و همین دفتر؛ بدون تغییر Bale Gateway، Workflow، secret، Provider config، PAPER یا سفارش.
+- مجوز: درخواست صریح مالک برای تکمیل اصلاحات ضدفراموشی؛ بدون dispatch/معامله؛ merge خودکار ممنوع.
+- ریسک/اثر: تغییر محدود و برگشت‌پذیر در ثبت شواهد؛ CI خودکار PR معیار آزمون است؛ هیچ اجرای عملیاتی انجام نمی‌شود.
+- اسناد خوانده‌شده مستقیم از main پیش از اقدام (Git blob SHA و اندازه):
+- PROJECT_CONTROL.md: chars=145433; git_blob_sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead
+- PROJECT_PLAN.md: chars=44687; git_blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+- docs/STATE.md: chars=3313; git_blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+- docs/PLAN.md: chars=4490; git_blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+- docs/CURRENT_TASK.md: chars=2399; git_blob_sha=f230f1749170c615b218c8cdf6b9b0c0d0491771
+- وضعیت پیش از اقدام: گیت پنج‌سندی در کد وجود دارد، اما fingerprintها در ledger/report ثبت نمی‌شوند.
+- وضعیت: RUNNING
