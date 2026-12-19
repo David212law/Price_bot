@@ -53,6 +53,7 @@ class BaleGatewayStateTests(unittest.TestCase):
 
 class BaleGatewayUpdateTests(unittest.TestCase):
     def setUp(self):
+        bale_gateway.REPO_WRITE_REQUIRED = False
         self.temp = tempfile.TemporaryDirectory()
         self.state_path = pathlib.Path(self.temp.name) / ".bale_state.json"
         self.state = {"offset": 10}
