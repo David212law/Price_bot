@@ -1,30 +1,27 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: پذیرش زنده مسیر ضدفراموشی Bale و ادامه T3 اتصال عمومی/read-only.
-- PR #102 با squash merge در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f.
-- CI نهایی PR #102: run 50493982869 success؛ 7 suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و موتور PAPER PASS.
-- گزارش عادی اکنون از save_report واحد استفاده می‌کند؛ ref/commit واقعی checkout، پنج fingerprint، مدل و provider در خود گزارش ثبت و snapshot پیش/پس کنترل می‌شود.
-- درخواست صریح read-only: preflight سلامت بدون نوشتن قبل از poll؛ health-state و commit مخزن skip؛ offset/journal، action_ledger و reporter watermark در Actions cache خارج git persist می‌شوند.
-- main پس از ادغام دوباره خوانده شد؛ STATE=2822 chars/43 lines، PLAN=4468 chars/60 lines، CURRENT_TASK=2444 chars/31 lines؛ حدود بودجه اجباری رعایت شده‌اند.
-- هیچ workflow dispatch، PAPER، سفارش واقعی، secret، credential یا اتصال venue در این اصلاحات اجرا نشده است.
-- محدودیت: CI سبز است اما آزمون زنده پیام تازه در همان Bale bot پس از ادغام هنوز اثبات نشده؛ CI جایگزین E2E زنده نیست.
+- عنوان: تکمیل proof-of-connection عمومی/read-only و پذیرش زنده ضدفراموشی Bale.
+- PR #102 در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ CI run 50493982869 با 123 تست/7 suite و compile PASS.
+- ضدفراموشی: گزارش عادی دارای ref/commit، پنج fingerprint، مدل/provider و کنترل snapshot است؛ read-only preflight بدون نوشتن، skip کردن repo commit و cache بیرون git برای offset، action_ledger و reporter watermark پیاده شده است.
+- اتصال عمومی داده چهار venue در pipeline موجود مشاهده شد: run 50447741320 موفق؛ Aster/Hyperliquid/KuCoin با CCXT و Wallex با REST، 4h candles دریافت کردند.
+- P2 branch work/p2-data-integrity-2026-12-11، head ba1c5fe2369bb4fce3d3927323962f9f45beb3bb؛ CI run 48865483217 موفق: 6 بازار، 0 data failure، 2 fee تأییدنشده Wallex، 2 history trim و 2 unresolved gap recovery؛ وضعیت PASS_WITH_WARNINGS، شاخه ادغام نشده و محدودیت‌هایش پابرجاست.
+- این اتصال، GitHub Actions runtime است؛ اتصال مستقیم venue به ChatGPT plugin/API در این نشست وجود ندارد.
+- T3 کامل هنوز OPEN است: cross-check مستقل، freshness/gap runtime و feeهای Wallex باید شواهد بگیرند. آزمون زنده Bale/cache پس از ادغام نیز هنوز ثبت نشده است.
+- هیچ workflow dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب در این بررسی اجرا نشده است.
 
 ## موارد تکمیل‌شده
-- گیت پنج‌سندی fail-closed و snapshot consistency از PR #100.
-- Gateway journal، atomic state و recovery at-most-once.
-- گزارش‌های عادی با evidence snapshot و metadata مدل/provider.
-- preflight سلامت بدون نوشتن و جداسازی read-only repository writes از delivery cache.
-- cache وضعیت تحویل Bale، watermark گزارش و action_ledger خارج از git.
-- PR #102 در main؛ CI 123 تست/7 suite و compile PASS.
+- گیت پنج‌سندی fail-closed، snapshot consistency و report evidence.
+- PR #102 در main؛ CI 123 تست/7 suite PASS.
+- public market data read در pipeline برای هر چهار venue؛ P2 quality branch PASS_WITH_WARNINGS با 6 بازار.
+- Gateway journal، atomic state و recovery at-most-once؛ read-only cache برای offset، ledger و reporter watermark.
 
 ## موارد باز
-1. بررسی schedule runهای main بعد از ادغام و read-back cache/persistence؛ سپس یک E2E زنده با همان Bale bot برای اثبات گزارش snapshot و نبود commit در حالت read-only.
-2. چند probe مستقل Z.ai/Nabeghe و fallback؛ cadence Bale/Watchdog/PAPER؛ compliance عامل‌های خارجی.
-3. T1 ممیزی ابزارهای مستقل و T3 اتصال عمومی/read-only به Aster، Hyperliquid Info، KuCoin و Wallex؛ هنوز هیچ venue اتصال زنده PASS ندارد.
+1. آزمون زنده همان Bale bot پس از ادغام برای اثبات read-only بدون repo commit و حفظ cache.
+2. تکمیل T3: timestamp/schema/freshness/gap/rate-limit و cross-check مستقل؛ حل fee/history warningهای Wallex بدون حدس.
+3. اتصال Yahoo Finance cross-check از طریق Windsor.ai فقط پس از تکمیل اتصال مالک؛ T1/T4 ابزارهای مستقل research/regime/validation/portfolio همچنان باز.
 
 ## اقدام بعدی
-- آخرین اجرای schedule روی main را فقط از GitHub GET بخوان و بررسی کن که workflow و cache در وضعیت سالم باشند؛ هیچ dispatch/PAPER اجرا نکن.
-- T3 را فقط با داده عمومی و بدون credential خصوصی، به‌ترتیب Aster public market-data، Hyperliquid Info، KuCoin public market-data و Wallex public REST آماده/اجرا کن؛ timestamp، schema، freshness، gaps و cross-check را ثبت کن.
-- Yahoo Finance فقط cross-check تاخیری است؛ اتصال داده به معنی اتصال حساب یا مجوز معامله نیست.
-- PAPER ONLY؛ هیچ سفارش واقعی، برداشت یا تغییر حساب مجاز نیست.
+- فقط GET از GitHub برای بررسی آخرین schedule runهای main؛ بدون dispatch/PAPER.
+- T3 را با داده عمومی موجود و artifactهای runهای موفق تکمیل کن؛ هر هشدار یا نبود مدرک OPEN بماند، داده ساختگی/fee proxy به PASS تبدیل نشود.
+- هیچ credential خصوصی، مجوز معامله، سفارش واقعی یا برداشت مجاز نیست؛ PAPER ONLY.
