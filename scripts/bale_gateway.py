@@ -22,6 +22,7 @@ TOKEN = os.environ.get("BALE_BOT_TOKEN", "").strip()
 OWNER_CHAT = str(os.environ.get("BALE_CHAT_ID", "")).strip()
 API = "https://tapi.bale.ai/bot" + TOKEN
 STATE = pathlib.Path(".bale_state.json")
+REPO_WRITE_REQUIRED = False
 
 
 def api(method, payload=None):
@@ -211,8 +212,11 @@ def handle_update(update, state, state_path=STATE, sender=send, executor=subproc
         return "empty_request"
 
     # Read-only requests may create ephemeral runner files, but must never commit them.
+    global REPO_WRITE_REQUIRED
     repo_read_only = _is_explicit_repo_read_only(task)
-    _write_github_output("repo_write_allowed", "false" if repo_read_only else "true")
+    if not repo_read_only:
+        REPO_WRITE_REQUIRED = True
+    _write_github_output("repo_write_allowed", "true" if REPO_WRITE_REQUIRED else "false")
 
     # Acknowledge first. If this fails, the offset remains unchanged.
     sender(chat, "درخواست دریافت شد؛ مدیر هوشمند در حال بررسی و استفاده از ابزارهای مجاز است.")
@@ -266,10 +270,16 @@ def main():
     read_required_project_documents()
     if not TOKEN or not OWNER_CHAT:
         raise SystemExit("Bale credentials are not configured.")
+    global REPO_WRITE_REQUIRED
+    REPO_WRITE_REQUIRED = False
     state = load_state()
     updates = api("getUpdates", {"offset": state["offset"], "timeout": 5}).get("result", [])
     for update in updates:
         handle_update(update, state)
+    if updates:
+        # A mixed batch must persist any ordinary request, even if a later
+        # message in the same poll was explicitly read-only.
+        _write_github_output("repo_write_allowed", "true" if REPO_WRITE_REQUIRED else "false")
 
 
 if __name__ == "__main__":
