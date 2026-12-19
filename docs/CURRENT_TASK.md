@@ -11,7 +11,7 @@
 - آخرین schedule event بررسی‌شده: PAPER run=50321669487 در 15:01:33Z success؛ Bale schedule run=50275238284 در 10:22:08Z success. تداوم cadence اثبات نشده است.
 
 ## موارد تکمیل‌شده
-- اصلاح ثبت مدرک ضدفراموشی در شاخه کاری: begin_action گیت پنج‌سندی را پیش از ثبت اقدام دوباره اجرا می‌کند و fingerprint SHA-256 هر پنج سند را در رکورد پیشینی درج می‌کند؛ save_report نیز ref/commit و fingerprintها را در گزارش چاپ می‌کند. این مورد تا CI و ادغام در main در انتظار تأیید است.
+- اصلاح ثبت مدرک ضدفراموشی در شاخه کاری: begin_action گیت پنج‌سندی را پیش از ثبت اقدام دوباره اجرا می‌کند و fingerprint SHA-256 هر پنج سند را در رکورد پیشینی درج می‌کند؛ save_report نیز ref/commit و fingerprintها را در گزارش چاپ می‌کند. CI run 50479421648 با 114 تست/7 suite موفق شد؛ PR #97 هنوز در main ادغام نشده است.
 - گیت پنج‌سندی، اعتبار/بودجه/انقضا و fail-closed برای entrypointهای شناخته‌شده.
 - ثبت pre/post action، Gateway journal، atomic state و جلوگیری از replay خودکار درخواست نامشخص.
 - regression tests برای تزریق کامل context و fault/recovery ایزوله؛ CIهای قبلی تا 113 تست/7 suite موفق.
@@ -24,7 +24,7 @@
 4. آزمون compliance عامل‌های خارجی با receipt/hash/version؛ تا زمان آزمون، OPEN.
 
 ## اقدام بعدی
-- PR اصلاح fingerprintهای پنج سند را از نظر CI و diff بررسی کن؛ تا زمان ادغام، main همچنان نسخه قبلی را اجرا می‌کند.
+- PR #97 و CI run 50479421648 بررسی شدند؛ 114 تست/7 suite PASS است. تا زمان ادغام، main همچنان نسخه قبلی را اجرا می‌کند.
 - پس از ادغام، یک ورودی واقعی Bale برای تأیید اینکه گزارش و action_ledger هر دو ref/commit و پنج SHA-256 را ثبت می‌کنند لازم است.
 - شواهد PR #93 و فایل گزارش از main read-back شدند؛ 113 تست/7 suite در CI run 50329403195 PASS شد.
 - مسیر عادی مدل فقط از ورودی واقعی Bale و با ثبت امن provider/model/error بررسی شود؛ deterministic audit را به‌جای آن قبول نکن.
