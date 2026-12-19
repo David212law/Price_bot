@@ -5,7 +5,7 @@ from unittest import mock
 
 from scripts.project_control import (
     begin_action, finish_action, read_control_document,
-    project_document_fingerprints,
+    project_document_fingerprints, project_document_source,
 )
 
 VALID = """## 1) مأموریت
@@ -57,6 +57,8 @@ class ProjectControlTests(unittest.TestCase):
                  mock.patch("scripts.project_control.CONTROL_PATH", charter), \
                  mock.patch("scripts.project_control.ACTION_LEDGER_PATH", ledger), \
                  mock.patch("scripts.project_control.read_required_project_documents", return_value=docs), \
+                 mock.patch("scripts.project_control.project_document_source",
+                            return_value={"ref": "refs/heads/main", "commit": "abc123"}), \
                  mock.patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "abc123"}, clear=True):
                 action_id = begin_action("test-agent", "inspect", "fingerprint evidence", "owner request", "tests")
             logged = ledger.read_text(encoding="utf-8")
@@ -249,6 +251,17 @@ PAPER ONLY
         with mock.patch.object(control_center, "MAX_PROJECT_CONTEXT_CHARS", 20):
             with self.assertRaisesRegex(RuntimeError, "context budget"):
                 control_center.read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+
+    def test_project_document_source_uses_checked_out_commit_not_event_sha(self):
+        commit = "a" * 40
+        with mock.patch.dict("os.environ", {"GITHUB_SHA": "b" * 40, "GITHUB_REF_NAME": "main"}), \
+             mock.patch("scripts.project_control.subprocess.run", side_effect=[
+                 mock.Mock(stdout=commit + "\n"),
+                 mock.Mock(returncode=1, stdout=""),
+             ]):
+            source = project_document_source(pathlib.Path("."))
+        self.assertEqual(source, {"ref": "main", "commit": commit})
 
 
 if __name__ == "__main__":

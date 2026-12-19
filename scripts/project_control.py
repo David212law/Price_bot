@@ -6,6 +6,7 @@ import hashlib
 import os
 import pathlib
 import re
+import subprocess
 import uuid
 
 REQUIRED_PROJECT_DOCUMENTS = (
@@ -140,12 +141,24 @@ def project_document_fingerprints(documents: dict[str, str]) -> list[dict[str, o
     ]
 
 
-def project_document_source() -> dict[str, str]:
-    """Identify the checkout revision without exposing credentials or message data."""
-    return {
-        "ref": os.environ.get("GITHUB_REF", os.environ.get("GITHUB_REF_NAME", "local-checkout")),
-        "commit": os.environ.get("GITHUB_SHA", "unknown"),
-    }
+def project_document_source(root: pathlib.Path = ROOT) -> dict[str, str]:
+    """Identify the actual checked-out Git snapshot, never an event SHA that may differ from checkout."""
+    root = pathlib.Path(root)
+    commit_result = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, check=True,
+        capture_output=True, text=True,
+    )
+    commit = commit_result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise RuntimeError("Unable to identify the exact checked-out project commit; manager action blocked.")
+    ref_result = subprocess.run(
+        ["git", "symbolic-ref", "--short", "-q", "HEAD"], cwd=root,
+        check=False, capture_output=True, text=True,
+    )
+    ref = ref_result.stdout.strip() if ref_result.returncode == 0 else ""
+    if not ref:
+        ref = os.environ.get("GITHUB_REF_NAME", os.environ.get("GITHUB_REF", "detached-checkout"))
+    return {"ref": ref, "commit": commit}
 
 def read_control_document(path: pathlib.Path = CONTROL_PATH) -> str:
     """Fail closed if the mandatory project charter is missing or incomplete."""
@@ -189,9 +202,12 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
     # immediately before the pre-action ledger append. Custom-path unit tests
     # retain their isolated behavior.
     if path is None and CONTROL_PATH == ROOT / "PROJECT_CONTROL.md":
+        source_before = project_document_source()
         documents = read_required_project_documents(root=ROOT)
-        fingerprints = project_document_fingerprints(documents)
         source = project_document_source()
+        if source_before["commit"] != source["commit"]:
+            raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout changed while recording pre-action evidence.")
+        fingerprints = project_document_fingerprints(documents)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     action_id = f"ACT-{stamp}-{uuid.uuid4().hex[:6].upper()}"
     evidence = ""
