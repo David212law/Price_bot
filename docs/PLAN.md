@@ -20,7 +20,9 @@
 - پیش/پس هر اقدام در action_ledger ثبت شود؛ ref/commit واقعی از git rev-parse HEAD و پنج fingerprint از همان checkout گرفته شوند؛ تغییر commit یا محتوا حین خواندن/درخواست → fail-closed.
 - شکست/توقف نیز ثبت شود؛ موفقیت فقط با مدرک واقعی.
 - Gateway updateها را ترتیبی پردازش کند؛ in_progress پیش از اجرا، offset پس از تعیین تکلیف، نوشتن اتمیک و بدون متن پیام/token/chat id؛ state خراب fail-closed و اجرای نامشخص هرگز خودکار تکرار نشود.
-- READ_ONLY_CONTENT فقط نسبت به repo/اسناد/Workflow است؛ offset و journal پیام Bale در لایه تحویل جداگانه ثبت می‌شوند، پس کل سامانه strict read-only نیست.
+- offset/journal در GitHub Actions cache خارج از git بازیابی و ذخیره شود؛ برای batch مخلوط، هر درخواست عادی الزام commit را حفظ کند.
+- درخواست صریح فقط‌خواندنی: preflight سلامت بدون state-write قبل از poll؛ سپس health-state و commit مخزن skip؛ فقط delivery journal در cache به‌روزرسانی شود.
+- همه گزارش‌های عادی از save_report واحد عبور کنند؛ ref/commit واقعی، پنج fingerprint، مدل و provider درج و snapshot پیش/پس گزارش اعتبارسنجی شود.
 
 ### A4. معیارهای پذیرش ضدفراموشی
 1. سند مفقود/منقضی/متناقض یا مجوز نامشخص → توقف امن.
@@ -32,6 +34,8 @@
 7. Z.ai چند اجرای مستقل موفق داشته باشد؛ یک probe کافی نیست.
 8. جلسه جدید با اسناد فاز، کار جاری، اقدام بعدی و قواعد را درست بازیابی کند.
 9. عامل خارجی فقط پس از اثبات بارگذاری پنج سند compliant محسوب شود.
+10. گزارش عادی Bale باید ref/commit و پنج fingerprint همان snapshot را در خود گزارش داشته باشد.
+11. درخواست صریح read-only نباید فایل‌های tracked مخزن را تغییر دهد؛ offset/journal فقط در cache تحویل persist شود و از replay جلوگیری کند.
 
 ## B — اهداف چرخه PAPER ONLY
 - داده معتبر و cross-check برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جدا.
