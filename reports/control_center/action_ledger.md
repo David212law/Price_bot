@@ -1411,3 +1411,13 @@
 - نتیجه: PR #98 با روش squash ادغام شد؛ merge commit=82af05c8fbc16fc52459fa42051d68f4241df74d.
 - CI run 50479979494/job 155759721631 موفق؛ هر دو policy clause و CURRENT_TASK از main read-back شدند.
 - وضعیت: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK.
+
+
+#### تکمیل ACT-20261219-ANTI-FORGETTING-FINGERPRINTS-MERGE
+- نتیجه: PR #99 با روش squash در main ادغام شد؛ merge commit=824fdd1fbec455dc3ff964a5e5cd6641d48072a0.
+- CI run 50480291342، job 155760668011، completed/success؛ compile کنترل‌سنتر و موتور PAPER موفق؛ 7 suite با تعداد 16، 43، 11، 14، 9، 3 و 18؛ مجموع 114 تست؛ همه PASS.
+- read-back از main: scripts/project_control.py و scripts/control_center.py شامل تولید fingerprint و منبع ref/commit؛ action_ledger شامل پیش‌اقدام و نتیجه؛ CURRENT_TASK با وضعیت جدید همگام شد.
+- PR #97 به‌عنوان superseded بسته شد؛ تمام تغییرات آن در PR #99 منتقل شدند.
+- محدودیت باقی‌مانده: آزمون زنده Bale با یک پیام واقعی انجام نشده؛ مسیر عادی LLM/tool-call، چند probe مستقل provider، cadence زمان‌بندی و compliance عامل خارجی همچنان OPEN هستند.
+- ایمنی: هیچ Workflow dispatch، PAPER run، سفارش واقعی، secret، Provider config یا حسابی تغییر/اجرا نشد.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / 114_TESTS_PASS / LIVE_BALE_ACCEPTANCE_OPEN.
