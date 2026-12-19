@@ -1709,3 +1709,9 @@
 - محدودیت اجرا: GitHub برای اجرای `workflow_dispatch) لازم دارد فایل Workflow ابتدا روی default branch موجود باشد؛ بنابراین این PR تا پیش از merge قابل اجرای دستی از مسیر معمول نیست. این محدودیت به مالک گزارش شد؛ merge انجام نشد.
 - هیچ تغییر در Bale، Control Center، PAPER، secrets، credentials، branch protection یا Activepieces انجام نشد.
 - وضعیت اقدام: `PASSED_WITH_EVIDENCE) برای ایجاد شاخه و Draft PR؛ آزمون عملی Qwen همچنان `OPEN) و منوط به تصمیم بعدی مالک است.
+
+
+#### یادداشت تکمیلی ACT-20261220-001 — اصلاح قالب و محدودیت GitHub
+- قالب Markdown در چند شناسه داخل نتیجه قبلی ناقص بود؛ مقادیر صحیح عبارت‌اند از `RUN_READ_ONLY_TEST`، `0.30.6` و `--approval-mode plan`. این یادداشت برای حفظ append-only بودن دفتر، جایگزین متن قبلی نمی‌شود.
+- طبق مستند رسمی GitHub، رویداد `workflow_dispatch` فقط وقتی اجرا می‌شود که فایل workflow روی default branch موجود باشد؛ تا پیش از merge این Draft PR، اجرای دستی معمول آن در دسترس نیست: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch
+- تصمیم اجرایی: PR همچنان Draft و merge نشده می‌ماند؛ هیچ workaround خودکاری یا اجرای مخفیانه فعال نمی‌شود.
