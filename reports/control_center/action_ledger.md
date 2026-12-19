@@ -1817,3 +1817,12 @@
 - اصلاح چهارم: حذف QWEN.md از workspace عامل‌ها، انتقال دستورهای کوتاه و محدود به prompt، و اعمال allowlist صریح \`--core-tools\` برای writer و reviewer. writer فقط read/edit/write فایل دارد؛ reviewer فقط read/glob/grep دارد؛ shell، web، agent/subagent و bridgeها در deny باقی می‌مانند.
 - هیچ درخواست موفق مدل یا تغییر فایل مصنوعی در این اجرا رخ نداد؛ تست و reviewer اجرا نشدند. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
 - وضعیت: FOURTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / EXPLICIT_CORE_TOOL_ALLOWLIST_AND_NO_ALWAYS_ON_DOC / RETRY_PENDING.
+
+
+#### خطای پنجم و حذف auto-memory — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523570815\`; Job: \`155894062749\`; artifact: \`17323892326\`.
+- گیت پنج‌سندی PASS شد؛ Qwen Code نصب شد و workflow به مرحله writer رسید.
+- درخواست اولیه پس از حذف QWEN.md و افزودن \`--core-tools\` از 9,908 به 9,343 token کاهش یافت، اما هنوز از TPM رایگان 8,000 بیشتر بود. log نشان داد حدود 965 token auto-memory همچنان به context افزوده می‌شود.
+- اصلاح پنجم: خاموش‌کردن managed auto-memory و auto-dream در settings هر دو نقش؛ گزیده‌های پنج سند به 120 کاراکتر برای هر خط و بخش‌های حیاتی محدود شدند. خواندن کامل هر پنج سند از main و fingerprintهای آن‌ها در گیت حفظ است؛ agent فقط brief کوتاه و شناسه fingerprintها را می‌بیند.
+- هیچ درخواست موفق مدل، تغییر fixture، تست یا بازبینی در این اجرا رخ نداد. هیچ تغییر عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: FIFTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / AUTO_MEMORY_DISABLED_AND_BRIEF_REDUCED / RETRY_PENDING.
