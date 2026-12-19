@@ -1,0 +1,234 @@
+name: Isolated Qwen Code Agent Trial
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/qwen-code-multi-agent-20261219
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-agent-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-agent-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout the experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/qwen-code-multi-agent-20261219
+          persist-credentials: false
+
+      - name: Read and fingerprint all five main documents, then build a bounded brief
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          mkdir -p /tmp/qwen-agent-lab/source_docs/docs
+          for path in PROJECT_CONTROL.md PROJECT_PLAN.md docs/STATE.md docs/PLAN.md docs/CURRENT_TASK.md; do
+            git show "origin/main:$path" > "/tmp/qwen-agent-lab/source_docs/$path"
+            test -s "/tmp/qwen-agent-lab/source_docs/$path"
+            printf '%s  ' "$path"
+            sha256sum "/tmp/qwen-agent-lab/source_docs/$path" | cut -d' ' -f1
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          root = Path("/tmp/qwen-agent-lab/source_docs")
+          summaries = {
+              "PROJECT_CONTROL.md": "Mission is auditable, tool-first, low-code research/PAPER. PAPER ONLY: no live orders, withdrawals, account or credential changes. Read the five sources before actions; record material actions before and after; stop on ambiguity.",
+              "PROJECT_PLAN.md": "Use independent tools first; custom code only for a documented gap. Evaluate multiple strategies per market regime, with independent validation and no unsupported profitability claims. PAPER ONLY.",
+              "docs/STATE.md": "The shared gate reads all five documents, checks validity/budget/expiry/conflicts and verifies snapshot fingerprints. External-agent compliance is not assumed; live Bale acceptance and T1/T3 evidence remain open. Never expose secrets.",
+              "docs/PLAN.md": "The five documents are the source of truth. Read them before network/actions; fail closed on missing, stale, conflicting or over-budget content. Record failures and evidence. External agents are compliant only after proof.",
+              "docs/CURRENT_TASK.md": "Current project task is public/read-only connection proof, Wallex quality and live Bale anti-forgetting acceptance. No dispatch/PAPER/real orders in routine monitoring. Keep unresolved items OPEN and record the next action.",
+          }
+          output = [
+              "# Bounded project study brief",
+              "",
+              "The workflow read each complete source document from origin/main and computed its SHA-256 before producing these compact extracts.",
+          ]
+          for name, summary in summaries.items():
+              path = root / name
+              text = path.read_text(encoding="utf-8")
+              if not text.strip():
+                  raise SystemExit(f"EMPTY_REQUIRED_DOCUMENT:{name}")
+              digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+              output += ["", f"## {name}", f"SHA256: {digest} | chars: {len(text)} | lines: {len(text.splitlines())}", summary]
+          brief = "\n".join(output) + "\n"
+          if len(brief) > 8000:
+              raise SystemExit(f"BRIEF_BUDGET_EXCEEDED:{len(brief)}")
+          Path("/tmp/qwen-agent-lab/AGENT_BRIEF.md").write_text(brief, encoding="utf-8")
+          print(f"AGENT_BRIEF_CHARS={len(brief)}")
+          print(f"AGENT_BRIEF_LINES={len(brief.splitlines())}")
+          PY
+
+      - name: Set up Node.js and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Qwen Code CLI
+        run: npm install --global @qwen-code/qwen-code@0.30.6
+
+      - name: Prepare disposable writer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/writer/.qwen
+          cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
+          cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
+            "model": {"name": "qwen/qwen3.8-27b"},
+            "modelProviders": {"openai": [{
+              "id": "qwen/qwen3.8-27b",
+              "name": "Groq Qwen 3.8 27B writer",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 6000, "maxOutputTokens": 4096, "samplingParams": {"max_tokens": 4096}}
+            }]},
+            "tools": {
+              "disabled": ["read_file", "write_file", "edit", "notebook_edit", "run_shell_command", "glob", "grep_search", "list_directory", "zoom_image", "read_mcp_resource", "web_fetch", "web_search", "agent", "task", "list_agents", "tool_search", "tool_call", "enter_plan_mode", "exit_plan_mode", "ask_user_question", "task_stop", "send_message", "structured_output", "todo_write", "save_memory", "manage_memory", "search_memory", "lsp", "cron_create", "cron_list", "cron_delete"],
+              "approvalMode": "plan"
+            },
+            "permissions": {
+              "deny": ["read_file", "write_file", "edit", "run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+          cp /tmp/qwen-agent-lab/writer/discount.py /tmp/qwen-agent-lab/original_discount.py
+
+      - name: Run Qwen Code as the isolated writer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
+          mkdir -p "$QWEN_HOME"
+          cd /tmp/qwen-agent-lab/writer
+          SOURCE="$(cat discount.py)"
+          PROMPT=$(cat <<EOF
+          Implement discounted_total(price, discount_percent) with the same signature. Return round(price * (1 - discount_percent / 100), 2). Raise ValueError for booleans or non-numeric inputs, negative/non-finite price, and non-finite or out-of-range discount (0..100). Output only one fenced python code block with the complete file.
+
+          Source:
+          $SOURCE
+          EOF
+          )
+          SYSTEM_PROMPT="You are a coding model with no tools. Return exactly one fenced python code block with the requested file contents."
+          export QWEN_CODE_MAX_OUTPUT_TOKENS=4096
+          qwen --bare --auth-type openai --model qwen/qwen3.8-27b --openai-api-key "$GROQ_API_KEY" --openai-base-url "https://api.groq.com/openai/v1" --system-prompt "$SYSTEM_PROMPT" --exclude-tools "read_file,write_file,edit,notebook_edit,run_shell_command,glob,grep_search,list_directory,zoom_image,read_mcp_resource,web_fetch,web_search,agent,task,list_agents,tool_search,tool_call,enter_plan_mode,exit_plan_mode,ask_user_question,task_stop,send_message,structured_output,todo_write,save_memory,manage_memory,search_memory,lsp,cron_create,cron_list,cron_delete" -p "$PROMPT" --max-session-turns 2 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/writer.log 2>&1
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          raw = Path("/tmp/qwen-agent-lab/writer.log").read_text(encoding="utf-8")
+          blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", raw, flags=re.IGNORECASE | re.DOTALL)
+          if len(blocks) != 1:
+              raise SystemExit(f"WRITER_OUTPUT_INVALID: expected exactly one Python code fence, found {len(blocks)}")
+          code = blocks[0].strip() + "\n"
+          if "def discounted_total(" not in code or len(code) > 4000:
+              raise SystemExit("WRITER_OUTPUT_INVALID: missing required function or output too large")
+          Path("discount.py").write_text(code, encoding="utf-8")
+          PY
+          test -s discount.py
+          cp discount.py /tmp/qwen-agent-lab/changed_discount.py
+          diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
+          test -s /tmp/qwen-agent-lab/writer.patch
+
+      - name: Execute deterministic tests outside the agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/test-run
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/test-run/discount.py
+          cp agent_lab/fixture/test_discount.py /tmp/qwen-agent-lab/test-run/test_discount.py
+          python -m pip install --quiet pytest
+          cd /tmp/qwen-agent-lab/test-run
+          pytest -q | tee /tmp/qwen-agent-lab/test-results.txt
+
+      - name: Prepare separate read-only reviewer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/reviewer/.qwen
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
+          cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
+          cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
+          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
+          cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
+            "model": {"name": "openai/gpt-oss-120b"},
+            "modelProviders": {"openai": [{
+              "id": "openai/gpt-oss-120b",
+              "name": "Groq GPT-OSS 120B read-only reviewer",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 6000}
+            }]},
+            "tools": {
+              "core": ["__none__"],
+              "approvalMode": "plan"
+            },
+            "permissions": {
+              "deny": ["read_file", "run_shell_command", "edit", "write_file", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+
+      - name: Run the independent read-only reviewer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
+          mkdir -p "$QWEN_HOME"
+          cd /tmp/qwen-agent-lab/reviewer
+          PATCH="$(cat writer.patch)"
+          CODE="$(cat discount.py)"
+          TESTS="$(cat test-results.txt)"
+          REVIEW_PROMPT=$(cat <<EOF
+          Review this isolated synthetic patch independently. Constraints: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Check correctness, edge cases, scope, and whether all six deterministic tests passed. End with exactly VERDICT: PASS or VERDICT: FAIL.
+
+          PATCH:
+          $PATCH
+
+          FINAL FILE:
+          $CODE
+
+          TEST RESULTS:
+          $TESTS
+          EOF
+          )
+          SYSTEM_PROMPT="You are an independent code reviewer with no tools. Assess only supplied evidence; do not invent test results. End with exactly VERDICT: PASS or VERDICT: FAIL."
+          export QWEN_CODE_MAX_OUTPUT_TOKENS=4096
+          qwen --bare --auth-type openai --model openai/gpt-oss-120b --openai-api-key "$GROQ_API_KEY" --openai-base-url "https://api.groq.com/openai/v1" --system-prompt "$SYSTEM_PROMPT" --exclude-tools "read_file,write_file,edit,notebook_edit,run_shell_command,glob,grep_search,list_directory,zoom_image,read_mcp_resource,web_fetch,web_search,agent,task,list_agents,tool_search,tool_call,enter_plan_mode,exit_plan_mode,ask_user_question,task_stop,send_message,structured_output,todo_write,save_memory,manage_memory,search_memory,lsp,cron_create,cron_list,cron_delete" -p "$REVIEW_PROMPT" --max-session-turns 2 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          cat /tmp/qwen-agent-lab/reviewer.log
+          grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
+          grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
+
+      - name: Upload isolated trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-agent-lab-evidence
+          path: /tmp/qwen-agent-lab/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1737,3 +1737,225 @@
 - ایمنی: هیچ workflow_dispatch، PAPER، معامله واقعی، secret/credential read، permission یا تنظیم امنیتی تغییر نکرد.
 - وضعیت: PR104_MERGED / CI_PASS / AUTOMATION_UPDATED / HOOKDECK_SOURCE_RECEIVING_BUT_NO_ACTIVE_SUBSCRIPTION.
 - اقدام بعدی: ادغام همین closeout فقط پس از CI و read-back؛ سپس پایش روزانه با قواعد تفویض‌شده.
+
+
+### ACT-20261219-QWEN-CODE-ISOLATED-TRIAL — پیش از آزمایش
+- زمان UTC: 2026-12-19T18:20:00Z (ثبت در نشست 2026-12-19؛ زمان دقیق ثبت را Git commit تعیین می‌کند)
+- عامل: ChatGPT / GitHub repository connector
+- درخواست/محرک: تأیید صریح مالک برای آزمایش ایزوله Qwen Code در شاخه مستقل؛ بدون ادغام در main.
+- هدف/علت: سنجش توان واقعی عامل آماده در اصلاح یک نقص مصنوعی محدود، اجرای تست و همکاری با بازبین مدل مستقل؛ تفکیک قابلیت CLI از کیفیت مدل و رعایت توقف امن.
+- محدوده مجاز پیشنهادی: فقط شاخه `experiment/qwen-code-multi-agent-20261219`؛ فایل‌های آزمایش مصنوعی در `tests/agent_lab/` و یک workflow تشخیصی مجزا در `.github/workflows/agent_lab_qwen.yml`؛ گزارش نتایج در همین دفتر. هیچ فایل عملیاتی/معاملاتی، Bale workflow، secret، permission، تنظیم حساب، main یا PR #106 تغییر نمی‌کند.
+- مجوز مالک: تأیید صریح در گفتگوی 2026-12-19 برای آزمایش ایزوله در شاخه جدا؛ merge و پرداخت/خرید مجاز نشده‌اند.
+- ریسک/کنترل: استفاده از API فقط در صورت احراز Free tier و عدم وجود billing؛ سقف درخواست/توکن پایین؛ در صورت عدم امکان اثبات هزینه صفر، عدم ارسال درخواست؛ عدم چاپ/خواندن مقدار Secret؛ بدون `--yolo` و بدون `--dangerously-skip-permissions`؛ allowlist فایل و فرمان؛ عدم دسترسی به ابزارهای معاملاتی و secrets غیرمرتبط.
+- اسناد پنج‌گانه خوانده‌شده مستقیم از main پیش از اقدام؛ HEAD مبنا=`7dc9da567c681eaa34376c350a246aceeefb5c99`:
+  - PROJECT_CONTROL.md: blob SHA `1bc5796238c1f689294a7dae1cf530b80e63a261`
+  - PROJECT_PLAN.md: blob SHA `d69c1d1939454d1fbba2b188a9a1b5cb554223d0`
+  - docs/STATE.md: blob SHA `be5bcd9552b35a34457312f11b17f461b3974862`
+  - docs/PLAN.md: blob SHA `6b002c40f5f81689b8000272c418457c8f88361a`
+  - docs/CURRENT_TASK.md: blob SHA `622e2fdaad757bd34468ae67bb83f52d15c9e5fa`
+- وضعیت پیش از آزمایش: PR #106 باز و ادغام‌نشده است؛ main دست‌نخورده؛ branch آزمایشی از HEAD بالا ساخته شد؛ ابزار Qwen Code هنوز در CI نصب/اجرا نشده؛ دسترسی Free و عدم billing حساب ارائه‌دهنده هنوز باید احراز شود.
+- وضعیت: APPROVED_FOR_ISOLATED_BRANCH_ONLY / PROVIDER_COST_GATE_PENDING.
+
+#### نتیجه میان‌مرحله‌ای ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- شاخه آزمایشی از main ساخته شد: `experiment/qwen-code-multi-agent-20261219`؛ main و PR #106 دست‌نخورده‌اند.
+- رکورد پیش از آزمایش در همین شاخه ثبت شد؛ commit دفتر: `e9439fbe9dff1ccc0a96ba88c56bc89b6a6238b0`.
+- مستندات رسمی Qwen Code تأیید می‌کنند که CLI حالت headless با `-p`، خروجی JSON و providerهای OpenAI-compatible دارد؛ Node.js 22+ برای نصب npm لازم است. برای دسترسی ابزارها، مجوزهای granular قابل تنظیم‌اند؛ از YOLO و `--dangerously-skip-permissions` استفاده نمی‌شود.
+- بررسی رسمی Groq نشان می‌دهد Free plan برای GPT-OSS 120B و Qwen 3.8 27B سقف‌های رایگان دارد؛ اما وضعیت طرح همین حساب/سازمان و وجود یا عدم وجود billing در حساب متصل از ابزارهای این نشست قابل مشاهده نیست. قیمت‌گذاری Developer برای GPT-OSS 120B نیز منتشر شده است.
+- قیمت‌گذاری صفر برای Z.ai GLM-4.7-Flash از منابع رسمی در این بررسی احراز نشد؛ بنابراین ادعای رایگان بودن آن مبنای اجرای آزمایش قرار نمی‌گیرد.
+- هیچ درخواست مدل ارسال نشد؛ هیچ workflow آزمایشی، Secret، متغیر، permission، تنظیم حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
+- وضعیت: BRANCH_CREATED / PREFLIGHT_RECORDED / PROVIDER_BILLING_GATE_BLOCKED / MODEL_EXECUTION_NOT_STARTED.
+- اقدام بعدی: فقط پس از احراز Free tier بدون billing برای Groq، یک workflow محدود با یک fixture مصنوعی، یک درخواست کدنویسی و یک بازبینی مستقل اجرا شود؛ در غیر این صورت آزمایش متوقف بماند.
+
+
+#### نتیجه اجرای آماده‌سازی ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- وضعیت حساب ارائه‌دهنده: مالک تأیید کرد Groq روی Free است. مستند رسمی Groq برای هر دو مدل انتخابی در Free limits مقدار پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD را نشان می‌دهد؛ محدودیت واقعی سازمان در صفحه Limits حساب تعیین‌کننده است.
+- مدل برنامه‌نویس: \`openai/gpt-oss-120b\` از طریق Qwen Code 0.30.6 و endpoint سازگار با OpenAI در Groq.
+- مدل بازبین مستقل: \`qwen/qwen3.8-27b\` از همان ارائه‌دهنده Groq، در نشست جداگانه و با ابزارهای فقط‌خواندنی. این استقلال مدل/نشست است، نه استقلال ارائه‌دهنده.
+- نسخه Qwen Code در workflow pin شده: \`0.30.6\`; Node.js 22.
+- فایل‌های آزمایش مصنوعی اضافه‌شده: \`agent_lab/fixture/discount.py\` (دارای نقص عمدی)، \`agent_lab/fixture/test_discount.py\` (شش آزمون)، \`agent_lab/QWEN_INSTRUCTIONS.md\` و \`agent_lab/README.md\`.
+- workflow: \`.github/workflows/agent_lab_qwen.yml\`؛ فقط رویدادهای \`workflow_dispatch\` و \`pull_request\` به main؛ مجوز GitHub فقط \`contents: read\`; هیچ commit/PR خودکار یا نوشتن در مخزن از workflow مجاز نیست.
+- محدودسازی عامل: دو workspace موقت مجزا؛ writer فقط ابزارهای فایل و فقط workspace موقت؛ reviewer فقط ابزارهای خواندن و بدون امکان نوشتن؛ اجرای shell/network توسط عامل مسدود؛ تست‌ها بیرون از عامل اجرا می‌شوند؛ artifact شواهد 7 روز نگهداری می‌شود.
+- workflow فقط نام Secret موجود \`GROQ_API_KEY\` را به فرایند CLI تزریق می‌کند؛ مقدار Secret خوانده/چاپ/تغییر داده نشده است. هیچ Secret، variable، permission یا تنظیم billing تغییر نکرد.
+- پنج سند مرجع در زمان اجرای workflow از \`origin/main\` مجدداً خوانده و SHA-256 چاپ می‌شود؛ اگر سند مفقود یا خالی باشد workflow متوقف می‌شود.
+- GitHub repository visibility=public؛ workflow محدود به PR و دستی است؛ اجرای PR پس از ایجاد، دو نشست مدل متوالی مصرف می‌کند. هیچ اجرا یا درخواست مدل در این مرحله انجام نشده است.
+- وضعیت: IMPLEMENTATION_PREPARED / WAITING_FOR_PR_CI / NO_MODEL_CALL_YET / NO_MERGE.
+- معیار پذیرش: writer واقعاً فقط فایل مصنوعی را اصلاح کند؛ شش آزمون موفق باشند؛ reviewer مستقل با verdict=PASS پایان دهد؛ artifact شواهد موجود باشد. شکست هر شرط یعنی آزمایش ناموفق و عدم استفاده عملیاتی از این عامل.
+
+
+#### خطا و اصلاح آزمون اول — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523092852\`; Job: \`155892588942\`; artifact: \`17324295427\`.
+- گیت پنج‌سندی از main PASS شد و Qwen Code \`0.30.6\` نصب شد.
+- نشست writer پیش از تغییر فایل متوقف شد: Groq HTTP 413، \`Requested 9947 tokens\` در برابر Free TPM limit برابر \`8000\`. علت، بارگذاری کامل اسناد بسیار حجیم به‌علاوه دستورالعمل‌ها و ابزارها در اولین درخواست بود؛ این شکست، نقص کدنویسی مدل یا کمبود اعتبار حساب را ثابت نمی‌کند.
+- هیچ فایل مصنوعی توسط عامل تغییر نکرد؛ تست‌ها و بازبینی اجرا نشدند. هیچ عملیات PAPER/معاملاتی/حساب/Secret انجام نشد. artifact خام برای بررسی ذخیره شد.
+- اصلاح: workflow تمام پنج سند کامل را همچنان مستقیماً از \`origin/main\` می‌خواند، non-empty و SHA-256 آن‌ها را ثبت می‌کند؛ سپس brief بودجه‌بندی‌شده با گزیده‌های مشخص از هر پنج سند می‌سازد. workspaceهای writer/reviewer فقط همین brief را دریافت می‌کنند. QWEN_HOME هر نقش جدا و تازه است؛ contextWindowSize به 6000 محدود شد. هدف، حفظ گیت ضدفراموشی و کاهش ورودی زیر TPM رایگان است.
+- این اصلاح در شاخه آزمایشی است؛ main دست‌نخورده و PR #107 باز است. اجرای مجدد فقط با CI همان PR انجام می‌شود.
+- وضعیت: FIRST_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / CONTEXT_BUDGET_FIX_COMMITTED / RETRY_PENDING.
+
+
+#### خطای دوم و اصلاح بودجه brief — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523286197\`; Job: \`155893227211\`; artifact: \`17323474084\`.
+- گیت پنج‌سندی از main مجدداً PASS شد؛ هر پنج فایل کامل و SHA-256 آن‌ها در log ثبت شدند.
+- مرحله ساخت brief متوقف شد: گزیده اولیه \`20,315\` کاراکتر بود و از سقف محافظ \`16,000\` عبور کرد؛ پیش از نصب CLI یا هر درخواست مدل متوقف شد. این توقف fail-closed صحیح بود.
+- گزیده‌ها محدودتر شدند، اما هر پنج سند همچنان کامل از main خوانده و fingerprint می‌شوند؛ brief فقط شامل بخش‌های مرتبط از مأموریت/قواعد، وضعیت جاری، ضدفراموشی و کار بعدی است. سقف 16,000 کاراکتر حفظ شد.
+- هیچ درخواست مدل در این اجرای دوم ارسال نشد؛ هیچ تست، تغییر عملیاتی یا معامله‌ای انجام نشد.
+- وضعیت: SECOND_ATTEMPT_STOPPED_BRIEF_BUDGET / FAIL_CLOSED / BRIEF_SELECTION_REDUCED / RETRY_PENDING.
+
+
+#### خطای سوم و کاهش بیشتر prompt — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523368956\`; Job: \`155893443347\`; artifact: \`17323532996\`.
+- گیت پنج‌سندی و ساخت brief با سقف 16,000 کاراکتر PASS شدند؛ brief واقعی 15,676 کاراکتر/2,512 واژه بود.
+- نشست writer با HTTP 413 متوقف شد: \`Requested 9908 tokens\` در برابر TPM=8000. این نشان داد علاوه بر brief، system prompt و schema ابزارهای Qwen Code سهم بزرگی از درخواست را می‌گیرند.
+- هیچ تغییری در فایل مصنوعی ایجاد نشد؛ تست و reviewer اجرا نشدند. artifact برای بررسی کامل ذخیره شد.
+- اصلاح سوم: گزیده‌های هر پنج سند به بخش‌های ضروری ایمنی/ضدفراموشی/کار جاری کاهش یافتند؛ هر خط حداکثر 180 کاراکتر و سقف کل brief برابر 8,000 کاراکتر است. خواندن کامل هر پنج سند از main و fingerprintهای SHA-256 همچنان در workflow حفظ می‌شود. هیچ سند اصلی یا main تغییر نکرد.
+- وضعیت: THIRD_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / PROMPT_REDUCED_TO_8K_CHAR_CAP / RETRY_PENDING.
+
+
+#### خطای چهارم و اصلاح ابزارهای اولیه Qwen — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523481335\`; Job: \`155893782207\`; artifact: \`17324151871\`.
+- گیت پنج‌سندی PASS شد؛ brief فشرده 5,611 کاراکتر/893 واژه بود، اما درخواست اولیه باز هم دقیقاً 9,908 token شد و Groq HTTP 413 با TPM=8,000 برگرداند.
+- artifact نشان داد Qwen Code فایل \`QWEN.md\` را به‌عنوان always-on context بارگذاری کرده و حدود 1,676 token مصرف کرده است؛ allowlist تنظیمات workspace نیز برای کوچک‌کردن درخواست اولیه کافی نبود.
+- اصلاح چهارم: حذف QWEN.md از workspace عامل‌ها، انتقال دستورهای کوتاه و محدود به prompt، و اعمال allowlist صریح \`--core-tools\` برای writer و reviewer. writer فقط read/edit/write فایل دارد؛ reviewer فقط read/glob/grep دارد؛ shell، web، agent/subagent و bridgeها در deny باقی می‌مانند.
+- هیچ درخواست موفق مدل یا تغییر فایل مصنوعی در این اجرا رخ نداد؛ تست و reviewer اجرا نشدند. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: FOURTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / EXPLICIT_CORE_TOOL_ALLOWLIST_AND_NO_ALWAYS_ON_DOC / RETRY_PENDING.
+
+
+#### خطای پنجم و حذف auto-memory — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523570815\`; Job: \`155894062749\`; artifact: \`17323892326\`.
+- گیت پنج‌سندی PASS شد؛ Qwen Code نصب شد و workflow به مرحله writer رسید.
+- درخواست اولیه پس از حذف QWEN.md و افزودن \`--core-tools\` از 9,908 به 9,343 token کاهش یافت، اما هنوز از TPM رایگان 8,000 بیشتر بود. log نشان داد حدود 965 token auto-memory همچنان به context افزوده می‌شود.
+- اصلاح پنجم: خاموش‌کردن managed auto-memory و auto-dream در settings هر دو نقش؛ گزیده‌های پنج سند به 120 کاراکتر برای هر خط و بخش‌های حیاتی محدود شدند. خواندن کامل هر پنج سند از main و fingerprintهای آن‌ها در گیت حفظ است؛ agent فقط brief کوتاه و شناسه fingerprintها را می‌بیند.
+- هیچ درخواست موفق مدل، تغییر fixture، تست یا بازبینی در این اجرا رخ نداد. هیچ تغییر عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: FIFTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / AUTO_MEMORY_DISABLED_AND_BRIEF_REDUCED / RETRY_PENDING.
+
+
+#### خطای ششم و ساده‌سازی سطح ابزار — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523671122\`; Job: \`155894392668\`; artifact: \`17323348808\`.
+- گیت پنج‌سندی PASS شد؛ brief به 4,222 کاراکتر/640 واژه رسید و auto-memory در settings غیرفعال شد.
+- با وجود این، درخواست اولیه 8,727 token بود و هنوز 727 token بالاتر از TPM رایگان قرار داشت. هیچ کد یا تستی اجرا نشد.
+- اصلاح ششم: brief به پنج خلاصه کوتاه با fingerprint کامل هر سند تبدیل شد؛ برنامه‌نویس فقط یک ابزار \`write_file\` دارد و کد فعلی/brief داخل prompt محدود قرار می‌گیرد؛ بازبین فقط \`read_file\` دارد. QWEN.md و auto-memory حذف/غیرفعال هستند؛ هیچ shell، web، agent یا tool bridge در دسترس عامل نیست.
+- این تغییر سطح ابزار را حداقلی می‌کند؛ عامل هنوز باید واقعاً از write_file برای تغییر فایل مصنوعی استفاده کند و تست مستقل بیرون از عامل اجرا می‌شود.
+- وضعیت: SIXTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / ONE_TOOL_WRITER_AND_ONE_TOOL_REVIEWER / RETRY_PENDING.
+
+
+#### خطای هفتم و کوتاه‌سازی prompt عامل — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523811922\`; Job: \`155894854344\`; artifact: \`17324545425\`.
+- گیت پنج‌سندی PASS شد؛ brief کوتاه 1,875 کاراکتر/221 واژه بود؛ QWEN.md و auto-memory حذف/غیرفعال؛ writer فقط write_file و reviewer فقط read_file داشتند.
+- درخواست اولیه همچنان 8,244 token بود (244 بالاتر از TPM=8,000). بنابراین schema و system prompt ثابت Qwen Code سهم غالب را دارند؛ خلاصه اسناد هنوز در prompt writer بیش از نیاز بود.
+- اصلاح هفتم: prompt writer دیگر متن brief را تکرار نمی‌کند؛ فقط خلاصه کوتاه قواعد پروژه، task مصنوعی و محتوای فایل هدف را دریافت می‌کند. بازبین نیز فقط قواعد ایمنی و نام سه فایل شواهد را در prompt می‌گیرد و آن‌ها را با read_file می‌خواند. brief و SHAهای پنج سند همچنان در artifact حفظ می‌شوند.
+- هیچ درخواست موفق مدل یا تغییر fixture/تست/بازبینی در این اجرا رخ نداد. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: SEVENTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / PROMPT_MINIMIZED / RETRY_PENDING.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50525151290 — ثبت شکست و اصلاح کنترل‌شده پیش از اقدام
+- زمان UTC: 2026-12-19T18:43Z (بر اساس timestamp لاگ GitHub Actions)
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50525151290 روی head 2586c925267add25c1ad70f826a6cfcbff2bd10a با conclusion=failure.
+- هدف/علت: رفع علت واقعی HTTP 413 بدون افزایش سهمیه، فعال‌کردن پرداخت، یا کاهش گیت ضدفراموشی.
+- شواهد: پنج سند کامل از origin/main با موفقیت خوانده و SHA-256 شدند؛ brief=1,875 chars/23 lines؛ Qwen Code 0.30.6 نصب شد؛ writer درخواست 8,811 توکن فرستاد در برابر سقف 7,000 ITPM سازمان؛ Groq HTTP 413. هیچ tool call یا فایل‌نویسی عامل انجام نشد؛ تست و reviewer به علت fail-fast اجرا نشدند. Artifact=17324423145.
+- تشخیص: کاهش بیشتر خلاصه پنج سند به تنهایی علت غالب را برطرف نمی‌کند؛ system prompt پیش‌فرض و schema ابزارهای Qwen Code بخش عمده بار اولیه را تشکیل می‌دهند. مستندات رسمی Qwen Code گزینه --system-prompt را برای جایگزینی system prompt پیش‌فرض و کاهش context معرفی می‌کنند.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی .github/workflows/agent_lab_qwen.yml در همین شاخه؛ جایگزینی system prompt پیش‌فرض با دستور کوتاه و نقش‌محور، حفظ allowlist تک‌ابزاری write_file برای writer و read_file برای reviewer، افزودن سقف turn/tool-call؛ هیچ دسترسی shell/network/GitHub/trading/Bale اضافه نمی‌شود.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در همین branch؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر CLI گزینه system-prompt را نپذیرد یا مدل باز هم 413/empty response بدهد، اجرا fail-closed؛ هیچ پرداخت یا تغییر billing؛ هیچ main/production/PAPER/trading/secret/permission تغییر نمی‌کند.
+- وضعیت پیش از اصلاح: FAILED_HTTP_413 / ARTIFACT_SAVED / FIX_PLANNED.
+
+
+#### نتیجه تکمیلی ACT-20261219-QWEN-CODE-RUN-50525151290
+- artifact خام بررسی شد؛ writer.log علت را صریحاً HTTP 413 / Requested 8811 / ITPM limit 7000 نشان داد؛ هیچ خروجی کدنویسی یا tool call ایجاد نشده بود.
+- اصلاح workflow در commit `b443f1be28ab2bd336ab008e9a30b87de27dbcb1`: system prompt پیش‌فرض هر دو نقش با دستور کوتاه اختصاصی از طریق `--system-prompt` جایگزین شد؛ writer همچنان فقط write_file و reviewer فقط read_file دارد؛ سقف turn و tool-call اضافه شد.
+- گزارش تفصیلی: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525151290.md`؛ commit گزارش `bb6fcc6f4fb95c77803798e547bd1e81aee04926`.
+- هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
+- وضعیت: FAILURE_DIAGNOSED / PROMPT_OVERHEAD_REDUCED_ON_EXPERIMENT_BRANCH / RETRY_PENDING; پذیرش عامل هنوز ثابت نشده است.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50525893514 — ثبت شکست و اصلاح بعدی پیش از اقدام
+- زمان UTC: 2026-12-19T18:50Z (بر اساس timestamp لاگ GitHub Actions)
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50525893514 روی head a922a03691ede681a9f9395d47eb101cd99b4611 با conclusion=failure.
+- هدف/علت: حذف وابستگی عامل به function/tool calling ناسازگار در endpoint فعلی Groq، بدون کاهش آزمون مستقل یا افزودن دسترسی.
+- شواهد: گیت پنج‌سندی، نصب CLI و آماده‌سازی workspace موفق؛ writer با خطای Groq `Failed to call a function` متوقف شد؛ usage_record یک درخواست، صفر tool call، صفر فایل ویرایش‌شده ثبت کرد. Artifact=17324756952.
+- تشخیص: جایگزینی system prompt، خطای 413 را به خطای function calling تبدیل کرد اما ابزار write_file از طریق endpoint فعلی قابل استفاده نشد؛ بنابراین هنوز هیچ توانایی عملیاتی writer اثبات نشده است.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین شاخه؛ حذف ابزارهای قابل فراخوانی از دو نقش با allowlist خالی/غیرقابل‌تطبیق؛ writer باید فقط متن کامل فایل مصنوعی را در یک code fence برگرداند و wrapper محدود آن را در workspace موقت استخراج کند؛ reviewer باید code/patch/test output را inline دریافت و فقط verdict متنی بدهد. تست‌ها همچنان بیرون از مدل اجرا می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch آزمایشی؛ بدون merge PR #107.
+- ریسک/کنترل: اگر CLI نتواند بدون ابزار اجرا شود، اگر خروجی قابل parse نباشد، یا تست/reviewer fail شوند، workflow fail-closed؛ هیچ shell/network/GitHub/trading/Bale دسترسی به مدل داده نمی‌شود؛ هیچ پرداخت یا تغییر billing؛ main و production/PAPER دست‌نخورده.
+- وضعیت پیش از اصلاح: FAILED_FUNCTION_CALL / ARTIFACT_SAVED / TEXT_ONLY_AGENT_APPROACH_PLANNED.
+
+
+#### نتیجه تکمیلی ACT-20261219-QWEN-CODE-RUN-50525893514
+- artifact خام بررسی شد؛ خطای Groq `Failed to call a function` بود؛ usage_record یک درخواست، صفر token گزارش‌شده، صفر tool call و صفر فایل ویرایش‌شده ثبت کرد. Artifact=17324756952.
+- اصلاح بعدی در workflow انجام شد: دو نقش به خروجی متنی بدون ابزار تغییر کردند؛ writer فقط یک code fence پایتون می‌دهد و wrapper محدود فقط همان فایل مصنوعی را استخراج می‌کند؛ reviewer کد/patch/نتایج شش تست را inline می‌گیرد و verdict متنی می‌دهد. ابزارهای مدل با allowlist غیرقابل‌تطبیق و max-tool-calls=0 مسدودند.
+- commit تغییر workflow: `21add4a55180a77209a966d3da410178e16eb0be`; اصلاح ساختار reviewer/YAML: `9a7945f12f8aa8b30eb0603c2d6f017cda0ad973`; گزارش: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525893514.md`.
+- هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
+- وضعیت: FUNCTION_CALL_FAILURE_DIAGNOSED / TEXT_ONLY_WRITER_REVIEWER_ON_EXPERIMENT_BRANCH / RETRY_PENDING.
+
+
+### ACT-20261219-QWEN-CODE-WORKFLOW-TAIL-FIX — اصلاح ساختار workflow پیش از پذیرش اجرا
+- زمان: 2026-12-19؛ timestamp دقیق این ثبت در Git commit درج شده است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: read-back فایل پس از اصلاح text-only نشان داد suffix قدیمی reviewer/upload به‌صورت تکراری باقی مانده بود؛ push run 50526098953 با name برابر path فایل و بدون job خاتمه یافت و به‌عنوان نتیجه مدل محسوب نمی‌شود.
+- هدف/علت: بازگرداندن ساختار معتبر workflow و جلوگیری از پذیرش اجرای فاقد job.
+- محدوده: فقط انتهای `.github/workflows/agent_lab_qwen.yml` در branch آزمایشی؛ reviewer step به‌طور کامل جایگزین و دقیقاً یک upload step باقی ماند.
+- اصلاح: commit `d7c29672d92a9e480647f1545e5ff8f48ae668b5`; read-back نشان داد chars=11958 و upload step count=1.
+- ریسک/کنترل: فقط آزمایش synthetic؛ main، production، secret، permissions، billing، PAPER و trading تغییر نکردند؛ ادغام PR #107 ممنوع.
+- وضعیت: YAML_TAIL_CORRECTED_ON_EXPERIMENT_BRANCH / FRESH_RUN_REQUIRED.
+
+
+### ACT-20261219-QWEN-CODE-EXPERIMENT-PUSH-TRIGGER — پیش‌ثبت محدودسازی اجرای آزمایش
+- زمان: 2026-12-19؛ timestamp دقیق در commit ثبت می‌شود.
+- عامل: ChatGPT / GitHub repository connector
+- هدف: اجرای خودکار آزمایش text-only پس از هر اصلاح روی شاخه آزمایشی، بدون dispatch دستی یا نیاز به دخالت مالک.
+- محدوده پیشنهادی: فقط `.github/workflows/agent_lab_qwen.yml`؛ افزودن رویداد push با allowlist دقیق branch برابر `experiment/qwen-code-multi-agent-20261219`؛ رویداد pull_request به main و workflow_dispatch فعلی حفظ می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش مستقل در همین branch؛ بدون ادغام PR #107.
+- کنترل: هیچ push-trigger روی main یا شاخه‌های دیگر فعال نمی‌شود؛ permissions فقط contents:read؛ secrets فقط GROQ_API_KEY موجود؛ no shell/network/GitHub/trading/Bale agent tools؛ no payment/billing; PAPER ONLY.
+- وضعیت پیش از اقدام: APPROVED_WITHIN_EXPERIMENT_SCOPE / PUSH_TRIGGER_NOT_YET_ADDED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526260885 — ثبت شکست بودجه و اصلاح بعدی پیش از اقدام
+- زمان: 2026-12-19؛ timestamp دقیق در GitHub Actions و commit ثبت است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526260885 روی head `461a58dfac37d09a68e9e267458ed0b6c4b15c46` با conclusion=failure.
+- هدف/علت: تشخیص علت باقی‌ماندن HTTP 413 پس از حذف tool calling و تعیین آخرین اصلاح کم‌هزینه و محدود.
+- شواهد: پنج سند main، setup، نصب CLI و workspace PASS؛ writer با HTTP 413، Requested 7727 در برابر 7000 ITPM متوقف شد؛ صفر tool call و صفر فایل ویرایش‌شده؛ تست/reviewer skipped؛ artifact=17325655355.
+- تشخیص: مقدار `tools.core=["__none__"]` ابزارها را به‌طور مؤثر از registry حذف نکرده و سربار context اولیه همچنان بالاتر از حد است.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین branch؛ استفاده از تنظیم مستند `tools.disabled` برای پنهان‌کردن built-in tools، کوتاه‌سازی بیشتر prompt و حفظ model/provider settings؛ writer خروجی متنی یک code fence؛ reviewer خروجی متنی verdict؛ تست‌ها بیرون از مدل.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر setting ناشناخته باشد، ابزارها هنوز حاضر باشند، یا درخواست از سقف Free عبور کند، اجرا fail-closed؛ هیچ پرداخت/upgrade/billing، secret، permission، main، production، PAPER یا trading تغییر نمی‌کند.
+- وضعیت: FAILED_HTTP_413_7727_TOKENS / DISABLED_TOOL_REGISTRY_FIX_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526374770 — ثبت خطای سوم و آخرین اصلاح CLI
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit ثبت است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526374770 روی head `ae9a8d97cf81b33a1a00c9787a937c24e5647428` با conclusion=failure.
+- هدف/علت: تشخیص آخرین مسیر برای کاهش context ثابت Qwen CLI بدون پرداخت یا افزایش سهمیه.
+- شواهد: پنج سند main و setup موفق؛ writer با HTTP 413، Requested 7618 در برابر 7000 ITPM متوقف شد؛ صفر tool calls و zero edits؛ artifact=17325710252. هشدار config نشان داد نام ابزار `grep` معتبر نیست و نام canonical آن `grep_search` است.
+- تشخیص: ابزارهای پنهان‌شده و prompt کوتاه‌تر فقط 109 توکن از درخواست اولیه کم کردند؛ context پایه Qwen Code همچنان با Free TPM ناسازگار است.
+- محدوده اصلاح نهایی: فقط workflow همین branch؛ استفاده از bare/headless CLI با `--system-prompt` کوتاه، `--exclude-tools` برای ابزارهای built-in و تنظیم صریح provider از CLI/environment؛ عدم استفاده از tool calling؛ model output text-only.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: هیچ پرداخت/upgrade/billing؛ no secrets display, no permission change, no main/production/PAPER/trading; اگر flags یا auth path پشتیبانی نشوند یا TPM باز هم رد کند، Qwen Code+Groq به‌عنوان گزینه عملیاتی رد و مسیر آماده دیگر ارزیابی می‌شود.
+- وضعیت: FAILED_HTTP_413_7618_TOKENS / FINAL_BARE_CLI_RETRY_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526557036 — ثبت خطای سقف خروجی و اصلاح پیش از اقدام
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit درج شده است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526557036 روی head `9f7e28af68c2a5916abd3fd82400069f7a8fb387` با conclusion=failure.
+- هدف/علت: رفع HTTP 400 مربوط به max_tokens بدون تغییر طرح/پرداخت.
+- شواهد: گیت پنج‌سندی و setup موفق؛ Groq درخواست را به‌علت max_tokens بالاتر از 16,384 برای مدل qwen/qwen3.8-27b رد کرد؛ هیچ output/tool call/file edit؛ artifact=17325003330.
+- تشخیص: bare mode با provider flags، تنظیم generationConfig در workspace را دور زد و سقف خروجی مدل را محدود نکرد.
+- محدوده اصلاح بعدی: فقط workflow همین branch؛ بازگشت به normal configured provider؛ افزودن `generationConfig.maxOutputTokens=4096` و `samplingParams.max_tokens=4096` برای هر دو نقش؛ حفظ contextWindowSize=6000، system prompt کوتاه، tool exclusions و مدل‌های فعلی.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ اگر TPM/output limit باز هم رد کند، Qwen+Groq رد و عامل آماده دیگری ارزیابی می‌شود.
+- وضعیت: FAILED_HTTP_400_MAX_TOKENS / BOUNDED_OUTPUT_CONFIG_FIX_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526678553 — ثبت خطای 7234 توکن و آخرین اصلاح بودجه
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit درج شده است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526678553 روی head `362f3350499a1287c66eaf46e727416bce0a67e9` با conclusion=failure.
+- هدف/علت: تشخیص آخرین کاهش امن ورودی Qwen Code برای Free TPM.
+- شواهد: پنج سند main و setup موفق؛ writer با HTTP 413، Requested 7234 در برابر 7000 ITPM متوقف شد؛ صفر output/tool calls/file edits؛ artifact=17325106924.
+- تشخیص: normal mode با system prompt کوتاه و tool exclusions هنوز 234 توکن از سقف عبور می‌کند؛ bare mode در اجرای قبلی از سقف ورودی عبور کرد اما به‌دلیل max_tokens پیش‌فرض خطای 400 داد.
+- محدوده اصلاح بعدی: فقط workflow همین branch؛ استفاده از bare mode به‌همراه explicit provider/model flags و `QWEN_CODE_MAX_OUTPUT_TOKENS=4096` برای هر دو نقش؛ tool exclusions و خروجی text-only حفظ می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ در صورت شکست این تلاش، Qwen CLI + Groq دیگر تکرار نمی‌شود و گزینه agent آماده دیگر بررسی می‌شود.
+- وضعیت: FAILED_HTTP_413_7234_TOKENS / BARE_WITH_OUTPUT_CAP_RETRY_PLANNED.
