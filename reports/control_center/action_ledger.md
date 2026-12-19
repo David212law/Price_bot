@@ -1601,3 +1601,23 @@
 - وضعیت نهایی: PASSED_WITH_EVIDENCE
 - نتیجه: گزارش نهایی ذخیره شد.
 - مدرک: reports/control_center/20261219T131918Z_price_bot.md
+
+
+### ACT-20261219T160000Z-B4E91A — پیش از اقدام
+- زمان UTC: 2026-12-19T16:00:00Z
+- عامل: ChatGPT / GitHub repository connector
+- اقدام: fix_bale_readonly_snapshot_and_report_evidence
+- هدف/علت: رفع نقص گزارش مسیر عادی LLM/tool-call که ref/commit و پنج fingerprint را در گزارش نهایی درج نمی‌کرد؛ جلوگیری از commit تغییرات مخزن برای درخواست‌های صریح READ-ONLY؛ حفظ offset/journal تحویل برای جلوگیری از replay.
+- محدوده: شاخه مستقل fix/bale-readonly-snapshot-20261219؛ scripts/control_center.py، scripts/bale_gateway.py، .github/workflows/bale_chat.yml، تست‌های مرتبط و docs/STATE.md، docs/CURRENT_TASK.md، docs/PLAN.md در صورت نیاز.
+- مجوز: درخواست صریح مالک در گفتگو برای حل کامل مشکلات ضدفراموشی/Bale و آماده‌سازی اتصال ابزارها؛ فقط این اصلاحات. PAPER، سفارش واقعی، secret، credential و اتصال venue ممنوع.
+- ریسک/اثر: تغییر کنترل‌شده مسیر گزارش و ذخیره state؛ حفظ سیاست fail-closed، at-most-once و PAPER ONLY؛ هیچ workflow dispatch یا PAPER اجرا نمی‌شود.
+- اسناد پنج‌گانه خوانده‌شده از main پیش از اقدام: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md؛ HEAD مبنا=1869927f7fb57374bad50b38470d26ca5b227328.
+- وضعیت پیش از اقدام: APPROVED؛ فقط شاخه و PR، بدون merge تا CI و read-back.
+
+
+#### نتیجه میان‌مرحله‌ای ACT-20261219T160000Z-B4E91A
+- PR #102 باز شد: https://github.com/David212law/Price_bot/pull/102؛ شاخه fix/bale-readonly-snapshot-20261219.
+- CI run 50493569158 روی head d7d9092e4337edd0642c5b8a2b30afced73c9c5c موفق شد؛ 7 suite و 123 تست PASS؛ compile کنترل‌سنتر و موتور PAPER PASS.
+- CI اولیه run 50493495777 یک خطای نام‌گذاری متغیر در تست جدید نشان داد؛ تست اصلاح شد و run نهایی موفق ثبت شد. شکست اولیه پنهان نشده است.
+- محدودیت: هنوز PR ادغام نشده؛ آزمون زنده Bale/cache پس از ادغام OPEN است. هیچ dispatch، PAPER، سفارش واقعی یا اتصال venue اجرا نشد.
+- وضعیت فعلی: PASSED_WITH_EVIDENCE / PR_OPEN / WAITING_FOR_FINAL_REVIEW_AND_MERGE.

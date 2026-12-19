@@ -235,6 +235,16 @@ PAPER ONLY
                 health_monitor.run(root, notify=False)
             self.assertFalse((root / "reports/control_center/health_state.json").exists())
 
+    def test_read_only_preflight_does_not_create_or_modify_health_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self.make_repo(root)
+            state_path = root / "reports/control_center/health_state.json"
+            result = health_monitor.run(root, notify=True, write_state=False)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["persistence"], "skipped_read_only_preflight")
+            self.assertFalse(state_path.exists())
+
     def test_monitor_does_not_notify_when_state_is_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
@@ -253,16 +263,41 @@ PAPER ONLY
         self.assertIn("reports/control_center/", git_add)
         self.assertNotIn("reports/control_center/action_ledger.md", git_add)
 
-    def test_bale_workflow_blocks_when_health_monitor_fails(self):
+    def test_bale_read_only_requests_skip_repo_writes_but_keep_delivery_cache(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
-        health_step = workflow.split("- name: Run central repository health monitor", 1)[1].split(
+        self.assertIn("uses: actions/cache@v4", workflow)
+        self.assertIn(".bale_state.json", workflow)
+        self.assertIn("reports/trade_reporting_agent/state.json", workflow)
+        self.assertIn("reports/control_center/action_ledger.md", workflow)
+        self.assertIn("id: gateway", workflow)
+        self.assertIn("repo_write_allowed != 'false'", workflow)
+        save_step = workflow.split("Save central Bale and PAPER reporting state", 1)[1]
+        self.assertIn("steps.gateway.outputs.repo_write_allowed != 'false'", save_step)
+
+    def test_read_only_health_preflight_runs_before_gateway_without_writing_state(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
+        preflight = workflow.split("- name: Validate repository health before Bale polling", 1)[1].split(
             "- name: Download completed PAPER artifact", 1
         )[0]
-        self.assertNotIn("continue-on-error", health_step)
+        self.assertIn("--no-state-write --no-bale", preflight)
         self.assertLess(
-            workflow.index("Run central repository health monitor"),
+            workflow.index("Validate repository health before Bale polling"),
             workflow.index("Process authorized Bale commands through central control center"),
+        )
+
+    def test_stateful_health_monitor_is_skipped_for_explicit_read_only_requests(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
+        stateful = workflow.split("- name: Run central repository health monitor", 1)[1].split(
+            "- name: Send PAPER report through the central Bale workflow", 1
+        )[0]
+        self.assertNotIn("continue-on-error", stateful)
+        self.assertIn("if: steps.gateway.outputs.repo_write_allowed != 'false'", stateful)
+        self.assertLess(
+            workflow.index("Process authorized Bale commands through central control center"),
+            workflow.index("Run central repository health monitor"),
         )
 
 

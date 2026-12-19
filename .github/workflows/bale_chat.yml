@@ -29,16 +29,25 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Persist transport offset outside git so read-only requests do not need a repo commit.
+      - name: Restore and persist Bale delivery journal
+        uses: actions/cache@v4
+        with:
+          path: |
+            .bale_state.json
+            reports/trade_reporting_agent/state.json
+            reports/control_center/action_ledger.md
+          key: ${{ runner.os }}-bale-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-bale-state-
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Run central repository health monitor
-        env:
-          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
-          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
-        run: python scripts/health_monitor.py
+      - name: Validate repository health before Bale polling
+        run: python scripts/health_monitor.py --no-state-write --no-bale
 
       - name: Download completed PAPER artifact
         if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
@@ -51,6 +60,7 @@ jobs:
           path: incoming
 
       - name: Process authorized Bale commands through central control center
+        id: gateway
         env:
           BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
           BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
@@ -65,6 +75,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/bale_gateway.py
+
+      - name: Run central repository health monitor
+        if: steps.gateway.outputs.repo_write_allowed != 'false'
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: python scripts/health_monitor.py
 
       - name: Send PAPER report through the central Bale workflow
         if: ${{ github.event_name == 'workflow_run' }}
@@ -91,7 +108,7 @@ jobs:
           python scripts/trade_reporting_agent.py --event-type schedule
 
       - name: Save central Bale and PAPER reporting state
-        if: ${{ always() }}
+        if: ${{ always() && steps.gateway.outputs.repo_write_allowed != 'false' }}
         run: |
           git config user.name "Bale Control Center"
           git config user.email "bale-control-center@users.noreply.github.com"

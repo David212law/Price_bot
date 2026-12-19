@@ -19,8 +19,10 @@
 ### A3. دفتر و بازیابی
 - پیش/پس هر اقدام در action_ledger ثبت شود؛ ref/commit واقعی از git rev-parse HEAD و پنج fingerprint از همان checkout گرفته شوند؛ تغییر commit یا محتوا حین خواندن/درخواست → fail-closed.
 - شکست/توقف نیز ثبت شود؛ موفقیت فقط با مدرک واقعی.
-- Gateway updateها را ترتیبی پردازش کند؛ in_progress پیش از اجرا، offset پس از تعیین تکلیف، نوشتن اتمیک و بدون متن پیام/token/chat id؛ state خراب fail-closed و اجرای نامشخص هرگز خودکار تکرار نشود.
-- READ_ONLY_CONTENT فقط نسبت به repo/اسناد/Workflow است؛ offset و journal پیام Bale در لایه تحویل جداگانه ثبت می‌شوند، پس کل سامانه strict read-only نیست.
+- Gateway ترتیبی: in_progress، offset پس از تعیین تکلیف، atomic state و at-most-once؛ خرابی state/اجرای نامشخص → fail-closed.
+- offset/journal، ledger و reporter watermark در Actions cache خارج git persist شود؛ batch مخلوط، commit عادی را حفظ کند.
+- read-only: preflight سلامت بدون نوشتن؛ health-state و repo commit skip؛ گزارش عادی از save_report با ref/commit، پنج SHA، model/provider و snapshot پیش/پس.
+
 
 ### A4. معیارهای پذیرش ضدفراموشی
 1. سند مفقود/منقضی/متناقض یا مجوز نامشخص → توقف امن.
