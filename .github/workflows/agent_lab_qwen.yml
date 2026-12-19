@@ -100,7 +100,7 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "disabled": ["read_file", "write_file", "edit", "run_shell_command", "glob", "grep", "list_directory", "web_fetch", "web_search", "agent", "tool_search", "tool_call"],
+              "disabled": ["read_file", "write_file", "edit", "notebook_edit", "run_shell_command", "glob", "grep_search", "list_directory", "zoom_image", "read_mcp_resource", "web_fetch", "web_search", "agent", "task", "list_agents", "tool_search", "tool_call", "enter_plan_mode", "exit_plan_mode", "ask_user_question", "task_stop", "send_message", "structured_output", "todo_write", "save_memory", "manage_memory", "search_memory", "lsp", "cron_create", "cron_list", "cron_delete"],
               "approvalMode": "plan"
             },
             "permissions": {
@@ -130,7 +130,7 @@ jobs:
           EOF
           )
           SYSTEM_PROMPT="You are a coding model with no tools. Return exactly one fenced python code block with the requested file contents."
-          qwen --system-prompt "$SYSTEM_PROMPT" -p "$PROMPT" --core-tools __none__ --max-session-turns 3 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/writer.log 2>&1
+          qwen --bare --auth-type openai --model qwen/qwen3.8-27b --openai-api-key "$GROQ_API_KEY" --openai-base-url "https://api.groq.com/openai/v1" --system-prompt "$SYSTEM_PROMPT" --exclude-tools "read_file,write_file,edit,notebook_edit,run_shell_command,glob,grep_search,list_directory,zoom_image,read_mcp_resource,web_fetch,web_search,agent,task,list_agents,tool_search,tool_call,enter_plan_mode,exit_plan_mode,ask_user_question,task_stop,send_message,structured_output,todo_write,save_memory,manage_memory,search_memory,lsp,cron_create,cron_list,cron_delete" -p "$PROMPT" --max-session-turns 2 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/writer.log 2>&1
           python - <<'PY'
           from pathlib import Path
           import re
@@ -217,7 +217,7 @@ jobs:
           EOF
           )
           SYSTEM_PROMPT="You are an independent code reviewer with no tools. Assess only supplied evidence; do not invent test results. End with exactly VERDICT: PASS or VERDICT: FAIL."
-          qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools __none__ --max-session-turns 3 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          qwen --bare --auth-type openai --model openai/gpt-oss-120b --openai-api-key "$GROQ_API_KEY" --openai-base-url "https://api.groq.com/openai/v1" --system-prompt "$SYSTEM_PROMPT" --exclude-tools "read_file,write_file,edit,notebook_edit,run_shell_command,glob,grep_search,list_directory,zoom_image,read_mcp_resource,web_fetch,web_search,agent,task,list_agents,tool_search,tool_call,enter_plan_mode,exit_plan_mode,ask_user_question,task_stop,send_message,structured_output,todo_write,save_memory,manage_memory,search_memory,lsp,cron_create,cron_list,cron_delete" -p "$REVIEW_PROMPT" --max-session-turns 2 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
