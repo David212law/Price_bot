@@ -1759,3 +1759,11 @@
 - وضعیت PR در لحظه ایجاد: OPEN، non-draft، mergeable=false؛ علت mergeability هنوز بررسی نشده و هیچ merge انجام نشده است. PR خارج از تفویض محدود نگهداری خودکار است و ادغام خودکار انجام نمی‌شود.
 - ابزارهای Qwen Code/Gemini CLI نصب یا متصل نشده‌اند؛ فقط نامزدهای ارزیابی‌اند. هیچ secret، permission، Workflow، حساب، PAPER یا سفارش تغییر/اجرا نشد.
 - وضعیت: RUNNING؛ منتظر CI و read-back نهایی پنج سند/فایل‌ها.
+
+#### تکمیل ارزیابی اولیه ابزارهای رایگان — ACT-20261219-MULTI-AGENT-FREE-PLAN
+- بررسی مستندات رسمی در 2026-12-19 نشان داد Qwen OAuth رایگان قدیمی از 2026-04-15 متوقف شده است؛ Qwen Code اکنون برای Qwen Account OAuth به اشتراک Plus/Pro نیاز دارد. منابع: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/ و https://github.com/QwenLM/qwen-code/blob/main/docs/users/support/tos-privacy.md.
+- Gemini CLI: مستندات رسمی سقف 1000 درخواست/روز برای ورود با Google account و 250 درخواست/روز برای API key رایگان را اعلام می‌کند؛ برای headless mode باید API key یا Vertex AI استفاده شود. OAuth گوگل برای اجرای headless در CI مناسب فرض نمی‌شود. منابع: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/quota-and-pricing.md و https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx.
+- Qwen Code و Gemini CLI هنوز نصب/متصل نشده‌اند؛ مسیرهای احراز هویت/شرایط استفاده و امکان اجرای مجاز در CI باید قبل از هر اتصال بررسی شود. هیچ secret جدیدی اضافه یا خوانده نشد.
+- مستندات برنامه اصلاح شدند تا Qwen OAuth از فهرست رایگان قطعی حذف و Gemini API-key free tier فقط به‌عنوان نامزد مشروط معرفی شود.
+- وضعیت فعلی: PR #106 باز است؛ CI روی head قبلی در حال اجرا بود و پس از اصلاح مستندات، head جدید نیازمند CI تازه است. ادغام انجام نشده؛ PR خارج از تفویض auto-repair است.
+- وضعیت ACT: RUNNING؛ منتظر CI روی head نهایی و read-back نهایی.
