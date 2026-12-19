@@ -33,7 +33,7 @@ def _safe_diagnostic(value):
     for secret in (KEY, GH):
         if secret:
             text = text.replace(secret, "[REDACTED]")
-    text = re.sub(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+", r"\\1[REDACTED]", text)
+    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/-]+", r"\1[REDACTED]", text)
     text = re.sub(r"gsk_[A-Za-z0-9_-]+", "[REDACTED_GROQ_KEY]", text)
     return text[:500]
 
