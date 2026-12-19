@@ -1959,3 +1959,16 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
 - کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ در صورت شکست این تلاش، Qwen CLI + Groq دیگر تکرار نمی‌شود و گزینه agent آماده دیگر بررسی می‌شود.
 - وضعیت: FAILED_HTTP_413_7234_TOKENS / BARE_WITH_OUTPUT_CAP_RETRY_PLANNED.
+
+
+### ACT-20261220-QWEN-CODE-RUN-50526802083 — ثبت خطای منطق اعتبارسنجی و اصلاح محدود پیش از اقدام
+- زمان UTC: 2026-12-19T18:59Z (بر اساس timestamp لاگ GitHub Actions؛ گزارش در نشست 2026-12-20 تکمیل شد).
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526802083 روی head `dda097618156101ecbd76b404c114140d63cf969` با conclusion=failure.
+- هدف/علت: اصلاح یک نقص مشخص در خروجی نویسنده، پس از آنکه اجرای text-only توانست فایل را تولید کند.
+- شواهد: پنج سند main، setup، نصب CLI و writer همگی موفق؛ writer یک code fence معتبر تولید کرد و فایل synthetic را تغییر داد. تست‌ها: 4 passed, 2 failed؛ هر دو شکست برای NaN بود، چون خروجی از `math.isinf` استفاده کرده و NaN را تشخیص نداده است. Artifact=17325695815؛ فایل تولیدشده و test-results.txt بررسی شد.
+- تشخیص: مسیر text-only بدون tool calling کار می‌کند و از سد TPM عبور کرده؛ کیفیت کد هنوز نقص منطقی دارد. reviewer به علت توقف روی تست‌ها اجرا نشد.
+- محدوده اصلاح بعدی: فقط prompt گام writer در workflow آزمایشی همین branch؛ الزام صریح `math.isfinite(price_num)` و `math.isfinite(discount_num)`، رد صریح NaN و ±Infinity، عدم استفاده از `math.isinf` به‌تنهایی؛ هیچ تغییر به fixture/test یا کد اصلی پروژه داده نمی‌شود.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic در همین branch؛ بدون ادغام PR #107.
+- ریسک/کنترل: یک اجرای آزمایشی دیگر با سقف تلاش محدود؛ اگر تست‌ها fail شوند، fail-closed و توقف/ارزیابی provider جایگزین؛ no billing/upgrade; هیچ secret/permission/main/production/PAPER/trading/Bale تغییر نمی‌کند.
+- وضعیت پیش از اصلاح: WRITER_OUTPUT_CREATED / 4_OF_6_TESTS_PASS / NAN_VALIDATION_DEFECT / REVIEWER_SKIPPED.
