@@ -1692,3 +1692,15 @@
 - در این شاخه، سیاست تفویض پایدار، محدوده مجاز، ممنوعیت‌ها، گیت ادغام و الزام ثبت/بازخوانی مستند شده است.
 - هنوز هیچ تغییر در main، هیچ ادغام PR، هیچ workflow dispatch، PAPER یا عملیات معاملاتی انجام نشده است.
 - وضعیت: IMPLEMENTED_ON_BRANCH / PENDING_CI_AND_MERGE.
+
+
+### ACT-20261219T170500Z-CI-FAILURE-CORRECTION — ثبت شکست آزمون و اصلاح
+- زمان UTC: 2026-12-19T17:05:00Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: CI مربوط به PR #104، run 50514392192، conclusion=failure.
+- هدف/علت: ثبت علت واقعی شکست و بازگرداندن بودجه prompt اسناد مرجع به حد اجباری.
+- شواهد: compile control center و PAPER موفق؛ suite اول 17/17 PASS؛ suite orchestration برابر 44/45 PASS؛ آزمون `test_live_core_documents_fit_and_are_fully_injected` به علت docs/PLAN.md=5134 chars در برابر سقف 4500 شکست خورد.
+- اصلاح: تغییر افزوده از docs/PLAN.md حذف و فایل دقیقاً به نسخه main بازگردانده شد؛ CURRENT_TASK خطا و اصلاح را ثبت کرد.
+- محدوده: فقط docs/PLAN.md و docs/CURRENT_TASK.md در شاخه `automation/guarded-auto-repair-20261219`; main دست‌نخورده.
+- مجوز: همان تفویض صریح مالک برای نگهداری/ضدفراموشی؛ بدون تغییر کد/Workflow/PAPER.
+- وضعیت: CORRECTED_ON_BRANCH / CI_RERUN_PENDING; ادغام ممنوع تا CI سبز و بازبینی مجدد.
