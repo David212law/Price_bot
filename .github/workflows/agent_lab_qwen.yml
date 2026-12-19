@@ -130,7 +130,8 @@ jobs:
           Use write_file to write only discount.py with the corrected implementation. Finish with a concise report.
           EOF
           )
-          qwen -p "$PROMPT" --core-tools write_file --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          SYSTEM_PROMPT="You are a coding agent in a disposable sandbox. Use only write_file to replace discount.py. Do not call other tools. Follow the user's task exactly and report briefly."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$PROMPT" --core-tools write_file --max-session-turns 5 --max-tool-calls 2 --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
           test -s discount.py
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
@@ -188,7 +189,9 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          qwen -p "You are an independent read-only reviewer in a disposable workspace. The workflow read and fingerprinted all five project documents from main. Rules: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Read writer.patch, discount.py, and test-results.txt with read_file. Evaluate correctness, edge cases, test results, and scope. Do not modify files or run commands. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          SYSTEM_PROMPT="You are an independent read-only code reviewer. Use only read_file. Never modify files or run commands. Follow the review task and end with exactly VERDICT: PASS or VERDICT: FAIL."
+          REVIEW_PROMPT="The workflow read and fingerprinted all five project documents from main. Rules: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Read writer.patch, discount.py, and test-results.txt with read_file. Evaluate correctness, edge cases, test results, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools read_file --max-session-turns 6 --max-tool-calls 4 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
