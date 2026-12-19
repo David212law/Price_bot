@@ -38,6 +38,31 @@ class SaveReportReadbackTests(unittest.TestCase):
             self.assertIn("sha256=", finish.call_args.args[2])
 
 
+class SaveReportSnapshotMetadataTests(unittest.TestCase):
+    def test_save_report_includes_exact_checkout_snapshot_and_provider_metadata(self):
+        documents = MandatoryDocumentGateTests()._valid_document_fixture()
+        source = {"ref": "main", "commit": "abc123"}
+        with tempfile.TemporaryDirectory(dir=control_center.ROOT) as temp_dir:
+            output = io.StringIO()
+            args = mock.Mock(project="price_bot")
+            with mock.patch.object(control_center, "REPORTS", control_center.pathlib.Path(temp_dir)), \\
+                 mock.patch.object(control_center, "read_required_project_documents", return_value=documents), \\
+                 mock.patch.object(control_center, "project_document_source", return_value=source), \\
+                 mock.patch.object(control_center, "assert_project_document_snapshot"), \\
+                 mock.patch.object(control_center, "begin_action", return_value="ACT-REPORT-SNAPSHOT"), \\
+                 mock.patch.object(control_center, "finish_action"), \\
+                 mock.patch("sys.stdout", output):
+                control_center.save_report(
+                    args, {"display_name": "Price_bot"}, "workflow status",
+                    "success", [], metadata={"model": "test-model", "providers": ["groq"]},
+                )
+            report = next(control_center.pathlib.Path(temp_dir).glob("*.md")).read_text(encoding="utf-8")
+            self.assertIn("ref=main; commit=abc123", report)
+            self.assertEqual(report.count("sha256="), 5)
+            self.assertIn('"model": "test-model"', report)
+            self.assertIn('"providers": [', report)
+
+
 class MandatoryDocumentGateTests(unittest.TestCase):
     def test_missing_documents_block_deterministic_dispatch_before_any_action(self):
         with mock.patch.object(control_center, "read_required_project_documents",
