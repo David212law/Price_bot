@@ -35,6 +35,12 @@
 8. جلسه جدید با اسناد فاز، کار جاری، اقدام بعدی و قواعد را درست بازیابی کند.
 9. عامل خارجی فقط پس از اثبات بارگذاری پنج سند compliant محسوب شود.
 
+### A5. تفویض تعمیر و ادغام خودکار
+- ایجنت نگهداری فقط در محدوده ضدفراموشی، نظارت، سلامت، کنترل‌سنتر، Gateway و تست‌های مستقیم مجاز است؛ پیش از هر اقدام پنج سند main را از یک snapshot بخواند و fail-closed عمل کند.
+- اصلاح فقط در شاخه مستقل؛ ثبت پیشینی/پسینی action_ledger؛ PR فقط برای تغییرات خودش.
+- ادغام خودکار فقط با CI/checkهای مرتبط PASS، تست و compile موفق، diff بازبینی‌شده، PR غیر Draft و بدون تعارض، head ثابت و expected_head_sha؛ سپس read-back از main.
+- trading/PAPER engine، strategy، venue adapter، secret/credential، حساب، permission، workflow permissions، branch protection، خرید/هزینه و معامله واقعی خارج از تفویض‌اند. هر ابهام یا شکست → توقف امن.
+
 ## B — اهداف چرخه PAPER ONLY
 - داده معتبر و cross-check برای Aster، Hyperliquid، KuCoin و Wallex؛ spot/perpetual جدا.
 - تشخیص bullish/bearish/ranging با hysteresis و کنترل انتقال رژیم.
