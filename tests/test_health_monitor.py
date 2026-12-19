@@ -253,6 +253,16 @@ PAPER ONLY
         self.assertIn("reports/control_center/", git_add)
         self.assertNotIn("reports/control_center/action_ledger.md", git_add)
 
+    def test_bale_read_only_requests_skip_repo_writes_but_keep_delivery_cache(self):
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: actions/cache@v4", workflow)
+        self.assertIn("path: .bale_state.json", workflow)
+        self.assertIn("id: gateway", workflow)
+        self.assertIn("repo_write_allowed != 'false'", workflow)
+        save_step = workflow.split("Save central Bale and PAPER reporting state", 1)[1]
+        self.assertIn("steps.gateway.outputs.repo_write_allowed != 'false'", save_step)
+
     def test_bale_workflow_blocks_when_health_monitor_fails(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
@@ -261,9 +271,10 @@ PAPER ONLY
         )[0]
         self.assertNotIn("continue-on-error", health_step)
         self.assertLess(
-            workflow.index("Run central repository health monitor"),
             workflow.index("Process authorized Bale commands through central control center"),
+            workflow.index("Run central repository health monitor"),
         )
+        self.assertIn("if: steps.gateway.outputs.repo_write_allowed != 'false'", health_step)
 
 
 if __name__ == "__main__":
