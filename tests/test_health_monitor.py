@@ -269,6 +269,7 @@ PAPER ONLY
         self.assertIn("uses: actions/cache@v4", workflow)
         self.assertIn(".bale_state.json", workflow)
         self.assertIn("reports/trade_reporting_agent/state.json", workflow)
+        self.assertIn("reports/control_center/action_ledger.md", workflow)
         self.assertIn("id: gateway", workflow)
         self.assertIn("repo_write_allowed != 'false'", workflow)
         save_step = workflow.split("Save central Bale and PAPER reporting state", 1)[1]
