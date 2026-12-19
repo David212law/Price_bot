@@ -142,7 +142,7 @@ def _write_github_output(name, value):
     if not output_path:
         return
     with open(output_path, "a", encoding="utf-8") as handle:
-        handle.write(f"{name}={value}\\n")
+        handle.write(f"{name}={value}\n")
 
 
 def _utc_now():
