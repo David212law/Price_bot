@@ -20,7 +20,7 @@
 - پیش/پس هر اقدام در action_ledger ثبت شود؛ ref/commit واقعی از git rev-parse HEAD و پنج fingerprint از همان checkout گرفته شوند؛ تغییر commit یا محتوا حین خواندن/درخواست → fail-closed.
 - شکست/توقف نیز ثبت شود؛ موفقیت فقط با مدرک واقعی.
 - Gateway ترتیبی: in_progress، offset پس از تعیین تکلیف، atomic state و at-most-once؛ خرابی state/اجرای نامشخص → fail-closed.
-- offset/journal و reporter watermark در Actions cache خارج git persist شود؛ batch مخلوط، commit عادی را حفظ کند.
+- offset/journal، ledger و reporter watermark در Actions cache خارج git persist شود؛ batch مخلوط، commit عادی را حفظ کند.
 - read-only: preflight سلامت بدون نوشتن؛ health-state و repo commit skip؛ گزارش عادی از save_report با ref/commit، پنج SHA، model/provider و snapshot پیش/پس.
 
 
