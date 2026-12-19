@@ -1774,3 +1774,9 @@
 - اصلاح: docs/STATE.md به 3963 کاراکتر و 49 خط کاهش یافت؛ docs/PLAN.md به نسخه اصلی 4468 کاراکتری main بازگردانده شد و برنامه تفصیلی در فایل مستقل باقی ماند. هیچ سقف یا گیت ایمنی تغییر نکرد.
 - این CI متعلق به head پیش از اصلاح است؛ نتیجه نهایی PR تا اجرای CI روی head اصلاح‌شده OPEN است. هیچ dispatch، PAPER یا معامله‌ای اجرا نشد.
 - وضعیت ACT: RUNNING؛ منتظر CI نهایی و read-back.
+
+#### اصلاح شرح PR و شمار فایل‌های نهایی — ACT-20261219-MULTI-AGENT-FREE-PLAN
+- به دلیل محدودیت صریح docs/PLAN.md (حداکثر 4500 کاراکتر)، بخش طولانی E از آن حذف و محتوای تفصیلی در docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md نگه داشته شد؛ docs/PLAN.md در diff نهایی تغییر نمی‌کند.
+- تغییرات نهایی پنج فایل دارند: PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md، docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md و reports/control_center/action_ledger.md. PROJECT_CONTROL.md و docs/PLAN.md دست‌نخورده‌اند.
+- docs/STATE.md=3963 کاراکتر/49 خط؛ docs/PLAN.md=4468 کاراکتر/60 خط؛ هر دو زیر سقف‌های پروژه‌اند.
+- CI روی head قبلی fail شد (STATE=4069>4000) و اصلاح انجام شد؛ برای head نهایی run جدید در دسترس نبود. PR #106 باز و ادغام‌نشده باقی می‌ماند.
