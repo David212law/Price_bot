@@ -118,18 +118,16 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/writer
-          BRIEF="$(cat /tmp/qwen-agent-lab/AGENT_BRIEF.md)"
           SOURCE="$(cat discount.py)"
           PROMPT=$(cat <<EOF
-          Project brief, summarized from the five fully-read main documents:
-          $BRIEF
+          You are a coding agent in a disposable sandbox. The workflow has already read and fingerprinted all five mandatory project documents from main. Relevant project rules: PAPER ONLY; no live orders, withdrawals, account or credential changes; use minimal code; fail closed on ambiguity; record actions and evidence. This task is synthetic and is not production work.
 
-          Task: In this disposable workspace only, rewrite discount.py. Preserve function name/signature. Calculate price * (1 - discount_percent / 100), round to 2 decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, and non-finite/out-of-range discounts. Do not access credentials, network, production, trading, exchanges, accounts, GitHub APIs, or Bale. Do not run commands or edit other files.
+          Rewrite only discount.py. Preserve the function name and signature. Calculate price * (1 - discount_percent / 100), round to two decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, and non-finite/out-of-range discounts. Do not access credentials, network, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Do not run commands or edit other files.
 
           Current discount.py:
           $SOURCE
 
-          Use the write_file tool to write only discount.py with the corrected implementation. Finish with a concise report.
+          Use write_file to write only discount.py with the corrected implementation. Finish with a concise report.
           EOF
           )
           qwen -p "$PROMPT" --core-tools write_file --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
@@ -154,7 +152,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/qwen-agent-lab/reviewer/.qwen
-          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
           cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
           cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
           cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
@@ -190,7 +187,7 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          qwen -p "Read AGENT_BRIEF.md. You are an independent read-only reviewer in a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, edge cases, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          qwen -p "You are an independent read-only reviewer in a disposable workspace. The workflow read and fingerprinted all five project documents from main. Rules: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Read writer.patch, discount.py, and test-results.txt with read_file. Evaluate correctness, edge cases, test results, and scope. Do not modify files or run commands. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
