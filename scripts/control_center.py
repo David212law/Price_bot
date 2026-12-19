@@ -929,8 +929,11 @@ def execute_tool(name, arguments):
 
 def assert_project_document_snapshot(expected_documents, expected_source):
     """Fail closed if any mandatory document or checkout revision changes mid-request."""
+    source_before = project_document_source()
     current_documents = read_required_project_documents()
     current_source = project_document_source()
+    if source_before.get("commit") != current_source.get("commit"):
+        raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout changed while reading mandatory documents.")
     expected_fingerprints = project_document_fingerprints(expected_documents)
     current_fingerprints = project_document_fingerprints(current_documents)
     if current_source.get("commit") != expected_source.get("commit"):
@@ -942,8 +945,11 @@ def assert_project_document_snapshot(expected_documents, expected_source):
 
 def analyze(args):
     # All five mandatory documents are loaded and validated before any manager work.
+    source_before = project_document_source()
     project_documents = read_required_project_documents()
     project_source = project_document_source()
+    if source_before.get("commit") != project_source.get("commit"):
+        raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout changed while loading initial documents.")
     if not project_source.get("commit") or project_source["commit"] == "unknown":
         raise RuntimeError("PROJECT_DOCUMENT_SOURCE_UNKNOWN: exact checkout commit is required.")
     control_document = project_documents["PROJECT_CONTROL.md"]
