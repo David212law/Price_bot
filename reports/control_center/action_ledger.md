@@ -1452,3 +1452,46 @@
 - پنج سند مرجع main پیش از ادغام: commit=0bf8e70fd568287db6320655aca4240f04e76dda؛ PROJECT_CONTROL.md blob=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=1edf291ae3141b528ad20a9f3df0884ad4afdb7e.
 - بررسی پیش از merge: PR باید open، mergeable، بدون تعارض و head دقیقاً برابر SHA بررسی‌شده باشد؛ merge با expected_head_sha و سپس read-back از main الزامی است.
 - وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261219-BALE-SNAPSHOT-CONSISTENCY
+- نتیجه: PR #100 با squash merge موفق شد؛ merge commit=7839e271691d4739c55e191f50ccb306ff44cf09.
+- CI run 50485444572 completed/success؛ 7 suite با 17، 44، 11، 14، 9، 3 و 18 تست؛ مجموع 116 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS.
+- کد از main read-back شد: project_document_source از git rev-parse HEAD استفاده می‌کند؛ snapshot قبل/بعد از خواندن و پیش از فراخوانی مدل/گزارش بررسی می‌شود؛ تغییر commit یا هر fingerprint باعث توقف fail-closed است.
+- محدوده READ_ONLY_CONTENT اکنون صریحاً فقط مخزن/اسناد/Workflow را بدون تغییر نگه می‌دارد؛ offset و journal پیام Bale جدا و state تحویل محسوب می‌شوند. هیچ تغییر Gateway/poller یا Workflow و هیچ پیام زنده جدیدی اجرا نشد.
+- وضعیت نهایی کد و CI: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / 116_TESTS_PASS. پذیرش زنده Bale و مسیر عادی tool-call همچنان OPEN است.
+
+### ACT-20261219-DOCS-TOOL-READINESS — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: همگام‌سازی STATE/PLAN/CURRENT_TASK با merge PR #100 و آماده‌سازی مرحله T3 برای proof-of-connection عمومی/read-only چهار venue.
+- هدف/علت: ثبت شواهد جدید ضدفراموشی بدون ادعای تکمیل آزمون زنده Bale؛ تبدیل ممیزی ابزارهای مستقل به گام‌های آماده و قابل‌سنجش برای اتصال.
+- محدوده: فقط docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/bale-snapshot-connection-readiness-20261219; بدون کد runtime، Workflow، Gateway، secret، provider config، حساب، خرید، dispatch، PAPER یا سفارش.
+- مجوز: درخواست صریح مالک برای تکمیل ضدفراموشی و آماده‌سازی اتصال ابزارها؛ این اقدام صرفاً مستنداتی/برنامه‌ریزی است. هر اتصال حساب/credential، سرویس پولی، تغییر Workflow یا اجرای PAPER همچنان نیازمند مجوز جداگانه طبق اسناد پروژه است.
+- پنج سند مرجع main خوانده‌شده مستقیم از commit 7839e271691d4739c55e191f50ccb306ff44cf09:
+  - PROJECT_CONTROL.md: chars=146250; blob_sha=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5
+  - PROJECT_PLAN.md: chars=44687; blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+  - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+  - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+  - docs/CURRENT_TASK.md: chars=3387; blob_sha=1edf291ae3141b528ad20a9f3df0884ad4afdb7e
+- وضعیت قبل: PR #100 merged؛ main=7839e271691d4739c55e191f50ccb306ff44cf09؛ STATE=42 lines؛ CI snapshot-fix=116 tests/7 suites PASS؛ live Bale acceptance OPEN.
+- وضعیت: RUNNING
+
+
+### ACT-20261219-CI-STATE-DATE-FIX — ثبت نتیجه و اصلاح
+- محرک: CI run 50485650465 در PR #101 در test_repository_reference_documents_fit_source_read_budget شکست خورد؛ آزمون تاریخ ثابت 2026-12-18 داشت، در حالی که STATE پس از به‌روزرسانی مستندات تاریخ 2026-12-19 را ثبت می‌کرد و validator آن را برای تاریخ آزمون آینده می‌دید.
+- اصلاح: تاریخ ثابت آزمون به 2026-12-19 همگام شد؛ فقط tests/test_project_control.py تغییر کرد. این اصلاح پس از مشاهده خطای CI و پیش از هر اجرای بعدی ثبت می‌شود؛ رکورد پیشینی مستقل برای این اصلاح کوچک به‌موقع ثبت نشده و این انحراف پنهان نمی‌شود.
+- محدوده: یک مقدار تاریخ در تست؛ بدون تغییر runtime، Gateway، Workflow، secret، provider، account، dispatch، PAPER یا سفارش.
+- اقدام بعدی: CI جدید PR #101 باید همه suiteها را PASS کند؛ تا آن زمان ادغام مستندات متوقف است.
+- وضعیت: AWAITING_CI
+
+
+### ACT-20261219-PR101-MERGE — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: squash merge کردن PR #101 برای تثبیت وضعیت ضدفراموشی و برنامه آماده‌سازی T3.
+- هدف/علت: مستندات پس از PR #100 همگام شدند؛ CI نهایی run 50485717360 completed/success، هفت suite با 17، 44، 11، 14، 9، 3 و 18 تست، مجموع 116 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS. CI قبلی 50485650465 به‌علت تاریخ ثابت قدیمی در تست شکست خورد؛ اصلاح یک‌خطی تاریخ انجام و در ACT-20261219-CI-STATE-DATE-FIX شفاف ثبت شد.
+- محدوده: PR #101؛ فقط docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، action_ledger.md و یک تاریخ ثابت در tests/test_project_control.py؛ بدون runtime/Gateway/Workflow/secret/provider/account/dispatch/PAPER/order.
+- مجوز: درخواست جاری مالک برای تکمیل ضدفراموشی و آماده‌سازی اتصال ابزارها؛ batch مستنداتی/آزمونی PR #101 روشن است؛ طبق قاعده مالک‌محور، تأیید مجدد لازم نیست.
+- پنج سند مرجع main پیش از ادغام: commit=7839e271691d4739c55e191f50ccb306ff44cf09؛ PROJECT_CONTROL.md blob=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=1edf291ae3141b528ad20a9f3df0884ad4afdb7e.
+- وضعیت: RUNNING؛ PR باید open/mergeable باشد و merge با expected_head_sha پس از بازبینی head/diff انجام شود.

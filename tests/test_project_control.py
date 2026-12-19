@@ -232,7 +232,7 @@ PAPER ONLY
             read_required_project_documents,
         )
         from scripts.project_control import ROOT
-        documents = read_required_project_documents(ROOT, today=date(2026, 12, 18))
+        documents = read_required_project_documents(ROOT, today=date(2026, 12, 19))
         total_chars = sum(len(documents[path]) for path in REQUIRED_PROJECT_DOCUMENTS)
         self.assertLessEqual(total_chars, MAX_PROJECT_CONTEXT_CHARS)
         self.assertLessEqual(MAX_PROJECT_CONTEXT_CHARS, 300_000)

@@ -1,6 +1,6 @@
 # وضعیت جاری پروژه Price_bot
 
-> آخرین به‌روزرسانی: 2026-12-18 (UTC)
+> آخرین به‌روزرسانی: 2026-12-19 (UTC)
 > اعتبار: تا 2026-12-21؛ پس از آن پنج سند مرجع دوباره خوانده و اعتبار این خلاصه بازبینی شود.
 > مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md؛ پنج سند مرجع در شاخه هدف. این فایل خلاصه وضعیت است، نه جایگزین اسناد اصلی.
 
@@ -11,6 +11,7 @@
 - گیت مشترک `scripts/project_control.py` هر پنج سند را کامل می‌خواند و در ورودی‌های عملیاتی/تشخیصی fail-closed اعتبار، بودجه، انقضا و کامل بودن CURRENT_TASK را بررسی می‌کند.
 - گیت در Control Center، Health Monitor، reporting agent، automated PAPER و Bale Gateway اجرا می‌شود؛ Gateway پیش از credential/network گیت می‌شود.
 - Gateway journal، ثبت in_progress، offset پس از تعیین تکلیف، atomic state و recovery at-most-once دارد؛ آزمون‌های ایزوله fault/recovery در CI PASS شده‌اند.
+- PR #100 با merge commit 7839e271691d4739c55e191f50ccb306ff44cf09 ادغام شد؛ CI run 50485444572، 116 تست/7 suite و compile کنترل‌سنتر/PAPER PASS. snapshot پنج سند اکنون از commit واقعی checkout (git rev-parse HEAD) گرفته و در طول درخواست کنترل می‌شود؛ تغییر commit یا fingerprint → fail-closed.
 - PRهای #83/#84 و #89 تا #91 شواهد تزریق کامل context، inventory و تست‌های regression را ثبت کرده‌اند؛ CIهای گزارش‌شده 113 تست/7 suite را PASS کرده‌اند.
 - Bale E2E-05 و E2E-04 هر دو مسیر deterministic_read_only_audit را اجرا کردند؛ هیچ‌کدام مسیر عادی LLM/tool-call را اثبات نمی‌کنند.
 - E2E-04: run `50327046479` از نوع workflow_dispatch و موفق؛ Health Monitor PASS؛ Gateway آخرین پیام را با update_id=66/message_id=2076/status=completed/offset=67 ثبت کرد. گزارش اصلاح‌شده در مسیر دقیق `reports/control_center/BALE-E2E-20261218-04.md` با PR #93 و merge commit `284748541ee5fc3a8a06483437af9dffe59b35e4` در main قرار گرفت.
@@ -19,7 +20,7 @@
 - عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شده نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
 
 ## موارد باز
-1. اجرای مستقل مسیر عادی LLM/tool-call در Bale و ثبت نام Provider/model واقعی، مرحله فراخوانی و خطا/پاسخ؛ E2E-04/05 فقط deterministic هستند.
+1. آزمون زنده همان Bale bot پس از PR #100 برای اثبات ref/commit و پنج fingerprint هم‌نسخه؛ سپس آزمون مستقل مسیر عادی LLM/tool-call و ثبت Provider/model واقعی. CI جایگزین این آزمون زنده نیست.
 2. چند اجرای مستقل Z.ai/Nabeghe برای اثبات پایداری Provider و fallback؛ یک probe کافی نیست.
 3. چند اجرای مستقل schedule برای Bale، Watchdog و PAPER؛ cadence کامل هنوز اثبات نشده است.
 4. اثبات بارگذاری پنج سند در هر عامل خارجی از طریق همان عامل؛ تا آن زمان compliance آن OPEN است.
