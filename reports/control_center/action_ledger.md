@@ -1946,3 +1946,16 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
 - کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ اگر TPM/output limit باز هم رد کند، Qwen+Groq رد و عامل آماده دیگری ارزیابی می‌شود.
 - وضعیت: FAILED_HTTP_400_MAX_TOKENS / BOUNDED_OUTPUT_CONFIG_FIX_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526678553 — ثبت خطای 7234 توکن و آخرین اصلاح بودجه
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit درج شده است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526678553 روی head `362f3350499a1287c66eaf46e727416bce0a67e9` با conclusion=failure.
+- هدف/علت: تشخیص آخرین کاهش امن ورودی Qwen Code برای Free TPM.
+- شواهد: پنج سند main و setup موفق؛ writer با HTTP 413، Requested 7234 در برابر 7000 ITPM متوقف شد؛ صفر output/tool calls/file edits؛ artifact=17325106924.
+- تشخیص: normal mode با system prompt کوتاه و tool exclusions هنوز 234 توکن از سقف عبور می‌کند؛ bare mode در اجرای قبلی از سقف ورودی عبور کرد اما به‌دلیل max_tokens پیش‌فرض خطای 400 داد.
+- محدوده اصلاح بعدی: فقط workflow همین branch؛ استفاده از bare mode به‌همراه explicit provider/model flags و `QWEN_CODE_MAX_OUTPUT_TOKENS=4096` برای هر دو نقش؛ tool exclusions و خروجی text-only حفظ می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ در صورت شکست این تلاش، Qwen CLI + Groq دیگر تکرار نمی‌شود و گزینه agent آماده دیگر بررسی می‌شود.
+- وضعیت: FAILED_HTTP_413_7234_TOKENS / BARE_WITH_OUTPUT_CAP_RETRY_PLANNED.
