@@ -11,7 +11,7 @@
 - آخرین schedule event بررسی‌شده: PAPER run=50321669487 در 15:01:33Z success؛ Bale schedule run=50275238284 در 10:22:08Z success. تداوم cadence اثبات نشده است.
 
 ## موارد تکمیل‌شده
-- اصلاح ثبت مدرک ضدفراموشی در شاخه کاری: begin_action گیت پنج‌سندی را پیش از ثبت اقدام دوباره اجرا می‌کند و fingerprint SHA-256 هر پنج سند را در رکورد پیشینی درج می‌کند؛ save_report نیز ref/commit و fingerprintها را در گزارش چاپ می‌کند. CI run 50479421648 با 114 تست/7 suite موفق شد؛ اصلاحات در PR بازبنیادگذاری‌شده #99 ارائه می‌شوند؛ پس از CI و ادغام، read-back زنده لازم است.
+- اصلاح ثبت مدرک ضدفراموشی در main ادغام شد: begin_action گیت پنج‌سندی را پیش از ثبت اقدام دوباره اجرا می‌کند و fingerprint SHA-256 هر پنج سند را در رکورد پیشینی درج می‌کند؛ save_report نیز ref/commit و fingerprintها را در گزارش چاپ می‌کند. PR #99 با merge commit 824fdd1fbec455dc3ff964a5e5cd6641d48072a0؛ CI run 50480291342، 114 تست/7 suite PASS؛ کد و گزارش از main read-back شدند.
 - گیت پنج‌سندی، اعتبار/بودجه/انقضا و fail-closed برای entrypointهای شناخته‌شده.
 - ثبت pre/post action، Gateway journal، atomic state و جلوگیری از replay خودکار درخواست نامشخص.
 - regression tests برای تزریق کامل context و fault/recovery ایزوله؛ CIهای قبلی تا 113 تست/7 suite موفق.
@@ -24,8 +24,8 @@
 4. آزمون compliance عامل‌های خارجی با receipt/hash/version؛ تا زمان آزمون، OPEN.
 
 ## اقدام بعدی
-- CI کد اصلاحی در PR #97 با run 50479517413 و 114 تست/7 suite PASS شد؛ PR #99 از main جدید ساخته شده تا تعارض پایه رفع و CI نهایی روی همان پایه اجرا شود.
-- پس از ادغام، یک ورودی واقعی Bale برای تأیید اینکه گزارش و action_ledger هر دو ref/commit و پنج SHA-256 را ثبت می‌کنند لازم است.
+- PR #99 پس از بازبنیادگذاری روی main جدید با CI run 50480291342 (114 تست/7 suite) ادغام شد؛ PR #97 به‌علت تعارض پایه بسته و با PR #99 جایگزین شد.
+- یک ورودی واقعی از همان Bale Gateway هنوز لازم است تا ثبت ref/commit و پنج SHA-256 در مسیر زنده اثبات شود؛ هیچ پیام واقعی Bale از اینجا ارسال نشده است.
 - شواهد PR #93 و فایل گزارش از main read-back شدند؛ 113 تست/7 suite در CI run 50329403195 PASS شد.
 - مسیر عادی مدل فقط از ورودی واقعی Bale و با ثبت امن provider/model/error بررسی شود؛ deterministic audit را به‌جای آن قبول نکن.
 - برای provider diagnostic یا schedule از dispatch حدسی استفاده نکن؛ فقط مسیر مجاز و شواهد واقعی.
