@@ -1355,3 +1355,59 @@
 - وضعیت پیش از اقدام: PR #97 باز و mergeable=true؛ 114 تست/7 suite در CI موفق طبق شواهد PR؛ main هنوز فاقد fingerprintهای #97 است.
 - ریسک/اثر: تغییر مستنداتی در حاکمیت؛ ادغام فقط با درخواست صریح مالک و پس از گیت، CI، بررسی head و read-back مجاز می‌شود.
 - وضعیت: RUNNING
+
+
+### ACT-20261219-ANTI-FORGETTING-FINGERPRINTS — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: افزودن fingerprint خودکار پنج سند به دفتر پیش/پس از اقدام و گزارش‌های مرکز فرماندهی؛ افزودن آزمون‌های regression.
+- هدف/علت: گزارش تشخیصی 20261219T105433Z نتیجه Providerها را نشان داد، اما مدرک قابل ممیزی خواندن پنج سند در گزارش/دفتر نمایش داده نشد. گیت فعلی در کد وجود دارد، ولی evidence ناقص است.
+- محدوده: scripts/project_control.py، scripts/control_center.py، تست‌های مرتبط، docs/PLAN.md، docs/CURRENT_TASK.md و همین دفتر؛ بدون تغییر Bale Gateway، Workflow، secret، Provider config، PAPER یا سفارش.
+- مجوز: درخواست صریح مالک برای تکمیل اصلاحات ضدفراموشی؛ بدون dispatch/معامله؛ merge خودکار ممنوع.
+- ریسک/اثر: تغییر محدود و برگشت‌پذیر در ثبت شواهد؛ CI خودکار PR معیار آزمون است؛ هیچ اجرای عملیاتی انجام نمی‌شود.
+- اسناد خوانده‌شده مستقیم از main پیش از اقدام (Git blob SHA و اندازه):
+- PROJECT_CONTROL.md: chars=145433; git_blob_sha=0f9f9d8fc6497ffd9e5cc9a761c4a440e89ceead
+- PROJECT_PLAN.md: chars=44687; git_blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+- docs/STATE.md: chars=3313; git_blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+- docs/PLAN.md: chars=4490; git_blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+- docs/CURRENT_TASK.md: chars=2399; git_blob_sha=f230f1749170c615b218c8cdf6b9b0c0d0491771
+- وضعیت پیش از اقدام: گیت پنج‌سندی در کد وجود دارد، اما fingerprintها در ledger/report ثبت نمی‌شوند.
+- وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261219-ANTI-FORGETTING-FINGERPRINTS
+- زمان UTC: 2026-12-19
+- نتیجه: گیت خودکار پیش از ثبت اقدام در مسیر تولیدی اضافه شد؛ ref/commit و fingerprint پنج سند در رکورد پیشینی ثبت می‌شود. گزارش مرکز فرماندهی نیز وضعیت گیت و پنج SHA-256 را نشان می‌دهد.
+- fingerprint اسناد شاخه کاری هنگام تکمیل:
+  - PROJECT_CONTROL.md: chars=145433; sha256=682d800aab0d49a108c64c48aa07d1a7f21ce8785f369ef6f7ab71342545fb2b
+  - PROJECT_PLAN.md: chars=44687; sha256=e4a60778f1107694a8d8eb592686bd39df8aada335133fe6cf8705e833f94b8d
+  - docs/STATE.md: chars=3313; sha256=9053bb8c0b1bc13fc683e2138deaeb912f9636d97e34d807b0d79f23eb4dbe80
+  - docs/PLAN.md: chars=4490; sha256=a3d2ad6d448c6765ba800dade731b8892a5f3fe85e84a3a1523b7a32012fa3c5
+  - docs/CURRENT_TASK.md: chars=2935; sha256=f27ef02569daf172695888bbcbb9915c0491f1eed7af4a3250ccd428b102d4f9
+- CI: run=50479421648؛ job=155758018109؛ conclusion=success؛ compile کنترل‌سنتر و موتور PAPER موفق؛ 7 suite با تعداد 16، 43، 11، 14، 9، 3 و 18؛ مجموع 114 تست؛ همه PASS.
+- فایل‌های تغییرکرده: scripts/project_control.py، scripts/control_center.py، tests/test_project_control.py، tests/test_control_center_orchestration.py، docs/CURRENT_TASK.md، reports/control_center/action_ledger.md.
+- محدودیت: PR #97 باز است و هنوز در main ادغام نشده؛ آزمون زنده Bale پس از ادغام لازم است. هیچ Workflow dispatch، PAPER یا سفارش واقعی اجرا نشد.
+- وضعیت نهایی شاخه: PASSED_WITH_EVIDENCE؛ وضعیت استقرار main: AWAITING_MERGE.
+
+
+### ACT-20261219-ANTI-FORGETTING-FINGERPRINTS-MERGE — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: squash merge کردن PR #99 بازبنیادگذاری‌شده برای فعال‌سازی fingerprint پنج سند؛ PR #97 به‌علت تعارض پایه superseded می‌شود در ledger و گزارش مرکز فرماندهی.
+- هدف/علت: تکمیل بخش کدنویسی/شواهد ضدفراموشی که مالک خواسته است؛ CI همان head کد را با 114 تست/7 suite موفق تأیید کرده است.
+- مجوز: درخواست صریح مالک در پیام جاری برای اصلاح قاعده ادغام و اتمام کار؛ PR #97 بخشی از batch روشن تکمیل ضدفراموشی است؛ طبق قاعده PR #98 که اکنون در main ادغام شده، تأیید مجدد لازم نیست.
+- پنج سند مرجع main خوانده‌شده پیش از اقدام:
+  - PROJECT_CONTROL.md: chars=146250; blob_sha=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5
+  - PROJECT_PLAN.md: chars=44687; blob_sha=0040c81e7a76cd1f41e2256ca7704bf9481958c4
+  - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+  - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+  - docs/CURRENT_TASK.md: chars=2763; blob_sha=91a078e4a29cf9368d08d11873e079478fb5b5dc
+- شواهد: PR #97 head=3b74e0425e2d5074538085437fb469cf8ec0ce28; CI run 50479517413, job 155758310338, success؛ 114 تست در 7 suite؛ mergeability بعد از به‌روزرسانی main باید از API نهایی تأیید شود.
+- محدوده: فقط squash merge PR #97؛ هیچ workflow dispatch، PAPER، سفارش، secret، Provider یا تغییر حساب.
+- وضعیت: RUNNING
+
+
+#### تکمیل ACT-20261219-OWNER-REQUESTED-MERGE-POLICY
+- نتیجه: PR #98 با روش squash ادغام شد؛ merge commit=82af05c8fbc16fc52459fa42051d68f4241df74d.
+- CI run 50479979494/job 155759721631 موفق؛ هر دو policy clause و CURRENT_TASK از main read-back شدند.
+- وضعیت: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK.
