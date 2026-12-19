@@ -5,7 +5,7 @@ from unittest import mock
 
 from scripts.project_control import (
     begin_action, finish_action, read_control_document,
-    project_document_fingerprints,
+    project_document_fingerprints, project_document_source,
 )
 
 VALID = """## 1) مأموریت
@@ -249,6 +249,17 @@ PAPER ONLY
         with mock.patch.object(control_center, "MAX_PROJECT_CONTEXT_CHARS", 20):
             with self.assertRaisesRegex(RuntimeError, "context budget"):
                 control_center.read_required_project_documents(self.root, today=date(2026, 12, 16))
+
+
+    def test_project_document_source_uses_checked_out_commit_not_event_sha(self):
+        commit = "a" * 40
+        with mock.patch.dict("os.environ", {"GITHUB_SHA": "b" * 40, "GITHUB_REF_NAME": "main"}), \\
+             mock.patch("scripts.project_control.subprocess.run", side_effect=[
+                 mock.Mock(stdout=commit + "\\n"),
+                 mock.Mock(returncode=1, stdout=""),
+             ]):
+            source = project_document_source(pathlib.Path("."))
+        self.assertEqual(source, {"ref": "main", "commit": commit})
 
 
 if __name__ == "__main__":
