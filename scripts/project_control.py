@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import os
 import pathlib
 import re
 import uuid
@@ -126,6 +128,25 @@ def read_required_project_documents(root: pathlib.Path = ROOT, today=None,
         raise RuntimeError("docs/STATE.md does not identify both authoritative books; manager action blocked.")
     return documents
 
+def project_document_fingerprints(documents: dict[str, str]) -> list[dict[str, object]]:
+    """Return stable SHA-256 evidence for every mandatory project document."""
+    return [
+        {
+            "path": relative_path,
+            "characters": len(documents[relative_path]),
+            "sha256": hashlib.sha256(documents[relative_path].encode("utf-8")).hexdigest(),
+        }
+        for relative_path in REQUIRED_PROJECT_DOCUMENTS
+    ]
+
+
+def project_document_source() -> dict[str, str]:
+    """Identify the checkout revision without exposing credentials or message data."""
+    return {
+        "ref": os.environ.get("GITHUB_REF", os.environ.get("GITHUB_REF_NAME", "local-checkout")),
+        "commit": os.environ.get("GITHUB_SHA", "unknown"),
+    }
+
 def read_control_document(path: pathlib.Path = CONTROL_PATH) -> str:
     """Fail closed if the mandatory project charter is missing or incomplete."""
     if not path.is_file():
@@ -159,16 +180,34 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
                  scope: str, path: pathlib.Path | None = None,
                  risk: str = "اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.",
                  ledger_path: pathlib.Path | None = None) -> str:
-    """Validate the governance charter, then append the pre-action record to its ledger."""
+    """Validate governance and record five-document fingerprints before production actions."""
     control_path, destination = _action_paths(path, ledger_path)
     read_control_document(control_path)
+    fingerprints = []
+    source = {"ref": "custom-path", "commit": "unknown"}
+    # Canonical production actions always re-run the full fail-closed gate
+    # immediately before the pre-action ledger append. Custom-path unit tests
+    # retain their isolated behavior.
+    if path is None and CONTROL_PATH == ROOT / "PROJECT_CONTROL.md":
+        documents = read_required_project_documents(root=ROOT)
+        fingerprints = project_document_fingerprints(documents)
+        source = project_document_source()
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     action_id = f"ACT-{stamp}-{uuid.uuid4().hex[:6].upper()}"
+    evidence = ""
+    if fingerprints:
+        evidence = (
+            f"\\n- منبع اسناد: ref={source['ref']}; commit={source['commit']}"
+            + "".join(
+                f"\\n- سند: {item['path']}; chars={item['characters']}; sha256={item['sha256']}"
+                for item in fingerprints
+            )
+        )
     entry = (
-        f"### {action_id} — پیش از اقدام\n"
-        f"- زمان UTC: {stamp}\n- عامل: {actor}\n- اقدام: {action}\n"
-        f"- هدف/علت: {reason[:500]}\n- مجوز: {permission}\n- محدوده: {scope[:300]}\n"
-        f"- ریسک/اثر: {risk[:300]}\n"
+        f"### {action_id} — پیش از اقدام\\n"
+        f"- زمان UTC: {stamp}\\n- عامل: {actor}\\n- اقدام: {action}\\n"
+        f"- هدف/علت: {reason[:500]}\\n- مجوز: {permission}\\n- محدوده: {scope[:300]}\\n"
+        f"- ریسک/اثر: {risk[:300]}{evidence}\\n"
         f"- وضعیت: RUNNING"
     )
     _append(destination, entry)
