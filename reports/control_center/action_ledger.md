@@ -1737,3 +1737,21 @@
 - ایمنی: هیچ workflow_dispatch، PAPER، معامله واقعی، secret/credential read، permission یا تنظیم امنیتی تغییر نکرد.
 - وضعیت: PR104_MERGED / CI_PASS / AUTOMATION_UPDATED / HOOKDECK_SOURCE_RECEIVING_BUT_NO_ACTIVE_SUBSCRIPTION.
 - اقدام بعدی: ادغام همین closeout فقط پس از CI و read-back؛ سپس پایش روزانه با قواعد تفویض‌شده.
+
+
+### ACT-20261219-QWEN-CODE-ISOLATED-TRIAL — پیش از آزمایش
+- زمان UTC: 2026-12-19T18:20:00Z (ثبت در نشست 2026-12-19؛ زمان دقیق ثبت را Git commit تعیین می‌کند)
+- عامل: ChatGPT / GitHub repository connector
+- درخواست/محرک: تأیید صریح مالک برای آزمایش ایزوله Qwen Code در شاخه مستقل؛ بدون ادغام در main.
+- هدف/علت: سنجش توان واقعی عامل آماده در اصلاح یک نقص مصنوعی محدود، اجرای تست و همکاری با بازبین مدل مستقل؛ تفکیک قابلیت CLI از کیفیت مدل و رعایت توقف امن.
+- محدوده مجاز پیشنهادی: فقط شاخه `experiment/qwen-code-multi-agent-20261219`؛ فایل‌های آزمایش مصنوعی در `tests/agent_lab/` و یک workflow تشخیصی مجزا در `.github/workflows/agent_lab_qwen.yml`؛ گزارش نتایج در همین دفتر. هیچ فایل عملیاتی/معاملاتی، Bale workflow، secret، permission، تنظیم حساب، main یا PR #106 تغییر نمی‌کند.
+- مجوز مالک: تأیید صریح در گفتگوی 2026-12-19 برای آزمایش ایزوله در شاخه جدا؛ merge و پرداخت/خرید مجاز نشده‌اند.
+- ریسک/کنترل: استفاده از API فقط در صورت احراز Free tier و عدم وجود billing؛ سقف درخواست/توکن پایین؛ در صورت عدم امکان اثبات هزینه صفر، عدم ارسال درخواست؛ عدم چاپ/خواندن مقدار Secret؛ بدون `--yolo` و بدون `--dangerously-skip-permissions`؛ allowlist فایل و فرمان؛ عدم دسترسی به ابزارهای معاملاتی و secrets غیرمرتبط.
+- اسناد پنج‌گانه خوانده‌شده مستقیم از main پیش از اقدام؛ HEAD مبنا=`7dc9da567c681eaa34376c350a246aceeefb5c99`:
+  - PROJECT_CONTROL.md: blob SHA `1bc5796238c1f689294a7dae1cf530b80e63a261`
+  - PROJECT_PLAN.md: blob SHA `d69c1d1939454d1fbba2b188a9a1b5cb554223d0`
+  - docs/STATE.md: blob SHA `be5bcd9552b35a34457312f11b17f461b3974862`
+  - docs/PLAN.md: blob SHA `6b002c40f5f81689b8000272c418457c8f88361a`
+  - docs/CURRENT_TASK.md: blob SHA `622e2fdaad757bd34468ae67bb83f52d15c9e5fa`
+- وضعیت پیش از آزمایش: PR #106 باز و ادغام‌نشده است؛ main دست‌نخورده؛ branch آزمایشی از HEAD بالا ساخته شد؛ ابزار Qwen Code هنوز در CI نصب/اجرا نشده؛ دسترسی Free و عدم billing حساب ارائه‌دهنده هنوز باید احراز شود.
+- وضعیت: APPROVED_FOR_ISOLATED_BRANCH_ONLY / PROVIDER_COST_GATE_PENDING.
