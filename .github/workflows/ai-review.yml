@@ -3,6 +3,7 @@ name: AI PR Review (GitHub Models)
 on:
   pull_request:
     types: [opened, synchronize]
+  workflow_dispatch:   # این خط اجازه اجرای دستی را می‌دهد
 
 permissions:
   contents: read
@@ -18,13 +19,23 @@ jobs:
       - name: Run AI Review
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           python3 - << 'EOF'
-          import os, json, urllib.request
+          import os, json, urllib.request, subprocess
 
-          diff_url = os.environ.get("GITHUB_EVENT_PATH")
-          # خواندن پیام یا فایل در صورت نیاز
-          prompt = "این تغییرات را از نظر باگ، امنیت و تست‌های جامانده بررسی کن و خلاصه بده."
+          token = os.environ["GITHUB_TOKEN"]
+
+          # گرفتن diff اگر روی PR اجرا شده باشد، وگرنه یک پیام تستی
+          if os.environ.get("EVENT_NAME") == "pull_request":
+              diff = subprocess.check_output(
+                  ["git", "diff", "HEAD~1", "HEAD"], text=True
+              )[:8000]
+          else:
+              diff = "تست دستی: بررسی اتصال به GitHub Models"
+
+          prompt = f"این تغییرات کد را از نظر باگ، امنیت و تست‌های جامانده بررسی کن:\n\n{diff}"
 
           req = urllib.request.Request(
               "https://models.github.ai/inference/chat/completions",
@@ -33,10 +44,11 @@ jobs:
                   "messages": [{"role": "user", "content": prompt}]
               }).encode(),
               headers={
-                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "Authorization": f"Bearer {token}",
                   "Content-Type": "application/json"
               }
           )
+
           res = json.loads(urllib.request.urlopen(req).read())
           print(res["choices"][0]["message"]["content"])
           EOF
