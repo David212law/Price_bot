@@ -1,0 +1,165 @@
+name: Isolated Qwen Code Agent Trial
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-agent-lab-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-agent-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout the experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/qwen-code-multi-agent-20261219
+          persist-credentials: false
+
+      - name: Verify the five mandatory documents from current main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          mkdir -p /tmp/qwen-agent-lab/docs
+          for path in PROJECT_CONTROL.md PROJECT_PLAN.md docs/STATE.md docs/PLAN.md docs/CURRENT_TASK.md; do
+            git show "origin/main:$path" > "/tmp/qwen-agent-lab/$path"
+            test -s "/tmp/qwen-agent-lab/$path"
+            printf '%s  ' "$path"
+            sha256sum "/tmp/qwen-agent-lab/$path" | cut -d' ' -f1
+          done
+          cp agent_lab/QWEN_INSTRUCTIONS.md /tmp/qwen-agent-lab/QWEN.md
+
+      - name: Set up Node.js and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Qwen Code CLI
+        run: npm install --global @qwen-code/qwen-code@0.30.6
+
+      - name: Prepare disposable writer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/writer/docs
+          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/writer/QWEN.md
+          cp /tmp/qwen-agent-lab/PROJECT_CONTROL.md /tmp/qwen-agent-lab/writer/
+          cp /tmp/qwen-agent-lab/PROJECT_PLAN.md /tmp/qwen-agent-lab/writer/
+          cp /tmp/qwen-agent-lab/docs/STATE.md /tmp/qwen-agent-lab/writer/docs/
+          cp /tmp/qwen-agent-lab/docs/PLAN.md /tmp/qwen-agent-lab/writer/docs/
+          cp /tmp/qwen-agent-lab/docs/CURRENT_TASK.md /tmp/qwen-agent-lab/writer/docs/
+          cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
+          mkdir -p /tmp/qwen-agent-lab/writer/.qwen
+          cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "model": {"name": "openai/gpt-oss-120b"},
+            "modelProviders": {"openai": [{
+              "id": "openai/gpt-oss-120b",
+              "name": "Groq GPT-OSS 120B",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 8192}
+            }]},
+            "tools": {
+              "core": ["read_file", "edit", "write_file"],
+              "approvalMode": "auto-edit"
+            },
+            "permissions": {
+              "deny": ["run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+          cp /tmp/qwen-agent-lab/writer/discount.py /tmp/qwen-agent-lab/original_discount.py
+
+      - name: Run Qwen Code as the isolated writer
+        env:
+          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: \${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "\${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
+          cd /tmp/qwen-agent-lab/writer
+          qwen -p "Read QWEN.md and all five supplied project reference documents. Perform only the writer task described there. Edit only discount.py. Do not run commands or access anything outside this disposable workspace. Finish with a concise report." --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          test -s discount.py
+          cp discount.py /tmp/qwen-agent-lab/changed_discount.py
+          diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
+          test -s /tmp/qwen-agent-lab/writer.patch
+
+      - name: Execute deterministic tests outside the agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/test-run
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/test-run/discount.py
+          cp agent_lab/fixture/test_discount.py /tmp/qwen-agent-lab/test-run/test_discount.py
+          python -m pip install --quiet pytest
+          cd /tmp/qwen-agent-lab/test-run
+          pytest -q | tee /tmp/qwen-agent-lab/test-results.txt
+
+      - name: Prepare separate read-only reviewer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/reviewer/docs /tmp/qwen-agent-lab/reviewer/.qwen
+          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/reviewer/QWEN.md
+          cp /tmp/qwen-agent-lab/PROJECT_CONTROL.md /tmp/qwen-agent-lab/reviewer/
+          cp /tmp/qwen-agent-lab/PROJECT_PLAN.md /tmp/qwen-agent-lab/reviewer/
+          cp /tmp/qwen-agent-lab/docs/STATE.md /tmp/qwen-agent-lab/reviewer/docs/
+          cp /tmp/qwen-agent-lab/docs/PLAN.md /tmp/qwen-agent-lab/reviewer/docs/
+          cp /tmp/qwen-agent-lab/docs/CURRENT_TASK.md /tmp/qwen-agent-lab/reviewer/docs/
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
+          cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
+          cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
+          cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "model": {"name": "openai/gpt-oss-120b"},
+            "modelProviders": {"openai": [{
+              "id": "openai/gpt-oss-120b",
+              "name": "Groq GPT-OSS 120B read-only reviewer",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 8192}
+            }]},
+            "tools": {
+              "core": ["read_file", "glob", "grep_search"],
+              "approvalMode": "plan"
+            },
+            "permissions": {
+              "deny": ["run_shell_command", "edit", "write_file", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+
+      - name: Run the independent read-only reviewer
+        env:
+          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: \${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/qwen-agent-lab/reviewer
+          qwen -p "Read QWEN.md and all five supplied project reference documents. Act only as the independent read-only reviewer. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, scope, and tests. End with exactly VERDICT: PASS or VERDICT: FAIL." --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          cat /tmp/qwen-agent-lab/reviewer.log
+          grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
+          grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
+
+      - name: Upload isolated trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-agent-lab-evidence
+          path: /tmp/qwen-agent-lab/
+          if-no-files-found: warn
+          retention-days: 7
