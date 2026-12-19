@@ -29,4 +29,4 @@
 - شواهد PR #93 و فایل گزارش از main read-back شدند؛ 113 تست/7 suite در CI run 50329403195 PASS شد.
 - مسیر عادی مدل فقط از ورودی واقعی Bale و با ثبت امن provider/model/error بررسی شود؛ deterministic audit را به‌جای آن قبول نکن.
 - برای provider diagnostic یا schedule از dispatch حدسی استفاده نکن؛ فقط مسیر مجاز و شواهد واقعی.
-- merge خودکار PRها ممنوع؛ state تولیدی، Secret و مسیر معاملاتی تغییر نکند.
+- قاعده جدید ادغام به درخواست مالک از طریق PR #98 در main فعال شد (merge commit 82af05c8fbc16fc52459fa42051d68f4241df74d): درخواست صریح مالک برای PR مشخص یا batch روشن، مجوز ادغام است و تأیید مجدد لازم ندارد؛ گیت پنج‌سندی، CI/checkهای الزامی، بازبینی head/diff، mergeable بودن و read-back اجباری‌اند. ادغام بدون درخواست مالک ممنوع؛ state تولیدی، Secret و مسیر معاملاتی تغییر نکند.
