@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: qwen-agent-lab-\${{ github.ref }}
+  group: qwen-agent-lab-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -85,12 +85,12 @@ jobs:
 
       - name: Run Qwen Code as the isolated writer
         env:
-          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: \${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "\${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
+          test -n "${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
           cd /tmp/qwen-agent-lab/writer
           qwen -p "Read QWEN.md and all five supplied project reference documents. Perform only the writer task described there. Edit only discount.py. Do not run commands or access anything outside this disposable workspace. Finish with a concise report." --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
           test -s discount.py
@@ -146,8 +146,8 @@ jobs:
 
       - name: Run the independent read-only reviewer
         env:
-          GROQ_API_KEY: \${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: \${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
