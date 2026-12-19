@@ -28,7 +28,7 @@ PAPER کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ معامله
 1. پس از ادغام PR #102، یک پیام تازه به همان Bale bot برای تأیید زنده گزارش snapshot و عدم commit در حالت read-only؛ اجرای پیام تکراری ممنوع.
 2. چند اجرای مستقل Z.ai/Nabeghe و fallback؛ یک probe کافی نیست.
 3. cadence مستقل Bale، Watchdog و PAPER با run/job/log واقعی هنوز اثبات کامل نشده است.
-4. compliance عامل‌های خارجی با receipt/hash/version باز است؛ PR #106 برنامه را ثبت کرده و Antigravity فقط نامزد read-only است.
+4. compliance عامل‌های خارجی با receipt/hash/version باز است؛ PR #106 برنامه را ثبت کرده؛ Antigravity و Copilot Free محدودند.
 5. T1 ممیزی ابزارهای مستقل و T3 اتصال عمومی چهار venue هنوز شواهد زنده PASS ندارند.
 
 ## قواعد حیاتی
