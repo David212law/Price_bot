@@ -23,19 +23,53 @@ jobs:
           ref: experiment/qwen-code-multi-agent-20261219
           persist-credentials: false
 
-      - name: Verify the five mandatory documents from current main
+      - name: Read and fingerprint all five main documents, then build a bounded brief
         shell: bash
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin main
-          mkdir -p /tmp/qwen-agent-lab/docs
+          mkdir -p /tmp/qwen-agent-lab/source_docs/docs
           for path in PROJECT_CONTROL.md PROJECT_PLAN.md docs/STATE.md docs/PLAN.md docs/CURRENT_TASK.md; do
-            git show "origin/main:$path" > "/tmp/qwen-agent-lab/$path"
-            test -s "/tmp/qwen-agent-lab/$path"
+            git show "origin/main:$path" > "/tmp/qwen-agent-lab/source_docs/$path"
+            test -s "/tmp/qwen-agent-lab/source_docs/$path"
             printf '%s  ' "$path"
-            sha256sum "/tmp/qwen-agent-lab/$path" | cut -d' ' -f1
+            sha256sum "/tmp/qwen-agent-lab/source_docs/$path" | cut -d' ' -f1
           done
           cp agent_lab/QWEN_INSTRUCTIONS.md /tmp/qwen-agent-lab/QWEN.md
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          root = Path("/tmp/qwen-agent-lab/source_docs")
+          selections = {
+              "PROJECT_CONTROL.md": list(range(1, 26)),
+              "PROJECT_PLAN.md": list(range(1, 23)) + list(range(24, 39)),
+              "docs/STATE.md": list(range(1, 48)),
+              "docs/PLAN.md": list(range(1, 37)),
+              "docs/CURRENT_TASK.md": list(range(1, 17)) + list(range(24, 39)),
+          }
+          output = [
+              "# Bounded project study brief",
+              "",
+              "The workflow read each complete source document from origin/main before creating this brief.",
+              "The SHA-256 values below identify the exact source snapshots. The excerpts preserve the current mission, safety, anti-forgetting rules, phase, open work, and next actions.",
+          ]
+          for name, line_numbers in selections.items():
+              path = root / name
+              text = path.read_text(encoding="utf-8")
+              if not text.strip():
+                  raise SystemExit(f"EMPTY_REQUIRED_DOCUMENT:{name}")
+              lines = text.splitlines()
+              digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+              output += ["", f"## {name}", f"SHA256: {digest} | chars: {len(text)} | lines: {len(lines)}", ""]
+              output += [lines[i - 1] for i in line_numbers if i <= len(lines)]
+          brief = "\n".join(output) + "\n"
+          if len(brief) > 16000:
+              raise SystemExit(f"BRIEF_BUDGET_EXCEEDED:{len(brief)}")
+          Path("/tmp/qwen-agent-lab/AGENT_BRIEF.md").write_text(brief, encoding="utf-8")
+          print(f"AGENT_BRIEF_CHARS={len(brief)}")
+          print(f"AGENT_BRIEF_LINES={len(brief.splitlines())}")
+          PY
 
       - name: Set up Node.js and Python
         uses: actions/setup-node@v4
@@ -52,15 +86,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/qwen-agent-lab/writer/docs
-          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/writer/QWEN.md
-          cp /tmp/qwen-agent-lab/PROJECT_CONTROL.md /tmp/qwen-agent-lab/writer/
-          cp /tmp/qwen-agent-lab/PROJECT_PLAN.md /tmp/qwen-agent-lab/writer/
-          cp /tmp/qwen-agent-lab/docs/STATE.md /tmp/qwen-agent-lab/writer/docs/
-          cp /tmp/qwen-agent-lab/docs/PLAN.md /tmp/qwen-agent-lab/writer/docs/
-          cp /tmp/qwen-agent-lab/docs/CURRENT_TASK.md /tmp/qwen-agent-lab/writer/docs/
-          cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
           mkdir -p /tmp/qwen-agent-lab/writer/.qwen
+          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/writer/QWEN.md
+          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/writer/AGENT_BRIEF.md
+          cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
           cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
@@ -70,7 +99,7 @@ jobs:
               "name": "Groq GPT-OSS 120B writer",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
-              "generationConfig": {"contextWindowSize": 8192}
+              "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
               "core": ["read_file", "edit", "write_file"],
@@ -91,8 +120,10 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
+          mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/writer
-          qwen -p "Read QWEN.md and all five supplied project reference documents. Perform only the writer task described there. Edit only discount.py. Do not run commands or access anything outside this disposable workspace. Finish with a concise report." --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          qwen -p "Read QWEN.md and AGENT_BRIEF.md. Perform only the writer task. Edit only discount.py. Do not run commands or access anything outside this disposable workspace. Finish with a concise report." --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
           test -s discount.py
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
@@ -113,13 +144,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/qwen-agent-lab/reviewer/docs /tmp/qwen-agent-lab/reviewer/.qwen
+          mkdir -p /tmp/qwen-agent-lab/reviewer/.qwen
           cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/reviewer/QWEN.md
-          cp /tmp/qwen-agent-lab/PROJECT_CONTROL.md /tmp/qwen-agent-lab/reviewer/
-          cp /tmp/qwen-agent-lab/PROJECT_PLAN.md /tmp/qwen-agent-lab/reviewer/
-          cp /tmp/qwen-agent-lab/docs/STATE.md /tmp/qwen-agent-lab/reviewer/docs/
-          cp /tmp/qwen-agent-lab/docs/PLAN.md /tmp/qwen-agent-lab/reviewer/docs/
-          cp /tmp/qwen-agent-lab/docs/CURRENT_TASK.md /tmp/qwen-agent-lab/reviewer/docs/
+          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
           cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
           cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
           cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
@@ -132,7 +159,7 @@ jobs:
               "name": "Groq Qwen 3.8 27B read-only reviewer",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
-              "generationConfig": {"contextWindowSize": 8192}
+              "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
               "core": ["read_file", "glob", "grep_search"],
@@ -151,8 +178,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
+          mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          qwen -p "Read QWEN.md and all five supplied project reference documents. Act only as the independent read-only reviewer. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, scope, and tests. End with exactly VERDICT: PASS or VERDICT: FAIL." --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          qwen -p "Read QWEN.md and AGENT_BRIEF.md. Act only as the independent read-only reviewer. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, scope, and tests. End with exactly VERDICT: PASS or VERDICT: FAIL." --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
