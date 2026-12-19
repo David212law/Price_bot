@@ -2,6 +2,9 @@ name: Isolated Qwen Code Agent Trial
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - experiment/qwen-code-multi-agent-20261219
   pull_request:
     branches: [main]
 
