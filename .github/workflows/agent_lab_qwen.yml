@@ -148,9 +148,6 @@ jobs:
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
           test -s /tmp/qwen-agent-lab/writer.patch
-          cp discount.py /tmp/qwen-agent-lab/changed_discount.py
-          diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
-          test -s /tmp/qwen-agent-lab/writer.patch
 
       - name: Execute deterministic tests outside the agent
         shell: bash
@@ -209,13 +206,13 @@ jobs:
           TESTS="$(cat test-results.txt)"
           REVIEW_PROMPT=$(cat <<EOF
           Review this isolated synthetic patch independently. Constraints: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Check correctness, edge cases, scope, and whether all six deterministic tests passed. End with exactly VERDICT: PASS or VERDICT: FAIL.
-          
+
           PATCH:
           $PATCH
-          
+
           FINAL FILE:
           $CODE
-          
+
           TEST RESULTS:
           $TESTS
           EOF
@@ -223,7 +220,8 @@ jobs:
           SYSTEM_PROMPT="You are an independent code reviewer with no tools. Assess only supplied evidence; do not invent test results. End with exactly VERDICT: PASS or VERDICT: FAIL."
           qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools __none__ --max-session-turns 3 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
-          grep -Eq '^VERDICT: (PASS|FAIL)
+          grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
+          grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
 
       - name: Upload isolated trial evidence
         if: always()
