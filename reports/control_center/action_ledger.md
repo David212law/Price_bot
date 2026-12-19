@@ -1933,3 +1933,16 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
 - کنترل: هیچ پرداخت/upgrade/billing؛ no secrets display, no permission change, no main/production/PAPER/trading; اگر flags یا auth path پشتیبانی نشوند یا TPM باز هم رد کند، Qwen Code+Groq به‌عنوان گزینه عملیاتی رد و مسیر آماده دیگر ارزیابی می‌شود.
 - وضعیت: FAILED_HTTP_413_7618_TOKENS / FINAL_BARE_CLI_RETRY_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526557036 — ثبت خطای سقف خروجی و اصلاح پیش از اقدام
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit درج شده است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526557036 روی head `9f7e28af68c2a5916abd3fd82400069f7a8fb387` با conclusion=failure.
+- هدف/علت: رفع HTTP 400 مربوط به max_tokens بدون تغییر طرح/پرداخت.
+- شواهد: گیت پنج‌سندی و setup موفق؛ Groq درخواست را به‌علت max_tokens بالاتر از 16,384 برای مدل qwen/qwen3.8-27b رد کرد؛ هیچ output/tool call/file edit؛ artifact=17325003330.
+- تشخیص: bare mode با provider flags، تنظیم generationConfig در workspace را دور زد و سقف خروجی مدل را محدود نکرد.
+- محدوده اصلاح بعدی: فقط workflow همین branch؛ بازگشت به normal configured provider؛ افزودن `generationConfig.maxOutputTokens=4096` و `samplingParams.max_tokens=4096` برای هر دو نقش؛ حفظ contextWindowSize=6000، system prompt کوتاه، tool exclusions و مدل‌های فعلی.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: no payment/upgrade/billing; هیچ secret/permission/main/production/PAPER/trading تغییر نمی‌کند؛ اگر TPM/output limit باز هم رد کند، Qwen+Groq رد و عامل آماده دیگری ارزیابی می‌شود.
+- وضعیت: FAILED_HTTP_400_MAX_TOKENS / BOUNDED_OUTPUT_CONFIG_FIX_PLANNED.
