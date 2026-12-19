@@ -1886,3 +1886,14 @@
 - commit تغییر workflow: `21add4a55180a77209a966d3da410178e16eb0be`; اصلاح ساختار reviewer/YAML: `9a7945f12f8aa8b30eb0603c2d6f017cda0ad973`; گزارش: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525893514.md`.
 - هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
 - وضعیت: FUNCTION_CALL_FAILURE_DIAGNOSED / TEXT_ONLY_WRITER_REVIEWER_ON_EXPERIMENT_BRANCH / RETRY_PENDING.
+
+
+### ACT-20261219-QWEN-CODE-WORKFLOW-TAIL-FIX — اصلاح ساختار workflow پیش از پذیرش اجرا
+- زمان UTC: 2026-12-19T18:5xZ (پس از read-back workflow؛ زمان دقیق Git commit معتبر است)
+- عامل: ChatGPT / GitHub repository connector
+- محرک: read-back فایل پس از اصلاح text-only نشان داد suffix قدیمی reviewer/upload به‌صورت تکراری باقی مانده بود؛ push run 50526098953 با name برابر path فایل و بدون job خاتمه یافت و به‌عنوان نتیجه مدل محسوب نمی‌شود.
+- هدف/علت: بازگرداندن ساختار معتبر workflow و جلوگیری از پذیرش اجرای فاقد job.
+- محدوده: فقط انتهای `.github/workflows/agent_lab_qwen.yml` در branch آزمایشی؛ reviewer step به‌طور کامل جایگزین و دقیقاً یک upload step باقی ماند.
+- اصلاح: commit `d7c29672d92a9e480647f1545e5ff8f48ae668b5`; read-back نشان داد chars=11958 و upload step count=1.
+- ریسک/کنترل: فقط آزمایش synthetic؛ main، production، secret، permissions، billing، PAPER و trading تغییر نکردند؛ ادغام PR #107 ممنوع.
+- وضعیت: YAML_TAIL_CORRECTED_ON_EXPERIMENT_BRANCH / FRESH_RUN_REQUIRED.
