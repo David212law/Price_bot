@@ -1402,8 +1402,8 @@
   - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
   - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
   - docs/CURRENT_TASK.md: chars=2763; blob_sha=91a078e4a29cf9368d08d11873e079478fb5b5dc
-- شواهد: PR #97 head=3b74e0425e2d5074538085437fb469cf8ec0ce28; CI run 50479517413, job 155758310338, success؛ 114 تست در 7 suite؛ mergeability بعد از به‌روزرسانی main باید از API نهایی تأیید شود.
-- محدوده: فقط squash merge PR #97؛ هیچ workflow dispatch، PAPER، سفارش، secret، Provider یا تغییر حساب.
+- شواهد نهایی: PR #99 head=ebaa5d02c88fa52f6e598f8fd33e94ed011e753b؛ CI run 50480291342/job 155760668011 success؛ 114 تست در 7 suite؛ PR باز و mergeable_state=clean پیش از merge؛ merge commit=824fdd1fbec455dc3ff964a5e5cd6641d48072a0.
+- محدوده: فقط squash merge PR #99؛ PR #97 به‌علت تعارض پایه superseded و بسته شد؛ هیچ workflow dispatch، PAPER، سفارش، secret، Provider یا تغییر حساب.
 - وضعیت: RUNNING
 
 
