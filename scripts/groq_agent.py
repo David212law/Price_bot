@@ -1,4 +1,4 @@
-import os, json, urllib.request, subprocess
+import os, json, re, urllib.request, urllib.error, subprocess
 
 KEY = os.environ.get("GROQ_API_KEY")
 GH = os.environ.get("GITHUB_TOKEN")
@@ -28,9 +28,54 @@ def gh(method, path, body=None):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode())
 
+def _safe_diagnostic(value):
+    text = str(value)
+    for secret in (KEY, GH):
+        if secret:
+            text = text.replace(secret, "[REDACTED]")
+    text = re.sub(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+", r"\\1[REDACTED]", text)
+    text = re.sub(r"gsk_[A-Za-z0-9_-]+", "[REDACTED_GROQ_KEY]", text)
+    return text[:500]
+
+
+def _http_error_summary(model, exc):
+    headers = getattr(exc, "headers", None) or {}
+    request_id = headers.get("x-request-id") or headers.get("x-groq-request-id")
+    retry_after = headers.get("retry-after")
+    body_bytes = b""
+    try:
+        body_bytes = exc.read(4096)
+        payload = json.loads(body_bytes.decode("utf-8", errors="replace"))
+    except Exception:
+        payload = {}
+
+    details = []
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if isinstance(error, dict):
+        for key in ("message", "type", "code"):
+            value = error.get(key)
+            if value is not None:
+                details.append(key + "=" + _safe_diagnostic(value))
+    elif isinstance(error, str):
+        details.append("error=" + _safe_diagnostic(error))
+
+    parts = ["model=" + model, "HTTP " + str(exc.code)]
+    if getattr(exc, "reason", None):
+        parts.append("reason=" + _safe_diagnostic(exc.reason))
+    if request_id:
+        parts.append("request_id=" + _safe_diagnostic(request_id))
+    if retry_after:
+        parts.append("retry_after=" + _safe_diagnostic(retry_after))
+    if details:
+        parts.extend(details)
+    else:
+        parts.append("response_body_bytes=" + str(len(body_bytes)) + "; body_not_logged")
+    return "; ".join(parts)
+
+
 def ask(prompt):
     models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
-    err = ""
+    errors = []
     for m in models:
         req = urllib.request.Request(
             "https://api.groq.com/openai/v1/chat/completions",
@@ -51,9 +96,15 @@ def ask(prompt):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read().decode())["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as e:
+            errors.append(_http_error_summary(m, e))
+        except urllib.error.URLError as e:
+            errors.append("model=" + m + "; network_error=" + type(e.reason).__name__ + ": " + _safe_diagnostic(e.reason))
+        except TimeoutError as e:
+            errors.append("model=" + m + "; timeout=" + _safe_diagnostic(e))
         except Exception as e:
-            err = str(e)
-    raise RuntimeError("Groq failed: " + err)
+            errors.append("model=" + m + "; unexpected_error=" + type(e).__name__ + ": " + _safe_diagnostic(e))
+    raise RuntimeError("Groq failed: " + " | ".join(errors))
 
 if EV == "pull_request":
     pr = ev.get("pull_request", {})
