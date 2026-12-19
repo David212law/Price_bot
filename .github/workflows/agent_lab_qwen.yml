@@ -91,6 +91,7 @@ jobs:
           cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
             "model": {"name": "openai/gpt-oss-120b"},
             "modelProviders": {"openai": [{
               "id": "openai/gpt-oss-120b",
@@ -150,6 +151,7 @@ jobs:
           cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
             "model": {"name": "qwen/qwen3.8-27b"},
             "modelProviders": {"openai": [{
               "id": "qwen/qwen3.8-27b",
