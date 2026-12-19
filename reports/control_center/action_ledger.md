@@ -1647,3 +1647,14 @@
 - آخرین Bale workflow مشاهده‌شده هنوز run 50492210104 با event=workflow_dispatch و قبل از merge بود؛ هیچ Bale schedule/E2E پس از merge در فهرست فعلی دیده نشد. آزمون زنده read-only/cache همچنان OPEN است؛ CI به‌تنهایی جایگزین آن نیست.
 - هیچ workflow dispatch جدید، PAPER، سفارش واقعی، secret/credential یا اتصال venue اجرا نشد.
 - نتیجه: MERGED / CI_PASS / MAIN_READBACK_PASS / LIVE_BALE_E2E_OPEN / READY_FOR_PUBLIC_READ_ONLY_T3.
+
+
+### ACT-20261219T140000Z-T3-RUNTIME-READBACK — پیش از ثبت شواهد اتصال عمومی
+- زمان UTC: 2026-12-19T14:00:00Z
+- عامل: ChatGPT / GitHub repository connector
+- اقدام: verify_existing_public_venue_connections_and_update_status_docs
+- هدف/علت: بررسی شواهد واقعی runtime موجود برای چهار venue و تفکیک اتصال عمومی GitHub Actions از اتصال مستقیم ChatGPT؛ جلوگیری از ادعای اشتباه «هیچ اتصال زنده‌ای وجود ندارد» یا «T3 کامل شده است».
+- محدوده: فقط read-only GitHub GET و به‌روزرسانی مستندات PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md؛ بدون تغییر کد/Workflow، dispatch، PAPER یا اتصال حساب.
+- مجوز: درخواست صریح مالک برای ادامه تا اتصال ابزارها؛ محدوده محدود به شواهد عمومی موجود و مستندسازی.
+- شواهد اولیه: run 50447741320 success (2026-12-19 05:14Z)؛ P2 branch work/p2-data-integrity-2026-12-11، head ba1c5fe2369bb4fce3d3927323962f9f45beb3bb؛ CI run 48865483217 success.
+- وضعیت پیش از اقدام: APPROVED; read-only evidence review.
