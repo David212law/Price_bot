@@ -400,3 +400,15 @@
 - GitHub Actions run 50447741320 داده عمومی Aster/Hyperliquid/KuCoin/Wallex را از CCXT/Wallex REST دریافت کرد؛ این اتصال runtime است، نه ChatGPT connector. P2 run 48865483217 روی 6 بازار PASS_WITH_WARNINGS؛ Wallex فقط 481 bar پیوسته، یک gap تاریخی 8h، fee/volume unit تأییدنشده.
 - نتیجه T1: Activepieces فقط orchestration؛ API رسمی هر venue منبع اصلی؛ Yahoo Finance مرجع BTC/ETH متصل ولی timestamp-alignment ناقص؛ ابزارهای مستقل strategy discovery، regime، statistical validation، portfolio/risk و execution simulation هنوز OPEN. T3 آغاز شده اما کامل نیست.
 - هیچ حساب/Wallet/API key/اشتراک/ابزار نصب یا متصل نشد؛ هیچ workflow، کد، PAPER یا سفارش اجرا نشد. بررسی تفصیلی در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و دفتر ACT-20261218-009 ثبت شده است.
+
+
+## G12 — مدیر خودکار چندایجنتی کم‌کد و بدون هزینه اجباری
+- هدف: استفاده از ابزارهای آماده؛ GitHub Actions مرکز کنترل/زمان‌بندی، یک برنامه‌نویس خودکار و یک بازبین مستقل.
+- نامزد اول ارزیابی: Antigravity CLI (agy). طرح فردی اعلام‌شده $0/month با سهمیه پایه عامل و refresh هفتگی دارد؛ سهمیه آن 250 درخواست روزانه نیست. OAuth شخصی در GitHub Actions unattended و ذخیره امن نشست هنوز اثبات نشده؛ API key مستقیم ممکن است billing داشته باشد و تا اثبات بدون‌هزینه بودن استفاده نمی‌شود.
+- Qwen Code نامزد دوم است: OAuth رایگان قدیمی از 2026-04-15 متوقف شده؛ فقط مدل محلی یا provider مستقلِ دارای سهمیه رایگان و بدون billing قابل بررسی است. Copilot Free فقط CLI با سهمیه/AI credits محدود دارد؛ Free بازبین خودکار PR نیست و Agentic Workflows در مخزن شخصی به PAT و اعتبار inference نیاز دارد، پس تا اثبات هزینه صفر فقط گزینه کمکی است. OpenHands فقط با inference محلی رایگان و سخت‌افزار مناسب گزینه مشروط است.
+- اجرای headless، soft-deny و permissionها باید بررسی شوند؛ exit code صفر به‌تنهایی موفقیت نیست و استفاده از --dangerously-skip-permissions ممنوع است.
+- برنامه‌نویس و بازبین مستقل باشند؛ هیچ عامل تغییر خودش را تأیید نکند؛ پنج سند و action ledger قبل/بعد هر اقدام الزامی؛ شاخه مستقل، PR، CI و گیت ادغام موجود پابرجا.
+- بدون خرید/اشتراک/پرداخت خودکار؛ در پایان سهمیه، 429، نیاز به روش پرداخت یا ابهام billing، توقف امن و بدون fallback پولی.
+- این برنامه مجوز نصب ابزار، افزودن secret، اعطای permission، تغییر Workflow، اتصال حساب یا هزینه نیست. هرکدام پس از ارزیابی read-only و مجوز جداگانه انجام می‌شود.
+- Bale فعلی حذف نمی‌شود؛ رابط دستوری/پشتیبان باقی می‌ماند و مسئولیت اصلی کدنویسی به آن سپرده نمی‌شود. اتوماسیون روزانه موجود حفظ و اتوماسیون تکراری ساخته نمی‌شود.
+- PAPER ONLY و تمام ممنوعیت‌های حساب/معامله واقعی بدون تغییر باقی می‌مانند.

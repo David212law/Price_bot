@@ -1647,8 +1647,6 @@
 - آخرین Bale workflow مشاهده‌شده هنوز run 50492210104 با event=workflow_dispatch و قبل از merge بود؛ هیچ Bale schedule/E2E پس از merge در فهرست فعلی دیده نشد. آزمون زنده read-only/cache همچنان OPEN است؛ CI به‌تنهایی جایگزین آن نیست.
 - هیچ workflow dispatch جدید، PAPER، سفارش واقعی، secret/credential یا اتصال venue اجرا نشد.
 - نتیجه: MERGED / CI_PASS / MAIN_READBACK_PASS / LIVE_BALE_E2E_OPEN / READY_FOR_PUBLIC_READ_ONLY_T3.
-
-
 ### ACT-20261219T140000Z-T3-RUNTIME-READBACK — پیش از ثبت شواهد اتصال عمومی
 - زمان UTC: 2026-12-19T14:00:00Z
 - عامل: ChatGPT / GitHub repository connector
@@ -1737,3 +1735,121 @@
 - ایمنی: هیچ workflow_dispatch، PAPER، معامله واقعی، secret/credential read، permission یا تنظیم امنیتی تغییر نکرد.
 - وضعیت: PR104_MERGED / CI_PASS / AUTOMATION_UPDATED / HOOKDECK_SOURCE_RECEIVING_BUT_NO_ACTIVE_SUBSCRIPTION.
 - اقدام بعدی: ادغام همین closeout فقط پس از CI و read-back؛ سپس پایش روزانه با قواعد تفویض‌شده.
+
+
+### ACT-20261219-MULTI-AGENT-FREE-PLAN — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: دستور صریح مالک برای آغاز طراحی مدیران/ایجنت‌های خودکار رایگان و ثبت اهداف و برنامه اجرایی با رعایت قواعد ضدفراموشی.
+- هدف: تدوین برنامه مرحله‌ای برای استفاده از ایجنت‌های آماده کدنویسی و بازبینی مستقل، کاهش کدنویسی اختصاصی و رفع وابستگی عملیاتی به ایجنت اختصاصی Bale؛ بدون ادعای رایگان/نامحدود بودن تا زمان راستی‌آزمایی سهمیه‌ها.
+- محدوده مجاز این اقدام: مستندسازی در شاخه مستقل و PR؛ ارزیابی read-only قابلیت‌ها و شرایط رایگان Qwen Code، Gemini CLI و امکانات GitHub. هیچ نصب، اتصال حساب، افزودن secret، هزینه، تغییر permission/Workflow، اجرای PAPER یا معامله واقعی در این مرحله مجاز نیست.
+- مجوز مالک: درخواست صریح همین گفتگو برای شروع و ثبت اهداف/برنامه اجرایی؛ این مجوز فعلاً برای برنامه‌ریزی و مستندسازی است، نه خرید/اتصال credential/تغییر امنیتی/فعال‌سازی عامل خارجی.
+- ریسک/کنترل: ابزارها نامزد ارزیابی‌اند نه انتخاب عملیاتی؛ سهمیه رایگان، نیاز به کارت/کلید، پشتیبانی headless و شرایط استفاده باید قبل از فعال‌سازی مستند شود. اتمام سهمیه یا ابهام → توقف امن؛ پرداخت خودکار ممنوع.
+- قواعد ثابت: پنج سند مرجع، action ledger پیش/پس، شاخه و PR، بازبینی مستقل، مجوزهای محدود، حفظ Bale فعلی بدون حذف، PAPER ONLY.
+- HEAD مبنا: 7dc9da567c681eaa34376c350a246aceeefb5c99.
+- پنج سند مرجع از main خوانده شدند؛ blob SHAها: PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- اندازه محتوا (کاراکتر): PROJECT_CONTROL.md=147083; PROJECT_PLAN.md=44905; docs/STATE.md=3883; docs/PLAN.md=4468; docs/CURRENT_TASK.md=4452.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی نصب/متصل نشده و هیچ Workflow/معامله‌ای اجرا نشده است.
+- نتیجه و شواهد: در تکمیل همین رکورد پس از ایجاد شاخه، PR، CI و read-back درج می‌شود.
+
+#### نتیجه اولیه ACT-20261219-MULTI-AGENT-FREE-PLAN
+- شاخه مستقل: docs/free-multi-agent-management-plan-20261219.
+- PR #106 ایجاد شد: https://github.com/David212law/Price_bot/pull/106؛ base=main، head=0cfb3c3f9ca446ac3e2dbb50feef31244d6c293e؛ 6 فایل تغییرکرده، 93 افزودن و 1 حذف.
+- فایل جدید: docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md؛ هدف G12 به PROJECT_PLAN.md افزوده شد؛ docs/PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md همگام شدند.
+- docs/STATE.md پس از تغییر 49 خط است و سقف 50 خط رعایت شد.
+- وضعیت PR در لحظه ایجاد: OPEN، non-draft، mergeable=false؛ علت mergeability هنوز بررسی نشده و هیچ merge انجام نشده است. PR خارج از تفویض محدود نگهداری خودکار است و ادغام خودکار انجام نمی‌شود.
+- ابزارهای Qwen Code/Gemini CLI نصب یا متصل نشده‌اند؛ فقط نامزدهای ارزیابی‌اند. هیچ secret، permission، Workflow، حساب، PAPER یا سفارش تغییر/اجرا نشد.
+- وضعیت: RUNNING؛ منتظر CI و read-back نهایی پنج سند/فایل‌ها.
+
+#### تکمیل ارزیابی اولیه ابزارهای رایگان — ACT-20261219-MULTI-AGENT-FREE-PLAN
+- بررسی مستندات رسمی در 2026-12-19 نشان داد Qwen OAuth رایگان قدیمی از 2026-04-15 متوقف شده است؛ Qwen Code اکنون برای Qwen Account OAuth به اشتراک Plus/Pro نیاز دارد. منابع: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/ و https://github.com/QwenLM/qwen-code/blob/main/docs/users/support/tos-privacy.md.
+- Gemini CLI: مستندات رسمی سقف 1000 درخواست/روز برای ورود با Google account و 250 درخواست/روز برای API key رایگان را اعلام می‌کند؛ برای headless mode باید API key یا Vertex AI استفاده شود. OAuth گوگل برای اجرای headless در CI مناسب فرض نمی‌شود. منابع: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/quota-and-pricing.md و https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx.
+- Qwen Code و Gemini CLI هنوز نصب/متصل نشده‌اند؛ مسیرهای احراز هویت/شرایط استفاده و امکان اجرای مجاز در CI باید قبل از هر اتصال بررسی شود. هیچ secret جدیدی اضافه یا خوانده نشد.
+- مستندات برنامه اصلاح شدند تا Qwen OAuth از فهرست رایگان قطعی حذف و Gemini API-key free tier فقط به‌عنوان نامزد مشروط معرفی شود.
+- وضعیت فعلی: PR #106 باز است؛ CI روی head قبلی در حال اجرا بود و پس از اصلاح مستندات، head جدید نیازمند CI تازه است. ادغام انجام نشده؛ PR خارج از تفویض auto-repair است.
+- وضعیت ACT: RUNNING؛ منتظر CI روی head نهایی و read-back نهایی.
+
+#### نتیجه CI و اصلاح بودجه اسناد — ACT-20261219-MULTI-AGENT-FREE-PLAN
+- CI run 50519608467 روی head قبلی 788d98d305d188d464a88892347b5f2abfa5b71b، job 155881792546، conclusion=failure؛ compile هر دو ماژول موفق بود و تست‌ها یک خطا داشتند.
+- علت دقیق: test_live_core_documents_fit_and_are_fully_injected گزارش کرد docs/STATE.md برابر 4069 کاراکتر است و از سقف 4000 عبور کرده؛ docs/PLAN.md نیز به دلیل افزوده‌شدن بخش طولانی از سقف 4500 عبور می‌کرد.
+- اصلاح: docs/STATE.md به 3963 کاراکتر و 49 خط کاهش یافت؛ docs/PLAN.md به نسخه اصلی 4468 کاراکتری main بازگردانده شد و برنامه تفصیلی در فایل مستقل باقی ماند. هیچ سقف یا گیت ایمنی تغییر نکرد.
+- این CI متعلق به head پیش از اصلاح است؛ نتیجه نهایی PR تا اجرای CI روی head اصلاح‌شده OPEN است. هیچ dispatch، PAPER یا معامله‌ای اجرا نشد.
+- وضعیت ACT: RUNNING؛ منتظر CI نهایی و read-back.
+
+#### اصلاح شرح PR و شمار فایل‌های نهایی — ACT-20261219-MULTI-AGENT-FREE-PLAN
+- به دلیل محدودیت صریح docs/PLAN.md (حداکثر 4500 کاراکتر)، بخش طولانی E از آن حذف و محتوای تفصیلی در docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md نگه داشته شد؛ docs/PLAN.md در diff نهایی تغییر نمی‌کند.
+- تغییرات نهایی پنج فایل دارند: PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md، docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md و reports/control_center/action_ledger.md. PROJECT_CONTROL.md و docs/PLAN.md دست‌نخورده‌اند.
+- docs/STATE.md=3963 کاراکتر/49 خط؛ docs/PLAN.md=4468 کاراکتر/60 خط؛ هر دو زیر سقف‌های پروژه‌اند.
+- CI روی head قبلی fail شد (STATE=4069>4000) و اصلاح انجام شد؛ برای head نهایی run جدید در دسترس نبود. PR #106 باز و ادغام‌نشده باقی می‌ماند.
+
+
+### ACT-20261219-MULTI-AGENT-DOC-CLEANUP — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: ادامه صریح مالک برای پیشبرد برنامه چندایجنتی رایگان با رعایت ضدفراموشی؛ بازبینی PR #106 و کشف تکرار G12، باقی‌ماندن عنوان کار قبلی در بخش «کار جاری» و نیاز به ثبت CI نهایی.
+- هدف: یکدست‌سازی برنامه و وضعیت کار، ثبت شواهد CI روی head فعلی و جلوگیری از ابهام در اولویت اجرایی.
+- محدوده: فقط مستندات موجود در شاخه PR #106 و توضیح PR؛ بدون تغییر کد/Workflow/secret/permission/حساب/تنظیم امنیتی، بدون نصب یا اتصال عامل، بدون dispatch/PAPER/معامله.
+- مجوز مالک: درخواست صریح برای شروع و ادامه ثبت اهداف و برنامه اجرایی؛ این اصلاحات مستنداتی در همان PR انجام می‌شود. ادغام PR خارج از تفویض فعلی است و انجام نمی‌شود.
+- ریسک/کنترل: حفظ همه شواهد تاریخی؛ حذف فقط تکرار واقعی G12 و اصلاح برچسب کار جاری؛ بازخوانی پنج سند main پیش از اقدام و CI/read-back پس از تغییر.
+- HEAD مبنا: ac71e2076de801523135eb5c097f4579d1d1016b؛ CI run 50519861850 روی همین head با conclusion=success، job unit-tests و مراحل compile دو ماژول و unit tests موفق.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی یا مسیر معاملاتی فعال نشده است.
+
+#### نتیجه اصلاح مستندات و read-back — ACT-20261219-MULTI-AGENT-DOC-CLEANUP
+- هدف G12 تکراری از PROJECT_PLAN.md حذف شد؛ یک عنوان G12 باقی است.
+- docs/CURRENT_TASK.md اصلاح شد: اولویت جاری چندایجنتی است و سابقه T3/Wallex/Bale به‌عنوان کارهای قبلی/باز حفظ شده است.
+- CI قبلی run 50519861850 روی head ac71e2076de801523135eb5c097f4579d1d1016b، job unit-tests، conclusion=success؛ مراحل compile control center، compile PAPER engine و unit tests همگی موفق بودند.
+- پس از اصلاحات جدید، جست‌وجوی workflow runs برای head b5046e5cddc7cdac3a4b7c34e26ea21878e5d90a نتیجه‌ای نداشت؛ بنابراین CI نهایی هنوز OPEN است و موفقیت CI قبلی به head جدید تعمیم داده نمی‌شود.
+- PR #106 به‌روزرسانی شد؛ همچنان OPEN، non-draft، mergeable=true و unmerged. ادغام انجام نشد چون این PR مستندات برنامه‌ای خارج از تفویض محدود نگهداری خودکار است.
+- read-back نهایی تغییرات: PROJECT_PLAN.md دارای یک G12؛ docs/CURRENT_TASK.md اولویت جدید را در صدر دارد؛ action ledger شامل پیش‌ثبت و نتیجه این اقدام است. هیچ فایل اجرایی، Workflow، secret، permission، حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE برای اصلاحات مستنداتی؛ CI روی آخرین head و ادغام PR همچنان OPEN.
+
+
+### ACT-20261219-ANTIGRAVITY-PLAN-CORRECTION — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: ادامه برنامه چندایجنتی رایگان؛ بازبینی مجدد پنج سند مرجع از main و PR #106؛ کشف منسوخ بودن ادعای سهمیه Gemini CLI و ناهماهنگی M0 با فایل‌های واقعاً تغییرکرده.
+- هدف: اصلاح برنامه برای ارزیابی Antigravity CLI به‌جای Gemini CLI قدیمی، ثبت محدودیت‌های واقعی احراز هویت/headless/سهمیه، و همسان‌سازی اسناد و شرح PR.
+- علت: اسناد رسمی Google در 2026-06-18 مسیر رایگان فردی Gemini CLI را به Antigravity CLI منتقل کرده‌اند؛ ادعای 250 درخواست/روز برای Gemini CLI در سند فعلی دیگر مبنای معتبر نیست و نباید به Antigravity تعمیم داده شود.
+- محدوده: فقط مستندات شاخه PR #106 و شرح PR؛ بدون نصب/اتصال ابزار، API key، secret، permission، Workflow، حساب، خرید، dispatch، PAPER یا معامله.
+- مجوز مالک: ادامه صریح برنامه چندایجنتی و اصلاح همان PR؛ ادغام PR #106 همچنان خارج از تفویض و ممنوع بدون تصمیم جداگانه مالک.
+- ریسک/کنترل: حفظ fail-closed؛ هیچ ادعای رایگان بودن API key مستقیم بدون اثبات؛ عدم استفاده از --dangerously-skip-permissions؛ آزمون اولیه فقط read-only؛ حفظ سقف STATE=4000، PLAN=4500 و CURRENT_TASK=5500 کاراکتر.
+- مبنای main: PROJECT_CONTROL.md SHA 1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md SHA d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md SHA be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md SHA 6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md SHA 622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- اندازه اسناد main: PROJECT_CONTROL.md=147083؛ PROJECT_PLAN.md=44905؛ docs/STATE.md=3883؛ docs/PLAN.md=4468؛ docs/CURRENT_TASK.md=4452 کاراکتر.
+- وضعیت PR پیش از اقدام: #106 OPEN، non-draft، mergeable=true، head=3bdae75e6bb9fbabb16e9166e5de12b5379ab613؛ CI روی همین head run 50520616356 موفق گزارش شده است.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی نصب/متصل نشده و هیچ اجرای معاملاتی انجام نشده است.
+
+
+#### نتیجه اصلاح Antigravity و read-back — ACT-20261219-ANTIGRAVITY-PLAN-CORRECTION
+- ادعای قدیمی Gemini CLI مبنی بر API-key free tier و سقف 250 درخواست/روز از برنامه اجرایی حذف شد؛ این عدد به Antigravity تعمیم داده نشده است.
+- نامزد اول به Antigravity CLI (agy) تغییر کرد؛ طرح فردی $0/month و سهمیه پایه با refresh هفتگی ثبت شد، با تصریح اینکه OAuth شخصی در GitHub Actions unattended و API key بدون billing هنوز اثبات نشده‌اند.
+- محدودیت headless/soft-deny، لزوم بررسی stderr و artifact، و ممنوعیت --dangerously-skip-permissions ثبت شد. Qwen Code، Copilot Free و OpenHands فقط گزینه‌های مشروط باقی ماندند.
+- M0 در فایل برنامه اصلاح شد تا docs/PLAN.md بی‌دلیل تغییر نکند؛ این سند در PR تغییر نکرده و 4468 کاراکتر/60 خط باقی مانده است.
+- فایل‌های بازخوانی‌شده در شاخه PR: PROJECT_PLAN.md=46491 کاراکتر/415 خط؛ docs/STATE.md=3997/49؛ docs/CURRENT_TASK.md=5164/41؛ docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md=4743/54.
+- docs/STATE.md زیر سقف 4000 کاراکتر و docs/CURRENT_TASK.md زیر سقف 5500 باقی ماندند. پنج سند main در preflight با SHAهای ثبت‌شده در رکورد پیش از اقدام خوانده شدند.
+- PR #106 اکنون head=af63a7261c9243a7af3ecfc8e801118b26e6645b، OPEN، non-draft، mergeable=true و unmerged است؛ پنج فایل تغییرکرده‌اند. run جدید CI شماره 50521269223 روی همین head در وضعیت queued است؛ نتیجه نهایی هنوز OPEN.
+- CI قبلی run 50520616356 روی head قبلی موفق بود و به head جدید تعمیم داده نمی‌شود.
+- هیچ ابزار/کلید/secret/permission/Workflow عملیاتی نصب، ایجاد یا متصل نشد؛ هیچ dispatch/PAPER/معامله اجرا نشد. ادغام PR #106 انجام نشد و همچنان نیازمند تصمیم جداگانه مالک است.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE برای اصلاح مستندات و read-back؛ CI نهایی در انتظار تکمیل است.
+
+- تکمیل CI: run 50521269223، job unit-tests، روی head af63a7261c9243a7af3ecfc8e801118b26e6645b با conclusion=success؛ نصب وابستگی‌های هسته PAPER، compile کنترل‌سنتر، compile موتور پژوهش PAPER و unit tests همگی موفق شدند.
+- head نهایی بعد از این CI فقط یک commit جلوتر رفت: 4aba4a75de16921c32ad2fa95e6c9086ca775340؛ compare نشان داد تنها تغییر این commit، افزودن 12 خط نتیجه به action_ledger.md است (هیچ کد یا فایل برنامه/آزمون تغییر نکرد). بنابراین CI موفق روی محتوای اجرایی/برنامه‌ای فعلی برقرار است؛ آخرین تغییر ledger-only است.
+
+### ACT-20261219-COPILOT-FREE-ASSESSMENT — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: پرسش مالک درباره گام بعدی ساخت مدیر خودکار چندایجنتی رایگان؛ بررسی رسمی GitHub Copilot Free و Agentic Workflows.
+- هدف: ثبت دقیق محدودیت‌های Copilot Free در برنامه PR #106 و تعیین اینکه آیا می‌تواند برنامه‌نویس/بازبین مستقل و رایگان در GitHub Actions باشد.
+- یافته مستند: Copilot Free دارای Copilot CLI، 2000 completion ماهانه و اعتبار AI محدود است؛ cloud code review برای پلن‌های پولی است و Free فقط Review selection در VS Code دارد. Agentic Workflows نیازمند engine و هزینه inference/Actions است؛ در مخزن شخصی Copilot CLI token با Copilot Requests لازم می‌شود.
+- منابع رسمی: https://docs.github.com/en/copilot/get-started/plans ؛ https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-github-agentic-workflows ؛ https://docs.github.com/en/actions/tutorials/develop-agentic-workflows-in-github-actions ؛ https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review
+- هدف اصلاح: Copilot Free از مسیر پایه چندایجنتی حذف/به ابزار کمکی محلی و محدود تنزل یابد؛ Agentic Workflows فقط گزینه مشروط تا تأیید allowance، عدم overage، token و هزینه.
+- محدوده: فقط مستندات شاخه PR #106 و شرح PR؛ بدون نصب CLI/extension، ایجاد PAT/secret، تغییر permission/Workflow، اجرای Actions، هزینه یا ادغام PR.
+- مجوز: ادامه برنامه مستنداتی در PR #106؛ ادغام PR خارج از اختیار و ممنوع بدون تصمیم مالک.
+- preflight پنج سند main: PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- PR #106 قبل از اقدام: OPEN، non-draft، mergeable=true، unmerged؛ head=a5efe2365ce93f59b87a72695a5e2552eae3156e.
+- وضعیت: APPROVED/RUNNING؛ هیچ ابزار یا اعتبارنامه‌ای نصب/ایجاد/متصل نشده است.
+
+#### نتیجه ارزیابی Copilot Free — ACT-20261219-COPILOT-FREE-ASSESSMENT
+- Copilot Free به‌عنوان برنامه‌نویس/بازبین ابری مستقل برای مسیر پایه پذیرفته نشد: مستندات رسمی Free را دارای 2000 completion ماهانه و AI credits محدود معرفی می‌کند؛ جدول رسمی code review در Free فقط Review selection در VS Code را نشان می‌دهد، نه بازبین خودکار PR.
+- Copilot CLI در پلن‌ها وجود دارد، اما روی Android/Termux پشتیبانی رسمی احراز نشد. GitHub Agentic Workflows می‌تواند triage، گزارش و بررسی CI انجام دهد؛ اما Actions minutes و AI inference هزینه جدا دارند. در repo شخصی، Copilot CLI به fine-grained PAT با Copilot Requests نیاز دارد؛ اعتبار Free و توقف قبل از overage باید در حساب واقعی بررسی شود.
+- نتیجه تصمیم: Copilot Free فقط ابزار کمکی محدود؛ Agentic Workflows فعلاً غیرفعال/نصب‌نشده و گزینه مشروط تا اثبات هزینه صفر و توقف قطعی پیش از overage. هیچ PAT، secret، permission، CLI یا extension ساخته/نصب نشد.
+- مستندات PR اصلاح شد: docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md=5880 کاراکتر/55 خط؛ PROJECT_PLAN.md=46645/415؛ docs/STATE.md=3995/49؛ docs/CURRENT_TASK.md=5212/41؛ docs/PLAN.md دست‌نخورده=4468/60.
+- پنج سند main در preflight مستقیم خوانده شدند؛ SHAها در رکورد قبل از اقدام درج شده‌اند. تغییرات فقط مستندات شاخه PR #106 و شرح PR هستند.
+- وضعیت PR #106 قبل از اصلاح: OPEN، non-draft، mergeable=true، unmerged؛ head=a5efe2365ce93f59b87a72695a5e2552eae3156e. CI پس از تغییرات جدید هنوز باید روی head نهایی بررسی شود.
+- هیچ Workflow، secret، permission، حساب، PAPER یا معامله واقعی تغییر/اجرا نشد. ادغام PR #106 ممنوع بدون تصمیم جداگانه مالک.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE برای ارزیابی و اصلاح مستندات؛ آزمون عملی ابزارها انجام نشده است.
