@@ -231,24 +231,3 @@ jobs:
           path: /tmp/qwen-agent-lab/
           if-no-files-found: warn
           retention-days: 7
- /tmp/qwen-agent-lab/reviewer.log
-          grep -q '^VERDICT: PASS
-
-      - name: Upload isolated trial evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qwen-agent-lab-evidence
-          path: /tmp/qwen-agent-lab/
-          if-no-files-found: warn
-          retention-days: 7
- /tmp/qwen-agent-lab/reviewer.log
-
-      - name: Upload isolated trial evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qwen-agent-lab-evidence
-          path: /tmp/qwen-agent-lab/
-          if-no-files-found: warn
-          retention-days: 7
