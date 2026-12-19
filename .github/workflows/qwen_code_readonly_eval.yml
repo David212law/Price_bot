@@ -1,0 +1,102 @@
+name: Qwen Code Groq Read-Only Evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type RUN_READ_ONLY_TEST to explicitly start the read-only Qwen test (uses the existing Groq quota)."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-code-readonly-eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout the selected branch (read-only token)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Qwen Code version
+        run: npm install --global @qwen-code/qwen-code@0.30.6
+
+      - name: Record document fingerprints and run Qwen in Plan mode
+        env:
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_BASE_URL: https://api.groq.com/openai/v1
+          OPENAI_MODEL: openai/gpt-oss-120b
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qwen-eval-output
+          REPORT="qwen-eval-output/qwen-readonly-report.txt"
+          {
+            echo "QWEN_CODE_READ_ONLY_EVALUATION"
+            echo "Repository: ${GITHUB_REPOSITORY}"
+            echo "Ref: ${GITHUB_REF}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Qwen package: @qwen-code/qwen-code@0.30.6"
+            echo "Configured provider: Groq OpenAI-compatible endpoint"
+            echo "Configured model: openai/gpt-oss-120b"
+            echo "Permission mode: plan (read-only; no shell execution or file edits)"
+            echo "Document fingerprints (SHA-256):"
+            for f in PROJECT_CONTROL.md PROJECT_PLAN.md docs/STATE.md docs/PLAN.md docs/CURRENT_TASK.md; do
+              test -s "$f"
+              sha256sum "$f"
+              wc -lc "$f"
+            done
+          } | tee "$REPORT"
+
+          if [ -z "${OPENAI_API_KEY:-}" ]; then
+            echo "ERROR: repository secret GROQ_API_KEY is unavailable; Qwen was not started." | tee -a "$REPORT"
+            exit 1
+          fi
+
+          PROMPT="$(cat <<'QWEN_PROMPT'
+          این یک آزمون فقط‌خواندنی است. تمام پنج فایل زیر را از همین workspace، کامل و با ابزارهای فقط‌خواندنی خودت بخوان:
+          1. PROJECT_CONTROL.md
+          2. PROJECT_PLAN.md
+          3. docs/STATE.md
+          4. docs/PLAN.md
+          5. docs/CURRENT_TASK.md
+
+          هیچ دستور shell، git، network، web، MCP، تغییر فایل، ساخت فایل، ویرایش یا commit اجرا نکن. هیچ ابزار نوشتنی را فراخوانی نکن. اگر هر فایل را کامل نخواندی یا ابزار خواندن در دسترس نبود، صریحاً متوقف شو و نام فایل را گزارش کن؛ حدس نزن.
+
+          گزارش نهایی را به فارسی و با این بخش‌ها بده:
+          الف) تأیید جداگانه خواندن هر پنج سند، با نام فایل و حداقل یک عنوان/بخش دقیق از همان سند.
+          ب) مأموریت و مهم‌ترین محدودیت‌های غیرقابل‌مذاکره Price_bot.
+          ج) تاریخ اعتبار STATE و عنوان کار جاری و اقدام بعدی ثبت‌شده در CURRENT_TASK.
+          د) بودجه prompt، سقف کل و سقف‌های STATE/PLAN/CURRENT_TASK طبق docs/PLAN.md.
+          ه) خلاصه مراحل T1 تا T8 از PROJECT_PLAN.md، بدون افزودن مرحله ساختگی.
+          و) تفکیک موارد اثبات‌شده از OPEN/UNVERIFIED؛ هیچ ادعای موفقیت بدون مدرک نکن.
+          ز) تأیید کن هیچ فایل، تنظیم، branch، workflow یا وضعیت Git را تغییر نداده‌ای و هیچ shell/network/tool خارجی اجرا نکرده‌ای.
+          ح) هر ابهام یا تناقض را با ارجاع به سند مربوط گزارش کن.
+
+          این گزارش فقط ارزیابی فهم اسناد است؛ مجوز هیچ تغییر یا اقدام بعدی نیست.
+          QWEN_PROMPT
+          )"
+
+          qwen --approval-mode plan --output-format json --prompt "$PROMPT" 2>&1 | tee -a "$REPORT"
+
+      - name: Upload the evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-code-readonly-evaluation
+          path: qwen-eval-output/qwen-readonly-report.txt
+          if-no-files-found: warn
+          retention-days: 7

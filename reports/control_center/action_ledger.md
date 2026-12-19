@@ -1675,3 +1675,23 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+## ACT-20261220-001 — Qwen Code / Groq read-only evaluation workflow
+- زمان ثبت پیشینی (UTC): 2026-12-19T22:05:12.800Z
+- عامل/ابزار: ChatGPT GPT-6؛ GitHub MCP؛ Qwen Code برای آزمون آتی
+- محرک: تأیید صریح مالک برای ایجاد شاخه مستقل، Workflow آزمایشی و Draft PR جهت ارزیابی Qwen Code با Secret موجود Groq.
+- هدف: آماده‌سازی آزمون فقط‌خواندنی برای سنجش مطالعه پنج سند مرجع و کیفیت گزارش‌دهی Qwen Code؛ بدون جایگزینی/تغییر ایجنت Bale.
+- علت: کاهش کدنویسی اختصاصی و سنجش عملی سازگاری Qwen Code با Groq پیش از هر تصمیم معماری.
+- محدوده: شاخه `experiment/qwen-code-groq-readonly-20261220`؛ فقط فایل `.github/workflows/qwen_code_readonly_eval.yml` و همین رکورد دفتر؛ مبنا `main@da95ad7a06c8f1772dc1c4ccc81a083b226f93b1`.
+- مجوز مالک: تأیید صریح در گفتگو برای ساخت Workflow در شاخه مستقل و آماده‌سازی Draft PR؛ این مجوز شامل اجرای Workflow، مصرف سهمیه Groq، merge، تغییر main، تغییر Bale/Control Center یا PAPER نیست.
+- ریسک/اثر: اجرای بعدی ممکن است از سهمیه/اعتبار موجود Groq مصرف کند؛ اجرای Workflow فقط با `workflow_dispatch` و ورودی تأیید دقیق `RUN_READ_ONLY_TEST` ممکن است. Qwen با `--approval-mode plan`، مجوز GitHub فقط `contents: read` و بدون توکن GitHub در محیط مدل اجرا خواهد شد.
+- اسناد main که پیش از اقدام کامل خوانده شدند:
+  - `PROJECT_CONTROL.md` blob SHA `1bc5796238c1f689294a7dae1cf530b80e63a261` (147083 chars)
+  - `PROJECT_PLAN.md` blob SHA `d69c1d1939454d1fbba2b188a9a1b5cb554223d0` (44905 chars)
+  - `docs/STATE.md` blob SHA `be5bcd9552b35a34457312f11b17f461b3974862` (3883 chars)
+  - `docs/PLAN.md` blob SHA `6b002c40f5f81689b8000272c418457c8f88361a` (4468 chars)
+  - `docs/CURRENT_TASK.md` blob SHA `622e2fdaad757bd34468ae67bb83f52d15c9e5fa` (4452 chars)
+- وضعیت پیش از اقدام: `main` روی `da95ad7a06c8f1772dc1c4ccc81a083b226f93b1`؛ شاخه آزمایشی و PR هم‌نام موجود نبود؛ هیچ Workflow اجرا نشده است.
+- معیار پذیرش: Workflow دستی و opt-in؛ Qwen pinned به نسخه `0.30.6`؛ فقط Groq API موجود؛ Plan/read-only؛ عدم تغییر فایل/branch/repo توسط Qwen؛ artifact گزارش؛ PR Draft؛ main و Workflowهای فعلی دست‌نخورده.
+- وضعیت: `RUNNING` — رکورد پیشینی؛ نتیجه و شواهد پس از ایجاد شاخه/PR در همین اقدام تکمیل می‌شود.
