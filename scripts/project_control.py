@@ -197,17 +197,17 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
     evidence = ""
     if fingerprints:
         evidence = (
-            f"\\n- منبع اسناد: ref={source['ref']}; commit={source['commit']}"
+            f"\n- منبع اسناد: ref={source['ref']}; commit={source['commit']}"
             + "".join(
-                f"\\n- سند: {item['path']}; chars={item['characters']}; sha256={item['sha256']}"
+                f"\n- سند: {item['path']}; chars={item['characters']}; sha256={item['sha256']}"
                 for item in fingerprints
             )
         )
     entry = (
-        f"### {action_id} — پیش از اقدام\\n"
-        f"- زمان UTC: {stamp}\\n- عامل: {actor}\\n- اقدام: {action}\\n"
-        f"- هدف/علت: {reason[:500]}\\n- مجوز: {permission}\\n- محدوده: {scope[:300]}\\n"
-        f"- ریسک/اثر: {risk[:300]}{evidence}\\n"
+        f"### {action_id} — پیش از اقدام\n"
+        f"- زمان UTC: {stamp}\n- عامل: {actor}\n- اقدام: {action}\n"
+        f"- هدف/علت: {reason[:500]}\n- مجوز: {permission}\n- محدوده: {scope[:300]}\n"
+        f"- ریسک/اثر: {risk[:300]}{evidence}\n"
         f"- وضعیت: RUNNING"
     )
     _append(destination, entry)
