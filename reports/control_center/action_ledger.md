@@ -2012,3 +2012,10 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic؛ بدون ادغام PR #107.
 - ریسک/کنترل: اگر هر function call دیگری رخ دهد، اجرا متوقف می‌شود؛ هیچ ابزار اجرا نمی‌شود؛ no shell/network/GitHub/trading/Bale access; no billing/upgrade; main/production/PAPER/secrets/permissions unchanged.
 - وضعیت پیش از اصلاح: FAILED_UNEXPECTED_UPDATE_GOAL_CALL / ZERO_TOOL_EXECUTIONS / SECOND_INTERNAL_TOOL_IDENTIFIED.
+
+
+#### نتیجه تکمیلی ACT-20261220-QWEN-CODE-RUN-50536968174
+- artifact `17330095116` و transcript بررسی شد؛ functionCall داخلی `update_goal` صادر شد؛ صفر tool execution/file edits؛ گیت صفر ابزار fail-closed عمل کرد.
+- اصلاح workflow در commit `fba5ef0a5a01d82fe4eb0810cfd97761760a8950`: `update_goal` به `--exclude-tools` افزوده شد؛ سایر محدودیت‌ها حفظ شدند.
+- گزارش تفصیلی در `reports/control_center/agent_trials/ACT-20261220-QWEN-CODE-RUN-50536968174.md` با commit `3e302c2ca52d5e4fd20c17f9c7c7c239ed66842f`.
+- وضعیت: FAILED_UNEXPECTED_UPDATE_GOAL_CALL / ZERO_TOOL_EXECUTIONS / SECOND_INTERNAL_TOOL_EXCLUDED / RETRY_PENDING.
