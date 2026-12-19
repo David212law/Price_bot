@@ -24,7 +24,7 @@
 - عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شدنی نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
 
 ## موارد باز
-- برنامه مدیر چندایجنتی رایگان در docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md ثبت شده؛ Qwen OAuth رایگان متوقف شده؛ Gemini CLI API-key free tier نامزد مشروط است؛ ارزیابی read-only و آزمون ایزوله پیش از هر اتصال لازم است.
+- طرح چندایجنتی رایگان ثبت شد؛ Qwen OAuth رایگان متوقف؛ Gemini API نامزد مشروط.
 1. پس از ادغام PR #102، یک پیام تازه به همان Bale bot برای تأیید زنده گزارش snapshot و عدم commit در حالت read-only؛ اجرای پیام تکراری ممنوع.
 2. چند اجرای مستقل Z.ai/Nabeghe و fallback؛ یک probe کافی نیست.
 3. cadence مستقل Bale، Watchdog و PAPER با run/job/log واقعی هنوز اثبات کامل نشده است.
