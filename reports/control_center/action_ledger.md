@@ -1865,3 +1865,16 @@
 - گزارش تفصیلی: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525151290.md`؛ commit گزارش `bb6fcc6f4fb95c77803798e547bd1e81aee04926`.
 - هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
 - وضعیت: FAILURE_DIAGNOSED / PROMPT_OVERHEAD_REDUCED_ON_EXPERIMENT_BRANCH / RETRY_PENDING; پذیرش عامل هنوز ثابت نشده است.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50525893514 — ثبت شکست و اصلاح بعدی پیش از اقدام
+- زمان UTC: 2026-12-19T18:50Z (بر اساس timestamp لاگ GitHub Actions)
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50525893514 روی head a922a03691ede681a9f9395d47eb101cd99b4611 با conclusion=failure.
+- هدف/علت: حذف وابستگی عامل به function/tool calling ناسازگار در endpoint فعلی Groq، بدون کاهش آزمون مستقل یا افزودن دسترسی.
+- شواهد: گیت پنج‌سندی، نصب CLI و آماده‌سازی workspace موفق؛ writer با خطای Groq `Failed to call a function` متوقف شد؛ usage_record یک درخواست، صفر tool call، صفر فایل ویرایش‌شده ثبت کرد. Artifact=17324756952.
+- تشخیص: جایگزینی system prompt، خطای 413 را به خطای function calling تبدیل کرد اما ابزار write_file از طریق endpoint فعلی قابل استفاده نشد؛ بنابراین هنوز هیچ توانایی عملیاتی writer اثبات نشده است.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین شاخه؛ حذف ابزارهای قابل فراخوانی از دو نقش با allowlist خالی/غیرقابل‌تطبیق؛ writer باید فقط متن کامل فایل مصنوعی را در یک code fence برگرداند و wrapper محدود آن را در workspace موقت استخراج کند؛ reviewer باید code/patch/test output را inline دریافت و فقط verdict متنی بدهد. تست‌ها همچنان بیرون از مدل اجرا می‌شوند.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch آزمایشی؛ بدون merge PR #107.
+- ریسک/کنترل: اگر CLI نتواند بدون ابزار اجرا شود، اگر خروجی قابل parse نباشد، یا تست/reviewer fail شوند، workflow fail-closed؛ هیچ shell/network/GitHub/trading/Bale دسترسی به مدل داده نمی‌شود؛ هیچ پرداخت یا تغییر billing؛ main و production/PAPER دست‌نخورده.
+- وضعیت پیش از اصلاح: FAILED_FUNCTION_CALL / ARTIFACT_SAVED / TEXT_ONLY_AGENT_APPROACH_PLANNED.
