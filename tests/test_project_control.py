@@ -253,9 +253,9 @@ PAPER ONLY
 
     def test_project_document_source_uses_checked_out_commit_not_event_sha(self):
         commit = "a" * 40
-        with mock.patch.dict("os.environ", {"GITHUB_SHA": "b" * 40, "GITHUB_REF_NAME": "main"}), \\
+        with mock.patch.dict("os.environ", {"GITHUB_SHA": "b" * 40, "GITHUB_REF_NAME": "main"}), \
              mock.patch("scripts.project_control.subprocess.run", side_effect=[
-                 mock.Mock(stdout=commit + "\\n"),
+                 mock.Mock(stdout=commit + "\n"),
                  mock.Mock(returncode=1, stdout=""),
              ]):
             source = project_document_source(pathlib.Path("."))
