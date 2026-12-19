@@ -1,0 +1,206 @@
+name: Isolated Qwen Code Agent Trial
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-agent-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-agent-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout the experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/qwen-code-multi-agent-20261219
+          persist-credentials: false
+
+      - name: Read and fingerprint all five main documents, then build a bounded brief
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          mkdir -p /tmp/qwen-agent-lab/source_docs/docs
+          for path in PROJECT_CONTROL.md PROJECT_PLAN.md docs/STATE.md docs/PLAN.md docs/CURRENT_TASK.md; do
+            git show "origin/main:$path" > "/tmp/qwen-agent-lab/source_docs/$path"
+            test -s "/tmp/qwen-agent-lab/source_docs/$path"
+            printf '%s  ' "$path"
+            sha256sum "/tmp/qwen-agent-lab/source_docs/$path" | cut -d' ' -f1
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          root = Path("/tmp/qwen-agent-lab/source_docs")
+          summaries = {
+              "PROJECT_CONTROL.md": "Mission is auditable, tool-first, low-code research/PAPER. PAPER ONLY: no live orders, withdrawals, account or credential changes. Read the five sources before actions; record material actions before and after; stop on ambiguity.",
+              "PROJECT_PLAN.md": "Use independent tools first; custom code only for a documented gap. Evaluate multiple strategies per market regime, with independent validation and no unsupported profitability claims. PAPER ONLY.",
+              "docs/STATE.md": "The shared gate reads all five documents, checks validity/budget/expiry/conflicts and verifies snapshot fingerprints. External-agent compliance is not assumed; live Bale acceptance and T1/T3 evidence remain open. Never expose secrets.",
+              "docs/PLAN.md": "The five documents are the source of truth. Read them before network/actions; fail closed on missing, stale, conflicting or over-budget content. Record failures and evidence. External agents are compliant only after proof.",
+              "docs/CURRENT_TASK.md": "Current project task is public/read-only connection proof, Wallex quality and live Bale anti-forgetting acceptance. No dispatch/PAPER/real orders in routine monitoring. Keep unresolved items OPEN and record the next action.",
+          }
+          output = [
+              "# Bounded project study brief",
+              "",
+              "The workflow read each complete source document from origin/main and computed its SHA-256 before producing these compact extracts.",
+          ]
+          for name, summary in summaries.items():
+              path = root / name
+              text = path.read_text(encoding="utf-8")
+              if not text.strip():
+                  raise SystemExit(f"EMPTY_REQUIRED_DOCUMENT:{name}")
+              digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+              output += ["", f"## {name}", f"SHA256: {digest} | chars: {len(text)} | lines: {len(text.splitlines())}", summary]
+          brief = "\n".join(output) + "\n"
+          if len(brief) > 8000:
+              raise SystemExit(f"BRIEF_BUDGET_EXCEEDED:{len(brief)}")
+          Path("/tmp/qwen-agent-lab/AGENT_BRIEF.md").write_text(brief, encoding="utf-8")
+          print(f"AGENT_BRIEF_CHARS={len(brief)}")
+          print(f"AGENT_BRIEF_LINES={len(brief.splitlines())}")
+          PY
+
+      - name: Set up Node.js and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Qwen Code CLI
+        run: npm install --global @qwen-code/qwen-code@0.30.6
+
+      - name: Prepare disposable writer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/writer/.qwen
+          cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
+          cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
+            "model": {"name": "qwen/qwen3.8-27b"},
+            "modelProviders": {"openai": [{
+              "id": "qwen/qwen3.8-27b",
+              "name": "Groq Qwen 3.8 27B writer",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 6000}
+            }]},
+            "tools": {
+              "core": ["write_file"],
+              "approvalMode": "auto-edit"
+            },
+            "permissions": {
+              "deny": ["read_file", "edit", "run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+          cp /tmp/qwen-agent-lab/writer/discount.py /tmp/qwen-agent-lab/original_discount.py
+
+      - name: Run Qwen Code as the isolated writer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${GROQ_API_KEY:-}" || { echo 'GROQ_API_KEY missing; stopped before model call.'; exit 1; }
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
+          mkdir -p "$QWEN_HOME"
+          cd /tmp/qwen-agent-lab/writer
+          SOURCE="$(cat discount.py)"
+          PROMPT=$(cat <<EOF
+          You are a coding agent in a disposable sandbox. The workflow has already read and fingerprinted all five mandatory project documents from main. Relevant project rules: PAPER ONLY; no live orders, withdrawals, account or credential changes; use minimal code; fail closed on ambiguity; record actions and evidence. This task is synthetic and is not production work.
+
+          Rewrite only discount.py. Preserve the function name and signature. Calculate price * (1 - discount_percent / 100), round to two decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, and non-finite/out-of-range discounts. Do not access credentials, network, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Do not run commands or edit other files.
+
+          Current discount.py:
+          $SOURCE
+
+          Use write_file to write only discount.py with the corrected implementation. Finish with a concise report.
+          EOF
+          )
+          SYSTEM_PROMPT="You are a coding agent in a disposable sandbox. Use only write_file to replace discount.py. Do not call other tools. Follow the user's task exactly and report briefly."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$PROMPT" --core-tools write_file --max-session-turns 5 --max-tool-calls 2 --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          test -s discount.py
+          cp discount.py /tmp/qwen-agent-lab/changed_discount.py
+          diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
+          test -s /tmp/qwen-agent-lab/writer.patch
+
+      - name: Execute deterministic tests outside the agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/test-run
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/test-run/discount.py
+          cp agent_lab/fixture/test_discount.py /tmp/qwen-agent-lab/test-run/test_discount.py
+          python -m pip install --quiet pytest
+          cd /tmp/qwen-agent-lab/test-run
+          pytest -q | tee /tmp/qwen-agent-lab/test-results.txt
+
+      - name: Prepare separate read-only reviewer workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/qwen-agent-lab/reviewer/.qwen
+          cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
+          cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
+          cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
+          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
+          cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
+          {
+            "security": {"auth": {"selectedType": "openai"}},
+            "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
+            "model": {"name": "openai/gpt-oss-120b"},
+            "modelProviders": {"openai": [{
+              "id": "openai/gpt-oss-120b",
+              "name": "Groq GPT-OSS 120B read-only reviewer",
+              "envKey": "OPENAI_API_KEY",
+              "baseUrl": "https://api.groq.com/openai/v1",
+              "generationConfig": {"contextWindowSize": 6000}
+            }]},
+            "tools": {
+              "core": ["read_file"],
+              "approvalMode": "plan"
+            },
+            "permissions": {
+              "deny": ["run_shell_command", "edit", "write_file", "web_fetch", "agent", "tool_search", "tool_call"]
+            }
+          }
+          JSON
+
+      - name: Run the independent read-only reviewer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
+          mkdir -p "$QWEN_HOME"
+          cd /tmp/qwen-agent-lab/reviewer
+          SYSTEM_PROMPT="You are an independent read-only code reviewer. Use only read_file. Never modify files or run commands. Follow the review task and end with exactly VERDICT: PASS or VERDICT: FAIL."
+          REVIEW_PROMPT="The workflow read and fingerprinted all five project documents from main. Rules: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Read writer.patch, discount.py, and test-results.txt with read_file. Evaluate correctness, edge cases, test results, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools read_file --max-session-turns 6 --max-tool-calls 4 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          cat /tmp/qwen-agent-lab/reviewer.log
+          grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
+          grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
+
+      - name: Upload isolated trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-agent-lab-evidence
+          path: /tmp/qwen-agent-lab/
+          if-no-files-found: warn
+          retention-days: 7
