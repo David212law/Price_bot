@@ -122,6 +122,29 @@ def route(text):
     return "price_bot", text
 
 
+def _is_explicit_repo_read_only(task):
+    """Recognize only explicit requests to inspect without dispatching or changing repository files."""
+    value = str(task or "").lower()
+    asks_read = any(token in value for token in ("فقط", "صرفاً", "صرفا")) and any(
+        token in value for token in ("بخوان", "خواندن", "وضعیت", "read-only", "read only")
+    )
+    forbids_mutation = any(token in value for token in (
+        "هیچ dispatch", "بدون dispatch", "dispatch نکن", "تغییر فایل", "تغییر مخزن",
+        "هیچ فایل", "بدون تغییر", "paper انجام نده", "اجرای paper نکن",
+        "no dispatch", "no file changes", "do not dispatch", "do not modify",
+    ))
+    return asks_read and forbids_mutation
+
+
+def _write_github_output(name, value):
+    """Expose a non-sensitive workflow decision to later steps."""
+    output_path = os.environ.get("GITHUB_OUTPUT", "").strip()
+    if not output_path:
+        return
+    with open(output_path, "a", encoding="utf-8") as handle:
+        handle.write(f"{name}={value}\\n")
+
+
 def _utc_now():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
@@ -186,6 +209,10 @@ def handle_update(update, state, state_path=STATE, sender=send, executor=subproc
         sender(chat, "درخواست خالی است. از /help راهنما بگیر.")
         _commit_update(state, update, "empty_request", state_path)
         return "empty_request"
+
+    # Read-only requests may create ephemeral runner files, but must never commit them.
+    repo_read_only = _is_explicit_repo_read_only(task)
+    _write_github_output("repo_write_allowed", "false" if repo_read_only else "true")
 
     # Acknowledge first. If this fails, the offset remains unchanged.
     sender(chat, "درخواست دریافت شد؛ مدیر هوشمند در حال بررسی و استفاده از ابزارهای مجاز است.")
