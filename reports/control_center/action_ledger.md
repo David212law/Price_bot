@@ -1675,3 +1675,20 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+### ACT-20261219T165700Z-AUTO-REPAIR-DELEGATION — ثبت تفویض پیش از فعال‌سازی
+- زمان UTC: 2026-12-19T16:57:00Z
+- عامل: ChatGPT / GitHub repository connector
+- درخواست/محرک: مالک صریحاً اجازه داد ایجنت نظارتی علاوه بر تشخیص، اصلاح و آزمون انجام دهد و PRهای واجد شرایط خودش را با حفظ ایمنی پروژه خودکار ادغام کند.
+- هدف/علت: تبدیل نظارت صرف به نگهداری خودکار کنترل‌شده، بدون تضعیف ضدفراموشی یا مرزهای PAPER ONLY.
+- محدوده: PROJECT_CONTROL.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و همین action_ledger.md؛ شاخه مستقل `automation/guarded-auto-repair-20261219` از main در HEAD `3a90852039674079ee357837eacdaa1f7695d71c`.
+- مجوز مالک: صریح در گفتگوی 2026-12-19؛ تفویض محدود به anti-forgetting/monitoring/health/control-center/Bale Gateway و آزمون‌های مستقیم آن‌ها؛ auto-merge فقط PR خود ایجنت پس از همه گیت‌ها.
+- ریسک/کنترل: عدم تغییر trading/PAPER engine، strategy، venue adapters، secrets/credentials، account permissions، GitHub workflow permissions، branch protection، هزینه یا live trading؛ هر شرط نامعلوم/ناموفق → fail-closed.
+- اسناد پیش از اقدام: پنج سند مرجع از main خوانده شدند؛ main HEAD=3a90852039674079ee357837eacdaa1f7695d71c؛ STATE=46 lines؛ fingerprint snapshot در مرحله قبل از branch read ثبت شده است.
+- وضعیت پیش از اقدام: APPROVED؛ branch مستقل ایجاد شد؛ main دست‌نخورده است.
+
+#### نتیجه ACT-20261219T165700Z-AUTO-REPAIR-DELEGATION
+- در این شاخه، سیاست تفویض پایدار، محدوده مجاز، ممنوعیت‌ها، گیت ادغام و الزام ثبت/بازخوانی مستند شده است.
+- هنوز هیچ تغییر در main، هیچ ادغام PR، هیچ workflow dispatch، PAPER یا عملیات معاملاتی انجام نشده است.
+- وضعیت: IMPLEMENTED_ON_BRANCH / PENDING_CI_AND_MERGE.
