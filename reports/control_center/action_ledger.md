@@ -1815,3 +1815,15 @@
 - وضعیت PR پیش از اقدام: #106 OPEN، non-draft، mergeable=true، head=3bdae75e6bb9fbabb16e9166e5de12b5379ab613؛ CI روی همین head run 50520616356 موفق گزارش شده است.
 - وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی نصب/متصل نشده و هیچ اجرای معاملاتی انجام نشده است.
 
+
+#### نتیجه اصلاح Antigravity و read-back — ACT-20261219-ANTIGRAVITY-PLAN-CORRECTION
+- ادعای قدیمی Gemini CLI مبنی بر API-key free tier و سقف 250 درخواست/روز از برنامه اجرایی حذف شد؛ این عدد به Antigravity تعمیم داده نشده است.
+- نامزد اول به Antigravity CLI (agy) تغییر کرد؛ طرح فردی $0/month و سهمیه پایه با refresh هفتگی ثبت شد، با تصریح اینکه OAuth شخصی در GitHub Actions unattended و API key بدون billing هنوز اثبات نشده‌اند.
+- محدودیت headless/soft-deny، لزوم بررسی stderr و artifact، و ممنوعیت --dangerously-skip-permissions ثبت شد. Qwen Code، Copilot Free و OpenHands فقط گزینه‌های مشروط باقی ماندند.
+- M0 در فایل برنامه اصلاح شد تا docs/PLAN.md بی‌دلیل تغییر نکند؛ این سند در PR تغییر نکرده و 4468 کاراکتر/60 خط باقی مانده است.
+- فایل‌های بازخوانی‌شده در شاخه PR: PROJECT_PLAN.md=46491 کاراکتر/415 خط؛ docs/STATE.md=3997/49؛ docs/CURRENT_TASK.md=5164/41؛ docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md=4743/54.
+- docs/STATE.md زیر سقف 4000 کاراکتر و docs/CURRENT_TASK.md زیر سقف 5500 باقی ماندند. پنج سند main در preflight با SHAهای ثبت‌شده در رکورد پیش از اقدام خوانده شدند.
+- PR #106 اکنون head=af63a7261c9243a7af3ecfc8e801118b26e6645b، OPEN، non-draft، mergeable=true و unmerged است؛ پنج فایل تغییرکرده‌اند. run جدید CI شماره 50521269223 روی همین head در وضعیت queued است؛ نتیجه نهایی هنوز OPEN.
+- CI قبلی run 50520616356 روی head قبلی موفق بود و به head جدید تعمیم داده نمی‌شود.
+- هیچ ابزار/کلید/secret/permission/Workflow عملیاتی نصب، ایجاد یا متصل نشد؛ هیچ dispatch/PAPER/معامله اجرا نشد. ادغام PR #106 انجام نشد و همچنان نیازمند تصمیم جداگانه مالک است.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE برای اصلاح مستندات و read-back؛ CI نهایی در انتظار تکمیل است.
