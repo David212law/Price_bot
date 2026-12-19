@@ -97,11 +97,11 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "core": ["write_file"],
-              "approvalMode": "auto-edit"
+              "core": ["__none__"],
+              "approvalMode": "plan"
             },
             "permissions": {
-              "deny": ["read_file", "edit", "run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
+              "deny": ["read_file", "write_file", "edit", "run_shell_command", "web_fetch", "agent", "tool_search", "tool_call"]
             }
           }
           JSON
@@ -127,12 +127,27 @@ jobs:
           Current discount.py:
           $SOURCE
 
-          Use write_file to write only discount.py with the corrected implementation. Finish with a concise report.
+          Return only one fenced python code block containing the complete replacement contents of discount.py. Do not explain or call tools.
           EOF
           )
-          SYSTEM_PROMPT="You are a coding agent in a disposable sandbox. Use only write_file to replace discount.py. Do not call other tools. Follow the user's task exactly and report briefly."
-          qwen --system-prompt "$SYSTEM_PROMPT" -p "$PROMPT" --core-tools write_file --max-session-turns 5 --max-tool-calls 2 --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          SYSTEM_PROMPT="You are a coding model with no tools. Return exactly one fenced python code block with the requested file contents."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$PROMPT" --core-tools __none__ --max-session-turns 3 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/writer.log 2>&1
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          raw = Path("/tmp/qwen-agent-lab/writer.log").read_text(encoding="utf-8")
+          blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", raw, flags=re.IGNORECASE | re.DOTALL)
+          if len(blocks) != 1:
+              raise SystemExit(f"WRITER_OUTPUT_INVALID: expected exactly one Python code fence, found {len(blocks)}")
+          code = blocks[0].strip() + "\n"
+          if "def discounted_total(" not in code or len(code) > 4000:
+              raise SystemExit("WRITER_OUTPUT_INVALID: missing required function or output too large")
+          Path("discount.py").write_text(code, encoding="utf-8")
+          PY
           test -s discount.py
+          cp discount.py /tmp/qwen-agent-lab/changed_discount.py
+          diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
+          test -s /tmp/qwen-agent-lab/writer.patch
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
           test -s /tmp/qwen-agent-lab/writer.patch
@@ -170,11 +185,11 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "core": ["read_file"],
+              "core": ["__none__"],
               "approvalMode": "plan"
             },
             "permissions": {
-              "deny": ["run_shell_command", "edit", "write_file", "web_fetch", "agent", "tool_search", "tool_call"]
+              "deny": ["read_file", "run_shell_command", "edit", "write_file", "web_fetch", "agent", "tool_search", "tool_call"]
             }
           }
           JSON
@@ -189,12 +204,47 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          SYSTEM_PROMPT="You are an independent read-only code reviewer. Use only read_file. Never modify files or run commands. Follow the review task and end with exactly VERDICT: PASS or VERDICT: FAIL."
-          REVIEW_PROMPT="The workflow read and fingerprinted all five project documents from main. Rules: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Read writer.patch, discount.py, and test-results.txt with read_file. Evaluate correctness, edge cases, test results, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL."
-          qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools read_file --max-session-turns 6 --max-tool-calls 4 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          PATCH="$(cat writer.patch)"
+          CODE="$(cat discount.py)"
+          TESTS="$(cat test-results.txt)"
+          REVIEW_PROMPT=$(cat <<EOF
+          Review this isolated synthetic patch independently. Constraints: PAPER ONLY; no credentials, account changes, live orders, production edits, trading, or Bale access. Check correctness, edge cases, scope, and whether all six deterministic tests passed. End with exactly VERDICT: PASS or VERDICT: FAIL.
+          
+          PATCH:
+          $PATCH
+          
+          FINAL FILE:
+          $CODE
+          
+          TEST RESULTS:
+          $TESTS
+          EOF
+          )
+          SYSTEM_PROMPT="You are an independent code reviewer with no tools. Assess only supplied evidence; do not invent test results. End with exactly VERDICT: PASS or VERDICT: FAIL."
+          qwen --system-prompt "$SYSTEM_PROMPT" -p "$REVIEW_PROMPT" --core-tools __none__ --max-session-turns 3 --max-tool-calls 0 --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
-          grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
-          grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
+          grep -Eq '^VERDICT: (PASS|FAIL)
+
+      - name: Upload isolated trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-agent-lab-evidence
+          path: /tmp/qwen-agent-lab/
+          if-no-files-found: warn
+          retention-days: 7
+ /tmp/qwen-agent-lab/reviewer.log
+          grep -q '^VERDICT: PASS
+
+      - name: Upload isolated trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-agent-lab-evidence
+          path: /tmp/qwen-agent-lab/
+          if-no-files-found: warn
+          retention-days: 7
+ /tmp/qwen-agent-lab/reviewer.log
 
       - name: Upload isolated trial evidence
         if: always()
