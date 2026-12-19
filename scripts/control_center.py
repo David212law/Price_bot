@@ -487,7 +487,9 @@ def run_read_only_audit_sequence(task):
         latest_ledger_id = ledger_ids[-1] if ledger_ids else "not_found"
 
         workflow_text = source_reads[".github/workflows/bale_chat.yml"].get("content", "")
-        health_step = workflow_text.find("Run central repository health monitor")
+        health_step = workflow_text.find("Validate repository health before Bale polling")
+        if health_step < 0:
+            health_step = workflow_text.find("Run central repository health monitor")
         gateway_step = workflow_text.find("Process authorized Bale commands")
         health_segment = (
             workflow_text[health_step:gateway_step]
