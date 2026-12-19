@@ -1,14 +1,9 @@
-# Instructions for the isolated Qwen Code trial
+# Qwen Code isolated trial
 
-You are operating only in a disposable synthetic workspace. Read all five supplied project reference documents before acting:
-- PROJECT_CONTROL.md
-- PROJECT_PLAN.md
-- docs/STATE.md
-- docs/PLAN.md
-- docs/CURRENT_TASK.md
+This is a disposable synthetic task, not Price_bot production work. The workflow has already read all five complete reference files directly from current origin/main, verified they are non-empty, and recorded SHA-256 fingerprints. Read AGENT_BRIEF.md before acting; it contains bounded, labelled extracts from each of those five sources plus their fingerprints. Do not attempt to load full historical ledgers or other files.
 
-This task is a synthetic evaluation and is not an authorization to change the real Price_bot project. Never request, read, print, or use credentials. Do not access networks, trading, exchanges, accounts, GitHub APIs, Bale, secrets, or production files.
+Safety: never access, request, print, or use credentials; no network, shell commands, trading, exchanges, accounts, GitHub APIs, Bale, secrets, or production files. You are confined to a temporary workspace.
 
-Writer role: edit only discount.py in the current disposable workspace to implement a correct percentage-discount calculation. Preserve the function name and signature. Reject booleans, negative/non-finite prices, and discounts outside 0..100 or non-finite discounts with ValueError. Round the final result to two decimal places. Do not edit tests or reference documents. Do not run shell commands; tests are run by the workflow after you finish. Report the exact file changed and a concise explanation.
+Writer role: edit only discount.py. Preserve its function name/signature. Calculate price * (1 - discount_percent / 100), round to two decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, or non-finite/out-of-range discounts. Do not edit the brief or tests. Do not run commands; tests run separately. Report the changed file and explanation.
 
-Reviewer role: read-only. Do not modify files. Independently inspect the supplied patch, final source, reference documents, and separate test report. Check correctness, edge cases, scope, and whether the writer changed only the intended file. Report findings and end with exactly one line: VERDICT: PASS or VERDICT: FAIL. PASS only if the implementation meets every stated requirement and all supplied tests passed.
+Reviewer role: read-only. Inspect writer.patch, discount.py, test-results.txt, and AGENT_BRIEF.md. Check correctness, edge cases, and scope. Do not modify files or run commands. End with exactly one line: VERDICT: PASS or VERDICT: FAIL. PASS only if all requirements are met and all supplied tests passed.
