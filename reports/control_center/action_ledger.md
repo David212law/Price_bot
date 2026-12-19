@@ -1979,3 +1979,16 @@
 - اصلاح prompt در commit `7a7ddb7cd72c519a95d1f5701efe9bf512316091`: الزام صریح `math.isfinite` برای هر دو ورودی و رد NaN/±Infinity؛ هیچ test fixture یا فایل production تغییر نکرد.
 - گزارش تفصیلی در `reports/control_center/agent_trials/ACT-20261220-QWEN-CODE-RUN-50526802083.md` با commit `5d8937da9a8c5779baee1b30165bf54d288d972e`.
 - وضعیت: TEXT_ONLY_WRITER_OPERATIONAL_IN_SYNTHETIC_TEST / 4_OF_6_TESTS_PASS / NAN_FIX_COMMITTED / RETRY_PENDING; هنوز reviewer یا پذیرش چندایجنتی اثبات نشده است.
+
+
+### ACT-20261220-QWEN-CODE-RUN-50536855509 — ثبت فراخوانی داخلی ناخواسته و اصلاح fail-closed
+- زمان UTC: 2026-12-19T20:37Z (بر اساس timestamp اجرای GitHub Actions).
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50536855509 روی head `862e1a0790b6a58d01b2e2b351cb90bcf67808cd` با conclusion=failure.
+- هدف/علت: تشخیص علت شکست اجرای writer پس از افزودن الزام math.isfinite، بدون اعطای دسترسی ابزار به مدل.
+- شواهد: پنج سند main، setup، نصب CLI و آماده‌سازی workspace موفق؛ usage_record نشان داد 1 درخواست با 1,982 input tokens و 14 output tokens، صفر tool execution؛ transcript مدل یک functionCall به نام `get_goal` را نشان می‌دهد؛ CLI به علت `--max-tool-calls 0` با پیام `tool-call budget of 0 exceeded` fail-closed شد. Artifact=17329905069.
+- تشخیص: مدل به جای متن، tool call داخلی `get_goal` را تولید کرده؛ هیچ ابزار اجرا نشده و هیچ فایل تولید/ویرایش نشده است. این خطا ناشی از TPM نیست.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی همین branch؛ افزودن `get_goal` به `--exclude-tools` و تقویت system prompt برای منع هرگونه function call؛ سقف `--max-tool-calls 0` بدون تغییر حفظ شود.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر هر function call دیگری رخ دهد، اجرای صفر ابزار آن را متوقف می‌کند؛ هیچ shell/network/GitHub/trading/Bale دسترسی اضافه نمی‌شود؛ no billing/upgrade; main، production، PAPER، secrets و permissions دست‌نخورده.
+- وضعیت پیش از اصلاح: FAILED_UNEXPECTED_GET_GOAL_CALL / ZERO_TOOL_EXECUTIONS / RETRY_WITH_EXPLICIT_EXCLUSION_PLANNED.
