@@ -64,9 +64,9 @@ jobs:
           cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
-            "model": {"name": "openai/gpt-oss-120b"},
+            "model": {"name": "qwen/qwen3.8-27b"},
             "modelProviders": {"openai": [{
-              "id": "openai/gpt-oss-120b",
+              "id": "qwen/qwen3.8-27b",
               "name": "Groq GPT-OSS 120B",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
@@ -126,10 +126,10 @@ jobs:
           cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
-            "model": {"name": "openai/gpt-oss-120b"},
+            "model": {"name": "qwen/qwen3.8-27b"},
             "modelProviders": {"openai": [{
-              "id": "openai/gpt-oss-120b",
-              "name": "Groq GPT-OSS 120B read-only reviewer",
+              "id": "qwen/qwen3.8-27b",
+              "name": "Groq Qwen 3.8 27B read-only reviewer",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
               "generationConfig": {"contextWindowSize": 8192}
