@@ -1878,3 +1878,11 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch آزمایشی؛ بدون merge PR #107.
 - ریسک/کنترل: اگر CLI نتواند بدون ابزار اجرا شود، اگر خروجی قابل parse نباشد، یا تست/reviewer fail شوند، workflow fail-closed؛ هیچ shell/network/GitHub/trading/Bale دسترسی به مدل داده نمی‌شود؛ هیچ پرداخت یا تغییر billing؛ main و production/PAPER دست‌نخورده.
 - وضعیت پیش از اصلاح: FAILED_FUNCTION_CALL / ARTIFACT_SAVED / TEXT_ONLY_AGENT_APPROACH_PLANNED.
+
+
+#### نتیجه تکمیلی ACT-20261219-QWEN-CODE-RUN-50525893514
+- artifact خام بررسی شد؛ خطای Groq `Failed to call a function` بود؛ usage_record یک درخواست، صفر token گزارش‌شده، صفر tool call و صفر فایل ویرایش‌شده ثبت کرد. Artifact=17324756952.
+- اصلاح بعدی در workflow انجام شد: دو نقش به خروجی متنی بدون ابزار تغییر کردند؛ writer فقط یک code fence پایتون می‌دهد و wrapper محدود فقط همان فایل مصنوعی را استخراج می‌کند؛ reviewer کد/patch/نتایج شش تست را inline می‌گیرد و verdict متنی می‌دهد. ابزارهای مدل با allowlist غیرقابل‌تطبیق و max-tool-calls=0 مسدودند.
+- commit تغییر workflow: `21add4a55180a77209a966d3da410178e16eb0be`; اصلاح ساختار reviewer/YAML: `9a7945f12f8aa8b30eb0603c2d6f017cda0ad973`; گزارش: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525893514.md`.
+- هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
+- وضعیت: FUNCTION_CALL_FAILURE_DIAGNOSED / TEXT_ONLY_WRITER_REVIEWER_ON_EXPERIMENT_BRANCH / RETRY_PENDING.
