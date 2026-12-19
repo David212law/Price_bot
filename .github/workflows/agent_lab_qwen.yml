@@ -100,7 +100,7 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "core": ["__none__"],
+              "disabled": ["read_file", "write_file", "edit", "run_shell_command", "glob", "grep", "list_directory", "web_fetch", "web_search", "agent", "tool_search", "tool_call"],
               "approvalMode": "plan"
             },
             "permissions": {
@@ -123,14 +123,10 @@ jobs:
           cd /tmp/qwen-agent-lab/writer
           SOURCE="$(cat discount.py)"
           PROMPT=$(cat <<EOF
-          You are a coding agent in a disposable sandbox. The workflow has already read and fingerprinted all five mandatory project documents from main. Relevant project rules: PAPER ONLY; no live orders, withdrawals, account or credential changes; use minimal code; fail closed on ambiguity; record actions and evidence. This task is synthetic and is not production work.
+          Implement discounted_total(price, discount_percent) with the same signature. Return round(price * (1 - discount_percent / 100), 2). Raise ValueError for booleans or non-numeric inputs, negative/non-finite price, and non-finite or out-of-range discount (0..100). Output only one fenced python code block with the complete file.
 
-          Rewrite only discount.py. Preserve the function name and signature. Calculate price * (1 - discount_percent / 100), round to two decimals, and raise ValueError for booleans, non-numeric inputs, negative/non-finite prices, and non-finite/out-of-range discounts. Do not access credentials, network, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Do not run commands or edit other files.
-
-          Current discount.py:
+          Source:
           $SOURCE
-
-          Return only one fenced python code block containing the complete replacement contents of discount.py. Do not explain or call tools.
           EOF
           )
           SYSTEM_PROMPT="You are a coding model with no tools. Return exactly one fenced python code block with the requested file contents."
