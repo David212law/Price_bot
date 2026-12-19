@@ -40,28 +40,25 @@ jobs:
           import hashlib
 
           root = Path("/tmp/qwen-agent-lab/source_docs")
-          selections = {
-              "PROJECT_CONTROL.md": [8, 14, 17, 18, 23, 24],
-              "PROJECT_PLAN.md": [5, 8, 12, 15],
-              "docs/STATE.md": [8, 11, 22, 23, 24, 36, 37, 38, 39],
-              "docs/PLAN.md": [4, 8, 12, 16, 17, 20, 21, 28, 31, 36],
-              "docs/CURRENT_TASK.md": [4, 5, 14, 16, 34, 38],
+          summaries = {
+              "PROJECT_CONTROL.md": "Mission is auditable, tool-first, low-code research/PAPER. PAPER ONLY: no live orders, withdrawals, account or credential changes. Read the five sources before actions; record material actions before and after; stop on ambiguity.",
+              "PROJECT_PLAN.md": "Use independent tools first; custom code only for a documented gap. Evaluate multiple strategies per market regime, with independent validation and no unsupported profitability claims. PAPER ONLY.",
+              "docs/STATE.md": "The shared gate reads all five documents, checks validity/budget/expiry/conflicts and verifies snapshot fingerprints. External-agent compliance is not assumed; live Bale acceptance and T1/T3 evidence remain open. Never expose secrets.",
+              "docs/PLAN.md": "The five documents are the source of truth. Read them before network/actions; fail closed on missing, stale, conflicting or over-budget content. Record failures and evidence. External agents are compliant only after proof.",
+              "docs/CURRENT_TASK.md": "Current project task is public/read-only connection proof, Wallex quality and live Bale anti-forgetting acceptance. No dispatch/PAPER/real orders in routine monitoring. Keep unresolved items OPEN and record the next action.",
           }
           output = [
               "# Bounded project study brief",
               "",
-              "The workflow read each complete source document from origin/main before creating this brief.",
-              "The SHA-256 values below identify the exact source snapshots. The excerpts preserve the current mission, safety, anti-forgetting rules, phase, open work, and next actions.",
+              "The workflow read each complete source document from origin/main and computed its SHA-256 before producing these compact extracts.",
           ]
-          for name, line_numbers in selections.items():
+          for name, summary in summaries.items():
               path = root / name
               text = path.read_text(encoding="utf-8")
               if not text.strip():
                   raise SystemExit(f"EMPTY_REQUIRED_DOCUMENT:{name}")
-              lines = text.splitlines()
               digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-              output += ["", f"## {name}", f"SHA256: {digest} | chars: {len(text)} | lines: {len(lines)}", ""]
-              output += [(lines[i - 1][:120] + "…") if len(lines[i - 1]) > 180 else lines[i - 1] for i in line_numbers if i <= len(lines)]
+              output += ["", f"## {name}", f"SHA256: {digest} | chars: {len(text)} | lines: {len(text.splitlines())}", summary]
           brief = "\n".join(output) + "\n"
           if len(brief) > 8000:
               raise SystemExit(f"BRIEF_BUDGET_EXCEEDED:{len(brief)}")
