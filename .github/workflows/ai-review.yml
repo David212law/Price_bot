@@ -1,0 +1,42 @@
+name: AI PR Review (GitHub Models)
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run AI Review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import os, json, urllib.request
+
+          diff_url = os.environ.get("GITHUB_EVENT_PATH")
+          # خواندن پیام یا فایل در صورت نیاز
+          prompt = "این تغییرات را از نظر باگ، امنیت و تست‌های جامانده بررسی کن و خلاصه بده."
+
+          req = urllib.request.Request(
+              "https://models.github.ai/inference/chat/completions",
+              data=json.dumps({
+                  "model": "openai/gpt-4o-mini",
+                  "messages": [{"role": "user", "content": prompt}]
+              }).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "Content-Type": "application/json"
+              }
+          )
+          res = json.loads(urllib.request.urlopen(req).read())
+          print(res["choices"][0]["message"]["content"])
+          EOF
