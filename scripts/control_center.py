@@ -927,9 +927,25 @@ def execute_tool(name, arguments):
         finish_action(action_id, "FAILED", "اجرای ابزار ناموفق بود: " + str(exc), str(target))
         raise
 
+def assert_project_document_snapshot(expected_documents, expected_source):
+    """Fail closed if any mandatory document or checkout revision changes mid-request."""
+    current_documents = read_required_project_documents()
+    current_source = project_document_source()
+    expected_fingerprints = project_document_fingerprints(expected_documents)
+    current_fingerprints = project_document_fingerprints(current_documents)
+    if current_source.get("commit") != expected_source.get("commit"):
+        raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout commit changed during request.")
+    if current_fingerprints != expected_fingerprints:
+        raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: mandatory document content changed during request.")
+    return current_source
+
+
 def analyze(args):
     # All five mandatory documents are loaded and validated before any manager work.
     project_documents = read_required_project_documents()
+    project_source = project_document_source()
+    if not project_source.get("commit") or project_source["commit"] == "unknown":
+        raise RuntimeError("PROJECT_DOCUMENT_SOURCE_UNKNOWN: exact checkout commit is required.")
     control_document = project_documents["PROJECT_CONTROL.md"]
     project_context = format_model_project_context(project_documents)
     projects=load_json(CONFIG/"projects.json")["projects"]
@@ -991,7 +1007,10 @@ def analyze(args):
     used_tool_calls=0
     providers_used=[]
     while True:
-        read_required_project_documents()
+        if read_only_content:
+            assert_project_document_snapshot(project_documents, project_source)
+        else:
+            read_required_project_documents()
         if read_only_content:
             response=call_groq(model,api_key,messages,None)
         else:
@@ -1031,15 +1050,15 @@ def analyze(args):
             answer="سقف سه فراخوانی ابزار در این درخواست تکمیل شد. نتایج ابزارهای اجراشده در بخش گزارش ابزارها ثبت شده‌اند."
             break
     if read_only_content:
-        read_required_project_documents()
+        assert_project_document_snapshot(project_documents, project_source)
         stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         fingerprints=[]
         for relative_path in REQUIRED_PROJECT_DOCUMENTS:
             content=project_documents[relative_path]
             fingerprints.append(f"- {relative_path}: chars={len(content)} sha256={hashlib.sha256(content.encode('utf-8')).hexdigest()}")
-        report=("# گزارش READ_ONLY_CONTENT\n\n"+f"- زمان: {stamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\n\n"
+        report=("# گزارش READ_ONLY_CONTENT\n\n"+f"- زمان: {stamp}\n- پروژه: {project['display_name']}\n- منبع snapshot: ref={project_source['ref']}; commit={project_source['commit']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'نامشخص'}\n- اندازه خلاصه ارسالی مدل: {len(project_context)} کاراکتر\n\n"
           "## اسناد خوانده‌شده و اثر انگشت محتوایی\n\n"+"\n".join(fingerprints)+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
-          "## محدودیت این حالت\n\n- ابزارهای مخزن و Workflow غیرفعال بودند.\n- دفتر کنترل و فایل گزارش در کنترل‌سنتر نوشته نشدند.\n- درگاه Bale همچنان offset را طبق سازوکار فعلی ذخیره می‌کند؛ این حالت STRICT_READ_ONLY نیست.\n")
+          "## محدوده و محدودیت این حالت\n\n- این حالت نسبت به مخزن، اسناد پروژه و Workflow فقط‌خواندنی است؛ هیچ ابزار مخزن یا Workflow اجرا نمی‌شود و گزارش/دفتر نیز نوشته نمی‌شود.\n- لایه تحویل پیام Bale جداست: برای جلوگیری از پردازش تکراری، offset و journal پیام پس از تعیین تکلیف ذخیره می‌شوند؛ بنابراین این حالت فقط‌خواندنی مطلقِ کل سامانه یا بدون تغییر state تحویل نیست.\n")
         print(report)
         return 0
     timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
