@@ -7,14 +7,13 @@
 ### A1. منبع حقیقت
 - پنج سند مرجع از شاخه هدف خوانده شوند؛ حافظه مدل، خلاصه گفتگو و checkout قدیمی مرجع وضعیت نیستند.
 - STATE خلاصه وضعیت جاری و حداکثر 50 خط؛ PLAN نقشه مراحل و معیار عبور؛ CURRENT_TASK فقط یک کار جاری، محدوده، مجوز، خروجی، مانع و اقدام بعدی.
-- تاریخچه طولانی در PROJECT_CONTROL.md و action_ledger.md بماند، نه در prompt روزمره.
 
 ### A2. مطالعه اجباری
 - scripts/project_control.py پیش از شبکه، dispatch، تحلیل، گزارش یا نوشتن عملیاتی هر پنج سند را کامل بخواند و fail-closed اعتبار، بودجه، تعارض و کامل بودن CURRENT_TASK را بررسی کند.
 - entrypointها: control_center.py، health_monitor.py، trade_reporting_agent.py، research/automated_regime_paper.py و bale_gateway.py؛ Gateway پیش از credential و getUpdates گیت را اجرا کند.
-- Workflow تشخیصی Groq/Z.ai و Watchdog Bale پیش از provider/GitHub API گیت را اجرا کنند؛ Watchdog فقط با schedule، اجرای دستی یا push فایل خودش فعال شود.
-- عامل‌های سازگار AGENTS.md و Copilot instructions را بخوانند؛ تغییر هر سند مرجع/عامل باید CI را trigger کند؛ برای عامل خارجی بدون native support، بارگذاری واقعی پنج سند جداگانه پیکربندی و آزموده شود.
-- prompt مدل هدف 18,000 و سقف سخت 20,000 کاراکتر دارد. STATE، PLAN و CURRENT_TASK به‌ترتیب حداکثر 4,000، 4,500 و 5,500 کاراکتر باشند تا کامل وارد prompt شوند. جزئیات اسناد بزرگ با read_repo_file و محدوده دقیق خوانده شود.
+- Workflowهای Groq/Z.ai و Watchdog نیز پیش از provider/GitHub API گیت شوند.
+- عامل‌های سازگار AGENTS.md/Copilot instructions را بخوانند؛ تغییرات CI-trigger داشته باشند؛ عامل خارجی تا اثبات بارگذاری پنج سند compliant نیست.
+- بودجه prompt: هدف 18,000 و سقف 20,000؛ STATE/PLAN/CURRENT_TASK حداکثر 4,000/4,500/5,500 کاراکتر؛ جزئیات اسناد بزرگ با read_repo_file خوانده شود.
 - سند مفقود، خالی، ناخوانا، منقضی، متناقض یا خارج از بودجه → توقف پیش از شبکه/نوشتن.
 
 ### A3. دفتر و بازیابی
