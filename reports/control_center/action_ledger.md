@@ -1800,3 +1800,18 @@
 - PR #106 به‌روزرسانی شد؛ همچنان OPEN، non-draft، mergeable=true و unmerged. ادغام انجام نشد چون این PR مستندات برنامه‌ای خارج از تفویض محدود نگهداری خودکار است.
 - read-back نهایی تغییرات: PROJECT_PLAN.md دارای یک G12؛ docs/CURRENT_TASK.md اولویت جدید را در صدر دارد؛ action ledger شامل پیش‌ثبت و نتیجه این اقدام است. هیچ فایل اجرایی، Workflow، secret، permission، حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
 - وضعیت اقدام: PASSED_WITH_EVIDENCE برای اصلاحات مستنداتی؛ CI روی آخرین head و ادغام PR همچنان OPEN.
+
+
+### ACT-20261219-ANTIGRAVITY-PLAN-CORRECTION — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: ادامه برنامه چندایجنتی رایگان؛ بازبینی مجدد پنج سند مرجع از main و PR #106؛ کشف منسوخ بودن ادعای سهمیه Gemini CLI و ناهماهنگی M0 با فایل‌های واقعاً تغییرکرده.
+- هدف: اصلاح برنامه برای ارزیابی Antigravity CLI به‌جای Gemini CLI قدیمی، ثبت محدودیت‌های واقعی احراز هویت/headless/سهمیه، و همسان‌سازی اسناد و شرح PR.
+- علت: اسناد رسمی Google در 2026-06-18 مسیر رایگان فردی Gemini CLI را به Antigravity CLI منتقل کرده‌اند؛ ادعای 250 درخواست/روز برای Gemini CLI در سند فعلی دیگر مبنای معتبر نیست و نباید به Antigravity تعمیم داده شود.
+- محدوده: فقط مستندات شاخه PR #106 و شرح PR؛ بدون نصب/اتصال ابزار، API key، secret، permission، Workflow، حساب، خرید، dispatch، PAPER یا معامله.
+- مجوز مالک: ادامه صریح برنامه چندایجنتی و اصلاح همان PR؛ ادغام PR #106 همچنان خارج از تفویض و ممنوع بدون تصمیم جداگانه مالک.
+- ریسک/کنترل: حفظ fail-closed؛ هیچ ادعای رایگان بودن API key مستقیم بدون اثبات؛ عدم استفاده از --dangerously-skip-permissions؛ آزمون اولیه فقط read-only؛ حفظ سقف STATE=4000، PLAN=4500 و CURRENT_TASK=5500 کاراکتر.
+- مبنای main: PROJECT_CONTROL.md SHA 1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md SHA d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md SHA be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md SHA 6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md SHA 622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- اندازه اسناد main: PROJECT_CONTROL.md=147083؛ PROJECT_PLAN.md=44905؛ docs/STATE.md=3883؛ docs/PLAN.md=4468؛ docs/CURRENT_TASK.md=4452 کاراکتر.
+- وضعیت PR پیش از اقدام: #106 OPEN، non-draft، mergeable=true، head=3bdae75e6bb9fbabb16e9166e5de12b5379ab613؛ CI روی همین head run 50520616356 موفق گزارش شده است.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی نصب/متصل نشده و هیچ اجرای معاملاتی انجام نشده است.
+
