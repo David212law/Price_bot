@@ -267,7 +267,8 @@ PAPER ONLY
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         workflow = (repo_root / ".github/workflows/bale_chat.yml").read_text(encoding="utf-8")
         self.assertIn("uses: actions/cache@v4", workflow)
-        self.assertIn("path: .bale_state.json", workflow)
+        self.assertIn(".bale_state.json", workflow)
+        self.assertIn("reports/trade_reporting_agent/state.json", workflow)
         self.assertIn("id: gateway", workflow)
         self.assertIn("repo_write_allowed != 'false'", workflow)
         save_step = workflow.split("Save central Bale and PAPER reporting state", 1)[1]
