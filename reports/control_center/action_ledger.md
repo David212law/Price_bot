@@ -1992,3 +1992,10 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله synthetic؛ بدون ادغام PR #107.
 - ریسک/کنترل: اگر هر function call دیگری رخ دهد، اجرای صفر ابزار آن را متوقف می‌کند؛ هیچ shell/network/GitHub/trading/Bale دسترسی اضافه نمی‌شود؛ no billing/upgrade; main، production، PAPER، secrets و permissions دست‌نخورده.
 - وضعیت پیش از اصلاح: FAILED_UNEXPECTED_GET_GOAL_CALL / ZERO_TOOL_EXECUTIONS / RETRY_WITH_EXPLICIT_EXCLUSION_PLANNED.
+
+
+#### نتیجه تکمیلی ACT-20261220-QWEN-CODE-RUN-50536855509
+- artifact `17329905069` و transcript بررسی شد؛ مدل functionCall با نام `get_goal` صادر کرد؛ صفر tool execution و صفر file edits؛ سقف صفر ابزار باعث توقف امن شد.
+- اصلاح workflow در commit `a105555f859818b4f5bf03a4ce46ba14f9c4872f`: `get_goal` به `--exclude-tools` افزوده شد و system prompt منع صریح function/tool calls را دارد؛ `--max-tool-calls 0` حفظ شد.
+- گزارش تفصیلی: `reports/control_center/agent_trials/ACT-20261220-QWEN-CODE-RUN-50536855509.md` با commit `2b5c70b977abd627ab8fec8a6b8cc89703660d11`.
+- وضعیت: FAILED_UNEXPECTED_GET_GOAL_CALL / ZERO_TOOL_EXECUTIONS / EXPLICIT_EXCLUSION_COMMITTED / RETRY_PENDING.
