@@ -1495,3 +1495,21 @@
 - مجوز: درخواست جاری مالک برای تکمیل ضدفراموشی و آماده‌سازی اتصال ابزارها؛ batch مستنداتی/آزمونی PR #101 روشن است؛ طبق قاعده مالک‌محور، تأیید مجدد لازم نیست.
 - پنج سند مرجع main پیش از ادغام: commit=7839e271691d4739c55e191f50ccb306ff44cf09؛ PROJECT_CONTROL.md blob=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=1edf291ae3141b528ad20a9f3df0884ad4afdb7e.
 - وضعیت: RUNNING؛ PR باید open/mergeable باشد و merge با expected_head_sha پس از بازبینی head/diff انجام شود.
+
+
+#### تکمیل ACT-20261219-CI-STATE-DATE-FIX
+- نتیجه: CI run 50485717360 در PR #101 پس از همگام‌سازی تاریخ ثابت تست با STATE موفق شد؛ 116 تست/7 suite PASS و compile هر دو بخش PASS.
+- اصلاح یک‌خطی test_project_control.py در PR #101 ادغام شد؛ انحراف ثبت پیشینی مستقل نیز همان‌طور که رخ داد شفاف نگه داشته شد.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / CI_PASS / MERGED_WITH_PR101.
+
+#### تکمیل ACT-20261219-DOCS-TOOL-READINESS
+- نتیجه: PR #101 با squash merge موفق شد؛ merge commit=1c74b6beabf1d4796c7bf3c67b05f262d713d439.
+- STATE/PLAN/CURRENT_TASK از main read-back شدند: STATE=3658 chars/43 lines؛ PLAN=4413 chars؛ CURRENT_TASK=2732 chars/31 lines. PLAN زیر سقف 4500 و STATE زیر سقف 50 خط است.
+- T3 برای چهار venue به‌صورت عمومی/read-only و بدون credential خصوصی مرحله‌بندی شد؛ T1 شکاف‌های ابزار مستقل را باز نگه می‌دارد. اتصال واقعی هیچ venue انجام نشده است.
+- CI run 50485717360 completed/success؛ 116 تست/7 suite PASS؛ هیچ runtime، Gateway، Workflow، secret، provider، account، dispatch، PAPER یا سفارش تغییر/اجرا نشد.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / T3_READY_NOT_CONNECTED / LIVE_BALE_ACCEPTANCE_OPEN.
+
+#### تکمیل ACT-20261219-PR101-MERGE
+- نتیجه: PR #101 با squash merge موفق شد؛ merge commit=1c74b6beabf1d4796c7bf3c67b05f262d713d439؛ main read-back شد.
+- CI run 50485717360 موفق؛ 116 تست/7 suite و compile کنترل‌سنتر/PAPER PASS.
+- وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK.
