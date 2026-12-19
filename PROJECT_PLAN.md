@@ -373,7 +373,7 @@
 - نتیجه به‌روزشده 2026-12-19: ابزار وب/ChatGPT درخواست HTTP دلخواه ندارد؛ بااین‌حال GitHub Actions در run 50447741320 داده عمومی هر چهار venue را خوانده است. P2 run 48865483217 شش بازار را PASS_WITH_WARNINGS ثبت کرد؛ T3 کامل به‌علت نبود cross-check مستقل، دو gap recovery و دو fee تأییدنشده Wallex همچنان OPEN است.
 
 ### اتصال ChatGPT از طریق Windsor.ai — گزینه cross-check
-- connector موجود: yahoo_finance_price؛ نیازمند تنظیم ticker list، بدون فیلد حساس در فرم اتصال. فقط برای cross-check قیمت‌های مرجع مثل BTC-USD/ETH-USD؛ نه جایگزین قیمت/دفتر سفارش/کارمزد/funding صرافی.
+- connector متصل: yahoo_finance_price با BTC-USD/ETH-USD؛ فقط cross-check قیمت مرجع، نه جایگزین قیمت/دفتر سفارش/کارمزد/funding venue. خروجی اخیر timestamp هر bar را نشان نمی‌دهد.
 - connector موجود: coinmarketcap؛ فرم اتصال دستی دارد و فیلد API key را به‌عنوان sensitive می‌شناسد؛ تا تعیین نیاز و تأیید مالک، API key وارد یا درخواست نمی‌شود.
 - اتصال Yahoo Finance هنوز کامل نیست و نیازمند اقدام مالک در صفحه اتصال Windsor.ai است؛ پس از اتصال باید با get_connectors تأیید شود و سپس فیلدهای مجاز از get_fields گرفته شوند.
 - لینک امضاشده اتصال در دفتر ریپو ذخیره نمی‌شود؛ فقط در گفتگو به مالک ارائه می‌شود.
@@ -394,9 +394,9 @@
 
 ## تکمیل ممیزی T1 و وضعیت اتصال — 2026-12-18
 - Plugin Directory برای Aster/Hyperliquid/KuCoin/Wallex/Gainium/Activepieces و REST/HTTP connector جست‌وجو شد؛ connector مستقیم مناسب در این نشست پیدا نشد.
-- Windsor.ai موجود است؛ Yahoo Finance BTC-USD/ETH-USD با read-only data pull قابل خواندن است، اما 2,748 ردیف 2026-12-17 cached بودند و پاسخ اعلام کرد plan فعلی refresh درخواستی/ساعتی ندارد. فقط cross-check تاخیری، نه feed زنده یا venue-specific.
+- Yahoo Finance account BTC-USD/ETH-USD متصل است؛ read-only pull در 2026-12-19 13:48:06Z، 1660 ردیف (830 برای هر نماد، 829 close معتبر)، cache_age خالی. خروجی timestamp هر bar را ندارد؛ cross-check هم‌زمان هنوز PASS نیست.
 - Gainium نامزد جدید محدود است: Free دارای 250 bot credits و 0 consumable credits و single-pair bots است؛ MCP read-only مستند است، اما connector در Plugin Directory این نشست موجود نیست و AI-triggered server-side backtest مصرفی است. پوشش Wallex ندارد؛ Aster beta با wallet/deposit و trade-capable API wallet همراه است و راهنمای beta می‌گوید beta testers live trade می‌کنند؛ Paper Trading Help Center نیز Aster را در فهرست paper exchangeها ذکر نمی‌کند. پس برای چرخه چهار venue انتخاب/متصل نمی‌شود.
 - Tradoor Terminal داده زنده 26 venue را تبلیغ می‌کند، اما Paper Trading مستندشده فقط Binance BTC/ETH/SOL perpetual است؛ ابزار مرجع PAPER چهار venue نیست.
-- APIهای رسمی venueها برای داده عمومی مناسب‌اند، اما در این نشست HTTP client دلخواه وجود ندارد؛ Aster/Wallex endpoint از ابزار وب قابل دسترسی نبود، پاسخ KuCoin cached بود و Hyperliquid به POST JSON نیاز دارد. هیچ venue CONNECTED/PASS زنده نیست.
-- نتیجه T1: Activepieces فقط orchestration؛ API رسمی هر venue منبع اصلی داده؛ Yahoo Finance cross-check تاخیری؛ ابزارهای مستقل واجد شرایط برای strategy discovery، regime، statistical validation، portfolio/risk و execution simulation کامل هنوز OPEN. T1 ادامه دارد و T3 شروع نشده است.
+- GitHub Actions run 50447741320 داده عمومی Aster/Hyperliquid/KuCoin/Wallex را از CCXT/Wallex REST دریافت کرد؛ این اتصال runtime است، نه ChatGPT connector. P2 run 48865483217 روی 6 بازار PASS_WITH_WARNINGS؛ Wallex فقط 481 bar پیوسته، یک gap تاریخی 8h، fee/volume unit تأییدنشده.
+- نتیجه T1: Activepieces فقط orchestration؛ API رسمی هر venue منبع اصلی؛ Yahoo Finance مرجع BTC/ETH متصل ولی timestamp-alignment ناقص؛ ابزارهای مستقل strategy discovery، regime، statistical validation، portfolio/risk و execution simulation هنوز OPEN. T3 آغاز شده اما کامل نیست.
 - هیچ حساب/Wallet/API key/اشتراک/ابزار نصب یا متصل نشد؛ هیچ workflow، کد، PAPER یا سفارش اجرا نشد. بررسی تفصیلی در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و دفتر ACT-20261218-009 ثبت شده است.
