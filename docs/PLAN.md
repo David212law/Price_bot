@@ -61,7 +61,7 @@
 
 ## E — مدیر خودکار چندایجنتی رایگان
 - M0: ثبت برنامه در docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md و حفظ قواعد پنج‌سندی/action ledger.
-- M1: ممیزی read-only ابزارهای آماده (Qwen Code، Gemini CLI و Copilot Free)؛ تأیید رسمی پلن/سهمیه، نیاز به کارت یا کلید، اجرای headless، امنیت و مجوز.
+- M1: ممیزی read-only Gemini CLI API-key free tier، Qwen Code با provider رایگان مستقل/مدل محلی و Copilot Free؛ Qwen OAuth رایگان متوقف شده؛ تأیید رسمی پلن/سهمیه، نیاز به کارت یا کلید، اجرای headless، امنیت و مجوز.
 - M2: آزمون ایزوله بدون secrets، حساب صرافی، PAPER یا Workflow عملیاتی؛ برنامه‌نویس PR بسازد و بازبین مستقل آن را بررسی کند.
 - M3: چند اجرای تکراری برای سنجش سهمیه، نرخ خطا، 429 و پایداری؛ اتمام سهمیه یا هر هزینه احتمالی → توقف امن.
 - M4: اتصال به Price_bot فقط پس از اثبات M1-M3 و مجوز جداگانه برای secrets/permissions/Workflow؛ ابتدا read-only و سپس PR.
