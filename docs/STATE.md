@@ -13,7 +13,7 @@
 - Gateway journal، in_progress، offset پس از تعیین تکلیف، نوشتن اتمیک و recovery at-most-once دارد؛ آزمون‌های fault/recovery در CI پوشش داده شده‌اند.
 - PR #100 در main ادغام شد؛ CI run 50485444572، 116 تست/7 suite و compile کنترل‌سنتر/PAPER موفق بود.
 - PR #102 در شاخه مستقل، مسیر عادی گزارش را به save_report واحد متصل می‌کند تا ref/commit، پنج SHA-256، مدل و ارائه‌دهنده در خود گزارش درج شوند؛ snapshot پیش/پس گزارش کنترل می‌شود.
-- PR #102 همچنین preflight سلامت بدون نوشتن را قبل از Gateway اجرا می‌کند؛ برای درخواست صریح فقط‌خواندنی، health-state و commit مخزن skip می‌شوند و offset/journal در GitHub Actions cache خارج از git نگهداری می‌شود.
+- PR #102 همچنین preflight سلامت بدون نوشتن را قبل از Gateway اجرا می‌کند؛ برای درخواست صریح فقط‌خواندنی، health-state و commit مخزن skip می‌شوند و offset/journal و watermark گزارش در GitHub Actions cache خارج از git نگهداری می‌شوند.
 - CI نهایی PR #102: run 50493569158، هفت suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و PAPER PASS.
 - این شواهد CI هستند؛ پذیرش زنده مسیر پیام Bale و cache پس از ادغام هنوز انجام نشده است.
 - عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شدنی نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
