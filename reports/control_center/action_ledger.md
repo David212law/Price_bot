@@ -1305,3 +1305,35 @@
 - STATE و CURRENT_TASK پس از merge همگام شدند؛ تغییرات فقط مستنداتی بودند. هیچ runtime، Workflow، cron، Secret، credential، account، provider setting، dispatch جدید، ابزار معاملاتی، PAPER یا سفارش اجرا/تغییر نشد.
 - محدودیت‌های باقی‌مانده: مسیر عادی LLM/tool-call و Provider زنده در Bale اثبات نشده؛ Z.ai/Nabeghe چند probe مستقل ندارند؛ schedule cadence و compliance همه عامل‌های خارجی OPEN هستند.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / NO_RUNTIME_OR_TRADING_CHANGE.
+
+### ACT-20261219T105425Z-05B8D2 — پیش از اقدام
+- زمان UTC: 20261219T105425Z
+- عامل: central_manager
+- اقدام: diagnose_providers
+- هدف/علت: بررسی مستقیم سلامت ارائه‌دهندگان و مسیر fallback طبق درخواست مالک.
+- مجوز: درخواست تشخیصی مالک؛ بدون dispatch و بدون معامله
+- محدوده: Groq/Nabeghe/Z.ai
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T105425Z-05B8D2
+- زمان UTC: 2026-12-19T10:54:33Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: بررسی تشخیصی انجام شد؛ جزئیات در گزارش همین درخواست.
+- مدرک: گزارش تشخیصی بدون secret
+
+### ACT-20261219T105433Z-DCF961 — پیش از اقدام
+- زمان UTC: 20261219T105433Z
+- عامل: central_manager
+- اقدام: save_manager_report
+- هدف/علت: ذخیره نتیجه درخواست و خروجی ابزارها برای امکان بررسی مالک.
+- مجوز: درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی
+- محدوده: reports/control_center
+- ریسک/اثر: اثر محدود به عملیات ثبت‌شده؛ جزئیات باید در نتیجه درج شود.
+- وضعیت: RUNNING
+
+#### تکمیل ACT-20261219T105433Z-DCF961
+- زمان UTC: 2026-12-19T10:54:33Z
+- وضعیت نهایی: PASSED_WITH_EVIDENCE
+- نتیجه: گزارش درخواست ذخیره و read-back شد؛ chars=1661; sha256=6709b16c796b38e8402cc51b48c025f99c00bd06812a36938d656f5b38fdefbf
+- مدرک: reports/control_center/20261219T105433Z_price_bot.md
