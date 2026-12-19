@@ -4,7 +4,7 @@
 - عنوان: تکمیل پذیرش ضدفراموشی Bale و سپس آغاز اتصال عمومی/read-only ابزارهای بازار.
 - PR #102 با عنوان «Fix Bale read-only repository writes and snapshot-complete reports» در شاخه مستقل fix/bale-readonly-snapshot-20261219 آماده بازبینی/ادغام است.
 - تغییرات PR: گزارش مسیر عادی از save_report واحد استفاده می‌کند و ref/commit، پنج fingerprint، مدل و provider را ثبت می‌کند؛ snapshot قبل/بعد گزارش fail-closed کنترل می‌شود.
-- تغییرات PR: Health Monitor preflight بدون نوشتن قبل از poll اجرا می‌شود؛ در درخواست صریح read-only، health-state و commit مخزن skip می‌شوند و offset/journal در Actions cache خارج از git حفظ می‌شود.
+- تغییرات PR: Health Monitor preflight بدون نوشتن قبل از poll اجرا می‌شود؛ در درخواست صریح read-only، health-state و commit مخزن skip می‌شوند و offset/journal و reporter dedup watermark در Actions cache خارج از git حفظ می‌شوند.
 - CI run 50493569158 موفق: 7 suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS.
 - هیچ workflow dispatch، PAPER، سفارش واقعی، secret، credential یا اتصال venue در این اصلاحات اجرا نشده است.
 - محدودیت: CI رفتار را پوشش می‌دهد؛ آزمون زنده همان Bale bot پس از ادغام و read-back main هنوز لازم است.
