@@ -1844,3 +1844,16 @@
 - اصلاح هفتم: prompt writer دیگر متن brief را تکرار نمی‌کند؛ فقط خلاصه کوتاه قواعد پروژه، task مصنوعی و محتوای فایل هدف را دریافت می‌کند. بازبین نیز فقط قواعد ایمنی و نام سه فایل شواهد را در prompt می‌گیرد و آن‌ها را با read_file می‌خواند. brief و SHAهای پنج سند همچنان در artifact حفظ می‌شوند.
 - هیچ درخواست موفق مدل یا تغییر fixture/تست/بازبینی در این اجرا رخ نداد. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
 - وضعیت: SEVENTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / PROMPT_MINIMIZED / RETRY_PENDING.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50525151290 — ثبت شکست و اصلاح کنترل‌شده پیش از اقدام
+- زمان UTC: 2026-12-19T18:43Z (بر اساس timestamp لاگ GitHub Actions)
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50525151290 روی head 2586c925267add25c1ad70f826a6cfcbff2bd10a با conclusion=failure.
+- هدف/علت: رفع علت واقعی HTTP 413 بدون افزایش سهمیه، فعال‌کردن پرداخت، یا کاهش گیت ضدفراموشی.
+- شواهد: پنج سند کامل از origin/main با موفقیت خوانده و SHA-256 شدند؛ brief=1,875 chars/23 lines؛ Qwen Code 0.30.6 نصب شد؛ writer درخواست 8,811 توکن فرستاد در برابر سقف 7,000 ITPM سازمان؛ Groq HTTP 413. هیچ tool call یا فایل‌نویسی عامل انجام نشد؛ تست و reviewer به علت fail-fast اجرا نشدند. Artifact=17324423145.
+- تشخیص: کاهش بیشتر خلاصه پنج سند به تنهایی علت غالب را برطرف نمی‌کند؛ system prompt پیش‌فرض و schema ابزارهای Qwen Code بخش عمده بار اولیه را تشکیل می‌دهند. مستندات رسمی Qwen Code گزینه --system-prompt را برای جایگزینی system prompt پیش‌فرض و کاهش context معرفی می‌کنند.
+- محدوده اصلاح بعدی: فقط workflow آزمایشی .github/workflows/agent_lab_qwen.yml در همین شاخه؛ جایگزینی system prompt پیش‌فرض با دستور کوتاه و نقش‌محور، حفظ allowlist تک‌ابزاری write_file برای writer و read_file برای reviewer، افزودن سقف turn/tool-call؛ هیچ دسترسی shell/network/GitHub/trading/Bale اضافه نمی‌شود.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در همین branch؛ بدون ادغام PR #107.
+- ریسک/کنترل: اگر CLI گزینه system-prompt را نپذیرد یا مدل باز هم 413/empty response بدهد، اجرا fail-closed؛ هیچ پرداخت یا تغییر billing؛ هیچ main/production/PAPER/trading/secret/permission تغییر نمی‌کند.
+- وضعیت پیش از اصلاح: FAILED_HTTP_413 / ARTIFACT_SAVED / FIX_PLANNED.
