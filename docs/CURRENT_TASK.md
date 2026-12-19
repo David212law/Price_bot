@@ -1,30 +1,30 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان: پذیرش نهایی ضدفراموشی Bale و آماده‌سازی T3 اتصال عمومی/read-only.
-- PR #100 با merge commit 7839e271691d4739c55e191f50ccb306ff44cf09 در main ادغام شد.
-- CI run 50485444572: هفت suite با 17، 44، 11، 14، 9، 3 و 18 تست؛ مجموع 116 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS.
-- project_document_source اکنون commit واقعی checkout را با git rev-parse HEAD می‌گیرد؛ پیش/پس خواندن اسناد، پیش از مدل و پیش از گزارش، commit و پنج fingerprint با هم تطبیق داده می‌شوند؛ هر تغییر باعث fail-closed می‌شود.
-- READ_ONLY_CONTENT فقط نسبت به مخزن، اسناد و Workflow خواندنی است. offset و journal پیام Bale برای جلوگیری از replay در لایه تحویل ذخیره می‌شوند؛ این حالت strict read-only کل سامانه نیست.
-- هیچ Gateway/poller، Workflow، secret، provider config، حساب، dispatch، PAPER یا سفارش در PR #100 تغییر/اجرا نشد.
+- عنوان: تکمیل پذیرش ضدفراموشی Bale و سپس آغاز اتصال عمومی/read-only ابزارهای بازار.
+- PR #102 با عنوان «Fix Bale read-only repository writes and snapshot-complete reports» در شاخه مستقل fix/bale-readonly-snapshot-20261219 آماده بازبینی/ادغام است.
+- تغییرات PR: گزارش مسیر عادی از save_report واحد استفاده می‌کند و ref/commit، پنج fingerprint، مدل و provider را ثبت می‌کند؛ snapshot قبل/بعد گزارش fail-closed کنترل می‌شود.
+- تغییرات PR: Health Monitor preflight بدون نوشتن قبل از poll اجرا می‌شود؛ در درخواست صریح read-only، health-state و commit مخزن skip می‌شوند و offset/journal در Actions cache خارج از git حفظ می‌شود.
+- CI run 50493569158 موفق: 7 suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS.
+- هیچ workflow dispatch، PAPER، سفارش واقعی، secret، credential یا اتصال venue در این اصلاحات اجرا نشده است.
+- محدودیت: CI رفتار را پوشش می‌دهد؛ آزمون زنده همان Bale bot پس از ادغام و read-back main هنوز لازم است.
 
 ## موارد تکمیل‌شده
-- گیت پنج‌سندی fail-closed، fingerprint پیش/پس اقدام و ثبت ref/commit در دفتر.
-- Gateway journal، atomic state و recovery at-most-once؛ آزمون‌های fault/recovery ایزوله در CI.
-- PR #93: گزارش اصلاح‌شده E2E-04 در main؛ PR #98: قاعده ادغام مالک‌محور؛ PR #99: fingerprint شواهد؛ PR #100: سازگاری snapshot.
-- CI PR #100: 116 تست/7 suite PASS؛ کد و نتیجه merge از main read-back شدند.
+- گیت پنج‌سندی fail-closed و snapshot consistency از PR #100.
+- Gateway journal، atomic state و recovery at-most-once.
+- گزارش‌های عادی از helper واحد با evidence snapshot و metadata مدل/provider.
+- preflight سلامت بدون نوشتن و جداسازی read-only repository writes از delivery cache.
+- PR #100 در main؛ CI 116 تست/7 suite PASS.
+- PR #102؛ CI 123 تست/7 suite PASS.
 
 ## موارد باز
-1. یک پیام واقعی به همان Bale bot لازم است تا گزارش جدید، commit واقعی checkout و پنج fingerprint هم‌نسخه را در اجرای زنده ثابت کند؛ CI جایگزین این آزمون نیست.
-2. مسیر عادی LLM/tool-call در Bale، ثبت مرحله فراخوانی و Provider/model واقعی هنوز پذیرش زنده نشده است.
-3. چند probe مستقل Z.ai/Nabeghe و fallback؛ یک اجرای موفق کافی نیست.
-4. cadence مستقل Bale، Watchdog و PAPER با چند run زمان‌بندی‌شده اثبات نشده است.
-5. compliance عامل‌های خارجی با receipt/hash/version باز است؛ عدم فراموشی مطلق برای همه عامل‌ها تضمین‌پذیر نیست.
-6. T1 ممیزی ابزارهای مستقل هنوز برای research/regime/validation/portfolio/execution شکاف‌های OPEN دارد؛ هیچ venue اتصال زنده PASS ندارد.
+1. بازبینی head/diff و وضعیت mergeable/checkهای PR #102؛ ادغام فقط با expected_head_sha و سپس read-back از main.
+2. آزمون زنده پیام تازه در همان Bale bot برای اثبات ref/commit/fingerprints و نبود commit در حالت read-only؛ پیام قبلی دوباره اجرا نشود.
+3. چند probe مستقل Z.ai/Nabeghe و fallback؛ cadence Bale/Watchdog/PAPER؛ compliance عامل‌های خارجی.
+4. T1 ممیزی ابزارهای مستقل و T3 اتصال عمومی/read-only به Aster، Hyperliquid Info، KuCoin و Wallex؛ هنوز هیچ venue اتصال زنده PASS ندارد.
 
 ## اقدام بعدی
-- ابتدا یک آزمون زنده با همان Bale bot و شناسه یکتای BALE-SNAPSHOT-20261219-01 انجام شود؛ گزارش باید ref/commit واقعی و پنج fingerprint را نشان دهد و با همان commit تطبیق کند.
-- سپس T3 را فقط با داده عمومی و بدون credential خصوصی، به‌ترتیب Aster public market-data، Hyperliquid Info POST، KuCoin public market-data و Wallex public REST اجرا کن؛ برای هرکدام timestamp، schema، freshness، gaps و cross-check را ثبت کن.
-- Yahoo Finance فقط cross-check تاخیری است؛ Activepieces فقط orchestration است، نه موتور بازار یا اتصال مستقیم اثبات‌شده ChatGPT.
-- هیچ حساب، wallet، کلید خصوصی، سرویس پولی، تغییر Workflow یا PAPER اجرا نشود مگر پس از گیت و مجوز جداگانه مندرج در PROJECT_CONTROL.md و PROJECT_PLAN.md.
-- پس از هر مرحله، پنج سند مرجع را از main دوباره بخوان و action_ledger را پیش/پس تکمیل کن.
+- ابتدا PR #102 را با گیت پنج‌سندی، بررسی diff/head، CI موفق و mergeability کنترل‌شده ادغام و main را دوباره بخوان.
+- سپس فقط با داده عمومی و بدون credential خصوصی، T3 را به‌ترتیب Aster public market-data، Hyperliquid Info، KuCoin public market-data و Wallex public REST اجرا کن؛ timestamp، schema، freshness، gaps و cross-check را ثبت کن.
+- Yahoo Finance فقط cross-check تاخیری است؛ اتصال ابزار/داده نباید به معنی اتصال حساب یا مجوز معامله تلقی شود.
+- PAPER ONLY؛ هیچ سفارش واقعی، برداشت یا تغییر حساب مجاز نیست.
