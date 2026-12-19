@@ -21,6 +21,14 @@ class BaleGatewayEntrypointGovernanceTests(unittest.TestCase):
 
 
 class BaleGatewayStateTests(unittest.TestCase):
+    def test_explicit_read_only_request_disables_repository_commit(self):
+        task = "فقط وضعیت آخرین اجرای workflow را بخوان؛ هیچ dispatch، تغییر فایل یا اجرای PAPER انجام نده."
+        self.assertTrue(bale_gateway._is_explicit_repo_read_only(task))
+
+    def test_ordinary_request_is_not_misclassified_as_read_only(self):
+        self.assertFalse(bale_gateway._is_explicit_repo_read_only("وضعیت کلی پروژه را بررسی کن"))
+
+
     def test_legacy_offset_state_is_backward_compatible(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / ".bale_state.json"
@@ -64,6 +72,21 @@ class BaleGatewayUpdateTests(unittest.TestCase):
 
     def sender(self, chat, text):
         self.send_calls.append((chat, text))
+
+    def test_read_only_request_sets_workflow_output_before_execution(self):
+        output_path = self.state_path.parent / "github_output.txt"
+        self.update["message"]["text"] = (
+            "/price فقط وضعیت آخرین اجرای workflow را بخوان؛ "
+            "هیچ dispatch، تغییر فایل یا اجرای PAPER انجام نده."
+        )
+        with mock.patch.dict("os.environ", {"GITHUB_OUTPUT": str(output_path)}), \\
+             mock.patch.object(bale_gateway, "OWNER_CHAT", "12345"):
+            result = bale_gateway.handle_update(
+                self.update, self.state, self.state_path,
+                sender=self.sender, executor=self.executor,
+            )
+        self.assertEqual(result, "completed")
+        self.assertIn("repo_write_allowed=false", output_path.read_text(encoding="utf-8"))
 
     def test_acknowledgement_failure_does_not_advance_offset_or_execute(self):
         def fail_sender(chat, text):
