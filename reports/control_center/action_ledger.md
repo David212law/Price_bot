@@ -1658,3 +1658,14 @@
 - مجوز: درخواست صریح مالک برای ادامه تا اتصال ابزارها؛ محدوده محدود به شواهد عمومی موجود و مستندسازی.
 - شواهد اولیه: run 50447741320 success (2026-12-19 05:14Z)؛ P2 branch work/p2-data-integrity-2026-12-11، head ba1c5fe2369bb4fce3d3927323962f9f45beb3bb؛ CI run 48865483217 success.
 - وضعیت پیش از اقدام: APPROVED; read-only evidence review.
+
+
+### ACT-20261219T141000Z-P2-REFRESH — پیش از اجرای مجدد proof-of-connection عمومی
+- زمان UTC: 2026-12-19T14:10:00Z
+- عامل: ChatGPT / GitHub repository connector
+- اقدام: refresh_p2_public_data_integrity_branch_from_current_main
+- هدف/علت: اجرای مجدد تست‌های داده عمومی چهار venue با کد کیفیت داده P2 روی HEAD فعلی main؛ اثبات cadence، alignment، gap، freshness، duplicate، incomplete bar و fee metadata در runtime امروز.
+- محدوده: شاخه مستقل work/p2-data-integrity-2026-12-19؛ فقط scripts/research/data_quality.py، scripts/research/data_integrity_preflight.py، scripts/research/automated_regime_paper.py، tests/test_data_quality.py و workflow مخصوص P2؛ هیچ تغییر main/حساب/secret.
+- مجوز: محدوده قبلی مالک برای «P2 را در شاخه جداگانه پیاده‌سازی و آزمایش کن»؛ این اقدام فقط branch-only و public read-only است؛ merge/معامله واقعی مجاز نیست.
+- ممنوع: private endpoints، API key/secret، سفارش، PAPER replay، workflowهای عملیاتی یا فعال‌سازی زمان‌بندی؛ فقط P2 data integrity workflow با push trigger.
+- وضعیت پیش از اقدام: APPROVED_FOR_BRANCH_ONLY; base main=a642c23f3dab99d4254466cd1c5cec9e465931df.
