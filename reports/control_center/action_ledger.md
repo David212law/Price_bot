@@ -1889,7 +1889,7 @@
 
 
 ### ACT-20261219-QWEN-CODE-WORKFLOW-TAIL-FIX — اصلاح ساختار workflow پیش از پذیرش اجرا
-- زمان UTC: 2026-12-19T18:5xZ (پس از read-back workflow؛ زمان دقیق Git commit معتبر است)
+- زمان: 2026-12-19؛ timestamp دقیق این ثبت در Git commit درج شده است.
 - عامل: ChatGPT / GitHub repository connector
 - محرک: read-back فایل پس از اصلاح text-only نشان داد suffix قدیمی reviewer/upload به‌صورت تکراری باقی مانده بود؛ push run 50526098953 با name برابر path فایل و بدون job خاتمه یافت و به‌عنوان نتیجه مدل محسوب نمی‌شود.
 - هدف/علت: بازگرداندن ساختار معتبر workflow و جلوگیری از پذیرش اجرای فاقد job.
