@@ -1755,3 +1755,13 @@
   - docs/CURRENT_TASK.md: blob SHA `622e2fdaad757bd34468ae67bb83f52d15c9e5fa`
 - وضعیت پیش از آزمایش: PR #106 باز و ادغام‌نشده است؛ main دست‌نخورده؛ branch آزمایشی از HEAD بالا ساخته شد؛ ابزار Qwen Code هنوز در CI نصب/اجرا نشده؛ دسترسی Free و عدم billing حساب ارائه‌دهنده هنوز باید احراز شود.
 - وضعیت: APPROVED_FOR_ISOLATED_BRANCH_ONLY / PROVIDER_COST_GATE_PENDING.
+
+#### نتیجه میان‌مرحله‌ای ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- شاخه آزمایشی از main ساخته شد: `experiment/qwen-code-multi-agent-20261219`؛ main و PR #106 دست‌نخورده‌اند.
+- رکورد پیش از آزمایش در همین شاخه ثبت شد؛ commit دفتر: `e9439fbe9dff1ccc0a96ba88c56bc89b6a6238b0`.
+- مستندات رسمی Qwen Code تأیید می‌کنند که CLI حالت headless با `-p`، خروجی JSON و providerهای OpenAI-compatible دارد؛ Node.js 22+ برای نصب npm لازم است. برای دسترسی ابزارها، مجوزهای granular قابل تنظیم‌اند؛ از YOLO و `--dangerously-skip-permissions` استفاده نمی‌شود.
+- بررسی رسمی Groq نشان می‌دهد Free plan برای GPT-OSS 120B و Qwen 3.8 27B سقف‌های رایگان دارد؛ اما وضعیت طرح همین حساب/سازمان و وجود یا عدم وجود billing در حساب متصل از ابزارهای این نشست قابل مشاهده نیست. قیمت‌گذاری Developer برای GPT-OSS 120B نیز منتشر شده است.
+- قیمت‌گذاری صفر برای Z.ai GLM-4.7-Flash از منابع رسمی در این بررسی احراز نشد؛ بنابراین ادعای رایگان بودن آن مبنای اجرای آزمایش قرار نمی‌گیرد.
+- هیچ درخواست مدل ارسال نشد؛ هیچ workflow آزمایشی، Secret، متغیر، permission، تنظیم حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
+- وضعیت: BRANCH_CREATED / PREFLIGHT_RECORDED / PROVIDER_BILLING_GATE_BLOCKED / MODEL_EXECUTION_NOT_STARTED.
+- اقدام بعدی: فقط پس از احراز Free tier بدون billing برای Groq، یک workflow محدود با یک fixture مصنوعی، یک درخواست کدنویسی و یک بازبینی مستقل اجرا شود؛ در غیر این صورت آزمایش متوقف بماند.
