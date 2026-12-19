@@ -1920,3 +1920,16 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
 - ریسک/کنترل: اگر setting ناشناخته باشد، ابزارها هنوز حاضر باشند، یا درخواست از سقف Free عبور کند، اجرا fail-closed؛ هیچ پرداخت/upgrade/billing، secret، permission، main، production، PAPER یا trading تغییر نمی‌کند.
 - وضعیت: FAILED_HTTP_413_7727_TOKENS / DISABLED_TOOL_REGISTRY_FIX_PLANNED.
+
+
+### ACT-20261219-QWEN-CODE-RUN-50526374770 — ثبت خطای سوم و آخرین اصلاح CLI
+- زمان: 2026-12-19؛ timestamp دقیق در artifact و commit ثبت است.
+- عامل: ChatGPT / GitHub repository connector
+- محرک: Run 50526374770 روی head `ae9a8d97cf81b33a1a00c9787a937c24e5647428` با conclusion=failure.
+- هدف/علت: تشخیص آخرین مسیر برای کاهش context ثابت Qwen CLI بدون پرداخت یا افزایش سهمیه.
+- شواهد: پنج سند main و setup موفق؛ writer با HTTP 413، Requested 7618 در برابر 7000 ITPM متوقف شد؛ صفر tool calls و zero edits؛ artifact=17325710252. هشدار config نشان داد نام ابزار `grep` معتبر نیست و نام canonical آن `grep_search` است.
+- تشخیص: ابزارهای پنهان‌شده و prompt کوتاه‌تر فقط 109 توکن از درخواست اولیه کم کردند؛ context پایه Qwen Code همچنان با Free TPM ناسازگار است.
+- محدوده اصلاح نهایی: فقط workflow همین branch؛ استفاده از bare/headless CLI با `--system-prompt` کوتاه، `--exclude-tools` برای ابزارهای built-in و تنظیم صریح provider از CLI/environment؛ عدم استفاده از tool calling؛ model output text-only.
+- مجوز: تأیید قبلی مالک برای آزمایش ایزوله در branch؛ بدون ادغام PR #107.
+- کنترل: هیچ پرداخت/upgrade/billing؛ no secrets display, no permission change, no main/production/PAPER/trading; اگر flags یا auth path پشتیبانی نشوند یا TPM باز هم رد کند، Qwen Code+Groq به‌عنوان گزینه عملیاتی رد و مسیر آماده دیگر ارزیابی می‌شود.
+- وضعیت: FAILED_HTTP_413_7618_TOKENS / FINAL_BARE_CLI_RETRY_PLANNED.
