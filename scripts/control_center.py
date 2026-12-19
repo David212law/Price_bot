@@ -626,18 +626,18 @@ def save_report(args,project,task,answer,results):
         fingerprints = project_document_fingerprints(project_documents)
         source = project_document_source()
         fingerprint_report = (
-            "## گیت ضدفراموشی و مدرک مطالعه پنج سند\\n\\n"
-            f"- نتیجه گیت: PASS (هر پنج سند کامل خوانده و اعتبارسنجی شدند)\\n"
-            f"- منبع checkout: ref={source['ref']}; commit={source['commit']}\\n"
+            "## گیت ضدفراموشی و مدرک مطالعه پنج سند\n\n"
+            f"- نتیجه گیت: PASS (هر پنج سند کامل خوانده و اعتبارسنجی شدند)\n"
+            f"- منبع checkout: ref={source['ref']}; commit={source['commit']}\n"
             + "".join(
-                f"- {item['path']}: chars={item['characters']}; sha256={item['sha256']}\\n"
+                f"- {item['path']}: chars={item['characters']}; sha256={item['sha256']}\n"
                 for item in fingerprints
             )
-            + "\\n"
+            + "\n"
         )
         REPORTS.mkdir(parents=True,exist_ok=True)
         path=REPORTS/f"{stamp}_{args.project}.md"
-        report="# گزارش مرکز فرماندهی\\n\\n"+f"- زمان UTC: {stamp}\\n- پروژه: {project['display_name']}\\n\\n"+fingerprint_report+"## درخواست\\n\\n"+task+"\\n\\n## نتیجه\\n\\n"+answer+"\\n\\n## داده ابزارها\\n\\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\\n\\n## محدودیت‌ها\\n\\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\\n- اجرای shell آزاد ممنوع.\\n- تغییرات حساس نیازمند تأیید مالک‌اند.\\n"
+        report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n"+fingerprint_report+"## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
         path.write_text(report,encoding="utf-8")
         read_back = path.read_text(encoding="utf-8")
         if read_back != report:
