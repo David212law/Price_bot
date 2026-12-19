@@ -35,7 +35,6 @@ jobs:
             printf '%s  ' "$path"
             sha256sum "/tmp/qwen-agent-lab/source_docs/$path" | cut -d' ' -f1
           done
-          cp agent_lab/QWEN_INSTRUCTIONS.md /tmp/qwen-agent-lab/QWEN.md
           python - <<'PY'
           from pathlib import Path
           import hashlib
@@ -87,7 +86,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/qwen-agent-lab/writer/.qwen
-          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/writer/QWEN.md
           cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/writer/AGENT_BRIEF.md
           cp agent_lab/fixture/discount.py /tmp/qwen-agent-lab/writer/discount.py
           cat > /tmp/qwen-agent-lab/writer/.qwen/settings.json <<'JSON'
@@ -123,7 +121,7 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-writer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/writer
-          qwen -p "Read QWEN.md and AGENT_BRIEF.md. Perform only the writer task. Edit only discount.py. Do not run commands or access anything outside this disposable workspace. Finish with a concise report." --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
+          qwen -p "Read AGENT_BRIEF.md. This is a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Implement only the writer task in AGENT_BRIEF.md by editing discount.py; preserve its function name and signature, reject booleans/non-numeric/negative/non-finite prices and invalid discounts with ValueError, and round the result to two decimals. Do not edit any other file or run commands. Finish with a concise report." --core-tools read_file,edit,write_file --output-format text --approval-mode auto-edit > /tmp/qwen-agent-lab/writer.log 2>&1
           test -s discount.py
           cp discount.py /tmp/qwen-agent-lab/changed_discount.py
           diff -u /tmp/qwen-agent-lab/original_discount.py /tmp/qwen-agent-lab/changed_discount.py > /tmp/qwen-agent-lab/writer.patch || test "$?" -eq 1
@@ -145,7 +143,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/qwen-agent-lab/reviewer/.qwen
-          cp /tmp/qwen-agent-lab/QWEN.md /tmp/qwen-agent-lab/reviewer/QWEN.md
           cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
           cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
           cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
@@ -181,7 +178,7 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          qwen -p "Read QWEN.md and AGENT_BRIEF.md. Act only as the independent read-only reviewer. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, scope, and tests. End with exactly VERDICT: PASS or VERDICT: FAIL." --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          qwen -p "Read AGENT_BRIEF.md. You are an independent read-only reviewer in a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, edge cases, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file,glob,grep_search --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
