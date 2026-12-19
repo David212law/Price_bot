@@ -202,9 +202,12 @@ def begin_action(actor: str, action: str, reason: str, permission: str,
     # immediately before the pre-action ledger append. Custom-path unit tests
     # retain their isolated behavior.
     if path is None and CONTROL_PATH == ROOT / "PROJECT_CONTROL.md":
+        source_before = project_document_source()
         documents = read_required_project_documents(root=ROOT)
-        fingerprints = project_document_fingerprints(documents)
         source = project_document_source()
+        if source_before["commit"] != source["commit"]:
+            raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout changed while recording pre-action evidence.")
+        fingerprints = project_document_fingerprints(documents)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     action_id = f"ACT-{stamp}-{uuid.uuid4().hex[:6].upper()}"
     evidence = ""
