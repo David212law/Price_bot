@@ -1704,3 +1704,10 @@
 - محدوده: فقط docs/PLAN.md و docs/CURRENT_TASK.md در شاخه `automation/guarded-auto-repair-20261219`; main دست‌نخورده.
 - مجوز: همان تفویض صریح مالک برای نگهداری/ضدفراموشی؛ بدون تغییر کد/Workflow/PAPER.
 - وضعیت: CORRECTED_ON_BRANCH / CI_RERUN_PENDING; ادغام ممنوع تا CI سبز و بازبینی مجدد.
+
+
+#### نتیجه تکمیلی ACT-20261219T170500Z-CI-FAILURE-CORRECTION
+- پس از بازگرداندن docs/PLAN.md به 4468 کاراکتر (سقف 4500)، CI مجدد run 50514544530 روی head `4b9f539b5be67209e9570df37b6ad422e4b85224` با conclusion=success پایان یافت.
+- هفت suite به‌ترتیب 17،45،14،14،9،3،21 تست اجرا کردند؛ مجموع 123/123 PASS؛ compile کنترل‌سنتر و PAPER نیز PASS.
+- تست شکست‌خورده قبلی `test_live_core_documents_fit_and_are_fully_injected` در اجرای اصلاح‌شده PASS شد.
+- وضعیت این رکورد: CORRECTED / CI_PASS_ON_PREVIOUS_HEAD; پس از این ثبت مستند، CI نهایی PR روی head جدید نیز باید بررسی شود.
