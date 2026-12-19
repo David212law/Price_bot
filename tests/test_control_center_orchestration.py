@@ -45,12 +45,12 @@ class SaveReportSnapshotMetadataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=control_center.ROOT) as temp_dir:
             output = io.StringIO()
             args = mock.Mock(project="price_bot")
-            with mock.patch.object(control_center, "REPORTS", control_center.pathlib.Path(temp_dir)), \\
-                 mock.patch.object(control_center, "read_required_project_documents", return_value=documents), \\
-                 mock.patch.object(control_center, "project_document_source", return_value=source), \\
-                 mock.patch.object(control_center, "assert_project_document_snapshot"), \\
-                 mock.patch.object(control_center, "begin_action", return_value="ACT-REPORT-SNAPSHOT"), \\
-                 mock.patch.object(control_center, "finish_action"), \\
+            with mock.patch.object(control_center, "REPORTS", control_center.pathlib.Path(temp_dir)), \
+                 mock.patch.object(control_center, "read_required_project_documents", return_value=documents), \
+                 mock.patch.object(control_center, "project_document_source", return_value=source), \
+                 mock.patch.object(control_center, "assert_project_document_snapshot"), \
+                 mock.patch.object(control_center, "begin_action", return_value="ACT-REPORT-SNAPSHOT"), \
+                 mock.patch.object(control_center, "finish_action"), \
                  mock.patch("sys.stdout", output):
                 control_center.save_report(
                     args, {"display_name": "Price_bot"}, "workflow status",
