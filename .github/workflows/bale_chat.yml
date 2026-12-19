@@ -36,6 +36,7 @@ jobs:
           path: |
             .bale_state.json
             reports/trade_reporting_agent/state.json
+            reports/control_center/action_ledger.md
           key: ${{ runner.os }}-bale-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ runner.os }}-bale-state-
