@@ -1835,3 +1835,12 @@
 - اصلاح ششم: brief به پنج خلاصه کوتاه با fingerprint کامل هر سند تبدیل شد؛ برنامه‌نویس فقط یک ابزار \`write_file\` دارد و کد فعلی/brief داخل prompt محدود قرار می‌گیرد؛ بازبین فقط \`read_file\` دارد. QWEN.md و auto-memory حذف/غیرفعال هستند؛ هیچ shell، web، agent یا tool bridge در دسترس عامل نیست.
 - این تغییر سطح ابزار را حداقلی می‌کند؛ عامل هنوز باید واقعاً از write_file برای تغییر فایل مصنوعی استفاده کند و تست مستقل بیرون از عامل اجرا می‌شود.
 - وضعیت: SIXTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / ONE_TOOL_WRITER_AND_ONE_TOOL_REVIEWER / RETRY_PENDING.
+
+
+#### خطای هفتم و کوتاه‌سازی prompt عامل — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523811922\`; Job: \`155894854344\`; artifact: \`17324545425\`.
+- گیت پنج‌سندی PASS شد؛ brief کوتاه 1,875 کاراکتر/221 واژه بود؛ QWEN.md و auto-memory حذف/غیرفعال؛ writer فقط write_file و reviewer فقط read_file داشتند.
+- درخواست اولیه همچنان 8,244 token بود (244 بالاتر از TPM=8,000). بنابراین schema و system prompt ثابت Qwen Code سهم غالب را دارند؛ خلاصه اسناد هنوز در prompt writer بیش از نیاز بود.
+- اصلاح هفتم: prompt writer دیگر متن brief را تکرار نمی‌کند؛ فقط خلاصه کوتاه قواعد پروژه، task مصنوعی و محتوای فایل هدف را دریافت می‌کند. بازبین نیز فقط قواعد ایمنی و نام سه فایل شواهد را در prompt می‌گیرد و آن‌ها را با read_file می‌خواند. brief و SHAهای پنج سند همچنان در artifact حفظ می‌شوند.
+- هیچ درخواست موفق مدل یا تغییر fixture/تست/بازبینی در این اجرا رخ نداد. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: SEVENTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / PROMPT_MINIMIZED / RETRY_PENDING.
