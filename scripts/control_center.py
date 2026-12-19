@@ -615,16 +615,19 @@ def run_explicit_sequence(task):
         return answer, results
     return None
 
-def save_report(args,project,task,answer,results):
+def save_report(args,project,task,answer,results,metadata=None):
     read_required_project_documents()
     action_id = begin_action("central_manager", "save_manager_report",
         "ذخیره نتیجه درخواست و خروجی ابزارها برای امکان بررسی مالک.",
         "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی", "reports/control_center")
     try:
         stamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        source_before = project_document_source()
         project_documents = read_required_project_documents()
-        fingerprints = project_document_fingerprints(project_documents)
         source = project_document_source()
+        if not source.get("commit") or source.get("commit") != source_before.get("commit"):
+            raise RuntimeError("PROJECT_DOCUMENT_SNAPSHOT_CHANGED: checkout changed while preparing report.")
+        fingerprints = project_document_fingerprints(project_documents)
         fingerprint_report = (
             "## گیت ضدفراموشی و مدرک مطالعه پنج سند\n\n"
             f"- نتیجه گیت: PASS (هر پنج سند کامل خوانده و اعتبارسنجی شدند)\n"
@@ -637,11 +640,13 @@ def save_report(args,project,task,answer,results):
         )
         REPORTS.mkdir(parents=True,exist_ok=True)
         path=REPORTS/f"{stamp}_{args.project}.md"
-        report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n"+fingerprint_report+"## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
+        metadata_block = ("## مدل و ارائه‌دهنده\n\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n\n") if metadata else ""
+        report="# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {stamp}\n- پروژه: {project['display_name']}\n\n"+fingerprint_report+metadata_block+"## درخواست\n\n"+task+"\n\n## نتیجه\n\n"+answer+"\n\n## داده ابزارها\n\n"+json.dumps(results,ensure_ascii=False,indent=2)+"\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- اجرای shell آزاد ممنوع.\n- تغییرات حساس نیازمند تأیید مالک‌اند.\n"
         path.write_text(report,encoding="utf-8")
         read_back = path.read_text(encoding="utf-8")
         if read_back != report:
             raise RuntimeError("REPORT_READBACK_MISMATCH")
+        assert_project_document_snapshot(project_documents, source)
         report_sha256 = hashlib.sha256(read_back.encode("utf-8")).hexdigest()
         finish_action(
             action_id, "PASSED_WITH_EVIDENCE",
@@ -1067,31 +1072,10 @@ def analyze(args):
           "## محدوده و محدودیت این حالت\n\n- این حالت نسبت به مخزن، اسناد پروژه و Workflow فقط‌خواندنی است؛ هیچ ابزار مخزن یا Workflow اجرا نمی‌شود و گزارش/دفتر نیز نوشته نمی‌شود.\n- لایه تحویل پیام Bale جداست: برای جلوگیری از پردازش تکراری، offset و journal پیام پس از تعیین تکلیف ذخیره می‌شوند؛ بنابراین این حالت فقط‌خواندنی مطلقِ کل سامانه یا بدون تغییر state تحویل نیست.\n")
         print(report)
         return 0
-    timestamp=dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    read_required_project_documents()
-    report_action_id = begin_action(
-        "central_manager", "save_manager_report",
-        "ذخیره گزارش نهایی تحلیل مدل و ابزارها؛ ثبت پیشینی برای قابلیت ممیزی.",
-        "درخواست مالک؛ فقط گزارش داخلی، بدون تغییر مسیر معاملاتی",
-        "reports/control_center",
+    return save_report(
+        args, project, task, answer, tool_results,
+        metadata={"model": model, "providers": providers_used},
     )
-    try:
-        read_required_project_documents()
-        REPORTS.mkdir(parents=True,exist_ok=True)
-        path=REPORTS/f"{timestamp}_{args.project}.md"
-        report=("# گزارش مرکز فرماندهی\n\n"+f"- زمان UTC: {timestamp}\n- پروژه: {project['display_name']}\n- مدل: {model}\n- ارائه‌دهنده: {', '.join(providers_used) if providers_used else 'none'}\n\n"
-          "## درخواست\n\n"+task+"\n\n## نتیجه مدیر هوشمند\n\n"+answer+"\n\n"
-          "## گزارش ابزارها\n\n"+(json.dumps(tool_results,ensure_ascii=False,indent=2) if tool_results else "ابزاری اجرا نشد.")+
-          "\n\n## محدودیت‌ها\n\n- معاملات فقط Paper؛ سفارش واقعی ممنوع.\n- ابزارها فقط از فهرست مجاز؛ اجرای shell آزاد ممنوع.\n- انتشار، پرداخت و تغییرات حساس نیازمند تأیید مالک‌اند.\n")
-        read_required_project_documents()
-        path.write_text(report,encoding="utf-8")
-        finish_action(report_action_id, "PASSED_WITH_EVIDENCE", "گزارش نهایی ذخیره شد.", str(path.relative_to(ROOT)))
-        print("REPORT_PATH="+str(path.relative_to(ROOT)))
-        print(report)
-        return 0
-    except Exception as exc:
-        finish_action(report_action_id, "FAILED", "ذخیره گزارش نهایی ناموفق: " + str(exc), "گزارش خطا")
-        raise
 
 def main():
     parser=argparse.ArgumentParser()
