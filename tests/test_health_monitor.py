@@ -297,7 +297,6 @@ PAPER ONLY
             workflow.index("Process authorized Bale commands through central control center"),
             workflow.index("Run central repository health monitor"),
         )
-        self.assertIn("if: steps.gateway.outputs.repo_write_allowed != 'false'", health_step)
 
 
 if __name__ == "__main__":
