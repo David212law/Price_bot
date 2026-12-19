@@ -42,11 +42,11 @@ jobs:
 
           root = Path("/tmp/qwen-agent-lab/source_docs")
           selections = {
-              "PROJECT_CONTROL.md": list(range(1, 26)),
-              "PROJECT_PLAN.md": list(range(1, 23)) + list(range(24, 39)),
-              "docs/STATE.md": list(range(1, 48)),
-              "docs/PLAN.md": list(range(1, 37)),
-              "docs/CURRENT_TASK.md": list(range(1, 17)) + list(range(24, 39)),
+              "PROJECT_CONTROL.md": list(range(8, 26)),
+              "PROJECT_PLAN.md": list(range(1, 23)),
+              "docs/STATE.md": list(range(7, 17)) + list(range(21, 25)) + list(range(33, 41)) + list(range(42, 48)),
+              "docs/PLAN.md": list(range(3, 18)) + list(range(19, 25)) + list(range(27, 37)),
+              "docs/CURRENT_TASK.md": list(range(3, 17)) + list(range(34, 39)),
           }
           output = [
               "# Bounded project study brief",
