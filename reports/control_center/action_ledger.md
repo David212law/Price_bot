@@ -1421,3 +1421,22 @@
 - محدودیت باقی‌مانده: آزمون زنده Bale با یک پیام واقعی انجام نشده؛ مسیر عادی LLM/tool-call، چند probe مستقل provider، cadence زمان‌بندی و compliance عامل خارجی همچنان OPEN هستند.
 - ایمنی: هیچ Workflow dispatch، PAPER run، سفارش واقعی، secret، Provider config یا حسابی تغییر/اجرا نشد.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / MERGED / MAIN_READ_BACK / 114_TESTS_PASS / LIVE_BALE_ACCEPTANCE_OPEN.
+
+
+### ACT-20261219-BALE-SNAPSHOT-CONSISTENCY — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: اصلاح سازگاری snapshot اسناد پنج‌گانه در گزارش‌های مرکز کنترل و افزودن regression tests؛ بررسی مسیر read-only و آماده‌سازی مستندات تحویل به فاز اتصال ابزارها.
+- هدف/علت: گزارش زنده Bale قبلی پنج fingerprint معتبر از main فعلی داشت، اما commit گزارش‌شده قدیمی‌تر بود و CURRENT_TASK فقط با HEAD جدید تطبیق داشت؛ کد فعلی نیز fingerprintها را از snapshot اولیه می‌سازد، بدون آنکه منبع commit checkout را مستقل اثبات کند.
+- محدوده: شاخه fix/bale-snapshot-evidence-20261219؛ ابتدا scripts/project_control.py، scripts/control_center.py، تست‌های متناظر و docs/CURRENT_TASK.md / docs/STATE.md / docs/PLAN.md / action_ledger.md؛ بدون تغییر secrets، provider config، حساب، workflow dispatch، PAPER یا سفارش. درگاه Bale/poller حفظ می‌شود؛ offset و journal همچنان عملیات تحویل پیام‌اند و در حالت read-only پروژه از تغییرات repo تفکیک می‌شوند.
+- مجوز: درخواست صریح مالک برای تکمیل اصلاحات ضدفراموشی و آماده‌سازی مرحله اتصال ابزارها؛ فقط تغییرات کمینه در محدوده فوق. هر تغییر مستقل در Workflow/secret/provider/account یا اجرای PAPER خارج از این مجوز است.
+- ریسک/اثر: خطر اصلی گزارش commit نادرست یا مخلوط شدن فایل‌ها از دو snapshot؛ راهکار: شناسایی commit واقعی checkout، fingerprint پنج فایل از همان checkout، و رد گزارش در صورت تغییر محتوا/منبع در طول درخواست.
+- منبع اسناد: ref=main; commit=0bf8e70fd568287db6320655aca4240f04e76dda
+- پنج سند مرجع خوانده‌شده مستقیم از همان commit:
+  - PROJECT_CONTROL.md: chars=146250; blob_sha=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5
+  - PROJECT_PLAN.md: chars=44687; blob_sha=4f8e... (blob SHA از read-back ثبت شود)
+  - docs/STATE.md: chars=3313; blob_sha=10f7061cf8acb3b57abf7882440a37bd582cb9cb
+  - docs/PLAN.md: chars=4490; blob_sha=c2e68532bb4a7810c5a0df33b9357674c806c3b4
+  - docs/CURRENT_TASK.md: chars=3387; blob_sha=1edf291ae3141b528ad20a9f3df0884ad4afdb7e
+- وضعیت قبل: main=0bf8e70fd568287db6320655aca4240f04e76dda; گزارش زنده قبلی ref/commit=824fdd1fbec455dc3ff964a5e5cd6641d48072a0؛ محتوای CURRENT_TASK با main فعلی برابر و با commit گزارش‌شده متفاوت بود؛ Gateway offset پس از تعیین تکلیف پیام ذخیره می‌شود.
+- وضعیت: RUNNING
