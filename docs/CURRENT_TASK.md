@@ -22,6 +22,9 @@
 - Gateway journal، atomic state و recovery at-most-once؛ read-only cache برای offset، ledger و reporter watermark.
 
 ## موارد باز
+- PR #104 با squash merge در main ادغام شد: commit ea36118c17fbb6e5c5495ad6b76cff9485efe244؛ CI نهایی روی head c2db6a7b33bcf8aea75ac60fd7f0d39151084578، run 50514780898، 123/123 تست و compile PASS. تفویض تعمیر/ادغام خودکار محدود در PROJECT_CONTROL بندهای 7، 8 و 11 ثبت شد.
+- اتوماسیون موجود به «نگهداری خودکار Price_bot» تغییر نام و prompt آن با گیت پنج‌سندی، اصلاح شاخه‌ای و auto-merge فقط برای PR خود ایجنت پس از همه گیت‌ها به‌روزرسانی شد؛ فعال، روزانه 19:00 Europe/Berlin.
+- Hookdeck source price-bot-ci رویداد workflow_run_completed را دریافت می‌کند؛ در آخرین بررسی subscription و connection فعال صفر بود، بنابراین Hookdeck event subscription جداگانه هنوز فعال نیست.
 - CI PR #104: run نخست 50514392192 به علت docs/PLAN.md=5134 در برابر سقف 4500 شکست خورد؛ تغییر افزوده حذف شد. اجرای اصلاح‌شده 50514544530 موفق شد: compile و هر 7 suite با 17+45+14+14+9+3+21=123 تست PASS.
 1. آزمون زنده همان Bale bot پس از ادغام برای اثبات read-only بدون repo commit و حفظ cache.
 2. تکمیل T3: timestamp/schema/freshness/gap/rate-limit و cross-check مستقل؛ حل fee/history warningهای Wallex بدون حدس.

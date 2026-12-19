@@ -1721,3 +1721,19 @@
 - محدوده: PROJECT_CONTROL.md و docs/CURRENT_TASK.md در شاخه automation/guarded-auto-repair-20261219؛ main دست‌نخورده.
 - مجوز: تفویض صریح مالک در 2026-12-19؛ هیچ Workflow، secret، permission، PAPER یا معامله‌ای تغییر نکرد.
 - وضعیت: SCOPE_ALIGNED_ON_BRANCH / CI_FINAL_PENDING.
+
+
+### ACT-20261219T171200Z-PR104-POSTMERGE-CLOSEOUT — ثبت نتیجه نهایی تفویض
+- زمان UTC: 2026-12-19T17:12:00Z
+- عامل: ChatGPT / GitHub + Automations connector
+- هدف: تکمیل نتیجه پس از ادغام PR #104 و ثبت وضعیت واقعی اتوماسیون روزانه؛ علت: action ledger نباید در وضعیت pending باقی بماند.
+- محدوده: docs/CURRENT_TASK.md و reports/control_center/action_ledger.md در شاخه مستقل `docs/closeout-auto-repair-20261219`; main HEAD مبنا `ea36118c17fbb6e5c5495ad6b76cff9485efe244`.
+- مجوز: تفویض صریح مالک در 2026-12-19 و تفویض پایدار پس از ادغام PR #104.
+- اسناد پیش از اقدام: پنج سند مرجع از main کامل خوانده شدند؛ STATE=48 lines؛ PLAN=4468 chars.
+- نتیجه PR #104: squash merged؛ commit `ea36118c17fbb6e5c5495ad6b76cff9485efe244`; PR URL https://github.com/David212law/Price_bot/pull/104.
+- CI: run `50514780898`، head `c2db6a7b33bcf8aea75ac60fd7f0d39151084578`، conclusion=success؛ 7 suite با 17+45+14+14+9+3+21=123 تست PASS؛ compile کنترل‌سنتر و PAPER PASS.
+- اتوماسیون: ID `6b269f6fd9dc8191a45bb3b060dfa230`، title=`نگهداری خودکار Price_bot`، enabled=true، schedule روزانه 19:00 Europe/Berlin؛ prompt شامل پنج سند، fail-closed، اصلاح شاخه‌ای و auto-merge محدود است.
+- Hookdeck: source `price-bot-ci` و event `workflow_run_completed` قابل مشاهده؛ در آخرین read-back subscription=0 و connections=0؛ event-driven subscription هنوز فعال نیست و به‌عنوان فعال ادعا نمی‌شود.
+- ایمنی: هیچ workflow_dispatch، PAPER، معامله واقعی، secret/credential read، permission یا تنظیم امنیتی تغییر نکرد.
+- وضعیت: PR104_MERGED / CI_PASS / AUTOMATION_UPDATED / HOOKDECK_SOURCE_RECEIVING_BUT_NO_ACTIVE_SUBSCRIPTION.
+- اقدام بعدی: ادغام همین closeout فقط پس از CI و read-back؛ سپس پایش روزانه با قواعد تفویض‌شده.
