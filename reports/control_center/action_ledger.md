@@ -1830,3 +1830,16 @@
 
 - تکمیل CI: run 50521269223، job unit-tests، روی head af63a7261c9243a7af3ecfc8e801118b26e6645b با conclusion=success؛ نصب وابستگی‌های هسته PAPER، compile کنترل‌سنتر، compile موتور پژوهش PAPER و unit tests همگی موفق شدند.
 - head نهایی بعد از این CI فقط یک commit جلوتر رفت: 4aba4a75de16921c32ad2fa95e6c9086ca775340؛ compare نشان داد تنها تغییر این commit، افزودن 12 خط نتیجه به action_ledger.md است (هیچ کد یا فایل برنامه/آزمون تغییر نکرد). بنابراین CI موفق روی محتوای اجرایی/برنامه‌ای فعلی برقرار است؛ آخرین تغییر ledger-only است.
+
+### ACT-20261219-COPILOT-FREE-ASSESSMENT — پیش از اقدام
+- زمان UTC: 2026-12-19؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: پرسش مالک درباره گام بعدی ساخت مدیر خودکار چندایجنتی رایگان؛ بررسی رسمی GitHub Copilot Free و Agentic Workflows.
+- هدف: ثبت دقیق محدودیت‌های Copilot Free در برنامه PR #106 و تعیین اینکه آیا می‌تواند برنامه‌نویس/بازبین مستقل و رایگان در GitHub Actions باشد.
+- یافته مستند: Copilot Free دارای Copilot CLI، 2000 completion ماهانه و اعتبار AI محدود است؛ cloud code review برای پلن‌های پولی است و Free فقط Review selection در VS Code دارد. Agentic Workflows نیازمند engine و هزینه inference/Actions است؛ در مخزن شخصی Copilot CLI token با Copilot Requests لازم می‌شود.
+- منابع رسمی: https://docs.github.com/en/copilot/get-started/plans ؛ https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-github-agentic-workflows ؛ https://docs.github.com/en/actions/tutorials/develop-agentic-workflows-in-github-actions ؛ https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review
+- هدف اصلاح: Copilot Free از مسیر پایه چندایجنتی حذف/به ابزار کمکی محلی و محدود تنزل یابد؛ Agentic Workflows فقط گزینه مشروط تا تأیید allowance، عدم overage، token و هزینه.
+- محدوده: فقط مستندات شاخه PR #106 و شرح PR؛ بدون نصب CLI/extension، ایجاد PAT/secret، تغییر permission/Workflow، اجرای Actions، هزینه یا ادغام PR.
+- مجوز: ادامه برنامه مستنداتی در PR #106؛ ادغام PR خارج از اختیار و ممنوع بدون تصمیم مالک.
+- preflight پنج سند main: PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- PR #106 قبل از اقدام: OPEN، non-draft، mergeable=true، unmerged؛ head=a5efe2365ce93f59b87a72695a5e2552eae3156e.
+- وضعیت: APPROVED/RUNNING؛ هیچ ابزار یا اعتبارنامه‌ای نصب/ایجاد/متصل نشده است.
