@@ -1658,3 +1658,20 @@
 - مجوز: درخواست صریح مالک برای ادامه تا اتصال ابزارها؛ محدوده محدود به شواهد عمومی موجود و مستندسازی.
 - شواهد اولیه: run 50447741320 success (2026-12-19 05:14Z)؛ P2 branch work/p2-data-integrity-2026-12-11، head ba1c5fe2369bb4fce3d3927323962f9f45beb3bb؛ CI run 48865483217 success.
 - وضعیت پیش از اقدام: APPROVED; read-only evidence review.
+
+
+#### نتیجه ACT-20261219T140000Z-T3-RUNTIME-READBACK
+- Run 50447741320 (2026-12-19 05:14Z) موفق بود؛ artifact 17293512050 شامل summaryهای live-public 4h برای Aster BTC/B2، Hyperliquid BTC/ETH/XYZ-ANT، KuCoin BTC/XRP/SOL و Wallex BTCTMN بود. Aster/Hyperliquid/KuCoin هرکدام 1500 candle برای بازارهای اصلی داشتند؛ Wallex نیز 1500 candle گزارش کرد.
+- هشدار main runtime: Wallex آخرین candle=2026-12-19T05:00Z در summary ساخته‌شده 05:16Z و fee_model source=wallex_fee_proxy_or_user_override با taker_fee_per_side=0.0006؛ این bar ممکن است ناقص/ناهم‌تراز باشد و fee تأییدشده نیست.
+- P2 branch قدیمی run 48865483217 success؛ artifact 16563873795: Aster/Hyperliquid/KuCoin spot+futures چهار بازار 1500 candle، gap=0، misalignment=0 و fee metadata verified؛ Wallex دو بازار هرکدام 481 candle پیوسته، یک gap تاریخی 8h، 1019 candle trim، 2 unresolved gap recovery؛ fee و volume unit UNVERIFIED؛ 0 data failure. نتیجه فقط PASS_WITH_WARNINGS و شاخه ادغام نشده.
+- P2 refresh branch work/p2-data-integrity-2026-12-19 با head b2e731f294b28198b44a737a38a6d617e845a01e ایجاد شد؛ workflow پس از push اجرا نشد، پس این branch UNTESTED است و به‌عنوان PASS گزارش نمی‌شود.
+- Windsor.ai Yahoo Finance connector account 2141 (BTC-USD,ETH-USD) موجود بود؛ read-only query: 1660 rows، 830 برای هر نماد، 829 close معتبر برای هر نماد، data_fetched_at=2026-12-19T13:48:06Z، cache_age خالی. خروجی timestamp هر bar را نشان نداد؛ cross-check دقیق timestamp-aligned هنوز OPEN است. force_refresh در plan فعلی پشتیبانی نشد، اما pull عادی fresh بود.
+- وضعیت اتصال: public data retrieval از GitHub Actions runtime برای چهار venue ثابت شد؛ Yahoo reference feed نیز متصل و قابل خواندن است. این به معنی ChatGPT-native connector یا پذیرش کامل T3 نیست.
+- اسناد main در snapshot پیش از این ثبت: HEAD=55298ded840a0353731a85f52afe194090c4a67c؛ پنج سند کامل خوانده شدند:
+  - PROJECT_CONTROL.md: chars=146250; sha256=85f14603cdb88ff646a08b3372ae730b84266d57ba4b5dfd7401f955ba5a93fb
+  - PROJECT_PLAN.md: chars=44905; sha256=335537477b53a4320fd2f87764963766837d810c1cf25a3151248fb0e124c87c
+  - docs/STATE.md: chars=3555; sha256=ea567aca71958c36646a528cbf22dc97709e96e2e528d98d234f4c224f14a940
+  - docs/PLAN.md: chars=4468; sha256=cfd24bf35e5a12ce642bf4cf5728539ac638f94efa1dbe2ce7e70d5a4e4862c5
+  - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
+- نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
+- هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
