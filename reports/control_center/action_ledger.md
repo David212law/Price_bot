@@ -1484,3 +1484,14 @@
 - محدوده: یک مقدار تاریخ در تست؛ بدون تغییر runtime، Gateway، Workflow، secret، provider، account، dispatch، PAPER یا سفارش.
 - اقدام بعدی: CI جدید PR #101 باید همه suiteها را PASS کند؛ تا آن زمان ادغام مستندات متوقف است.
 - وضعیت: AWAITING_CI
+
+
+### ACT-20261219-PR101-MERGE — پیش از اقدام
+- زمان UTC: 2026-12-19
+- عامل: دستیار / GitHub connector
+- اقدام: squash merge کردن PR #101 برای تثبیت وضعیت ضدفراموشی و برنامه آماده‌سازی T3.
+- هدف/علت: مستندات پس از PR #100 همگام شدند؛ CI نهایی run 50485717360 completed/success، هفت suite با 17، 44، 11، 14، 9، 3 و 18 تست، مجموع 116 تست PASS؛ compile کنترل‌سنتر و موتور PAPER نیز PASS. CI قبلی 50485650465 به‌علت تاریخ ثابت قدیمی در تست شکست خورد؛ اصلاح یک‌خطی تاریخ انجام و در ACT-20261219-CI-STATE-DATE-FIX شفاف ثبت شد.
+- محدوده: PR #101؛ فقط docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، action_ledger.md و یک تاریخ ثابت در tests/test_project_control.py؛ بدون runtime/Gateway/Workflow/secret/provider/account/dispatch/PAPER/order.
+- مجوز: درخواست جاری مالک برای تکمیل ضدفراموشی و آماده‌سازی اتصال ابزارها؛ batch مستنداتی/آزمونی PR #101 روشن است؛ طبق قاعده مالک‌محور، تأیید مجدد لازم نیست.
+- پنج سند مرجع main پیش از ادغام: commit=7839e271691d4739c55e191f50ccb306ff44cf09؛ PROJECT_CONTROL.md blob=c45e825bbf4ff4d5ebc51c448cf7ccef7c2e37e5؛ PROJECT_PLAN.md blob=0040c81e7a76cd1f41e2256ca7704bf9481958c4؛ docs/STATE.md blob=10f7061cf8acb3b57abf7882440a37bd582cb9cb؛ docs/PLAN.md blob=c2e68532bb4a7810c5a0df33b9357674c806c3b4؛ docs/CURRENT_TASK.md blob=1edf291ae3141b528ad20a9f3df0884ad4afdb7e.
+- وضعیت: RUNNING؛ PR باید open/mergeable باشد و merge با expected_head_sha پس از بازبینی head/diff انجام شود.
