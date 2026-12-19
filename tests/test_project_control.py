@@ -57,6 +57,8 @@ class ProjectControlTests(unittest.TestCase):
                  mock.patch("scripts.project_control.CONTROL_PATH", charter), \
                  mock.patch("scripts.project_control.ACTION_LEDGER_PATH", ledger), \
                  mock.patch("scripts.project_control.read_required_project_documents", return_value=docs), \
+                 mock.patch("scripts.project_control.project_document_source",
+                            return_value={"ref": "refs/heads/main", "commit": "abc123"}), \
                  mock.patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "abc123"}, clear=True):
                 action_id = begin_action("test-agent", "inspect", "fingerprint evidence", "owner request", "tests")
             logged = ledger.read_text(encoding="utf-8")
