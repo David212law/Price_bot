@@ -1808,3 +1808,12 @@
 - هیچ تغییری در فایل مصنوعی ایجاد نشد؛ تست و reviewer اجرا نشدند. artifact برای بررسی کامل ذخیره شد.
 - اصلاح سوم: گزیده‌های هر پنج سند به بخش‌های ضروری ایمنی/ضدفراموشی/کار جاری کاهش یافتند؛ هر خط حداکثر 180 کاراکتر و سقف کل brief برابر 8,000 کاراکتر است. خواندن کامل هر پنج سند از main و fingerprintهای SHA-256 همچنان در workflow حفظ می‌شود. هیچ سند اصلی یا main تغییر نکرد.
 - وضعیت: THIRD_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / PROMPT_REDUCED_TO_8K_CHAR_CAP / RETRY_PENDING.
+
+
+#### خطای چهارم و اصلاح ابزارهای اولیه Qwen — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523481335\`; Job: \`155893782207\`; artifact: \`17324151871\`.
+- گیت پنج‌سندی PASS شد؛ brief فشرده 5,611 کاراکتر/893 واژه بود، اما درخواست اولیه باز هم دقیقاً 9,908 token شد و Groq HTTP 413 با TPM=8,000 برگرداند.
+- artifact نشان داد Qwen Code فایل \`QWEN.md\` را به‌عنوان always-on context بارگذاری کرده و حدود 1,676 token مصرف کرده است؛ allowlist تنظیمات workspace نیز برای کوچک‌کردن درخواست اولیه کافی نبود.
+- اصلاح چهارم: حذف QWEN.md از workspace عامل‌ها، انتقال دستورهای کوتاه و محدود به prompt، و اعمال allowlist صریح \`--core-tools\` برای writer و reviewer. writer فقط read/edit/write فایل دارد؛ reviewer فقط read/glob/grep دارد؛ shell، web، agent/subagent و bridgeها در deny باقی می‌مانند.
+- هیچ درخواست موفق مدل یا تغییر فایل مصنوعی در این اجرا رخ نداد؛ تست و reviewer اجرا نشدند. هیچ عملیات عملیاتی/معاملاتی/Secret انجام نشد.
+- وضعیت: FOURTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / EXPLICIT_CORE_TOOL_ALLOWLIST_AND_NO_ALWAYS_ON_DOC / RETRY_PENDING.
