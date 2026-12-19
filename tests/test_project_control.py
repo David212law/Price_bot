@@ -3,7 +3,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from scripts.project_control import begin_action, finish_action, read_control_document
+from scripts.project_control import (
+    begin_action, finish_action, read_control_document,
+    project_document_fingerprints,
+)
 
 VALID = """## 1) مأموریت
 ## 2) قوانین غیرقابل‌مذاکره
@@ -36,6 +39,33 @@ class ProjectControlTests(unittest.TestCase):
             self.assertIn("تکمیل " + action_id, after)
             self.assertIn("PASSED_WITH_EVIDENCE", after)
             self.assertGreater(len(after), len(before))
+
+    def test_default_action_ledger_records_all_five_document_fingerprints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            charter = root / "PROJECT_CONTROL.md"
+            ledger = root / "reports" / "control_center" / "action_ledger.md"
+            charter.write_text(VALID, encoding="utf-8")
+            docs = {
+                "docs/STATE.md": "state source",
+                "docs/PLAN.md": "plan source",
+                "docs/CURRENT_TASK.md": "current task source",
+                "PROJECT_CONTROL.md": VALID,
+                "PROJECT_PLAN.md": "project plan source",
+            }
+            with mock.patch("scripts.project_control.ROOT", root), \
+                 mock.patch("scripts.project_control.CONTROL_PATH", charter), \
+                 mock.patch("scripts.project_control.ACTION_LEDGER_PATH", ledger), \
+                 mock.patch("scripts.project_control.read_required_project_documents", return_value=docs), \
+                 mock.patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "abc123"}, clear=True):
+                action_id = begin_action("test-agent", "inspect", "fingerprint evidence", "owner request", "tests")
+            logged = ledger.read_text(encoding="utf-8")
+            self.assertIn(action_id, logged)
+            self.assertIn("ref=refs/heads/main; commit=abc123", logged)
+            self.assertEqual(logged.count("sha256="), 5)
+            for item in project_document_fingerprints(docs):
+                self.assertIn(item["path"], logged)
+                self.assertIn(item["sha256"], logged)
 
     def test_default_actions_use_separate_persistent_ledger(self):
         with tempfile.TemporaryDirectory() as tmp:
