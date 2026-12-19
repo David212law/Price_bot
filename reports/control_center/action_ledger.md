@@ -1826,3 +1826,12 @@
 - اصلاح پنجم: خاموش‌کردن managed auto-memory و auto-dream در settings هر دو نقش؛ گزیده‌های پنج سند به 120 کاراکتر برای هر خط و بخش‌های حیاتی محدود شدند. خواندن کامل هر پنج سند از main و fingerprintهای آن‌ها در گیت حفظ است؛ agent فقط brief کوتاه و شناسه fingerprintها را می‌بیند.
 - هیچ درخواست موفق مدل، تغییر fixture، تست یا بازبینی در این اجرا رخ نداد. هیچ تغییر عملیاتی/معاملاتی/Secret انجام نشد.
 - وضعیت: FIFTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / AUTO_MEMORY_DISABLED_AND_BRIEF_REDUCED / RETRY_PENDING.
+
+
+#### خطای ششم و ساده‌سازی سطح ابزار — ACT-20261219-QWEN-CODE-ISOLATED-TRIAL
+- Run: \`50523671122\`; Job: \`155894392668\`; artifact: \`17323348808\`.
+- گیت پنج‌سندی PASS شد؛ brief به 4,222 کاراکتر/640 واژه رسید و auto-memory در settings غیرفعال شد.
+- با وجود این، درخواست اولیه 8,727 token بود و هنوز 727 token بالاتر از TPM رایگان قرار داشت. هیچ کد یا تستی اجرا نشد.
+- اصلاح ششم: brief به پنج خلاصه کوتاه با fingerprint کامل هر سند تبدیل شد؛ برنامه‌نویس فقط یک ابزار \`write_file\` دارد و کد فعلی/brief داخل prompt محدود قرار می‌گیرد؛ بازبین فقط \`read_file\` دارد. QWEN.md و auto-memory حذف/غیرفعال هستند؛ هیچ shell، web، agent یا tool bridge در دسترس عامل نیست.
+- این تغییر سطح ابزار را حداقلی می‌کند؛ عامل هنوز باید واقعاً از write_file برای تغییر فایل مصنوعی استفاده کند و تست مستقل بیرون از عامل اجرا می‌شود.
+- وضعیت: SIXTH_ATTEMPT_FAILED_HTTP_413 / ARTIFACT_SAVED / ONE_TOOL_WRITER_AND_ONE_TOOL_REVIEWER / RETRY_PENDING.
