@@ -171,7 +171,7 @@ jobs:
               "generationConfig": {"contextWindowSize": 6000}
             }]},
             "tools": {
-              "core": ["read_file", "glob", "grep_search"],
+              "core": ["read_file"],
               "approvalMode": "plan"
             },
             "permissions": {
@@ -190,7 +190,7 @@ jobs:
           export QWEN_HOME=/tmp/qwen-agent-lab/qwen-home-reviewer
           mkdir -p "$QWEN_HOME"
           cd /tmp/qwen-agent-lab/reviewer
-          qwen -p "Read AGENT_BRIEF.md. You are an independent read-only reviewer in a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, edge cases, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file,glob,grep_search --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
+          qwen -p "Read AGENT_BRIEF.md. You are an independent read-only reviewer in a disposable workspace. Never access credentials, networks, production files, trading, exchanges, accounts, GitHub APIs, or Bale. Inspect writer.patch, discount.py, and test-results.txt. Do not modify files or run commands. Evaluate correctness, edge cases, and scope. End with exactly VERDICT: PASS or VERDICT: FAIL." --core-tools read_file --output-format text --approval-mode plan > /tmp/qwen-agent-lab/reviewer.log 2>&1
           cat /tmp/qwen-agent-lab/reviewer.log
           grep -Eq '^VERDICT: (PASS|FAIL)$' /tmp/qwen-agent-lab/reviewer.log
           grep -q '^VERDICT: PASS$' /tmp/qwen-agent-lab/reviewer.log
