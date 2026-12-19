@@ -1,7 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
+- اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است؛ bale_chat.yml خارج از اختیار است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
 - عنوان: تکمیل proof-of-connection عمومی/read-only، کنترل کیفیت Wallex و پذیرش زنده ضدفراموشی Bale.
 - PR #102 در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ CI run 50493982869 با 123 تست/7 suite و compile PASS.
 - ضدفراموشی: گزارش عادی دارای ref/commit، پنج fingerprint، مدل/provider و کنترل snapshot است؛ read-only preflight بدون نوشتن، skip کردن repo commit و cache بیرون git برای offset، action_ledger و reporter watermark پیاده شده است.
