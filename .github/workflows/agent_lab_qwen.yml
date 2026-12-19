@@ -88,10 +88,10 @@ jobs:
           {
             "security": {"auth": {"selectedType": "openai"}},
             "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
-            "model": {"name": "openai/gpt-oss-120b"},
+            "model": {"name": "qwen/qwen3.8-27b"},
             "modelProviders": {"openai": [{
-              "id": "openai/gpt-oss-120b",
-              "name": "Groq GPT-OSS 120B writer",
+              "id": "qwen/qwen3.8-27b",
+              "name": "Groq Qwen 3.8 27B writer",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
               "generationConfig": {"contextWindowSize": 6000}
@@ -155,14 +155,15 @@ jobs:
           cp /tmp/qwen-agent-lab/changed_discount.py /tmp/qwen-agent-lab/reviewer/discount.py
           cp /tmp/qwen-agent-lab/writer.patch /tmp/qwen-agent-lab/reviewer/writer.patch
           cp /tmp/qwen-agent-lab/test-results.txt /tmp/qwen-agent-lab/reviewer/test-results.txt
+          cp /tmp/qwen-agent-lab/AGENT_BRIEF.md /tmp/qwen-agent-lab/reviewer/AGENT_BRIEF.md
           cat > /tmp/qwen-agent-lab/reviewer/.qwen/settings.json <<'JSON'
           {
             "security": {"auth": {"selectedType": "openai"}},
             "memory": {"enableManagedAutoMemory": false, "enableManagedAutoDream": false},
-            "model": {"name": "qwen/qwen3.8-27b"},
+            "model": {"name": "openai/gpt-oss-120b"},
             "modelProviders": {"openai": [{
-              "id": "qwen/qwen3.8-27b",
-              "name": "Groq Qwen 3.8 27B read-only reviewer",
+              "id": "openai/gpt-oss-120b",
+              "name": "Groq GPT-OSS 120B read-only reviewer",
               "envKey": "OPENAI_API_KEY",
               "baseUrl": "https://api.groq.com/openai/v1",
               "generationConfig": {"contextWindowSize": 6000}
