@@ -293,7 +293,7 @@ class ReadOnlyContentModeTests(unittest.TestCase):
     def test_read_only_content_rejects_mixed_document_snapshots(self):
         fixture = MandatoryDocumentGateTests()._valid_document_fixture()
         changed = dict(fixture)
-        changed["docs/CURRENT_TASK.md"] += "\\nنسخه تغییرکرده"
+        changed["docs/CURRENT_TASK.md"] += "\nنسخه تغییرکرده"
         args = mock.Mock(project="price_bot", task="[READ_ONLY_CONTENT] گزارش بده")
         def fake_load_json(path):
             name = str(path)
@@ -303,12 +303,12 @@ class ReadOnlyContentModeTests(unittest.TestCase):
                 return {"default_model": "test-model"}
             return {}
         with mock.patch.object(control_center, "read_required_project_documents",
-                               side_effect=[fixture, fixture, changed]), \\
+                               side_effect=[fixture, fixture, changed]), \
              mock.patch.object(control_center, "project_document_source",
-                               return_value={"ref": "main", "commit": "a" * 40}), \\
-             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \\
-             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \\
-             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \\
+                               return_value={"ref": "main", "commit": "a" * 40}), \
+             mock.patch.object(control_center, "format_model_project_context", return_value="context"), \
+             mock.patch.object(control_center, "load_json", side_effect=fake_load_json), \
+             mock.patch.dict("os.environ", {"GROQ_API_KEY": "test-key"}, clear=True), \
              mock.patch.object(control_center, "call_groq",
                                return_value={"role": "assistant", "content": "پاسخ آزمون"}):
             with self.assertRaisesRegex(RuntimeError, "PROJECT_DOCUMENT_SNAPSHOT_CHANGED"):
