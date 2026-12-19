@@ -117,10 +117,14 @@ def _send_bale(text: str) -> None:
             raise RuntimeError("Bale notification failed with HTTP " + str(response.status))
 
 
-def run(root: pathlib.Path = ROOT, notify: bool = True) -> dict:
+def run(root: pathlib.Path = ROOT, notify: bool = True, write_state: bool = True) -> dict:
     read_required_project_documents(root)
     result = inspect_repository(root)
     result["checked_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    if not write_state:
+        result["status_changed"] = None
+        result["persistence"] = "skipped_read_only_preflight"
+        return result
     state_path = root / "reports" / "control_center" / "health_state.json"
     state_path.parent.mkdir(parents=True, exist_ok=True)
     fingerprint = hashlib.sha256(
@@ -151,9 +155,10 @@ def run(root: pathlib.Path = ROOT, notify: bool = True) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-bale", action="store_true")
+    parser.add_argument("--no-state-write", action="store_true")
     args = parser.parse_args()
     try:
-        result = run(notify=not args.no_bale)
+        result = run(notify=not args.no_bale, write_state=not args.no_state_write)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["status"] == "PASS" else 1
     except Exception as exc:
