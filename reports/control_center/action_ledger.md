@@ -1791,3 +1791,12 @@
 - ریسک/کنترل: حفظ همه شواهد تاریخی؛ حذف فقط تکرار واقعی G12 و اصلاح برچسب کار جاری؛ بازخوانی پنج سند main پیش از اقدام و CI/read-back پس از تغییر.
 - HEAD مبنا: ac71e2076de801523135eb5c097f4579d1d1016b؛ CI run 50519861850 روی همین head با conclusion=success، job unit-tests و مراحل compile دو ماژول و unit tests موفق.
 - وضعیت پیش از اقدام: APPROVED/RUNNING؛ هیچ ابزار خارجی یا مسیر معاملاتی فعال نشده است.
+
+#### نتیجه اصلاح مستندات و read-back — ACT-20261219-MULTI-AGENT-DOC-CLEANUP
+- هدف G12 تکراری از PROJECT_PLAN.md حذف شد؛ یک عنوان G12 باقی است.
+- docs/CURRENT_TASK.md اصلاح شد: اولویت جاری چندایجنتی است و سابقه T3/Wallex/Bale به‌عنوان کارهای قبلی/باز حفظ شده است.
+- CI قبلی run 50519861850 روی head ac71e2076de801523135eb5c097f4579d1d1016b، job unit-tests، conclusion=success؛ مراحل compile control center، compile PAPER engine و unit tests همگی موفق بودند.
+- پس از اصلاحات جدید، جست‌وجوی workflow runs برای head b5046e5cddc7cdac3a4b7c34e26ea21878e5d90a نتیجه‌ای نداشت؛ بنابراین CI نهایی هنوز OPEN است و موفقیت CI قبلی به head جدید تعمیم داده نمی‌شود.
+- PR #106 به‌روزرسانی شد؛ همچنان OPEN، non-draft، mergeable=true و unmerged. ادغام انجام نشد چون این PR مستندات برنامه‌ای خارج از تفویض محدود نگهداری خودکار است.
+- read-back نهایی تغییرات: PROJECT_PLAN.md دارای یک G12؛ docs/CURRENT_TASK.md اولویت جدید را در صدر دارد؛ action ledger شامل پیش‌ثبت و نتیجه این اقدام است. هیچ فایل اجرایی، Workflow، secret، permission، حساب، PAPER یا معامله‌ای تغییر/اجرا نشد.
+- وضعیت اقدام: PASSED_WITH_EVIDENCE برای اصلاحات مستنداتی؛ CI روی آخرین head و ادغام PR همچنان OPEN.
