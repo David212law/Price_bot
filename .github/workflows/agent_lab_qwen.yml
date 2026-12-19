@@ -123,7 +123,7 @@ jobs:
           cd /tmp/qwen-agent-lab/writer
           SOURCE="$(cat discount.py)"
           PROMPT=$(cat <<EOF
-          Implement discounted_total(price, discount_percent) with the same signature. Return round(price * (1 - discount_percent / 100), 2). Raise ValueError for booleans or non-numeric inputs, negative/non-finite price, and non-finite or out-of-range discount (0..100). Output only one fenced python code block with the complete file.
+          Implement discounted_total(price, discount_percent) with the same signature. Accept numeric price and discount values only; reject booleans and non-numeric inputs with ValueError. Convert accepted values to float. CRITICAL: import math and reject BOTH inputs unless math.isfinite(price_num) AND math.isfinite(discount_num) are true. This MUST reject NaN as well as positive and negative infinity; do not use math.isinf alone. Then reject price_num < 0 and discount_num outside 0..100 with ValueError. Return round(price_num * (1 - discount_num / 100), 2). Keep the implementation short. Output only one fenced python code block with the complete file.
 
           Source:
           $SOURCE
