@@ -1701,3 +1701,10 @@
 - مدرک: شاخه `fix/groq-http403-diagnostics-20261220`؛ فایل `scripts/groq_agent.py`؛ آخرین blob SHA `3b09287dd3ec6df09f548699e1abef6450f8a9c9`.
 - main و PR #108 دست‌نخورده و بدون ادغام باقی ماندند؛ هیچ Workflow dispatch یا مصرف سهمیه Groq از این اقدام انجام نشد.
 - وضعیت: PREPARED / NOT_RUNTIME_TESTED / NOT_MERGED.
+
+
+#### تکمیل شواهد آزمون محلی ACT-20261220T-DIAG403
+- آزمون ایزوله helper تشخیصی با HTTPError مصنوعی 403 اجرا شد؛ status، request_id، retry_after و فیلدهای خطای ساختاریافته درست استخراج شدند.
+- آزمون پاک‌سازی تأیید کرد مقدار نمونه Groq key از خروجی حذف می‌شود. هیچ شبکه، Groq API یا GitHub Actions استفاده نشد.
+- این آزمون فقط helper را پوشش می‌دهد؛ compile کامل فایل و اجرای runtime واقعی همچنان انجام نشده و OPEN است.
+- وضعیت نهایی آماده‌سازی: PATCH_PREPARED / HELPER_SIMULATION_PASS / FULL_RUNTIME_TEST_OPEN.
