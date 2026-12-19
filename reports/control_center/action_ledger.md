@@ -1675,3 +1675,49 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+### ACT-20261219T165700Z-AUTO-REPAIR-DELEGATION — ثبت تفویض پیش از فعال‌سازی
+- زمان UTC: 2026-12-19T16:57:00Z
+- عامل: ChatGPT / GitHub repository connector
+- درخواست/محرک: مالک صریحاً اجازه داد ایجنت نظارتی علاوه بر تشخیص، اصلاح و آزمون انجام دهد و PRهای واجد شرایط خودش را با حفظ ایمنی پروژه خودکار ادغام کند.
+- هدف/علت: تبدیل نظارت صرف به نگهداری خودکار کنترل‌شده، بدون تضعیف ضدفراموشی یا مرزهای PAPER ONLY.
+- محدوده: PROJECT_CONTROL.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و همین action_ledger.md؛ شاخه مستقل `automation/guarded-auto-repair-20261219` از main در HEAD `3a90852039674079ee357837eacdaa1f7695d71c`.
+- مجوز مالک: صریح در گفتگوی 2026-12-19؛ تفویض محدود به anti-forgetting/monitoring/health/control-center/Bale Gateway و آزمون‌های مستقیم آن‌ها؛ auto-merge فقط PR خود ایجنت پس از همه گیت‌ها.
+- ریسک/کنترل: عدم تغییر trading/PAPER engine، strategy، venue adapters، secrets/credentials، account permissions، GitHub workflow permissions، branch protection، هزینه یا live trading؛ هر شرط نامعلوم/ناموفق → fail-closed.
+- اسناد پیش از اقدام: پنج سند مرجع از main خوانده شدند؛ main HEAD=3a90852039674079ee357837eacdaa1f7695d71c؛ STATE=46 lines؛ fingerprint snapshot در مرحله قبل از branch read ثبت شده است.
+- وضعیت پیش از اقدام: APPROVED؛ branch مستقل ایجاد شد؛ main دست‌نخورده است.
+
+#### نتیجه ACT-20261219T165700Z-AUTO-REPAIR-DELEGATION
+- در این شاخه، سیاست تفویض پایدار، محدوده مجاز، ممنوعیت‌ها، گیت ادغام و الزام ثبت/بازخوانی مستند شده است.
+- هنوز هیچ تغییر در main، هیچ ادغام PR، هیچ workflow dispatch، PAPER یا عملیات معاملاتی انجام نشده است.
+- وضعیت: IMPLEMENTED_ON_BRANCH / PENDING_CI_AND_MERGE.
+
+
+### ACT-20261219T170500Z-CI-FAILURE-CORRECTION — ثبت شکست آزمون و اصلاح
+- زمان UTC: 2026-12-19T17:05:00Z
+- عامل: ChatGPT / GitHub repository connector
+- محرک: CI مربوط به PR #104، run 50514392192، conclusion=failure.
+- هدف/علت: ثبت علت واقعی شکست و بازگرداندن بودجه prompt اسناد مرجع به حد اجباری.
+- شواهد: compile control center و PAPER موفق؛ suite اول 17/17 PASS؛ suite orchestration برابر 44/45 PASS؛ آزمون `test_live_core_documents_fit_and_are_fully_injected` به علت docs/PLAN.md=5134 chars در برابر سقف 4500 شکست خورد.
+- اصلاح: تغییر افزوده از docs/PLAN.md حذف و فایل دقیقاً به نسخه main بازگردانده شد؛ CURRENT_TASK خطا و اصلاح را ثبت کرد.
+- محدوده: فقط docs/PLAN.md و docs/CURRENT_TASK.md در شاخه `automation/guarded-auto-repair-20261219`; main دست‌نخورده.
+- مجوز: همان تفویض صریح مالک برای نگهداری/ضدفراموشی؛ بدون تغییر کد/Workflow/PAPER.
+- وضعیت: CORRECTED_ON_BRANCH / CI_RERUN_PENDING; ادغام ممنوع تا CI سبز و بازبینی مجدد.
+
+
+#### نتیجه تکمیلی ACT-20261219T170500Z-CI-FAILURE-CORRECTION
+- پس از بازگرداندن docs/PLAN.md به 4468 کاراکتر (سقف 4500)، CI مجدد run 50514544530 روی head `4b9f539b5be67209e9570df37b6ad422e4b85224` با conclusion=success پایان یافت.
+- هفت suite به‌ترتیب 17،45،14،14،9،3،21 تست اجرا کردند؛ مجموع 123/123 PASS؛ compile کنترل‌سنتر و PAPER نیز PASS.
+- تست شکست‌خورده قبلی `test_live_core_documents_fit_and_are_fully_injected` در اجرای اصلاح‌شده PASS شد.
+- وضعیت این رکورد: CORRECTED / CI_PASS_ON_PREVIOUS_HEAD; پس از این ثبت مستند، CI نهایی PR روی head جدید نیز باید بررسی شود.
+
+
+### ACT-20261219T170800Z-BALE-SCOPE-ALIGNMENT — رفع تعارض حفاظتی
+- زمان UTC: 2026-12-19T17:08:00Z
+- عامل: ChatGPT / GitHub repository connector
+- علت: بازبینی بندهای 7 و 8 نشان داد متن قدیمی حفاظت Bale نیازمند تصریح استثنای تفویض‌شده برای اسکریپت‌های کنترل‌سنتر/Gateway بود.
+- اصلاح: بند 8 روشن کرد `.github/workflows/bale_chat.yml` خارج از اختیار خودکار است؛ تغییر ضروری `scripts/control_center.py` و `scripts/bale_gateway.py` فقط در محدوده بند 7 و گیت بند 11 مجاز است؛ secrets هرگز خوانده/چاپ نمی‌شوند.
+- محدوده: PROJECT_CONTROL.md و docs/CURRENT_TASK.md در شاخه automation/guarded-auto-repair-20261219؛ main دست‌نخورده.
+- مجوز: تفویض صریح مالک در 2026-12-19؛ هیچ Workflow، secret، permission، PAPER یا معامله‌ای تغییر نکرد.
+- وضعیت: SCOPE_ALIGNED_ON_BRANCH / CI_FINAL_PENDING.

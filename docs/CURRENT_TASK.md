@@ -1,6 +1,7 @@
 # کار جاری Price_bot
 
 ## کار جاری
+- اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است؛ bale_chat.yml خارج از اختیار است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
 - عنوان: تکمیل proof-of-connection عمومی/read-only، کنترل کیفیت Wallex و پذیرش زنده ضدفراموشی Bale.
 - PR #102 در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ CI run 50493982869 با 123 تست/7 suite و compile PASS.
 - ضدفراموشی: گزارش عادی دارای ref/commit، پنج fingerprint، مدل/provider و کنترل snapshot است؛ read-only preflight بدون نوشتن، skip کردن repo commit و cache بیرون git برای offset، action_ledger و reporter watermark پیاده شده است.
@@ -21,12 +22,14 @@
 - Gateway journal، atomic state و recovery at-most-once؛ read-only cache برای offset، ledger و reporter watermark.
 
 ## موارد باز
+- CI PR #104: run نخست 50514392192 به علت docs/PLAN.md=5134 در برابر سقف 4500 شکست خورد؛ تغییر افزوده حذف شد. اجرای اصلاح‌شده 50514544530 موفق شد: compile و هر 7 suite با 17+45+14+14+9+3+21=123 تست PASS.
 1. آزمون زنده همان Bale bot پس از ادغام برای اثبات read-only بدون repo commit و حفظ cache.
 2. تکمیل T3: timestamp/schema/freshness/gap/rate-limit و cross-check مستقل؛ حل fee/history warningهای Wallex بدون حدس.
 3. بررسی P2 refresh branch و اجرای proof workflow از طریق push مجاز؛ branch فعلی بدون run است.
 4. T1/T4 ابزارهای مستقل research/regime/validation/portfolio همچنان باز.
 
 ## اقدام بعدی
-- فقط GET از GitHub برای بررسی آخرین schedule runهای main؛ بدون dispatch/PAPER.
+- پنج سند مرجع را از main بخوان؛ گیت و fingerprintها را ثبت کن. اختیار خودکار نگهداری فقط در محدوده تفویض‌شده و با PR/CI/read-back کامل اعمال شود.
+- فقط GET از GitHub برای بررسی آخرین schedule runهای main؛ بدون dispatch/PAPER در چرخه نظارتی عادی.
 - T3 را با داده عمومی موجود و artifactهای runهای موفق تکمیل کن؛ هر هشدار یا نبود مدرک OPEN بماند، داده ساختگی/fee proxy به PASS تبدیل نشود.
 - هیچ credential خصوصی، مجوز معامله، سفارش واقعی یا برداشت مجاز نیست؛ PAPER ONLY.
