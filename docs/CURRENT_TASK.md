@@ -1,10 +1,10 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- عنوان جدید: تدوین و ارزیابی read-only معماری مدیر خودکار چندایجنتی رایگان؛ برنامه در docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md. مرحله M0 در حال ثبت؛ Qwen OAuth رایگان متوقف شده؛ Gemini CLI API-key free tier نامزد مشروط است؛ ابزارها هنوز نصب/متصل یا تأیید نشده‌اند.
+- اولویت جاری: تکمیل M0 و اجرای M1 به‌صورت read-only برای مدیر خودکار چندایجنتی رایگان؛ مرجع اجرایی docs/FREE_MULTI_AGENT_MANAGEMENT_PLAN.md. Qwen OAuth رایگان متوقف شده؛ Gemini CLI API-key free tier فقط نامزد مشروط است؛ هیچ ابزاری نصب/متصل یا تأیید عملیاتی نشده است.
 - محدوده فعلی: مستندسازی و بررسی رسمی شرایط رایگان/سهمیه/اجرای headless؛ بدون خرید، کارت، secret، permission، Workflow عملیاتی، PAPER یا معامله واقعی. اتصال بعدی نیازمند اثبات و مجوز جداگانه است.
 - اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است؛ bale_chat.yml خارج از اختیار است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
-- عنوان: تکمیل proof-of-connection عمومی/read-only، کنترل کیفیت Wallex و پذیرش زنده ضدفراموشی Bale.
+- سوابق اولویت قبلی (T3/Wallex/Bale): موارد و شواهد زیر سوابق و کارهای باز قبلی‌اند؛ اولویت جاری اکنون برنامه چندایجنتی رایگان است و این سوابق حذف یا به‌عنوان تکمیل‌شده تلقی نمی‌شوند.
 - PR #102 در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ CI run 50493982869 با 123 تست/7 suite و compile PASS.
 - ضدفراموشی: گزارش عادی دارای ref/commit، پنج fingerprint، مدل/provider و کنترل snapshot است؛ read-only preflight بدون نوشتن، skip کردن repo commit و cache بیرون git برای offset، action_ledger و reporter watermark پیاده شده است.
 - اتصال عمومی داده چهار venue در pipeline موجود مشاهده شد: run 50447741320 موفق؛ Aster/Hyperliquid/KuCoin با CCXT و Wallex با REST، 4h candles دریافت کردند.
@@ -34,7 +34,7 @@
 4. T1/T4 ابزارهای مستقل research/regime/validation/portfolio همچنان باز.
 
 ## اقدام بعدی
-- پنج سند مرجع را از main بخوان؛ گیت و fingerprintها را ثبت کن. اختیار خودکار نگهداری فقط در محدوده تفویض‌شده و با PR/CI/read-back کامل اعمال شود.
-- فقط GET از GitHub برای بررسی آخرین schedule runهای main؛ بدون dispatch/PAPER در چرخه نظارتی عادی.
-- T3 را با داده عمومی موجود و artifactهای runهای موفق تکمیل کن؛ هر هشدار یا نبود مدرک OPEN بماند، داده ساختگی/fee proxy به PASS تبدیل نشود.
+- ادامه M1: بررسی مستندات رسمی و شرایط استفاده Gemini CLI، Qwen Code با provider رایگان مستقل/مدل محلی و Copilot Free؛ تمرکز بر headless CI، quota، billing، مجوز و توقف امن.
+- سپس فقط با مجوز جداگانه و بدون secret/هزینه، آزمون ایزوله روی نمونه غیرعملیاتی طراحی شود؛ دو نقش برنامه‌نویس و بازبین باید مستقل باشند.
+- PR #106 فعلاً باز و ادغام‌نشده است؛ CI run 50519861850 روی head ac71e2076de801523135eb5c097f4579d1d1016b موفق بود، اما پس از اصلاحات مستنداتی جدید باید CI مجدداً روی head نهایی اجرا و بررسی شود.
 - هیچ credential خصوصی، مجوز معامله، سفارش واقعی یا برداشت مجاز نیست؛ PAPER ONLY.
