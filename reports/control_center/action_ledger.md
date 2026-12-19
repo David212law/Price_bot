@@ -1857,3 +1857,11 @@
 - مجوز: تأیید قبلی مالک برای آزمایش ایزوله در همین branch؛ بدون ادغام PR #107.
 - ریسک/کنترل: اگر CLI گزینه system-prompt را نپذیرد یا مدل باز هم 413/empty response بدهد، اجرا fail-closed؛ هیچ پرداخت یا تغییر billing؛ هیچ main/production/PAPER/trading/secret/permission تغییر نمی‌کند.
 - وضعیت پیش از اصلاح: FAILED_HTTP_413 / ARTIFACT_SAVED / FIX_PLANNED.
+
+
+#### نتیجه تکمیلی ACT-20261219-QWEN-CODE-RUN-50525151290
+- artifact خام بررسی شد؛ writer.log علت را صریحاً HTTP 413 / Requested 8811 / ITPM limit 7000 نشان داد؛ هیچ خروجی کدنویسی یا tool call ایجاد نشده بود.
+- اصلاح workflow در commit `b443f1be28ab2bd336ab008e9a30b87de27dbcb1`: system prompt پیش‌فرض هر دو نقش با دستور کوتاه اختصاصی از طریق `--system-prompt` جایگزین شد؛ writer همچنان فقط write_file و reviewer فقط read_file دارد؛ سقف turn و tool-call اضافه شد.
+- گزارش تفصیلی: `reports/control_center/agent_trials/ACT-20261219-QWEN-CODE-RUN-50525151290.md`؛ commit گزارش `bb6fcc6f4fb95c77803798e547bd1e81aee04926`.
+- هیچ دسترسی جدید، پرداخت، billing، secret، permission، workflow عملیاتی، main، PAPER یا معامله واقعی تغییر نکرد.
+- وضعیت: FAILURE_DIAGNOSED / PROMPT_OVERHEAD_REDUCED_ON_EXPERIMENT_BRANCH / RETRY_PENDING; پذیرش عامل هنوز ثابت نشده است.
