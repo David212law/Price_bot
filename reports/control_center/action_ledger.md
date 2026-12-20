@@ -1794,3 +1794,14 @@
 - مدیر ChatGPT Automation با عنوان «مدیر اجرایی ساده Price_bot» پیکربندی و PAUSED است؛ هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل نشده است.
 - هیچ Secret، credential، permission، حساب، branch protection، PAPER، معامله واقعی، سفارش، برداشت، انتقال وجه یا هزینه‌ای تغییر/اجرا نشد.
 - نتیجه: Bale در main آرشیو شد؛ مدیر بدون کدنویسی آماده اما متوقف است؛ گام بعدی پس از تأیید مالک، ارزیابی و اتصال مرحله‌ای ابزارهای آماده رایگان است.
+
+
+## ACT-20261220-DISABLE-RESIDUAL-BALE-TRANSPORT — پیش از اقدام
+- عامل: ChatGPT / GitHub connector؛ شاخه مستقل ops/disable-residual-bale-transport-20261220.
+- محرک: پس از آرشیو PR #112، جست‌وجوی read-only کد نشان داد scripts/trade_reporting_agent.py هنوز تابع ارسال مستقیم Bale دارد؛ این تابع با workflow آرشیوشده فراخوانی خودکار نمی‌شود، اما مسیر بالقوه ارسال باقی مانده است.
+- هدف: fail-closed کردن transport Bale در helper گزارش PAPER، بدون حذف منطق تولید گزارش یا تغییر PAPER.
+- محدوده: فقط scripts/trade_reporting_agent.py، تست مستقیم عدم شبکه، و اسناد وضعیت/کنترل/مدیر/دفتر.
+- مجوز: درخواست مستقیم مالک برای غیرفعال‌سازی کامل ایجنت Bale؛ این تغییر تکمیلی در همان محدوده است.
+- ریسک/کنترل: حفظ report builder؛ تابع ارسال پیش‌فرض به خطای صریح disabled تبدیل می‌شود؛ تست تضمین می‌کند هیچ urlopen/network رخ ندهد.
+- پنج سند مرجع از main در snapshot HEAD=1bc4599957365ddb61f8a8e08cd2c5a06bfde944 خوانده شدند. SHAها: PROJECT_CONTROL.md=ced95abd536c97bf18de498e2118c9b8c6a0c95e; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=913dfa95b19e0a98641fc26c050fe913449cc4e3; docs/PLAN.md=84214b56b07d587fe113279f784f478af7491803; docs/CURRENT_TASK.md=341adf6a45e1cc863bf42ff122e09888782e1acc.
+- هیچ secret/credential خوانده نمی‌شود؛ هیچ Workflow/PAPER/معامله اجرا نمی‌شود.
