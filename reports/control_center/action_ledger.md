@@ -1688,3 +1688,14 @@
 - مجوز مالک: درخواست صریح همین گفتگو برای غیرفعال‌سازی همه گردش‌کارها و آرشیو بخشی از آن‌ها؛ این PR فقط انتقال قابل‌بازیابی workflowها/اسکریپت خطادار است.
 - ریسک/کنترل: با انتقال workflowها به _disabled، اجرای زمان‌بندی‌شده متوقف می‌شود؛ CI خودکار نیز تا بازگرداندن control_center_tests.yml غیرفعال می‌ماند. هیچ secret/credential/permission/account/branch protection/cost تغییر نمی‌کند؛ هیچ dispatch/PAPER/trading/live action انجام نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED/RUNNING؛ شاخه مستقل ساخته شد؛ تغییر هنوز روی main اعمال نشده و تا merge شدن PR هیچ ادعای توقف کامل نمی‌شود.
+
+
+#### نتیجه آماده‌سازی مدیر و آرشیو — ACT-20261220-MANAGER-FIRST-FREEZE
+- مدیر اجرایی ChatGPT با موفقیت به‌عنوان «مدیر اجرایی Price_bot» بازتعریف و ذخیره شد؛ وضعیت PAUSED باقی ماند. هیچ اجرای زمان‌بندی‌شده یا اتصال ابزار جدید انجام نشد.
+- در شاخه مستقل `ops/freeze-and-archive-20261220`، workflowهای ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml به `.github/workflows/_disabled/` منتقل شدند؛ `scripts/groq_agent.py` به `archive/disabled_agents/groq_agent.py` منتقل شد. READMEهای راهنمای بازیابی و سند `docs/EXECUTIVE_MANAGER.md` افزوده شدند.
+- `.github/workflows/bale_chat.yml` و کدهای `scripts/control_center.py`، `scripts/project_control.py`، `scripts/bale_gateway.py`، موتور PAPER، تست‌ها و secrets دست‌نخورده‌اند. Bale در GitHub همچنان disabled_manually است.
+- تغییرات هنوز فقط روی شاخه PR هستند؛ تا merge، چهار workflow فعال قبلی در main ممکن است همچنان اجرا شوند. این مرحله را توقف کامل main گزارش نکنید.
+- محدودیت عملیاتی: اتصال GitHub این نشست فقط عملیات GET برای وضعیت Workflow را ارائه می‌دهد و endpoint مستقیم disable workflow در دسترس نبود؛ بنابراین توقف سایر Workflowها از مسیر PR و انتقال به پوشه غیرفعال آماده شد.
+- CI روی PR باید قبل از ادغام بررسی شود؛ چون control_center_tests.yml نیز منتقل شده، پس از ادغام CI عادی تا بازگرداندن آن در مرحله بعد غیرفعال خواهد بود.
+- هیچ workflow dispatch، rerun، PAPER، معامله واقعی، secret، permission، account، خرید یا هزینه‌ای انجام نشد.
+- وضعیت اقدام: PR آماده بازبینی؛ توقف نهایی main تا ادغام و read-back نهایی OPEN.
