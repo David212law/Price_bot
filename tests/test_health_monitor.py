@@ -110,7 +110,7 @@ PAPER ONLY
         self.assertIn("tool_executed", workflow)
 
     def test_control_center_ci_triggers_on_authoritative_docs_and_agent_instructions(self):
-        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/control_center_tests.yml"
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/_disabled/control_center_tests.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
         required_paths = (
             "PROJECT_CONTROL.md",
@@ -124,15 +124,15 @@ PAPER ONLY
         for path in required_paths:
             self.assertIn('- "' + path + '"', workflow, path)
 
-    def test_expected_workflow_inventory_is_exactly_two_top_level_files(self):
+    def test_expected_workflow_inventory_is_exactly_one_top_level_file(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
-            "control_center_tests.yml",
         })
         self.assertEqual(set(health_monitor.ARCHIVED_WORKFLOWS), {
             "ai-review.yml",
             "automated_regime_paper.yml",
             "bale_schedule_watchdog.yml",
+            "control_center_tests.yml",
             "groq_no_tools_check.yml",
         })
 
@@ -147,7 +147,7 @@ PAPER ONLY
         for workflow_path in health_monitor.ARCHIVED_WORKFLOWS.values():
             self.assertIn(workflow_path, readme, "README missing archived " + workflow_path)
             self.assertIn(workflow_path, catalog, "WORKFLOW_CATALOG missing archived " + workflow_path)
-        self.assertIn("Exactly two top-level workflows", catalog)
+        self.assertIn("Exactly one top-level workflow file", catalog)
         self.assertIn("no schedule", catalog.lower())
 
     def test_checked_out_active_workflow_files_match_allowlist(self):

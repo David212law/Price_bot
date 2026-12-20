@@ -6,23 +6,23 @@
 
 ## Current operational status — 2026-12-20
 
-The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی Price_bot»** has been configured but is **PAUSED**. No new programmer/reviewer tools have been connected or tested.
+The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی Price_bot»** is configured but **PAUSED**. No new programmer/reviewer tools have been connected or tested.
 
-Exactly two top-level workflow files are retained:
-- `.github/workflows/bale_chat.yml` — preserved for recovery, but GitHub currently marks it `disabled_manually`; it does not poll Bale.
-- `.github/workflows/control_center_tests.yml` — the only active CI guard; runs on pull requests or manual dispatch and has **no schedule**. It is not an agent or trading workflow.
+Exactly one top-level workflow file remains:
+- `.github/workflows/bale_chat.yml` — preserved for recovery, but GitHub marks it `disabled_manually`; it does not poll Bale.
 
-Operational workflows are archived and cannot be triggered from the top-level workflows directory:
-- `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
-- `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research/PAPER workflow, paused.
-- `.github/workflows/_disabled/bale_schedule_watchdog.yml` — Bale liveness watchdog, paused.
-- `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic workflow, paused.
+**No GitHub Actions workflow is active.** The former CI guard and all operational workflows are preserved under `.github/workflows/_disabled/`:
+- `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant.
+- `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research/PAPER cycle.
+- `.github/workflows/_disabled/bale_schedule_watchdog.yml` — Bale liveness watchdog.
+- `.github/workflows/_disabled/control_center_tests.yml` — CI tests; archived until the manager is accepted.
+- `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic.
 
 The legacy `scripts/groq_agent.py` is preserved at `archive/disabled_agents/groq_agent.py`. No source code or workflow has been permanently deleted.
 
 ## Retained components
 
-- `scripts/control_center.py`, `scripts/project_control.py`, `scripts/bale_gateway.py`, the PAPER research engine, reporting helpers and tests are preserved for later review.
+- `scripts/control_center.py`, `scripts/project_control.py`, `scripts/bale_gateway.py`, the PAPER research engine, reporting helpers and test files are preserved for later review.
 - The existing Bale bot is retained but inactive. It will not be rebuilt or replaced.
 - The old Groq-based control center is not the new executive manager; role labels in `control_center/config/agents.json` do not create independent agents.
 
@@ -32,6 +32,7 @@ The legacy `scripts/groq_agent.py` is preserved at `archive/disabled_agents/groq
 - No automatic purchases, subscriptions or paid API usage. Stop when a free quota ends or billing is required.
 - Before any future action, read all five mandatory documents from `main`: `PROJECT_CONTROL.md`, `PROJECT_PLAN.md`, `docs/STATE.md`, `docs/PLAN.md`, and `docs/CURRENT_TASK.md`.
 - Restore only the single workflow needed, by a separate PR, after manager acceptance and independent review. Do not re-enable all archived workflows together.
+- Restore the CI test workflow before any future code-changing PR that requires automated validation.
 - See [docs/EXECUTIVE_MANAGER.md](docs/EXECUTIVE_MANAGER.md) and [docs/WORKFLOW_CATALOG.md](docs/WORKFLOW_CATALOG.md).
 
 ## Main entry points
@@ -40,7 +41,7 @@ The legacy `scripts/groq_agent.py` is preserved at `archive/disabled_agents/groq
 |---|---|
 | Bale command ingress | `.github/workflows/bale_chat.yml` — disabled_manually |
 | Executive manager | ChatGPT Automation «مدیر اجرایی Price_bot» — PAUSED |
-| CI guard | `.github/workflows/control_center_tests.yml` — PR/manual only, no schedule |
+| CI guard | `.github/workflows/_disabled/control_center_tests.yml` — archived |
 | Archived Groq assistant | `archive/disabled_agents/groq_agent.py` |
 | PAPER research engine | `scripts/research/automated_regime_paper.py` — retained, no active schedule |
 | Core control center | `scripts/control_center.py` — legacy Groq-based code, not the new manager |
