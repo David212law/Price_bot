@@ -61,7 +61,7 @@ PAPER ONLY
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
-        workflow = root / ".github/workflows/automated_regime_paper.yml"
+        workflow = root / ".github/workflows/_disabled/automated_regime_paper.yml"
         workflow.write_text(
             "name: Automated Regime Research and Paper Replay\n"
             "permissions:\n  contents: read\n"
@@ -76,8 +76,11 @@ PAPER ONLY
             if not path.exists():
                 path.write_text("name: test\n", encoding="utf-8")
 
-    def test_groq_diagnostic_workflow_is_allowlisted(self):
-        self.assertIn("groq_no_tools_check.yml", health_monitor.EXPECTED_WORKFLOWS)
+    def test_groq_diagnostic_workflow_is_archived(self):
+        self.assertIn("groq_no_tools_check.yml", health_monitor.ARCHIVED_WORKFLOWS)
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        self.assertFalse((repo_root / ".github/workflows/_disabled/groq_no_tools_check.yml").exists())
+        self.assertTrue((repo_root / health_monitor.ARCHIVED_WORKFLOWS["groq_no_tools_check.yml"]).is_file())
 
     def test_groq_diagnostic_validates_project_documents_before_provider_requests(self):
         workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
@@ -121,12 +124,15 @@ PAPER ONLY
         for path in required_paths:
             self.assertIn('- "' + path + '"', workflow, path)
 
-    def test_expected_workflow_inventory_is_exactly_five_active_workflows(self):
+    def test_expected_workflow_inventory_is_exactly_two_top_level_files(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
-            "bale_schedule_watchdog.yml",
-            "automated_regime_paper.yml",
             "control_center_tests.yml",
+        })
+        self.assertEqual(set(health_monitor.ARCHIVED_WORKFLOWS), {
+            "ai-review.yml",
+            "automated_regime_paper.yml",
+            "bale_schedule_watchdog.yml",
             "groq_no_tools_check.yml",
         })
 
@@ -138,9 +144,11 @@ PAPER ONLY
             workflow_path = ".github/workflows/" + name
             self.assertIn(workflow_path, readme, "README missing " + workflow_path)
             self.assertIn(workflow_path, catalog, "WORKFLOW_CATALOG missing " + workflow_path)
-        self.assertIn("Exactly five", catalog)
-        self.assertNotIn("No separate watchdog workflow is active", readme)
-        self.assertNotIn("Exactly three workflows", catalog)
+        for workflow_path in health_monitor.ARCHIVED_WORKFLOWS.values():
+            self.assertIn(workflow_path, readme, "README missing archived " + workflow_path)
+            self.assertIn(workflow_path, catalog, "WORKFLOW_CATALOG missing archived " + workflow_path)
+        self.assertIn("Exactly two top-level workflows", catalog)
+        self.assertIn("no schedule", catalog.lower())
 
     def test_checked_out_active_workflow_files_match_allowlist(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
@@ -150,24 +158,21 @@ PAPER ONLY
         }
         self.assertEqual(active, health_monitor.EXPECTED_WORKFLOWS)
 
-    def test_workflow_docs_do_not_claim_watchdog_is_inactive(self):
+    def test_workflow_docs_mark_watchdog_archived(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         readme = (repo_root / "README.md").read_text(encoding="utf-8")
         catalog = (repo_root / "docs/WORKFLOW_CATALOG.md").read_text(encoding="utf-8")
-        stale_claims = (
-            "There is no separate active watchdog workflow",
-            "There is no active watchdog workflow",
-            "No separate active watchdog workflow",
-            "No active watchdog workflow",
-        )
-        for claim in stale_claims:
-            self.assertNotIn(claim, readme)
-            self.assertNotIn(claim, catalog)
+        archived_path = ".github/workflows/_disabled/bale_schedule_watchdog.yml"
+        self.assertIn(archived_path, readme)
+        self.assertIn(archived_path, catalog)
+        self.assertIn("archived", readme.lower())
+        self.assertIn("archived", catalog.lower())
 
     def test_bale_schedule_watchdog_preflights_and_dispatches_only_existing_poller(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
-        workflow_path = repo_root / ".github" / "workflows" / "bale_schedule_watchdog.yml"
+        workflow_path = repo_root / ".github" / "workflows" / "_disabled" / "bale_schedule_watchdog.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertFalse((repo_root / ".github" / "workflows" / "bale_schedule_watchdog.yml").exists())
         checkout = workflow.index("Checkout repository")
         gate = workflow.index("Validate mandatory project documents before dispatch")
         dispatch = workflow.index("Dispatch existing Bale poller only when stale")
