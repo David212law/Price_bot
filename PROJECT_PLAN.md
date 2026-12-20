@@ -400,3 +400,24 @@
 - GitHub Actions run 50447741320 داده عمومی Aster/Hyperliquid/KuCoin/Wallex را از CCXT/Wallex REST دریافت کرد؛ این اتصال runtime است، نه ChatGPT connector. P2 run 48865483217 روی 6 بازار PASS_WITH_WARNINGS؛ Wallex فقط 481 bar پیوسته، یک gap تاریخی 8h، fee/volume unit تأییدنشده.
 - نتیجه T1: Activepieces فقط orchestration؛ API رسمی هر venue منبع اصلی؛ Yahoo Finance مرجع BTC/ETH متصل ولی timestamp-alignment ناقص؛ ابزارهای مستقل strategy discovery، regime، statistical validation، portfolio/risk و execution simulation هنوز OPEN. T3 آغاز شده اما کامل نیست.
 - هیچ حساب/Wallet/API key/اشتراک/ابزار نصب یا متصل نشد؛ هیچ workflow، کد، PAPER یا سفارش اجرا نشد. بررسی تفصیلی در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و دفتر ACT-20261218-009 ثبت شده است.
+
+
+## مرحله جدید — بازگرداندن Groq و ارزیابی ایجنت‌های آماده (2026-12-20)
+
+### هدف
+بازگرداندن دستیار Groq از آرشیو برای PR review، Issue triage، گزارش دستی و گزارش روزانه، در کنار بررسی گزینه‌های آماده کم‌کدنویسی برای برنامه‌نویس و بازبین مستقل.
+
+### ترتیب اجرا
+1. گیت پنج‌سندی و ثبت مجوز/محدوده در action_ledger.
+2. بازگردانی کد Groq از archive/disabled_agents/groq_agent.py به scripts/groq_agent.py با اصلاح تشخیص HTTPError، ثبت body محدود و غیرحساس، و افزودن Accept/User-Agent.
+3. بازگردانی workflow ai-review.yml با حداقل مجوزهای contents:read، pull-requests:write و issues:write؛ PR، Issue، workflow_dispatch و schedule روزانه. هیچ PAPER یا workflow معاملاتی اجرا نشود.
+4. CI و بازبینی diff؛ پس از ادغام، اجرای دستی محدود برای تشخیص دقیق پاسخ Groq. 403 باید بر اساس body بررسی شود؛ اگر model permission block باشد، تنظیم مجاز مدل در کنسول بررسی می‌شود؛ اگر Cloudflare/network block باشد، مسیر جایگزین ارزیابی می‌شود.
+5. ارزیابی Pullfrog برای personal GitHub و CodeRabbit برای مخزن عمومی؛ در ابتدا فقط review/comment، بدون autofix، approval یا merge. اتصال ثالث فقط با اقدام مالک.
+6. ابزار دوم به‌عنوان بازبین مستقل فقط پس از موفقیت آزمون ابزار اول و تأیید هزینه/دسترسی متصل شود.
+
+### توقف امن و معیار پذیرش
+- سهمیه رایگان کافی و بدون billing اجباری؛ با 429، پایان سهمیه، نیاز به کارت/ارتقای پلن یا پرداخت خودکار توقف.
+- هیچ Secret در log یا prompt ظاهر نشود؛ کلید فقط از Actions secret خوانده شود.
+- هیچ مجوز نوشتن محتوا، merge، دسترسی حساب صرافی، PAPER یا معامله واقعی اضافه نشود.
+- PR review/Issue triage فقط با شواهد واقعی run و comment تأیید شود؛ workflow_dispatch پذیرفته‌شده به‌تنهایی موفقیت نیست.
+- خطای 403 بدون بررسی response body به User-Agent نسبت داده نشود.

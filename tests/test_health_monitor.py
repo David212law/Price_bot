@@ -124,12 +124,13 @@ PAPER ONLY
         for path in required_paths:
             self.assertIn('- "' + path + '"', workflow, path)
 
-    def test_expected_workflow_inventory_is_exactly_one_top_level_file(self):
+    def test_expected_workflow_inventory_contains_ci_guard_and_groq_assistant(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "control_center_tests.yml",
-        })
-        self.assertEqual(set(health_monitor.ARCHIVED_WORKFLOWS), {
             "ai-review.yml",
+        })
+        self.assertNotIn("ai-review.yml", health_monitor.ARCHIVED_WORKFLOWS)
+        self.assertEqual(set(health_monitor.ARCHIVED_WORKFLOWS), {
             "automated_regime_paper.yml",
             "groq_no_tools_check.yml",
             "bale_chat.yml",
@@ -146,8 +147,8 @@ PAPER ONLY
         for workflow_path in health_monitor.ARCHIVED_WORKFLOWS.values():
             self.assertIn(workflow_path, readme, "README missing archived " + workflow_path)
             self.assertIn(workflow_path, catalog, "WORKFLOW_CATALOG missing archived " + workflow_path)
-        self.assertIn("Exactly one top-level workflow", catalog)
-        self.assertIn("no schedule", catalog.lower())
+        self.assertIn("two top-level workflows", catalog.lower())
+        self.assertIn("ai-review.yml", catalog)
 
     def test_checked_out_active_workflow_files_match_allowlist(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]

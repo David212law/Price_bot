@@ -11,6 +11,8 @@ on:
       - "docs/STATE.md"
       - "docs/PLAN.md"
       - "docs/CURRENT_TASK.md"
+      - "README.md"
+      - "docs/WORKFLOW_CATALOG.md"
       - "AGENTS.md"
       - ".github/copilot-instructions.md"
       - "tests/test_project_control.py"
@@ -21,11 +23,13 @@ on:
       - "tests/test_automated_regime_paper.py"
       - "tests/test_trade_reporting_agent.py"
       - "tests/test_groq_model_shadow_benchmark.py"
+      - "scripts/groq_agent.py"
       - "scripts/health_monitor.py"
       - "tests/test_health_monitor.py"
       - "scripts/research/automated_regime_paper.py"
       - "recovered_strategies/library/**.py"
       - ".github/workflows/control_center_tests.yml"
+      - ".github/workflows/ai-review.yml"
       - ".github/workflows/bale_chat.yml"
       - ".github/workflows/bale_schedule_watchdog.yml"
       - ".github/workflows/automated_regime_paper.yml"
@@ -46,7 +50,7 @@ jobs:
       - name: Install core PAPER dependencies
         run: python -m pip install -r requirements-paper.txt
       - name: Compile control center modules
-        run: python -m py_compile scripts/control_center.py scripts/project_control.py scripts/bale_gateway.py scripts/trade_reporting_agent.py scripts/groq_model_shadow_benchmark.py
+        run: python -m py_compile scripts/control_center.py scripts/project_control.py scripts/groq_agent.py scripts/bale_gateway.py scripts/trade_reporting_agent.py scripts/groq_model_shadow_benchmark.py
       - name: Compile research paper engine
         run: python -m py_compile scripts/research/automated_regime_paper.py recovered_strategies/library/trend.py recovered_strategies/library/mean_reversion.py recovered_strategies/library/momentum.py recovered_strategies/library/volatility.py recovered_strategies/library/volume.py recovered_strategies/library/exotic.py recovered_strategies/library/expansion_generated.py recovered_strategies/library/expansion_phase2.py
       - name: Run unit tests

@@ -19,12 +19,12 @@ if str(ROOT) not in sys.path:
 
 from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
-# Only the PR/manual CI guard remains active; all operational workflows are archived.
+# The CI guard and the restored, narrowly permissioned Groq assistant are active.
 EXPECTED_WORKFLOWS = {
     "control_center_tests.yml",
+    "ai-review.yml",
 }
 ARCHIVED_WORKFLOWS = {
-    "ai-review.yml": ".github/workflows/_disabled/ai-review.yml",
     "automated_regime_paper.yml": ".github/workflows/_disabled/automated_regime_paper.yml",
     "groq_no_tools_check.yml": ".github/workflows/_disabled/groq_no_tools_check.yml",
     "bale_chat.yml": "archive/disabled_agents/bale/bale_chat.yml",
@@ -36,6 +36,8 @@ CRITICAL_FILES = (
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
     ".github/workflows/control_center_tests.yml",
+    ".github/workflows/ai-review.yml",
+    "scripts/groq_agent.py",
     ".github/workflows/_disabled/ai-review.yml",
     ".github/workflows/_disabled/automated_regime_paper.yml",
     "archive/disabled_agents/bale/bale_schedule_watchdog.yml",
@@ -48,6 +50,7 @@ CRITICAL_FILES = (
 )
 PYTHON_FILES = (
     "scripts/control_center.py",
+    "scripts/groq_agent.py",
     "scripts/bale_gateway.py",
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
