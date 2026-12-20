@@ -10,7 +10,7 @@
 
 ### A2. مطالعه اجباری
 - scripts/project_control.py پیش از شبکه، dispatch، تحلیل، گزارش یا نوشتن عملیاتی هر پنج سند را کامل بخواند و fail-closed اعتبار، بودجه، تعارض و کامل بودن CURRENT_TASK را بررسی کند.
-- entrypointها: control_center.py، health_monitor.py، trade_reporting_agent.py، research/automated_regime_paper.py و bale_gateway.py؛ Gateway پیش از credential و getUpdates گیت را اجرا کند.
+- entrypointهای قابل استفاده: control_center.py (legacy)، health_monitor.py، trade_reporting_agent.py و research/automated_regime_paper.py. Bale Gateway آرشیو است؛ scripts/bale_gateway.py فقط stub غیرفعال است.
 - Workflowهای Groq/Z.ai و Watchdog نیز پیش از provider/GitHub API گیت شوند.
 - عامل‌های سازگار AGENTS.md/Copilot instructions را بخوانند؛ تغییرات CI-trigger داشته باشند؛ عامل خارجی تا اثبات بارگذاری پنج سند compliant نیست.
 - بودجه prompt: هدف 18,000 و سقف 20,000؛ STATE/PLAN/CURRENT_TASK حداکثر 4,000/4,500/5,500 کاراکتر؛ جزئیات اسناد بزرگ با read_repo_file خوانده شود.
@@ -30,7 +30,7 @@
 3. CURRENT_TASK خالی، placeholder یا تکراری → رد شود.
 4. STATE/PLAN/CURRENT_TASK کامل در prompt باشند؛ ref/commit و پنج fingerprint از یک snapshot باشند و تغییر حین درخواست رد شود.
 5. failure، timeout و interrupted در ledger/state ثبت شوند و اجرای نامشخص دوباره انجام نشود.
-6. Bale schedule و Watchdog با run/job/log واقعی پایش شوند؛ CI ایستا کافی نیست.
+6. Bale agent کاملاً آرشیو و از مسیرهای اجرایی حذف باشد؛ بازگردانی آن جزو برنامه جاری نیست.
 7. Z.ai چند اجرای مستقل موفق داشته باشد؛ یک probe کافی نیست.
 8. جلسه جدید با اسناد فاز، کار جاری، اقدام بعدی و قواعد را درست بازیابی کند.
 9. عامل خارجی فقط پس از اثبات بارگذاری پنج سند compliant محسوب شود.
