@@ -1805,3 +1805,13 @@
 - ریسک/کنترل: حفظ report builder؛ تابع ارسال پیش‌فرض به خطای صریح disabled تبدیل می‌شود؛ تست تضمین می‌کند هیچ urlopen/network رخ ندهد.
 - پنج سند مرجع از main در snapshot HEAD=1bc4599957365ddb61f8a8e08cd2c5a06bfde944 خوانده شدند. SHAها: PROJECT_CONTROL.md=ced95abd536c97bf18de498e2118c9b8c6a0c95e; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=913dfa95b19e0a98641fc26c050fe913449cc4e3; docs/PLAN.md=84214b56b07d587fe113279f784f478af7491803; docs/CURRENT_TASK.md=341adf6a45e1cc863bf42ff122e09888782e1acc.
 - هیچ secret/credential خوانده نمی‌شود؛ هیچ Workflow/PAPER/معامله اجرا نمی‌شود.
+
+
+### ACT-20261220-DISABLE-RESIDUAL-BALE-TRANSPORT — نتیجه نهایی پس از ادغام
+- PR #113 با squash merge در main ادغام شد: https://github.com/David212law/Price_bot/pull/113
+- Merge commit: 28dd9c21146c7d163177504d457fd614f76a45ae.
+- CI run 50662664130 روی head نهایی پیش از ادغام PASS؛ compile کنترل‌سنتر و PAPER موفق و unit tests موفق.
+- بررسی read-back main: تابع bale_send در scripts/trade_reporting_agent.py فقط خطای «Bale transport is disabled and archived» می‌دهد؛ هیچ credential یا HTTP call ندارد. تست regression نیز urlopen را mock کرده و عدم شبکه را اثبات می‌کند.
+- Health Monitor فاقد BALE_BOT_TOKEN و تابع ارسال Bale است؛ scripts/bale_gateway.py فقط stub بی‌اثر است؛ workflowهای Bale در archive/disabled_agents/bale/ نگهداری می‌شوند.
+- پس از PR #113، تنها workflow ریشه control_center_tests.yml است؛ مدیر اجرایی ساده همچنان PAUSED است.
+- نتیجه: هیچ مسیر اجرایی یا transport فعال Bale باقی نمانده؛ نسخه‌های قدیمی فقط برای بازیابی در archive محفوظ‌اند. هیچ Workflow/PAPER/معامله واقعی/سفارش/برداشت/تغییر حساب/هزینه اجرا یا تغییر نکرد.
