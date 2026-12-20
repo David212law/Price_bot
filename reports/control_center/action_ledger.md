@@ -1815,3 +1815,14 @@
 - Health Monitor فاقد BALE_BOT_TOKEN و تابع ارسال Bale است؛ scripts/bale_gateway.py فقط stub بی‌اثر است؛ workflowهای Bale در archive/disabled_agents/bale/ نگهداری می‌شوند.
 - پس از PR #113، تنها workflow ریشه control_center_tests.yml است؛ مدیر اجرایی ساده همچنان PAUSED است.
 - نتیجه: هیچ مسیر اجرایی یا transport فعال Bale باقی نمانده؛ نسخه‌های قدیمی فقط برای بازیابی در archive محفوظ‌اند. هیچ Workflow/PAPER/معامله واقعی/سفارش/برداشت/تغییر حساب/هزینه اجرا یا تغییر نکرد.
+
+
+### ACT-20261220-RESTORE-GROQ-ASSISTANT — ثبت پیش از اقدام
+- درخواست/مجوز مالک: بازگرداندن دستیار Groq از آرشیو و رفع خطا مطابق گزارش 2026-12-20؛ همچنین ارزیابی ابزارهای آماده کم‌کدنویسی برای نقش برنامه‌نویس و بازبین مستقل.
+- هدف: بازگردانی کنترل‌شده Groq به‌صورت PR مستقل، افزودن هدرهای تشخیصی و ثبت body خطای HTTP بدون افشای secret؛ فراهم‌کردن workflow برای PR review، Issue triage، گزارش دستی و گزارش روزانه.
+- محدوده: scripts/groq_agent.py، .github/workflows/ai-review.yml، پنج سند مرجع، و این دفتر. نسخه آرشیوی Groq حفظ می‌شود. هیچ تغییر در Bale، PAPER/trading، secrets، credentials، permissions حساب، branch protection یا billing.
+- مجوز: دستور صریح مالک در گفتگو مورخ 2026-12-20. نصب/اتصال سرویس‌های ثالث نیازمند اقدام/تأیید جداگانه مالک است.
+- ریسک/کنترل: Groq 403 را صرفاً به User-Agent نسبت نمی‌دهیم؛ body پاسخ و model permission بررسی می‌شوند. Workflow ابتدا در PR و با CI بررسی می‌شود؛ هیچ dispatch/PAPER/trading اجرا نمی‌شود.
+- snapshot main: 1468fd4be72a0e01bbf662f48880ddcf351e05d0.
+- SHA پنج سند خوانده‌شده: PROJECT_CONTROL.md=0e0eefe27477b0c8939c4277a5e265a70fef3e86; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=bc07be0d0ef151b23cecb3f31e8a4760fe16541b; docs/PLAN.md=84214b56b07d587fe113279f784f478af7491803; docs/CURRENT_TASK.md=572bad044a4fe8e788617e6de0f816bd5c3c192d.
+- شاخه کاری: restore-groq-assistant-20261220؛ هنوز هیچ تغییر اجرایی یا اجرای workflow انجام نشده است.
