@@ -98,7 +98,7 @@ PAPER ONLY
         self.assertEqual(workflow.count("uses: actions/checkout@v4"), 1)
 
     def test_groq_diagnostic_push_trigger_is_limited_to_its_own_main_file(self):
-        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/_disabled/groq_no_tools_check.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("push:", workflow)
