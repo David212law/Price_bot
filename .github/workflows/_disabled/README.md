@@ -7,7 +7,8 @@
 - `automated_regime_paper.yml`: اجرای زمان‌بندی‌شده پژوهش/PAPER؛ تا آماده‌شدن مدیر متوقف است.
 - `bale_schedule_watchdog.yml`: watchdog که می‌توانست poller بله را دوباره dispatch کند.
 - `groq_no_tools_check.yml`: workflow تشخیصی وابسته به providerها.
+- `control_center_tests.yml`: CI و regression tests؛ تا پذیرش مدیر اجرایی آرشیو شده است.
 
 ## نگهداری
-- `control_center_tests.yml` عمداً در ریشه باقی می‌ماند؛ فقط CI رویدادهای PR و اجرای دستی است و هیچ schedule ندارد. این تنها guard آزمون باقی‌مانده است، نه عامل اجرایی.
+- هیچ workflow فعالی در ریشه باقی نمانده است؛ فایل Bale نیز در GitHub به‌صورت دستی غیرفعال است.
 هیچ‌یک حذف نشده‌اند. برای فعال‌سازی مجدد، ابتدا پنج سند مرجع را از main بخوانید، مدیر اجرایی و ابزارها را بپذیرید، سپس فقط workflow موردنیاز را با PR مستقل به ریشه این پوشه بازگردانید. هرگز همه workflowها را یک‌باره فعال نکنید.
