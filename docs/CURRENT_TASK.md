@@ -3,7 +3,7 @@
 ## کار جاری
 - اولویت مالک: ایجاد و تثبیت یک مدیر اجرایی ساده و بدون کدنویسی، سپس اتصال مرحله‌ای ابزارهای آماده و رایگان.
 - ChatGPT Automation «مدیر اجرایی ساده Price_bot» پیکربندی شده و PAUSED است؛ مأموریت آن فقط هماهنگی، برنامه‌ریزی، پیگیری، ارزیابی ابزار و گزارش است. ابزار جدیدی هنوز متصل/آزموده نشده است.
-- Bale به‌طور کامل در شاخه کاری آرشیو شده: workflow، gateway اصلی، state و تست اختصاصی به archive/disabled_agents/bale/ منتقل می‌شوند؛ هیچ polling، پیام‌رسانی یا اجرای فرمان باقی نمی‌ماند. scripts/bale_gateway.py فقط stub بی‌اثر است.
+- Bale به‌طور کامل در شاخه کاری آرشیو شده: workflow، gateway اصلی، state و تست اختصاصی به archive/disabled_agents/bale/ منتقل می‌شوند؛ هیچ polling، پیام‌رسانی یا اجرای فرمان باقی نمی‌ماند؛ transport قدیمی در trade_reporting_agent.py نیز fail-closed است. scripts/bale_gateway.py فقط stub بی‌اثر است.
 - دستیار Groq و workflowهای اجرایی قبلی در آرشیو باقی می‌مانند. حذف دائمی انجام نمی‌شود.
 - فقط control_center_tests.yml برای PR/manual CI باقی می‌ماند؛ هیچ schedule، dispatch اجرایی، PAPER یا معامله‌ای انجام نمی‌شود.
 - PR جاری: آرشیو کامل Bale و ساده‌سازی مدیر اجرایی؛ تا CI نهایی PASS نشود ادغام انجام نشود.
