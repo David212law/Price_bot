@@ -124,7 +124,7 @@ PAPER ONLY
         for path in required_paths:
             self.assertIn('- "' + path + '"', workflow, path)
 
-    def test_expected_workflow_inventory_is_exactly_two_top_level_files(self):
+    def test_expected_workflow_inventory_is_exactly_one_top_level_file(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "bale_chat.yml",
         })
