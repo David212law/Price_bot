@@ -1727,3 +1727,13 @@
 - run 50613541617 شکست اولیه را با سه FileNotFoundError و یک inventory mismatch ثبت کرد؛ تغییرات فوق برای رفع همان علت انجام شد. CI مجدد روی head جدید هنوز در انتظار نتیجه است؛ ادغام ممنوع تا PASS کامل.
 - هیچ provider API، secret، permission، حساب، workflow dispatch، PAPER یا معامله واقعی اجرا/تغییر نشد.
 - وضعیت اقدام: اصلاحات روی شاخه PR #109 ثبت شد؛ تأیید نهایی هنوز OPEN است.
+
+
+### ACT-20261220-POST-MERGE-VERIFICATION — پیش از اقدام
+- هدف: ثبت نتیجه نهایی ادغام PR #109 و همسان‌سازی خلاصه وضعیت/کار جاری با main؛ فقط اسناد و دفتر اقدامات.
+- main پس از ادغام: HEAD=c8fe5d325baed7a19bc8e80daa224a7e074716c5; PR #109 merged؛ merge commit=c8fe5d325baed7a19bc8e80daa224a7e074716c5.
+- CI پذیرش: run 50613902821 روی کد و تست‌های نهایی PASS؛ runهای 50613541617 و 50613881382 شکست‌های میانی بودند و با اصلاح inventory/path برطرف شدند.
+- وضعیت GitHub پس از merge: bale_chat.yml=disabled_manually؛ control_center_tests.yml=active (PR/manual, no schedule)؛ ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml و groq_no_tools_check.yml در API وضعیت deleted دارند چون فایل‌هایشان از ریشه workflows منتقل شده‌اند؛ محتوای آن‌ها در _disabled محفوظ است. scripts/groq_agent.py در archive/disabled_agents محفوظ است.
+- مدیر اجرایی ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی و PAUSED است؛ هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل یا آزموده نشده است.
+- گیت پنج‌سندی main پیش از اقدام: PASS؛ PROJECT_CONTROL.md=026a607c48dfb50fccbf634abc201fd41eb59f0a; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=d02b98df3cf516ee5621fccc0548c1a11945e59f; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=453bdb7f89962f0c89d731ed8efdb0f1311d6676.
+- محدوده: docs/STATE.md، docs/CURRENT_TASK.md و action_ledger؛ هیچ کد، workflow، secret، permission، account، branch protection یا هزینه تغییر نمی‌کند؛ هیچ dispatch/PAPER/trading اجرا نمی‌شود.
