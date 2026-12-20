@@ -1737,3 +1737,15 @@
 - مدیر اجرایی ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی و PAUSED است؛ هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل یا آزموده نشده است.
 - گیت پنج‌سندی main پیش از اقدام: PASS؛ PROJECT_CONTROL.md=026a607c48dfb50fccbf634abc201fd41eb59f0a; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=d02b98df3cf516ee5621fccc0548c1a11945e59f; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=453bdb7f89962f0c89d731ed8efdb0f1311d6676.
 - محدوده: docs/STATE.md، docs/CURRENT_TASK.md و action_ledger؛ هیچ کد، workflow، secret، permission، account، branch protection یا هزینه تغییر نمی‌کند؛ هیچ dispatch/PAPER/trading اجرا نمی‌شود.
+
+
+#### نتیجه نهایی توقف و سامان‌دهی — ACT-20261220-POST-MERGE-VERIFICATION
+- PR #109 با squash merge در main ادغام شد؛ commit نهایی: `c8fe5d325baed7a19bc8e80daa224a7e074716c5`.
+- پس از ادغام، پنج سند مرجع از main دوباره خوانده شدند و همگی غیرخالی/قابل‌خواندن بودند. HEAD main در زمان بررسی: `c8fe5d325baed7a19bc8e80daa224a7e074716c5`.
+- موجودی ریشه `.github/workflows/`: فقط `bale_chat.yml` و `control_center_tests.yml` به‌علاوه پوشه _disabled. وضعیت GitHub: Bale=`disabled_manually`؛ Control Center Tests=`active` فقط برای PR/manual و بدون schedule.
+- API GitHub وضعیت چهار workflow منتقل‌شده را `deleted` نشان می‌دهد چون دیگر در ریشه workflows نیستند؛ فایل‌های ai-review، automated_regime_paper، bale_schedule_watchdog و groq_no_tools_check در `.github/workflows/_disabled/` حفظ شده‌اند. فایل `scripts/groq_agent.py` نیز در `archive/disabled_agents/` موجود است.
+- CI پذیرش run `50613902821` روی کد و تست‌های نهایی PASS شد؛ compile کنترل‌سنتر، compile موتور پژوهش و unit tests موفق بودند. دو شکست میانی با اصلاح مسیر archive/inventory رفع شدند.
+- اتوماسیون ChatGPT «مدیر اجرایی Price_bot» ذخیره و PAUSED است؛ هنوز اجرا نشده و هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل یا آزموده نشده است.
+- مدیر اجرایی ابتدا تثبیت می‌شود؛ سپس ابزارها یک‌به‌یک و فقط با سهمیه رایگان متصل می‌شوند. Bale، PAPER engine، کدهای کنترل‌سنتر و اسناد اصلی حذف/بازنویسی نشده‌اند.
+- هیچ workflow_dispatch، rerun، PAPER run، معامله واقعی، برداشت، انتقال وجه، secret، permission، account، branch protection، خرید یا هزینه‌ای تغییر/اجرا نشد.
+- وضعیت نهایی: FREEZE VERIFIED؛ مدیر PAUSED؛ CI guard تنها workflow فعال؛ آرشیو قابل‌بازیابی؛ اتصال ابزارها مرحله بعد و هنوز انجام‌نشده است.
