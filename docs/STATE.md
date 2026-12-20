@@ -21,7 +21,7 @@
 
 ## توقف و آرشیو
 - Bale کاملاً غیرفعال و آرشیو می‌شود: workflow، پیاده‌سازی Gateway، state و تست اختصاصی در archive/disabled_agents/bale/ نگهداری می‌شوند.
-- scripts/bale_gateway.py فقط stub بی‌اثر است؛ هیچ polling، شبکه، credential یا پیام‌رسانی انجام نمی‌دهد.
+- scripts/bale_gateway.py فقط stub بی‌اثر است؛ هیچ polling، شبکه، credential یا پیام‌رسانی انجام نمی‌دهد. تابع Bale در scripts/trade_reporting_agent.py نیز fail-closed و بدون شبکه است.
 - Groq assistant و workflowهای اجرایی/PAPER/diagnostic قبلاً آرشیو شده‌اند.
 - فقط .github/workflows/control_center_tests.yml به‌عنوان CI برای PR/manual فعال می‌ماند؛ schedule ندارد.
 - موتور PAPER و سایر اسناد برای بازیابی نگهداری می‌شوند؛ هیچ PAPER یا معامله‌ای اجرا نمی‌شود.

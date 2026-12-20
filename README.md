@@ -22,7 +22,7 @@ The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py
 ## Retained components
 
 - `scripts/control_center.py` is a legacy code-based manager and is not the new executive manager.
-- The Bale bot implementation is fully archived and inactive; no Bale polling, notification or command execution is available.
+- The Bale bot implementation is fully archived and inactive; no Bale polling, notification or command execution is available. The retained PAPER report builder has its legacy Bale transport disabled and fails closed if called.
 - The old Groq-based control center is not the new executive manager; role labels in `control_center/config/agents.json` do not create independent agents.
 
 ## Safety and recovery

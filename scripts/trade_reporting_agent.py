@@ -127,17 +127,8 @@ def trade_message(row):
     ])
 
 def bale_send(message):
-    token, chat = os.environ.get("BALE_BOT_TOKEN", "").strip(), os.environ.get("BALE_CHAT_ID", "").strip()
-    if not token or not chat:
-        raise RuntimeError("BALE_BOT_TOKEN / BALE_CHAT_ID are not configured.")
-    body = json.dumps({"chat_id": chat, "text": message[:3500]}, ensure_ascii=False).encode()
-    req = urllib.request.Request(f"https://tapi.bale.ai/bot{token}/sendMessage", data=body,
-                                 headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=25) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    if result.get("ok") is False:
-        raise RuntimeError("Bale rejected sendMessage.")
-    return True
+    """Fail closed: the Bale transport was retired and is no longer callable."""
+    raise RuntimeError("Bale transport is disabled and archived.")
 
 def send_trade_reports(trades, watermarks, state, state_path, send=bale_send):
     known = set(state.get("processed_trade_ids", []))
