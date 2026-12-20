@@ -65,8 +65,11 @@ def ask(prompt):
                 return json.loads(response.read().decode())["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as error:
             body = error.read().decode("utf-8", errors="ignore")
-            detail = "HTTP " + str(error.code) + " on " + model + ": " + (body[:3000] or str(error.reason))
+            safe_body = (body[:3000] or str(error.reason)).replace(KEY, "[REDACTED]")
+            detail = "HTTP " + str(error.code) + " on " + model + ": " + safe_body
             print(detail)
+            if error.code in (401, 429):
+                raise RuntimeError("Groq authentication/rate limit stop; no fallback attempted: " + detail)
             errors.append(detail)
         except Exception as error:
             detail = "Error on " + model + ": " + str(error)
