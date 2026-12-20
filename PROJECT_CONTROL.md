@@ -22,9 +22,9 @@
 ### تصمیم مالک — توقف اجرایی و مدیر اجرایی جدید (2026-12-20)
 
 - مدیر اجرایی به‌صورت ChatGPT Automation با عنوان «مدیر اجرایی Price_bot» پیکربندی شده، اما PAUSED است؛ هنوز هیچ ابزار جدیدی به آن متصل یا آزموده نشده است. نقش آن هماهنگی، برنامه‌ریزی و کنترل شواهد است، نه برنامه‌نویسی مستقیم.
-- تا تثبیت مدیر و اتصال مرحله‌ای ابزارها، workflowهای اجرایی/زمان‌بندی‌شده باید متوقف بمانند. `.github/workflows/bale_chat.yml` حفظ می‌شود ولی در GitHub باید `disabled_manually` بماند؛ `control_center_tests.yml` تنها guard آزمون PR/manual و بدون schedule است.
+- تا تثبیت مدیر و اتصال مرحله‌ای ابزارها، workflowهای اجرایی/زمان‌بندی‌شده متوقف می‌مانند. این بند درباره نگهداری دستی Bale با تصمیم جدید آرشیو کامل Bale superseded شده است؛ فقط `control_center_tests.yml` به‌عنوان guard آزمون PR/manual و بدون schedule باقی می‌ماند.
 - workflowهای قدیمی `ai-review.yml`، `automated_regime_paper.yml`، `bale_schedule_watchdog.yml` و `groq_no_tools_check.yml` در `.github/workflows/_disabled/` قابل‌بازیابی نگهداری می‌شوند؛ کد `groq_agent.py` نیز در `archive/disabled_agents/` حفظ می‌شود.
-- `scripts/control_center.py`، `scripts/project_control.py`، `scripts/bale_gateway.py`، موتور PAPER، تست‌ها و secrets حذف یا بازنویسی نمی‌شوند. نقش‌های تعریف‌شده در JSON عامل مستقل عملیاتی محسوب نمی‌شوند.
+- `scripts/control_center.py` و `scripts/project_control.py` به‌عنوان کد legacy نگهداری می‌شوند؛ پیاده‌سازی اصلی `scripts/bale_gateway.py` به آرشیو منتقل و مسیر فعال آن با stub بی‌اثر جایگزین شده است. موتور PAPER و secrets حذف/تغییر نمی‌شوند. نقش‌های JSON عامل مستقل عملیاتی نیستند.
 - بازگردانی فقط یک workflow در هر مرحله، با PR مستقل، گیت پنج‌سندی، CI و مسیر بازگشت مجاز است. هیچ dispatch/PAPER/معامله واقعی/برداشت/تغییر مجوز حساب انجام نشود.
 
 ## 2) قوانین غیرقابل‌مذاکره
