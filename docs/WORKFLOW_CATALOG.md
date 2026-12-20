@@ -13,8 +13,8 @@ These files are preserved outside the top-level workflow directory and are not r
 1. `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
 2. `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research and PAPER replay; paused until manager acceptance.
 3. `.github/workflows/_disabled/groq_no_tools_check.yml` — legacy provider-compatibility diagnostic.
-5. `archive/disabled_agents/bale/bale_chat.yml` — Bale polling workflow, permanently removed from the active workflow directory.
-6. `archive/disabled_agents/bale/bale_gateway.py` — original Bale gateway implementation.
+4. `archive/disabled_agents/bale/bale_chat.yml` — Bale polling workflow, permanently removed from the active workflow directory.
+5. `archive/disabled_agents/bale/bale_gateway.py` — original Bale gateway implementation.
 7. `archive/disabled_agents/bale/bale_schedule_watchdog.yml` — retired Bale watchdog.\n7. `archive/disabled_agents/bale/test_bale_gateway.py` and `bale_state.json` — archived tests and runtime offset.
 
 Older experiments and retired workflows remain archived in the same directory. The Groq assistant source is preserved at `archive/disabled_agents/groq_agent.py`.
