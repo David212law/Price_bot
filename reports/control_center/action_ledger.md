@@ -1717,3 +1717,13 @@
 - ریسک/کنترل: EXPECTED_WORKFLOWS به دو فایل ریشه (Bale نگهداری‌شده و CI PR/manual) محدود می‌شود؛ آرشیوها جداگانه الزام وجود خواهند داشت؛ هیچ schedule/dispatch/PAPER اجرا نمی‌شود. CI باید دوباره PASS شود؛ در غیر این صورت merge ممنوع.
 - گیت پنج‌سندی main پیش از اقدام: PASS؛ HEAD=da95ad7a06c8f1772dc1c4ccc81a083b226f93b1؛ PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
 - وضعیت پیش از اقدام: PR #109 باز؛ run 50613541617 FAILED در 3 خطای missing workflow و 1 خطای inventory؛ هیچ ادغام انجام نشده است.
+
+
+#### نتیجه همسان‌سازی Health Monitor و CI — ACT-20261220-HEALTH-INVENTORY-ALIGNMENT
+- پس از شواهد run 50613541617، موجودی workflow در `scripts/health_monitor.py` به دو فایل ریشه محدود شد: `bale_chat.yml` (نگهداری‌شده/disabled_manually) و `control_center_tests.yml` (PR/manual CI بدون schedule). چهار workflow عملیاتی در `ARCHIVED_WORKFLOWS` تعریف و وجود مسیر آرشیو آن‌ها به‌صورت fail-closed بررسی می‌شود.
+- مسیر PAPER workflow در Health Monitor به نسخه آرشیوی منتقل شد؛ کد PAPER و کدهای پایه حذف نشده‌اند.
+- regression tests برای inventory دو فایل ریشه، وجود workflowهای آرشیوی، مسیرهای صحیح Groq/Watchdog و تطابق README و WORKFLOW_CATALOG به‌روزرسانی شدند.
+- README، docs/WORKFLOW_CATALOG.md، PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md با تصمیم manager-first و وضعیت freeze هم‌راستا شدند؛ سند docs/EXECUTIVE_MANAGER.md حفظ شد.
+- run 50613541617 شکست اولیه را با سه FileNotFoundError و یک inventory mismatch ثبت کرد؛ تغییرات فوق برای رفع همان علت انجام شد. CI مجدد روی head جدید هنوز در انتظار نتیجه است؛ ادغام ممنوع تا PASS کامل.
+- هیچ provider API، secret، permission، حساب، workflow dispatch، PAPER یا معامله واقعی اجرا/تغییر نشد.
+- وضعیت اقدام: اصلاحات روی شاخه PR #109 ثبت شد؛ تأیید نهایی هنوز OPEN است.
