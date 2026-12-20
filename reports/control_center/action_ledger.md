@@ -1762,3 +1762,11 @@
 - پیش‌بررسی: پنج سند از main در snapshot HEAD=f20da4525c206e5b0b7f4dbe06421cc5b5da7ba4 خوانده شدند. SHAها: PROJECT_CONTROL.md=026a607c48dfb50fccbf634abc201fd41eb59f0a; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=5ce3ae140999cfc3f63b181cbeb660bc50e6374c; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=46fa055c6f28b2dd6bcf08ed1e1d930c18206ee2.
 - وضعیت قبل: bale_chat.yml هنوز در .github/workflows است ولی GitHub آن را disabled_manually گزارش کرده؛ scripts/bale_gateway.py و tests/test_bale_gateway.py فعال در مسیرهای اصلی هستند؛ ChatGPT Automation مدیر اجرایی PAUSED است.
 - پس‌بررسی: در انتظار اجرای تغییرات و CI؛ هنوز هیچ جزء Bale در main جابه‌جا نشده است.
+
+
+## ACT-20261220-ARCHIVE-BALE-AND-SIMPLIFY-MANAGER — پس از اقدام در شاخه کاری
+- شاخه: ops/archive-bale-and-no-code-manager-20261220؛ مبنای main: f20da4525c206e5b0b7f4dbe06421cc5b5da7ba4.
+- مدیر ChatGPT Automation به «مدیر اجرایی ساده Price_bot» تغییر نام یافت؛ prompt بدون کدنویسی اختصاصی، فقط هماهنگی/برنامه‌ریزی/گزارش، عدم نوشتن در ریپو، عدم اجرای workflow/PAPER و PAUSED ذخیره شد.
+- workflow اصلی Bale، پیاده‌سازی Gateway، تست اختصاصی و state در archive/disabled_agents/bale/ کپی شدند؛ workflow و تست و state از مسیرهای اصلی حذف شدند. scripts/bale_gateway.py با stub بی‌اثر جایگزین شد که فقط helper تقسیم گزارش را برای سازگاری تست قدیمی نگه می‌دارد و هیچ شبکه/credential/polling ندارد.
+- Health Monitor از inventory فعال Bale حذف شد؛ ارسال اعلان Bale حذف شد؛ فقط CI guard در فهرست workflow فعال قرار گرفت.
+- آزمون CI نهایی و ادغام هنوز در انتظار بررسی PR هستند؛ هیچ dispatch/PAPER/معامله واقعی/secret/permission/account تغییر نکرده است.
