@@ -1837,3 +1837,11 @@
 - کد اکنون روی HTTP 401 و 429 فوراً متوقف می‌شود و برای آن‌ها fallback model را امتحان نمی‌کند؛ 403 با body محدود/غیرحساس ثبت و مدل جایگزین مجاز آزمایش می‌شود. کلید در log ظاهر نشده است.
 - PR هنوز OPEN است و merge نشده؛ merge خودکار انجام نشد. بررسی دستی workflow_dispatch، رویداد Issue و گزارش زمان‌بندی‌شده هنوز انجام نشده است.
 - هیچ Secret، permission، billing، حساب، PAPER، معامله، سفارش، برداشت یا انتقال وجه تغییر/اجرا نشده است. Bale همچنان کاملاً آرشیو است.
+
+
+#### تکمیل نهایی ACT-20261220-RESTORE-GROQ-ASSISTANT — head نهایی بررسی‌شده
+- آخرین head شاخه PR #114: 17325cccb90752dcc0af7721241f4fda38afc372؛ PR همچنان OPEN و به main ادغام نشده است.
+- CI روی همین head: Control Center Tests run 50665295392 = success؛ Groq Assistant run 50665295395 = success.
+- اسکریپت Groq روی رویداد pull_request با گیت پنج‌سندی اجرا شد و بدون خطای 403، comment را ثبت کرد. این فقط آزمون رویداد PR است؛ workflow_dispatch، issues و schedule هنوز باید بعد از merge جداگانه آزموده شوند.
+- اصلاحات نهایی: شرط workflow با syntax صحیح GitHub Actions، concurrency fallback با github.run_id، Python 3.11 ثابت، توقف فوری روی 401/429 بدون fallback، redaction کلید از body خطا، و حفظ حداقل مجوزهای لازم.
+- تصمیم ادغام به مالک واگذار شد؛ هیچ merge یا اجرای PAPER انجام نشده است.
