@@ -1,11 +1,12 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- اولویت جدید مالک: مدیر اجرایی ابتدا تثبیت شود؛ سپس ابزارها یکی‌یکی متصل شوند.
-- CI run 50613541617 در PR #109 شکست خورد چون health_monitor و regression tests هنوز پنج workflow قدیمی را در ریشه لازم می‌دانستند؛ اصلاح حداقلی inventory، مسیرهای archive و README/catalog در همین PR در حال انجام است. ادغام تا PASS شدن CI ممنوع است. مدیر ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی شده اما PAUSED است؛ هنوز اجرا یا اتصال ابزار جدید انجام نشده است. شرح پایدار: docs/EXECUTIVE_MANAGER.md.
-- مرحله توقف: workflowهای اجرایی خطادار/زمان‌بندی‌شده در PR شاخه ops/freeze-and-archive-20261220 به پوشه .github/workflows/_disabled منتقل می‌شوند؛ دستیار Groq به archive/disabled_agents منتقل می‌شود. تا merge شدن PR، وضعیت main هنوز متوقف نشده است.
+- اولویت مالک: تثبیت مدیر اجرایی کم‌کد، سپس اتصال مرحله‌ای ابزارهای آماده و رایگان. مدیر ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی شده اما PAUSED است؛ هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل یا آزموده نشده است. شرح: docs/EXECUTIVE_MANAGER.md.
+- PR #109 با squash merge در main ادغام شد: c8fe5d325baed7a19bc8e80daa224a7e074716c5. چهار workflow اجرایی/تشخیصی به .github/workflows/_disabled منتقل و scripts/groq_agent.py به archive/disabled_agents منتقل شد؛ حذف دائمی انجام نشد.
+- وضعیت نهایی Workflowها: bale_chat.yml=disabled_manually؛ control_center_tests.yml=active فقط برای PR/manual و بدون schedule؛ ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml و groq_no_tools_check.yml از ریشه workflows حذف و در آرشیو نگهداری می‌شوند.
+- CI نهایی PR: run 50613902821 PASS؛ شکست‌های میانی 50613541617 و 50613881382 با همسان‌سازی Health Monitor و regression tests برطرف شدند.
 - اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است؛ bale_chat.yml خارج از اختیار است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
-- عنوان: تکمیل proof-of-connection عمومی/read-only، کنترل کیفیت Wallex و پذیرش زنده ضدفراموشی Bale.
+- عنوان: تثبیت مدیر اجرایی کم‌کد و انتخاب ابزارهای آماده رایگان؛ T3/Wallex/Bale E2E فعلاً کارهای قبلی و خارج از اولویت جاری هستند.
 - PR #102 در main ادغام شد: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ CI run 50493982869 با 123 تست/7 suite و compile PASS.
 - ضدفراموشی: گزارش عادی دارای ref/commit، پنج fingerprint، مدل/provider و کنترل snapshot است؛ read-only preflight بدون نوشتن، skip کردن repo commit و cache بیرون git برای offset، action_ledger و reporter watermark پیاده شده است.
 - اتصال عمومی داده چهار venue در pipeline موجود مشاهده شد: run 50447741320 موفق؛ Aster/Hyperliquid/KuCoin با CCXT و Wallex با REST، 4h candles دریافت کردند.
@@ -35,7 +36,7 @@
 4. T1/T4 ابزارهای مستقل research/regime/validation/portfolio همچنان باز.
 
 ## اقدام بعدی
-- پنج سند مرجع را از main بخوان؛ گیت و fingerprintها را ثبت کن. اختیار خودکار نگهداری فقط در محدوده تفویض‌شده و با PR/CI/read-back کامل اعمال شود.
-- فقط GET از GitHub برای بررسی آخرین schedule runهای main؛ بدون dispatch/PAPER در چرخه نظارتی عادی.
-- T3 را با داده عمومی موجود و artifactهای runهای موفق تکمیل کن؛ هر هشدار یا نبود مدرک OPEN بماند، داده ساختگی/fee proxy به PASS تبدیل نشود.
-- هیچ credential خصوصی، مجوز معامله، سفارش واقعی یا برداشت مجاز نیست؛ PAPER ONLY.
+- مدیر اجرایی را PAUSED نگه دار؛ مأموریت، حدود اختیار، گزارش و معیار پذیرش آن را تثبیت کن. تا زمان تأیید مالک، هیچ ابزار جدیدی متصل یا workflow اجرایی فعال نشود.
+- سپس فقط یک ابزار آماده برنامه‌نویس را با سهمیه رایگان و دسترسی حداقلی بررسی و متصل کن؛ بعد از آزمون مستقل، بازبین جداگانه اضافه شود. هزینه یا billing نامعلوم = توقف امن.
+- control_center_tests.yml تنها CI guard باقی بماند؛ workflowهای آرشیوی فقط با PR مستقل و نیاز اثبات‌شده قابل بازگردانی هستند.
+- پنج سند مرجع پیش از هر اقدام دوباره از main خوانده شوند؛ PAPER ONLY و ممنوعیت معامله واقعی/برداشت/تغییر مجوز حساب پابرجاست.
