@@ -79,11 +79,11 @@ PAPER ONLY
     def test_groq_diagnostic_workflow_is_archived(self):
         self.assertIn("groq_no_tools_check.yml", health_monitor.ARCHIVED_WORKFLOWS)
         repo_root = pathlib.Path(__file__).resolve().parents[1]
-        self.assertFalse((repo_root / ".github/workflows/_disabled/groq_no_tools_check.yml").exists())
+        self.assertFalse((repo_root / ".github/workflows/groq_no_tools_check.yml").exists())
         self.assertTrue((repo_root / health_monitor.ARCHIVED_WORKFLOWS["groq_no_tools_check.yml"]).is_file())
 
     def test_groq_diagnostic_validates_project_documents_before_provider_requests(self):
-        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/groq_no_tools_check.yml"
+        workflow_path = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/_disabled/groq_no_tools_check.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
         checkout = workflow.index("Checkout repository before provider diagnostics")
         gate = workflow.index("Validate mandatory project documents before provider calls")
