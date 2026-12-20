@@ -5,7 +5,7 @@
 Two top-level workflows are allowed. This inventory must stay synchronized with `scripts/health_monitor.py EXPECTED_WORKFLOWS`; `tests/test_health_monitor.py` verifies the active root inventory and archive paths.
 
 1. `.github/workflows/control_center_tests.yml` — CI guard for PR/manual; no schedule and no PAPER execution.
-2. `.github/workflows/ai-review.yml` — Groq repository assistant for PR review, Issue triage, manual summary and daily report. It uses minimal repository permissions and reads the five mandatory project documents before provider calls. Its actual operation is unverified until a successful Actions run and visible output are confirmed.
+2. `.github/workflows/ai-review.yml` — Groq repository assistant for PR review, Issue triage, manual summary and daily report. It uses minimal repository permissions and reads the five mandatory project documents before provider calls. PR-review event succeeded and a Groq comment was observed; manual dispatch, Issue triage and scheduled report remain untested.
 
 ## Archived operational workflows
 
