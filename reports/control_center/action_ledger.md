@@ -1826,3 +1826,14 @@
 - snapshot main: 1468fd4be72a0e01bbf662f48880ddcf351e05d0.
 - SHA پنج سند خوانده‌شده: PROJECT_CONTROL.md=0e0eefe27477b0c8939c4277a5e265a70fef3e86; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=bc07be0d0ef151b23cecb3f31e8a4760fe16541b; docs/PLAN.md=84214b56b07d587fe113279f784f478af7491803; docs/CURRENT_TASK.md=572bad044a4fe8e788617e6de0f816bd5c3c192d.
 - شاخه کاری: restore-groq-assistant-20261220؛ هنوز هیچ تغییر اجرایی یا اجرای workflow انجام نشده است.
+
+
+#### تکمیل ACT-20261220-RESTORE-GROQ-ASSISTANT — نتیجه آزمون PR
+- PR #114 ایجاد شد: https://github.com/David212law/Price_bot/pull/114؛ شاخه restore-groq-assistant-20261220؛ آخرین head هنگام ثبت این نتیجه: 74c789d2ddb6e7f677af6b90f71757de51ed7ab5.
+- دو خطای اولیه در آزمون آشکار شد و اصلاح گردید: درج newline به‌صورت literal در اسکریپت (SyntaxError) و عبور docs/PLAN.md از بودجه 4,500 کاراکتر. نسخه اصلاح‌شده اکنون در CI بررسی شد.
+- CI نهایی روی head فوق: run 50665166848، unit-tests/compile موفق، conclusion=success.
+- اجرای Groq Assistant روی رویداد pull_request: run 50665166855، conclusion=success؛ اجرای script موفق و نظر AI Review (Groq) به PR #114 ارسال شد. بنابراین در این اجرا خطای 403 بازتولید نشد. چون هم‌زمان Accept/User-Agent اضافه شد و وضعیت قبلی ممکن است تغییر کرده باشد، نبود User-Agent به‌عنوان علت قطعی اثبات نشده است.
+- پاسخ Groq برای PR comment شامل پیشنهادهای بازبینی بود؛ این نظر، بازبینی مستقل انسانی/ثالث نیست و چند پیشنهاد آن نیازمند ارزیابی است.
+- کد اکنون روی HTTP 401 و 429 فوراً متوقف می‌شود و برای آن‌ها fallback model را امتحان نمی‌کند؛ 403 با body محدود/غیرحساس ثبت و مدل جایگزین مجاز آزمایش می‌شود. کلید در log ظاهر نشده است.
+- PR هنوز OPEN است و merge نشده؛ merge خودکار انجام نشد. بررسی دستی workflow_dispatch، رویداد Issue و گزارش زمان‌بندی‌شده هنوز انجام نشده است.
+- هیچ Secret، permission، billing، حساب، PAPER، معامله، سفارش، برداشت یا انتقال وجه تغییر/اجرا نشده است. Bale همچنان کاملاً آرشیو است.
