@@ -1,6 +1,6 @@
-import os, json, urllib.request, urllib.error, subprocess
+import os, json, urllib.request, urllib.error, subprocess, pathlib, sys
 
-KEY = os.environ.get("GROQ_API_KEY")
+ROOT = pathlib.Path(__file__).resolve().parents[1]\nif str(ROOT) not in sys.path:\n    sys.path.insert(0, str(ROOT))\nfrom scripts.project_control import read_required_project_documents\n\n# Mandatory anti-forgetting gate: stop before any provider or GitHub API request.\nread_required_project_documents(ROOT)\n\nKEY = os.environ.get("GROQ_API_KEY")
 GH = os.environ.get("GITHUB_TOKEN")
 EV = os.environ.get("GITHUB_EVENT_NAME")
 REPO = os.environ.get("GITHUB_REPOSITORY")
