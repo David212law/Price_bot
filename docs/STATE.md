@@ -22,7 +22,7 @@
 
 ## وضعیت اجرا
 - شاخه کاری بازگردانی Groq: restore-groq-assistant-20261220.
-- پنج سند و مجوز بازگردانی در action_ledger ثبت شده؛ PR و CI هنوز در انتظارند.
+- PR #114 باز است؛ CI نهایی PASS و رویداد PR review با Groq موفق بوده و کامنت واقعی ثبت شده است. Manual dispatch، Issue triage و schedule هنوز آزموده نشده‌اند.
 - هیچ workflow، PAPER، معامله، سفارش، برداشت یا انتقال وجه اجرا نشده است.
 
 ## موارد باز
