@@ -2,7 +2,7 @@ name: AI Assistant (Groq)
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, reopened, synchronize]
   issues:
     types: [opened, reopened]
   workflow_dispatch:
