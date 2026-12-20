@@ -14,10 +14,10 @@ Exactly one top-level workflow file is retained:
 The Bale agent and operational workflows are archived and cannot be triggered from the top-level workflows directory:
 - `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
 - `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research/PAPER workflow, paused.
-- `.github/workflows/_disabled/bale_schedule_watchdog.yml` — Bale liveness watchdog, paused.
+
 - `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic workflow, paused.
 
-The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py`. The complete Bale workflow, gateway implementation, state and dedicated tests are preserved under `archive/disabled_agents/bale/`; `scripts/bale_gateway.py` is now an inert stub with no polling or network capability. No source code or workflow has been permanently deleted.
+The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py`. The complete Bale workflow, gateway, watchdog, state and dedicated tests are preserved under `archive/disabled_agents/bale/`; `scripts/bale_gateway.py` is now an inert stub with no polling or network capability. No source code or workflow has been permanently deleted.
 
 ## Retained components
 
