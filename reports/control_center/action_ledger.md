@@ -1760,3 +1760,12 @@
 - ریسک/کنترل: CI فعلی قبل از merge همین PR اجرا می‌شود؛ پس از merge، CI خودکار متوقف خواهد بود تا مدیر اجرایی پذیرفته شود و workflow آزمون با PR مستقل بازگردد. هیچ حذف دائمی انجام نمی‌شود.
 - گیت پنج‌سندی main: PASS؛ PROJECT_CONTROL.md=026a607c48dfb50fccbf634abc201fd41eb59f0a; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=5ce3ae140999cfc3f63b181cbeb660bc50e6374c; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=46fa055c6f28b2dd6bcf08ed1e1d930c18206ee2.
 - هیچ dispatch، rerun، PAPER، معامله واقعی، برداشت، انتقال وجه یا هزینه‌ای انجام نشود.
+
+
+#### وضعیت مرحله نهایی آرشیو CI — ACT-20261220-FINAL-WORKFLOW-FREEZE
+- `control_center_tests.yml` به `.github/workflows/_disabled/control_center_tests.yml` منتقل شد؛ فایل و regression tests حذف نشده‌اند.
+- Health Monitor و تست‌ها اکنون یک فایل ریشه (`bale_chat.yml`, disabled_manually) و پنج workflow آرشیوی را انتظار می‌کشند؛ README، WORKFLOW_CATALOG، PROJECT_CONTROL، EXECUTIVE_MANAGER، STATE و CURRENT_TASK هم‌راستا شدند.
+- PR #111 ساخته شد تا این تغییر در main اعمال شود. چون خود workflow CI در شاخه PR از ریشه حذف شده، اجرای خودکار CI روی این PR در GitHub ثبت نشد؛ CI روی main هنوز active است و فقط PR/manual اجرا می‌شود، schedule ندارد.
+- تا اجرای یک‌باره CI روی شاخه PR یا تأیید جایگزین آزمون، ادغام انجام نمی‌شود. پس از ادغام، هیچ workflow فعالی باقی نخواهد ماند و تمام فایل‌ها برای بازیابی در _disabled محفوظ‌اند؛ Bale در ریشه و disabled_manually می‌ماند.
+- هیچ dispatch، rerun، PAPER، معامله واقعی، برداشت، انتقال وجه، secret، permission، account یا هزینه‌ای انجام نشد.
+- وضعیت اقدام: PR #111 OPEN؛ final freeze در main هنوز کامل نشده است.
