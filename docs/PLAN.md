@@ -10,7 +10,7 @@
 
 ### A2. مطالعه اجباری
 - scripts/project_control.py پیش از شبکه، dispatch، تحلیل، گزارش یا نوشتن عملیاتی هر پنج سند را کامل بخواند و fail-closed اعتبار، بودجه، تعارض و کامل بودن CURRENT_TASK را بررسی کند.
-- entrypointهای قابل استفاده: control_center.py (legacy)، health_monitor.py، trade_reporting_agent.py و research/automated_regime_paper.py. Bale Gateway در archive/disabled_agents/bale/ آرشیو است و scripts/bale_gateway.py فقط stub غیرفعال است.
+- entrypointهای قابل استفاده: control_center.py (legacy)، health_monitor.py، trade_reporting_agent.py و research/automated_regime_paper.py. Bale Gateway آرشیو است؛ scripts/bale_gateway.py فقط stub غیرفعال است.
 - Workflowهای Groq/Z.ai و Watchdog نیز پیش از provider/GitHub API گیت شوند.
 - عامل‌های سازگار AGENTS.md/Copilot instructions را بخوانند؛ تغییرات CI-trigger داشته باشند؛ عامل خارجی تا اثبات بارگذاری پنج سند compliant نیست.
 - بودجه prompt: هدف 18,000 و سقف 20,000؛ STATE/PLAN/CURRENT_TASK حداکثر 4,000/4,500/5,500 کاراکتر؛ جزئیات اسناد بزرگ با read_repo_file خوانده شود.
