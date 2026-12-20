@@ -176,6 +176,12 @@ class ReportingAgentTests(unittest.TestCase):
         self.assertIn("EMA_CROSS,MOM_10", changes[0])
         self.assertIn("EMA_CROSS,MFI", changes[0])
 
+    def test_bale_transport_is_disabled_without_network_or_credentials(self):
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            with self.assertRaisesRegex(RuntimeError, "Bale transport is disabled"):
+                agent.bale_send("test message")
+        urlopen.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
