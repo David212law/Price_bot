@@ -17,7 +17,7 @@ The Bale agent and operational workflows are archived and cannot be triggered fr
 
 - `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic workflow, paused.
 
-The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py`. The complete Bale workflow, gateway, watchdog, state and dedicated tests are preserved under `archive/disabled_agents/bale/`; `scripts/bale_gateway.py` is now an inert stub with no polling or network capability. No source code or workflow has been permanently deleted.
+The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py`. The complete Bale components are archived: `archive/disabled_agents/bale/bale_chat.yml`, `archive/disabled_agents/bale/bale_gateway.py`, `archive/disabled_agents/bale/bale_schedule_watchdog.yml`, `archive/disabled_agents/bale/bale_state.json`, and `archive/disabled_agents/bale/test_bale_gateway.py`. `scripts/bale_gateway.py` is an inert stub with no polling or network capability. No source code has been permanently deleted.
 
 ## Retained components
 
