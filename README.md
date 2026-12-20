@@ -6,7 +6,7 @@
 
 ## Current operational status — 2026-12-20
 
-The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی Price_bot»** has been configured but is **PAUSED**. No new programmer/reviewer tools have been connected or tested.
+The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی ساده Price_bot»** has been configured but is **PAUSED**. No new programmer/reviewer tools have been connected or tested.
 
 Exactly one top-level workflow file is retained:
 - `.github/workflows/control_center_tests.yml` — the only active CI guard; runs on pull requests or manual dispatch and has **no schedule**. It is not an agent or trading workflow.
