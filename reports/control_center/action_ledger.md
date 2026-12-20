@@ -1675,3 +1675,16 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+### ACT-20261220-MANAGER-FIRST-FREEZE — پیش از اقدام
+- زمان UTC: 2026-12-20؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: دستور صریح مالک برای توقف گردش‌کارهای خطادار، آرشیو بخش‌های نامناسب، نگهداری غیرفعال اجزای قابل‌بازیابی و ایجاد مدیر اجرایی پیش از اتصال ابزارها.
+- گیت پنج‌سندی main پیش از اقدام: PASS؛ HEAD=da95ad7a06c8f1772dc1c4ccc81a083b226f93b1؛ PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- هدف: توقف امن همه workflowهای فعال غیرمدیر، آرشیو دستیار Groq خطادار و حفظ کدهای پایه قابل‌بازیابی؛ بدون حذف دائمی.
+- محدوده پیشنهادی: انتقال workflowهای ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml به .github/workflows/_disabled/؛ انتقال scripts/groq_agent.py به archive/disabled_agents/groq_agent.py؛ حفظ .github/workflows/bale_chat.yml در مسیر فعلی با وضعیت disabled_manually و حفظ scripts/control_center.py، scripts/project_control.py، scripts/bale_gateway.py، کد PAPER، تست‌ها و اسناد.
+- وضعیت فعلی پیش از اقدام: ai-review.yml و bale_chat.yml در GitHub disabled_manually؛ automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml فعال بودند. اتوماسیون ChatGPT قبلی نیز paused بود.
+- مدیر اجرایی: اتوماسیون موجود به «مدیر اجرایی Price_bot» بازتعریف و با موفقیت ذخیره شد؛ is_enabled=false / paused. این مدیر هنوز اجرا نشده و هیچ ابزار جدیدی متصل نشده است.
+- مجوز مالک: درخواست صریح همین گفتگو برای غیرفعال‌سازی همه گردش‌کارها و آرشیو بخشی از آن‌ها؛ این PR فقط انتقال قابل‌بازیابی workflowها/اسکریپت خطادار است.
+- ریسک/کنترل: با انتقال workflowها به _disabled، اجرای زمان‌بندی‌شده متوقف می‌شود؛ CI خودکار نیز تا بازگرداندن control_center_tests.yml غیرفعال می‌ماند. هیچ secret/credential/permission/account/branch protection/cost تغییر نمی‌کند؛ هیچ dispatch/PAPER/trading/live action انجام نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ شاخه مستقل ساخته شد؛ تغییر هنوز روی main اعمال نشده و تا merge شدن PR هیچ ادعای توقف کامل نمی‌شود.
