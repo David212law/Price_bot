@@ -124,14 +124,13 @@ PAPER ONLY
         for path in required_paths:
             self.assertIn('- "' + path + '"', workflow, path)
 
-    def test_expected_workflow_inventory_is_exactly_two_top_level_files(self):
+    def test_expected_workflow_inventory_is_exactly_one_top_level_file(self):
         self.assertEqual(health_monitor.EXPECTED_WORKFLOWS, {
             "control_center_tests.yml",
         })
         self.assertEqual(set(health_monitor.ARCHIVED_WORKFLOWS), {
             "ai-review.yml",
             "automated_regime_paper.yml",
-            "bale_schedule_watchdog.yml",
             "groq_no_tools_check.yml",
             "bale_chat.yml",
         })
@@ -147,7 +146,7 @@ PAPER ONLY
         for workflow_path in health_monitor.ARCHIVED_WORKFLOWS.values():
             self.assertIn(workflow_path, readme, "README missing archived " + workflow_path)
             self.assertIn(workflow_path, catalog, "WORKFLOW_CATALOG missing archived " + workflow_path)
-        self.assertIn("Exactly two top-level workflows", catalog)
+        self.assertIn("Exactly one top-level workflow", catalog)
         self.assertIn("no schedule", catalog.lower())
 
     def test_checked_out_active_workflow_files_match_allowlist(self):
@@ -162,36 +161,18 @@ PAPER ONLY
         repo_root = pathlib.Path(__file__).resolve().parents[1]
         readme = (repo_root / "README.md").read_text(encoding="utf-8")
         catalog = (repo_root / "docs/WORKFLOW_CATALOG.md").read_text(encoding="utf-8")
-        archived_path = ".github/workflows/_disabled/bale_schedule_watchdog.yml"
+        archived_path = "archive/disabled_agents/bale/bale_schedule_watchdog.yml"
         self.assertIn(archived_path, readme)
         self.assertIn(archived_path, catalog)
         self.assertIn("archived", readme.lower())
         self.assertIn("archived", catalog.lower())
 
-    def test_bale_schedule_watchdog_preflights_and_dispatches_only_existing_poller(self):
+    def test_bale_watchdog_is_archived_outside_workflow_tree(self):
         repo_root = pathlib.Path(__file__).resolve().parents[1]
-        workflow_path = repo_root / ".github" / "workflows" / "_disabled" / "bale_schedule_watchdog.yml"
-        workflow = workflow_path.read_text(encoding="utf-8")
-        self.assertFalse((repo_root / ".github" / "workflows" / "bale_schedule_watchdog.yml").exists())
-        checkout = workflow.index("Checkout repository")
-        gate = workflow.index("Validate mandatory project documents before dispatch")
-        dispatch = workflow.index("Dispatch existing Bale poller only when stale")
-        self.assertLess(checkout, gate)
-        self.assertLess(gate, dispatch)
-        self.assertIn("read_required_project_documents()", workflow[gate:dispatch])
-        self.assertIn("PROJECT_DOCUMENTS_READ=5", workflow[gate:dispatch])
-        self.assertIn("workflow_dispatch:", workflow)
-        push_trigger = workflow[workflow.index("  push:"):workflow.index("  schedule:")]
-        self.assertIn("- main", push_trigger)
-        self.assertIn('".github/workflows/bale_schedule_watchdog.yml"', push_trigger)
-        self.assertIn("cron: '4/5 * * * *'", workflow)
-        self.assertIn("actions: write", workflow)
-        self.assertIn('workflow_id: "bale_chat.yml"', workflow)
-        self.assertIn("createWorkflowDispatch", workflow)
-        self.assertIn("staleAfterMs = 12 * 60 * 1000", workflow)
-        self.assertIn('["queued", "in_progress", "requested", "waiting", "pending"]', workflow)
-        self.assertNotIn("BALE_BOT_TOKEN", workflow)
-        self.assertNotIn("GROQ_API_KEY", workflow)
+        archived = repo_root / "archive/disabled_agents/bale/bale_schedule_watchdog.yml"
+        self.assertTrue(archived.is_file())
+        self.assertFalse((repo_root / ".github/workflows/bale_schedule_watchdog.yml").exists())
+        self.assertFalse((repo_root / ".github/workflows/_disabled/bale_schedule_watchdog.yml").exists())
 
     def test_healthy_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
