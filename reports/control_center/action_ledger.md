@@ -1699,3 +1699,10 @@
 - CI روی PR باید قبل از ادغام بررسی شود؛ چون control_center_tests.yml نیز منتقل شده، پس از ادغام CI عادی تا بازگرداندن آن در مرحله بعد غیرفعال خواهد بود.
 - هیچ workflow dispatch، rerun، PAPER، معامله واقعی، secret، permission، account، خرید یا هزینه‌ای انجام نشد.
 - وضعیت اقدام: PR آماده بازبینی؛ توقف نهایی main تا ادغام و read-back نهایی OPEN.
+
+
+#### اصلاح محدوده CI در PR — ACT-20261220-MANAGER-FIRST-FREEZE
+- بازبینی PR نشان داد هیچ check خودکاری روی head اولیه ثبت نشده است؛ برای حفظ گیت کیفیت، `control_center_tests.yml` از پوشه _disabled به ریشه بازگردانده شد تا فقط روی pull_request و workflow_dispatch اجرا شود؛ schedule ندارد و عامل اجرایی/معاملاتی نیست.
+- در نتیجه، چهار workflow اجرایی `ai-review.yml`، `automated_regime_paper.yml`، `bale_schedule_watchdog.yml` و `groq_no_tools_check.yml` به _disabled منتقل شده‌اند؛ `bale_chat.yml` نیز در ریشه و disabled_manually باقی می‌ماند.
+- فایل‌های کد Groq خطادار همچنان در archive/disabled_agents نگهداری می‌شوند؛ هیچ کد اجرایی جدیدی اضافه نشده است.
+- این اصلاح برای حفظ CI روی PR انجام شد؛ هنوز هیچ workflow dispatch یا PAPER اجرا نشده است.
