@@ -26,7 +26,6 @@ EXPECTED_WORKFLOWS = {
 ARCHIVED_WORKFLOWS = {
     "ai-review.yml": ".github/workflows/_disabled/ai-review.yml",
     "automated_regime_paper.yml": ".github/workflows/_disabled/automated_regime_paper.yml",
-    "bale_schedule_watchdog.yml": ".github/workflows/_disabled/bale_schedule_watchdog.yml",
     "groq_no_tools_check.yml": ".github/workflows/_disabled/groq_no_tools_check.yml",
     "bale_chat.yml": "archive/disabled_agents/bale/bale_chat.yml",
 }
@@ -39,7 +38,7 @@ CRITICAL_FILES = (
     ".github/workflows/control_center_tests.yml",
     ".github/workflows/_disabled/ai-review.yml",
     ".github/workflows/_disabled/automated_regime_paper.yml",
-    ".github/workflows/_disabled/bale_schedule_watchdog.yml",
+    "archive/disabled_agents/bale/bale_schedule_watchdog.yml",
     ".github/workflows/_disabled/groq_no_tools_check.yml",
     "archive/disabled_agents/bale/bale_chat.yml",
     "archive/disabled_agents/bale/bale_gateway.py",
