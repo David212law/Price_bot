@@ -12,7 +12,7 @@ These files are preserved outside the top-level workflow directory and are not r
 
 1. `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
 2. `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research and PAPER replay; paused until manager acceptance.
-4. `.github/workflows/_disabled/groq_no_tools_check.yml` — legacy provider-compatibility diagnostic.
+3. `.github/workflows/_disabled/groq_no_tools_check.yml` — legacy provider-compatibility diagnostic.
 5. `archive/disabled_agents/bale/bale_chat.yml` — Bale polling workflow, permanently removed from the active workflow directory.
 6. `archive/disabled_agents/bale/bale_gateway.py` — original Bale gateway implementation.
 7. `archive/disabled_agents/bale/bale_schedule_watchdog.yml` — retired Bale watchdog.\n7. `archive/disabled_agents/bale/test_bale_gateway.py` and `bale_state.json` — archived tests and runtime offset.
@@ -21,7 +21,7 @@ Older experiments and retired workflows remain archived in the same directory. T
 
 ## Manager status
 
-- ChatGPT Automation `مدیر اجرایی Price_bot` is configured but **PAUSED**.
+- ChatGPT Automation `مدیر اجرایی ساده Price_bot` is configured but **PAUSED**.
 - `scripts/control_center.py` and `control_center/config/agents.json` are legacy Groq-based components; role labels do not create independent agents.
 - No new programmer, reviewer or external provider tools have been connected or validated.
 - The intended order is: archive legacy Bale and code-based assistants → stabilize the no-code executive manager → connect one free tool at a time → independently test programmer and reviewer. Bale is not scheduled for restoration.
