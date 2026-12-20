@@ -4,8 +4,7 @@
 
 Exactly one top-level workflow is retained. This inventory must stay synchronized with `scripts/health_monitor.py:EXPECTED_WORKFLOWS`; `tests/test_health_monitor.py` verifies the active root inventory and the archive paths.
 
-1. `.github/workflows/bale_chat.yml` — retained for recovery, but GitHub currently marks it `disabled_manually`. It does not poll Bale while disabled.
-2. `.github/workflows/control_center_tests.yml` — the only active CI guard. It runs on pull requests or manual dispatch and has **no schedule**. It is not an operational agent and does not start PAPER research.
+1. `.github/workflows/control_center_tests.yml` — the only active CI guard. It runs on pull requests or manual dispatch and has **no schedule**. It is not an operational agent and does not start PAPER research.
 
 ## Archived operational workflows
 
