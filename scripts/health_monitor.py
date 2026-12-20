@@ -19,23 +19,32 @@ if str(ROOT) not in sys.path:
 
 from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
+# Top-level workflow files retained during the manager-first freeze.
+# Bale is disabled manually in GitHub; Control Center Tests is PR/manual CI only.
 EXPECTED_WORKFLOWS = {
     "bale_chat.yml",
-    "bale_schedule_watchdog.yml",
-    "automated_regime_paper.yml",
     "control_center_tests.yml",
-    "groq_no_tools_check.yml",
+}
+ARCHIVED_WORKFLOWS = {
+    "ai-review.yml": ".github/workflows/_disabled/ai-review.yml",
+    "automated_regime_paper.yml": ".github/workflows/_disabled/automated_regime_paper.yml",
+    "bale_schedule_watchdog.yml": ".github/workflows/_disabled/bale_schedule_watchdog.yml",
+    "groq_no_tools_check.yml": ".github/workflows/_disabled/groq_no_tools_check.yml",
 }
 CRITICAL_FILES = (
     "requirements-paper.txt",
     "scripts/control_center.py",
+    "scripts/project_control.py",
     "scripts/bale_gateway.py",
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
     ".github/workflows/bale_chat.yml",
-    ".github/workflows/bale_schedule_watchdog.yml",
-    ".github/workflows/automated_regime_paper.yml",
     ".github/workflows/control_center_tests.yml",
+    ".github/workflows/_disabled/ai-review.yml",
+    ".github/workflows/_disabled/automated_regime_paper.yml",
+    ".github/workflows/_disabled/bale_schedule_watchdog.yml",
+    ".github/workflows/_disabled/groq_no_tools_check.yml",
+    "archive/disabled_agents/groq_agent.py",
 )
 PYTHON_FILES = (
     "scripts/control_center.py",
@@ -62,6 +71,12 @@ def inspect_repository(root: pathlib.Path = ROOT) -> dict:
     else:
         problems.append("missing_workflow_directory")
 
+    for name, relative in ARCHIVED_WORKFLOWS.items():
+        if not (root / relative).is_file():
+            problems.append("missing_archived_workflow:" + relative)
+        if (workflow_dir / name).exists():
+            problems.append("archived_workflow_still_in_root:" + name)
+
     for relative in PYTHON_FILES:
         path = root / relative
         if path.is_file():
@@ -70,7 +85,7 @@ def inspect_repository(root: pathlib.Path = ROOT) -> dict:
             except (SyntaxError, UnicodeError) as exc:
                 problems.append("python_syntax_error:" + relative + ":" + str(getattr(exc, "lineno", "?")))
 
-    paper_workflow = root / ".github" / "workflows" / "automated_regime_paper.yml"
+    paper_workflow = root / ".github" / "workflows" / "_disabled" / "automated_regime_paper.yml"
     if paper_workflow.is_file():
         text = paper_workflow.read_text(encoding="utf-8")
         required = (
