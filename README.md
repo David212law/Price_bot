@@ -12,11 +12,11 @@ Exactly one top-level workflow file remains:
 - `.github/workflows/bale_chat.yml` — preserved for recovery, but GitHub marks it `disabled_manually`; it does not poll Bale.
 
 **No GitHub Actions workflow is active.** The former CI guard and all operational workflows are preserved under `.github/workflows/_disabled/`:
-- `ai-review.yml` — legacy Groq assistant.
-- `automated_regime_paper.yml` — scheduled research/PAPER cycle.
-- `bale_schedule_watchdog.yml` — Bale liveness watchdog.
-- `control_center_tests.yml` — CI tests; archived until the manager is accepted.
-- `groq_no_tools_check.yml` — provider diagnostic.
+- `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant.
+- `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research/PAPER cycle.
+- `.github/workflows/_disabled/bale_schedule_watchdog.yml` — Bale liveness watchdog.
+- `.github/workflows/_disabled/control_center_tests.yml` — CI tests; archived until the manager is accepted.
+- `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic.
 
 The legacy `scripts/groq_agent.py` is preserved at `archive/disabled_agents/groq_agent.py`. No source code or workflow has been permanently deleted.
 
