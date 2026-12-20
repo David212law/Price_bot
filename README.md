@@ -14,7 +14,7 @@ Two top-level workflows are intended:
 
 The Groq assistant source is `scripts/groq_agent.py`; a backup copy remains at `archive/disabled_agents/groq_agent.py`. The legacy workflow copy remains at `.github/workflows/_disabled/ai-review.yml`.
 
-The Bale agent and all Bale operational workflows remain archived and disabled:
+The retired diagnostics and PAPER workflow remain archived and disabled:\n- `.github/workflows/_disabled/automated_regime_paper.yml`\n- `.github/workflows/_disabled/groq_no_tools_check.yml`\n\nThe Bale agent and all Bale operational workflows remain archived and disabled:
 - `archive/disabled_agents/bale/bale_chat.yml`
 - `archive/disabled_agents/bale/bale_gateway.py`
 - `archive/disabled_agents/bale/bale_schedule_watchdog.yml`
