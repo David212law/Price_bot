@@ -10,7 +10,7 @@ The repository is restoring its Groq repository assistant under a separate revie
 
 Two top-level workflows are intended:
 - `.github/workflows/control_center_tests.yml` — CI guard for PR/manual; no schedule and no PAPER execution.
-- `.github/workflows/ai-review.yml` — Groq assistant for PR review, Issue triage, manual repository summary, and daily report. It uses only contents:read, pull-requests:write and issues:write. Its actual operation remains unverified until a successful Actions run and resulting review/comment are observed.
+- `.github/workflows/ai-review.yml` — Groq assistant for PR review, Issue triage, manual repository summary, and daily report. It uses only contents:read, pull-requests:write and issues:write. The PR-review event has succeeded and a Groq review comment was observed; manual dispatch, Issue triage and scheduled reporting remain untested.
 
 The Groq assistant source is `scripts/groq_agent.py`; a backup copy remains at `archive/disabled_agents/groq_agent.py`. The legacy workflow copy remains at `.github/workflows/_disabled/ai-review.yml`.
 
@@ -45,7 +45,7 @@ The retired diagnostics and PAPER workflow remain archived and disabled:\n- `.gi
 |---|---|
 | Executive manager | ChatGPT Automation «مدیر اجرایی ساده Price_bot» — PAUSED |
 | CI guard | `.github/workflows/control_center_tests.yml` — PR/manual only |
-| Groq assistant | `scripts/groq_agent.py` + `.github/workflows/ai-review.yml` — restored in review PR; pending validation |
+| Groq assistant | `scripts/groq_agent.py` + `.github/workflows/ai-review.yml` — PR #114 open; CI and PR-review event PASS; remaining triggers untested |
 | Independent reviewer candidates | Pullfrog / CodeRabbit — not connected |
 | Archived Bale agent | `archive/disabled_agents/bale/` |
 | PAPER research engine | `scripts/research/automated_regime_paper.py` — retained; schedule disabled |
