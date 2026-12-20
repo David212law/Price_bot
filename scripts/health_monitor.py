@@ -19,14 +19,14 @@ if str(ROOT) not in sys.path:
 
 from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
-# Top-level workflow files retained during the manager-first freeze.
-# Bale is disabled manually in GitHub; Control Center Tests is PR/manual CI only.
+# Only the disabled Bale workflow file remains at the top level during freeze.
+# All executable workflows, including CI, are archived until manager acceptance.
 EXPECTED_WORKFLOWS = {
     "bale_chat.yml",
-    "control_center_tests.yml",
 }
 ARCHIVED_WORKFLOWS = {
     "ai-review.yml": ".github/workflows/_disabled/ai-review.yml",
+    "control_center_tests.yml": ".github/workflows/_disabled/control_center_tests.yml",
     "automated_regime_paper.yml": ".github/workflows/_disabled/automated_regime_paper.yml",
     "bale_schedule_watchdog.yml": ".github/workflows/_disabled/bale_schedule_watchdog.yml",
     "groq_no_tools_check.yml": ".github/workflows/_disabled/groq_no_tools_check.yml",
@@ -39,7 +39,7 @@ CRITICAL_FILES = (
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
     ".github/workflows/bale_chat.yml",
-    ".github/workflows/control_center_tests.yml",
+    ".github/workflows/_disabled/control_center_tests.yml",
     ".github/workflows/_disabled/ai-review.yml",
     ".github/workflows/_disabled/automated_regime_paper.yml",
     ".github/workflows/_disabled/bale_schedule_watchdog.yml",
