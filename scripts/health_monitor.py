@@ -19,10 +19,8 @@ if str(ROOT) not in sys.path:
 
 from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
-# Top-level workflow files retained during the manager-first freeze.
-# Bale is disabled manually in GitHub; Control Center Tests is PR/manual CI only.
+# Only the PR/manual CI guard remains active; all operational workflows are archived.
 EXPECTED_WORKFLOWS = {
-    "bale_chat.yml",
     "control_center_tests.yml",
 }
 ARCHIVED_WORKFLOWS = {
@@ -30,20 +28,23 @@ ARCHIVED_WORKFLOWS = {
     "automated_regime_paper.yml": ".github/workflows/_disabled/automated_regime_paper.yml",
     "bale_schedule_watchdog.yml": ".github/workflows/_disabled/bale_schedule_watchdog.yml",
     "groq_no_tools_check.yml": ".github/workflows/_disabled/groq_no_tools_check.yml",
+    "bale_chat.yml": "archive/disabled_agents/bale/bale_chat.yml",
 }
 CRITICAL_FILES = (
     "requirements-paper.txt",
     "scripts/control_center.py",
     "scripts/project_control.py",
-    "scripts/bale_gateway.py",
     "scripts/trade_reporting_agent.py",
     "scripts/research/automated_regime_paper.py",
-    ".github/workflows/bale_chat.yml",
     ".github/workflows/control_center_tests.yml",
     ".github/workflows/_disabled/ai-review.yml",
     ".github/workflows/_disabled/automated_regime_paper.yml",
     ".github/workflows/_disabled/bale_schedule_watchdog.yml",
     ".github/workflows/_disabled/groq_no_tools_check.yml",
+    "archive/disabled_agents/bale/bale_chat.yml",
+    "archive/disabled_agents/bale/bale_gateway.py",
+    "archive/disabled_agents/bale/test_bale_gateway.py",
+    "archive/disabled_agents/bale/bale_state.json",
     "archive/disabled_agents/groq_agent.py",
 )
 PYTHON_FILES = (
@@ -116,23 +117,7 @@ def inspect_repository(root: pathlib.Path = ROOT) -> dict:
     }
 
 
-def _send_bale(text: str) -> None:
-    token = os.environ.get("BALE_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("BALE_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return
-    payload = json.dumps({"chat_id": chat_id, "text": text}, ensure_ascii=False).encode()
-    request = urllib.request.Request(
-        "https://tapi.bale.ai/bot" + token + "/sendMessage",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(request, timeout=20) as response:
-        if response.status >= 300:
-            raise RuntimeError("Bale notification failed with HTTP " + str(response.status))
-
-
-def run(root: pathlib.Path = ROOT, notify: bool = True, write_state: bool = True) -> dict:
+def run(root: pathlib.Path = ROOT, notify: bool = False, write_state: bool = True) -> dict:
     read_required_project_documents(root)
     result = inspect_repository(root)
     result["checked_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
