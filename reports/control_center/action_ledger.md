@@ -1749,3 +1749,14 @@
 - مدیر اجرایی ابتدا تثبیت می‌شود؛ سپس ابزارها یک‌به‌یک و فقط با سهمیه رایگان متصل می‌شوند. Bale، PAPER engine، کدهای کنترل‌سنتر و اسناد اصلی حذف/بازنویسی نشده‌اند.
 - هیچ workflow_dispatch، rerun، PAPER run، معامله واقعی، برداشت، انتقال وجه، secret، permission، account، branch protection، خرید یا هزینه‌ای تغییر/اجرا نشد.
 - وضعیت نهایی: FREEZE VERIFIED؛ مدیر PAUSED؛ CI guard تنها workflow فعال؛ آرشیو قابل‌بازیابی؛ اتصال ابزارها مرحله بعد و هنوز انجام‌نشده است.
+
+
+### ACT-20261220-FINAL-WORKFLOW-FREEZE — پیش از اقدام
+- محرک: دستور صریح مالک برای غیرفعال‌کردن همه workflowها؛ استثنای موقت CI نیز باید پس از اجرای آزمون‌های لازم آرشیو شود.
+- وضعیت مبنا: PR #109 و #110 ادغام شده‌اند؛ main=f20da4525c206e5b0b7f4dbe06421cc5b5da7ba4. Bale workflow در GitHub disabled_manually؛ Control Center Tests هنوز active فقط برای PR/manual و بدون schedule بود؛ چهار workflow دیگر در _disabled و کد Groq در archive نگهداری می‌شوند.
+- هدف: انتقال `control_center_tests.yml` به `.github/workflows/_disabled/` تا هیچ workflow فعالی باقی نماند؛ حفظ فایل برای بازیابی آینده.
+- محدوده: workflow CI، Health Monitor، regression tests، README، WORKFLOW_CATALOG، PROJECT_CONTROL، EXECUTIVE_MANAGER، STATE، CURRENT_TASK و action_ledger؛ هیچ کد معاملاتی/PAPER/secret/permission/account تغییر نمی‌کند.
+- مجوز مالک: دستور صریح جاری «همه رو غیر فعال کن»؛ این PR مرحله نهایی توقف همه workflowهاست.
+- ریسک/کنترل: CI فعلی قبل از merge همین PR اجرا می‌شود؛ پس از merge، CI خودکار متوقف خواهد بود تا مدیر اجرایی پذیرفته شود و workflow آزمون با PR مستقل بازگردد. هیچ حذف دائمی انجام نمی‌شود.
+- گیت پنج‌سندی main: PASS؛ PROJECT_CONTROL.md=026a607c48dfb50fccbf634abc201fd41eb59f0a; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=5ce3ae140999cfc3f63b181cbeb660bc50e6374c; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=46fa055c6f28b2dd6bcf08ed1e1d930c18206ee2.
+- هیچ dispatch، rerun، PAPER، معامله واقعی، برداشت، انتقال وجه یا هزینه‌ای انجام نشود.
