@@ -1675,3 +1675,55 @@
   - docs/CURRENT_TASK.md: chars=3063; sha256=0977a6f68abe013174e48a8b7eb70a37c36eb1dc13404a35b1885d0c07f201f5
 - نتیجه: BASIC_PUBLIC_CONNECTIVITY_PASS / P2_PASS_WITH_WARNINGS / YAHOO_READ_ONLY_FEED_PASS / T3_FULL_OPEN / WALLEX_NOT_ACCEPTED / LIVE_BALE_E2E_OPEN.
 - هیچ dispatch، PAPER جدید، سفارش واقعی، secret، credential یا اتصال حساب انجام نشد.
+
+
+### ACT-20261220-MANAGER-FIRST-FREEZE — پیش از اقدام
+- زمان UTC: 2026-12-20؛ عامل: ChatGPT / GitHub repository connector.
+- محرک: دستور صریح مالک برای توقف گردش‌کارهای خطادار، آرشیو بخش‌های نامناسب، نگهداری غیرفعال اجزای قابل‌بازیابی و ایجاد مدیر اجرایی پیش از اتصال ابزارها.
+- گیت پنج‌سندی main پیش از اقدام: PASS؛ HEAD=da95ad7a06c8f1772dc1c4ccc81a083b226f93b1؛ PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261؛ PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0؛ docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862؛ docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a؛ docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- هدف: توقف امن همه workflowهای فعال غیرمدیر، آرشیو دستیار Groq خطادار و حفظ کدهای پایه قابل‌بازیابی؛ بدون حذف دائمی.
+- محدوده پیشنهادی: انتقال workflowهای ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml به .github/workflows/_disabled/؛ انتقال scripts/groq_agent.py به archive/disabled_agents/groq_agent.py؛ حفظ .github/workflows/bale_chat.yml در مسیر فعلی با وضعیت disabled_manually و حفظ scripts/control_center.py، scripts/project_control.py، scripts/bale_gateway.py، کد PAPER، تست‌ها و اسناد.
+- وضعیت فعلی پیش از اقدام: ai-review.yml و bale_chat.yml در GitHub disabled_manually؛ automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml فعال بودند. اتوماسیون ChatGPT قبلی نیز paused بود.
+- مدیر اجرایی: اتوماسیون موجود به «مدیر اجرایی Price_bot» بازتعریف و با موفقیت ذخیره شد؛ is_enabled=false / paused. این مدیر هنوز اجرا نشده و هیچ ابزار جدیدی متصل نشده است.
+- مجوز مالک: درخواست صریح همین گفتگو برای غیرفعال‌سازی همه گردش‌کارها و آرشیو بخشی از آن‌ها؛ این PR فقط انتقال قابل‌بازیابی workflowها/اسکریپت خطادار است.
+- ریسک/کنترل: با انتقال workflowها به _disabled، اجرای زمان‌بندی‌شده متوقف می‌شود؛ CI خودکار نیز تا بازگرداندن control_center_tests.yml غیرفعال می‌ماند. هیچ secret/credential/permission/account/branch protection/cost تغییر نمی‌کند؛ هیچ dispatch/PAPER/trading/live action انجام نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED/RUNNING؛ شاخه مستقل ساخته شد؛ تغییر هنوز روی main اعمال نشده و تا merge شدن PR هیچ ادعای توقف کامل نمی‌شود.
+
+
+#### نتیجه آماده‌سازی مدیر و آرشیو — ACT-20261220-MANAGER-FIRST-FREEZE
+- مدیر اجرایی ChatGPT با موفقیت به‌عنوان «مدیر اجرایی Price_bot» بازتعریف و ذخیره شد؛ وضعیت PAUSED باقی ماند. هیچ اجرای زمان‌بندی‌شده یا اتصال ابزار جدید انجام نشد.
+- در شاخه مستقل `ops/freeze-and-archive-20261220`، workflowهای ai-review.yml، automated_regime_paper.yml، bale_schedule_watchdog.yml، control_center_tests.yml و groq_no_tools_check.yml به `.github/workflows/_disabled/` منتقل شدند؛ `scripts/groq_agent.py` به `archive/disabled_agents/groq_agent.py` منتقل شد. READMEهای راهنمای بازیابی و سند `docs/EXECUTIVE_MANAGER.md` افزوده شدند.
+- `.github/workflows/bale_chat.yml` و کدهای `scripts/control_center.py`، `scripts/project_control.py`، `scripts/bale_gateway.py`، موتور PAPER، تست‌ها و secrets دست‌نخورده‌اند. Bale در GitHub همچنان disabled_manually است.
+- تغییرات هنوز فقط روی شاخه PR هستند؛ تا merge، چهار workflow فعال قبلی در main ممکن است همچنان اجرا شوند. این مرحله را توقف کامل main گزارش نکنید.
+- محدودیت عملیاتی: اتصال GitHub این نشست فقط عملیات GET برای وضعیت Workflow را ارائه می‌دهد و endpoint مستقیم disable workflow در دسترس نبود؛ بنابراین توقف سایر Workflowها از مسیر PR و انتقال به پوشه غیرفعال آماده شد.
+- CI روی PR باید قبل از ادغام بررسی شود؛ چون control_center_tests.yml نیز منتقل شده، پس از ادغام CI عادی تا بازگرداندن آن در مرحله بعد غیرفعال خواهد بود.
+- هیچ workflow dispatch، rerun، PAPER، معامله واقعی، secret، permission، account، خرید یا هزینه‌ای انجام نشد.
+- وضعیت اقدام: PR آماده بازبینی؛ توقف نهایی main تا ادغام و read-back نهایی OPEN.
+
+
+#### اصلاح محدوده CI در PR — ACT-20261220-MANAGER-FIRST-FREEZE
+- بازبینی PR نشان داد هیچ check خودکاری روی head اولیه ثبت نشده است؛ برای حفظ گیت کیفیت، `control_center_tests.yml` از پوشه _disabled به ریشه بازگردانده شد تا فقط روی pull_request و workflow_dispatch اجرا شود؛ schedule ندارد و عامل اجرایی/معاملاتی نیست.
+- در نتیجه، چهار workflow اجرایی `ai-review.yml`، `automated_regime_paper.yml`، `bale_schedule_watchdog.yml` و `groq_no_tools_check.yml` به _disabled منتقل شده‌اند؛ `bale_chat.yml` نیز در ریشه و disabled_manually باقی می‌ماند.
+- فایل‌های کد Groq خطادار همچنان در archive/disabled_agents نگهداری می‌شوند؛ هیچ کد اجرایی جدیدی اضافه نشده است.
+- این اصلاح برای حفظ CI روی PR انجام شد؛ هنوز هیچ workflow dispatch یا PAPER اجرا نشده است.
+
+
+### ACT-20261220-HEALTH-INVENTORY-ALIGNMENT — پیش از اقدام
+- محرک: CI run 50613541617 در PR #109 پس از موفقیت checkout/setup/dependency install و compile، در test_health_monitor شکست خورد.
+- علت شواهددار: health_monitor.py و regression tests هنوز پنج workflow قدیمی را در ریشه لازم می‌دانند؛ سه workflow منتقل‌شده (bale_schedule_watchdog.yml، groq_no_tools_check.yml و automated_regime_paper.yml) باعث FileNotFoundError و mismatch در EXPECTED_WORKFLOWS شدند. CI run: https://github.com/David212law/Price_bot/actions/runs/50613541617.
+- هدف: همسان‌سازی Health Monitor، regression tests، README و WORKFLOW_CATALOG با ساختار manager-first freeze؛ حفظ fail-closed بودن و الزام وجود فایل‌های آرشیوی.
+- محدوده: scripts/health_monitor.py، tests/test_health_monitor.py، README.md، docs/WORKFLOW_CATALOG.md، PROJECT_CONTROL.md، docs/CURRENT_TASK.md و action_ledger؛ فقط inventory/validation و مستندات. هیچ workflow/secret/permission/account/trading logic تغییر دیگری ندارد.
+- مجوز مالک: دستور صریح همین گفتگو برای توقف workflowها و آرشیو قابل‌بازیابی؛ اصلاح کوچک لازم برای حفظ آزمون سلامت و کنترل ساختار.
+- ریسک/کنترل: EXPECTED_WORKFLOWS به دو فایل ریشه (Bale نگهداری‌شده و CI PR/manual) محدود می‌شود؛ آرشیوها جداگانه الزام وجود خواهند داشت؛ هیچ schedule/dispatch/PAPER اجرا نمی‌شود. CI باید دوباره PASS شود؛ در غیر این صورت merge ممنوع.
+- گیت پنج‌سندی main پیش از اقدام: PASS؛ HEAD=da95ad7a06c8f1772dc1c4ccc81a083b226f93b1؛ PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- وضعیت پیش از اقدام: PR #109 باز؛ run 50613541617 FAILED در 3 خطای missing workflow و 1 خطای inventory؛ هیچ ادغام انجام نشده است.
+
+
+#### نتیجه همسان‌سازی Health Monitor و CI — ACT-20261220-HEALTH-INVENTORY-ALIGNMENT
+- پس از شواهد run 50613541617، موجودی workflow در `scripts/health_monitor.py` به دو فایل ریشه محدود شد: `bale_chat.yml` (نگهداری‌شده/disabled_manually) و `control_center_tests.yml` (PR/manual CI بدون schedule). چهار workflow عملیاتی در `ARCHIVED_WORKFLOWS` تعریف و وجود مسیر آرشیو آن‌ها به‌صورت fail-closed بررسی می‌شود.
+- مسیر PAPER workflow در Health Monitor به نسخه آرشیوی منتقل شد؛ کد PAPER و کدهای پایه حذف نشده‌اند.
+- regression tests برای inventory دو فایل ریشه، وجود workflowهای آرشیوی، مسیرهای صحیح Groq/Watchdog و تطابق README و WORKFLOW_CATALOG به‌روزرسانی شدند.
+- README، docs/WORKFLOW_CATALOG.md، PROJECT_CONTROL.md، docs/STATE.md و docs/CURRENT_TASK.md با تصمیم manager-first و وضعیت freeze هم‌راستا شدند؛ سند docs/EXECUTIVE_MANAGER.md حفظ شد.
+- run 50613541617 شکست اولیه را با سه FileNotFoundError و یک inventory mismatch ثبت کرد؛ تغییرات فوق برای رفع همان علت انجام شد. CI مجدد روی head جدید هنوز در انتظار نتیجه است؛ ادغام ممنوع تا PASS کامل.
+- هیچ provider API، secret، permission، حساب، workflow dispatch، PAPER یا معامله واقعی اجرا/تغییر نشد.
+- وضعیت اقدام: اصلاحات روی شاخه PR #109 ثبت شد؛ تأیید نهایی هنوز OPEN است.

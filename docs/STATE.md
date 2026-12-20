@@ -13,12 +13,12 @@
 - Gateway journal، in_progress، offset پس از تعیین تکلیف، نوشتن اتمیک و recovery at-most-once دارد؛ آزمون‌های fault/recovery در CI پوشش داده شده‌اند.
 - PR #100 در main ادغام شد؛ CI run 50485444572، 116 تست/7 suite و compile کنترل‌سنتر/PAPER موفق بود.
 - PR #102 با squash merge در main: 7f354c8e94cf54603f88eb40c2a250bb31d8623f؛ مسیر عادی گزارش از save_report واحد، ref/commit، پنج SHA-256 و مدل/provider استفاده می‌کند و snapshot پیش/پس کنترل می‌شود.
-- PR #102 همچنین preflight سلامت بدون نوشتن را قبل از Gateway اجرا می‌کند؛ برای درخواست صریح فقط‌خواندنی، health-state و commit مخزن skip می‌شوند و offset/journal، action_ledger و watermark گزارش در GitHub Actions cache خارج از git نگهداری می‌شوند.
+- PR #102: preflight سلامت read-only پیش از Gateway؛ offset/journal، action_ledger و watermark در GitHub Actions cache خارج از git نگهداری می‌شوند.
 - CI نهایی PR #102: run 50493569158، هفت suite با 17، 45، 14، 14، 9، 3 و 21 تست؛ مجموع 123 تست PASS؛ compile کنترل‌سنتر و PAPER PASS.
 - داده عمومی چهار venue در run 50447741320 دریافت شد. P2 run 48865483217: Aster/Hyperliquid/KuCoin spot+futures چهار بازار 1500 bar، بدون gap؛ Wallex دو بازار فقط 481 bar، یک gap تاریخی 8h و 1019 bar trim؛ fee/volume unit تأییدنشده. PASS_WITH_WARNINGS؛ شاخه P2 ادغام نشده.
 - Yahoo Finance BTC-USD/ETH-USD از Windsor.ai متصل است؛ pull read-only برابر 1660 ردیف، 829 close معتبر برای هر نماد، data_fetched_at=2026-12-19T13:48:06Z و cache_age خالی. Timestamp هر bar در خروجی نیست، پس cross-check دقیق هنوز OPEN است.
 - main run 50447741320 برای Wallex آخرین candle را 05:00Z در run 05:16Z و fee proxy=0.0006 ثبت کرده؛ bar ممکن است ناقص/ناهم‌تراز باشد. تا ادغام/اثبات adapter P2، Wallex برای PASS پذیرفته نیست.
-- این شواهد runtime/CI هستند؛ پذیرش زنده مسیر پیام Bale و cache پس از ادغام هنوز انجام نشده است.
+- Bale live E2E هنوز پذیرفته نشده؛ workflowهای اجرایی در مرحله توقف و سامان‌دهی هستند.
 - تفویض مالک در 2026-12-19: ایجنت نگهداری برای اصلاحات محدود ضدفراموشی/نظارت/سلامت/Gateway می‌تواند شاخه بسازد، تست کند و PR خودش را فقط پس از عبور کامل از بند 11 PROJECT_CONTROL ادغام کند.
 - تفویض شامل trading/PAPER logic، strategy، venue، secrets، permissions، حساب، هزینه یا PR دیگران نیست؛ هر گیت نامعلوم/ناموفق → توقف امن.
 - عدم فراموشی مطلق یا تبعیت تمام عامل‌های خارجی تضمین‌شدنی نیست؛ فقط مسیرهای آزموده‌شده compliant محسوب می‌شوند.
@@ -31,6 +31,7 @@
 5. T1 ممیزی ابزارهای مستقل و T3 اتصال عمومی چهار venue هنوز شواهد زنده PASS ندارند.
 
 ## قواعد حیاتی
+- مدیر اجرایی Price_bot به‌صورت ChatGPT Automation تعریف شده ولی PAUSED است؛ ابزار جدیدی متصل یا آزموده نشده است. ترتیب اجرا: تثبیت مدیر، توقف امن workflowها، سپس اتصال مرحله‌ای ابزارها.
 - هیچ معامله واقعی مجاز نیست؛ فقط سبد رژیم جاری فعال باشد.
 - PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر حساب مجاز نیست.
 - Secret/credential خوانده یا چاپ نشود.
