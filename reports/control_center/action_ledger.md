@@ -1783,3 +1783,14 @@
 - CI run 50662310709 نیز در test_project_control.py شکست خورد؛ تاریخ آزمون با STATE هم‌تراز شد اما بازنویسی STATE باعث حذف دو عبارت اجباری ایمنی شده بود.
 - اصلاح محدود: عبارت‌های دقیق «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» به بخش قواعد حیاتی STATE بازگردانده شدند؛ هیچ قاعده‌ای تضعیف نشد.
 - CI جدید باید روی آخرین head اجرا و PASS کامل شود؛ تا آن زمان ادغام انجام نمی‌شود.
+
+
+### ACT-20261220-ARCHIVE-BALE-AND-SIMPLIFY-MANAGER — نتیجه نهایی پس از ادغام
+- PR #112 با squash merge در main ادغام شد: https://github.com/David212law/Price_bot/pull/112
+- Merge commit: afd0861a046060aa440d16e0039dd2b9f4aa7b60.
+- CI نهایی روی آخرین head پیش از ادغام: run 50662384064، conclusion=success؛ compile کنترل‌سنتر و PAPER موفق؛ 106 تست در هفت suite PASS (17، 45، 0، 14، 9، 3، 18).
+- پس از ادغام، HEAD main و پنج سند مرجع دوباره خوانده شدند؛ پنج سند موجود و غیرخالی‌اند. موجودی ریشه .github/workflows فقط control_center_tests.yml است.
+- پنج جزء Bale در archive/disabled_agents/bale/ موجودند: workflow، gateway اصلی، watchdog، state و تست اختصاصی. scripts/bale_gateway.py فقط stub بی‌اثر است. هیچ Bale polling/notification path فعال نیست.
+- مدیر ChatGPT Automation با عنوان «مدیر اجرایی ساده Price_bot» پیکربندی و PAUSED است؛ هیچ ابزار برنامه‌نویس/بازبین جدیدی متصل نشده است.
+- هیچ Secret، credential، permission، حساب، branch protection، PAPER، معامله واقعی، سفارش، برداشت، انتقال وجه یا هزینه‌ای تغییر/اجرا نشد.
+- نتیجه: Bale در main آرشیو شد؛ مدیر بدون کدنویسی آماده اما متوقف است؛ گام بعدی پس از تأیید مالک، ارزیابی و اتصال مرحله‌ای ابزارهای آماده رایگان است.
