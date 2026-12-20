@@ -1,74 +1,59 @@
 # Price_bot
 
-**Current purpose:** automated, regime-aware cryptocurrency research and **paper-only** portfolio replay.
+**Current purpose:** automated, regime-aware cryptocurrency research and **paper-only** portfolio replay. Live trading, withdrawals and account-permission changes are prohibited.
 
-**Project control and action ledger:** [PROJECT_CONTROL.md](PROJECT_CONTROL.md) — mandatory project rules, execution plan, decisions, and the append-only action history. Read it before any project action.
+**Project control and action ledger:** [PROJECT_CONTROL.md](PROJECT_CONTROL.md) — mandatory project rules, execution plan, decisions and append-only action history. Read it before any project action.
 
-The current architecture has five active GitHub Actions workflows: the central Bale control center, its fail-closed schedule watchdog, the scheduled PAPER research cycle, core regression tests, and a Groq provider-compatibility diagnostic. The watchdog only dispatches the existing Bale poller when it is stale; it is not a second bot or a trading workflow.
+## Current operational status — 2026-12-20
 
-## Current architecture
+The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی Price_bot»** has been configured but is **PAUSED**. No new programmer/reviewer tools have been connected or tested.
 
-```text
-Bale commands + scheduled polling
-  -> .github/workflows/bale_chat.yml (central Bale poller; every 5 minutes)
-  -> scripts/bale_gateway.py
-  -> scripts/control_center.py (central AI commander)
-  -> repository search/read + approved test/PAPER dispatch + workflow monitoring
+Exactly two top-level workflow files are retained:
+- `.github/workflows/bale_chat.yml` — preserved for recovery, but GitHub currently marks it `disabled_manually`; it does not poll Bale.
+- `.github/workflows/control_center_tests.yml` — the only active CI guard; runs on pull requests or manual dispatch and has **no schedule**. It is not an agent or trading workflow.
 
-.github/workflows/bale_schedule_watchdog.yml (every 5 minutes at minute 4/9/14/...)
-  -> five-document fail-closed preflight
-  -> inspect the latest bale_chat.yml run
-  -> dispatch only the existing bale_chat.yml when stale (>12 minutes)
+Operational workflows are archived and cannot be triggered from the top-level workflows directory:
+- `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
+- `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research/PAPER workflow, paused.
+- `.github/workflows/_disabled/bale_schedule_watchdog.yml` — Bale liveness watchdog, paused.
+- `.github/workflows/_disabled/groq_no_tools_check.yml` — provider diagnostic workflow, paused.
 
-.github/workflows/automated_regime_paper.yml (scheduled research and PAPER replay)
-  -> scripts/research/automated_regime_paper.py
-  -> regime-aware walk-forward selection
-  -> fee/slippage/funding-aware PAPER replay
-  -> research artifacts
-  -> workflow_run event to bale_chat.yml
-  -> PAPER notifications and daily digest sent by the central Bale workflow
+The legacy `scripts/groq_agent.py` is preserved at `archive/disabled_agents/groq_agent.py`. No source code or workflow has been permanently deleted.
 
-.github/workflows/control_center_tests.yml
-  -> core regression tests and provider-diagnostic regression coverage
+## Retained components
 
-.github/workflows/groq_no_tools_check.yml
-  -> gated Groq no-tools, synthetic tool-call/follow-up, and read-only Z.ai fallback compatibility probes
-```
+- `scripts/control_center.py`, `scripts/project_control.py`, `scripts/bale_gateway.py`, the PAPER research engine, reporting helpers and tests are preserved for later review.
+- The existing Bale bot is retained but inactive. It will not be rebuilt or replaced.
+- The old Groq-based control center is not the new executive manager; role labels in `control_center/config/agents.json` do not create independent agents.
 
-## Operating and safety rules
+## Safety and recovery
 
-- **Paper only.** The automated research engine does not submit exchange orders.
-- No live trading, withdrawals, or account-permission changes are authorized by this repository workflow.
-- `bale_chat.yml` is the only active workflow that polls Bale and the only active workflow that sends Bale reports.
-- The PAPER reporting code is a helper invoked by the central Bale workflow; it has no independent schedule or workflow.
-- `bale_schedule_watchdog.yml` is active and only dispatches the existing `bale_chat.yml` when the poller is stale; it never creates a replacement bot or starts PAPER research.
-- `groq_no_tools_check.yml` is an opt-in/push-scoped provider diagnostic. Its synthetic tool is validated but never executed; it does not dispatch other workflows or place orders.
-- Research/benchmark workflows and standalone provider smoke workflows are archived under `.github/workflows/_disabled/`; they are not prerequisites for the routine paper cycle.
-- Historical code, provider smoke scripts, and retired reporting/watchdog helpers are retained under `archive/` or `.github/workflows/_disabled/` where useful.
-- Results must be evaluated separately by exchange and market. Historical backtest figures do not guarantee future results.
+- PAPER ONLY; no live orders, withdrawals, transfers or account-permission changes.
+- No automatic purchases, subscriptions or paid API usage. Stop when a free quota ends or billing is required.
+- Before any future action, read all five mandatory documents from `main`: `PROJECT_CONTROL.md`, `PROJECT_PLAN.md`, `docs/STATE.md`, `docs/PLAN.md`, and `docs/CURRENT_TASK.md`.
+- Restore only the single workflow needed, by a separate PR, after manager acceptance and independent review. Do not re-enable all archived workflows together.
+- See [docs/EXECUTIVE_MANAGER.md](docs/EXECUTIVE_MANAGER.md) and [docs/WORKFLOW_CATALOG.md](docs/WORKFLOW_CATALOG.md).
 
 ## Main entry points
 
-| Responsibility | Entry point |
+| Responsibility | Entry point / status |
 |---|---|
-| Bale command ingress and reports | `.github/workflows/bale_chat.yml` |\n| Bale poller liveness watchdog | `.github/workflows/bale_schedule_watchdog.yml` |
-| AI control center | `scripts/bale_gateway.py`, `scripts/control_center.py` |
-| Scheduled research and paper replay | `.github/workflows/automated_regime_paper.yml`, `scripts/research/automated_regime_paper.py` |
-| Core PAPER dependencies | `requirements-paper.txt` |
-| Strategy registry | `recovered_strategies/library/registry.py` |
-| PAPER report helper (central workflow only) | `scripts/trade_reporting_agent.py` |
-| Core regression tests | `.github/workflows/control_center_tests.yml`, `tests/` |\n| Groq provider compatibility diagnostic | `.github/workflows/groq_no_tools_check.yml` |
+| Bale command ingress | `.github/workflows/bale_chat.yml` — disabled_manually |
+| Executive manager | ChatGPT Automation «مدیر اجرایی Price_bot» — PAUSED |
+| CI guard | `.github/workflows/control_center_tests.yml` — PR/manual only, no schedule |
+| Archived Groq assistant | `archive/disabled_agents/groq_agent.py` |
+| PAPER research engine | `scripts/research/automated_regime_paper.py` — retained, no active schedule |
+| Core control center | `scripts/control_center.py` — legacy Groq-based code, not the new manager |
 
 ## Simplification plan
 
-See [docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md](docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md) for the component audit, implemented simplification decisions, safety constraints, and remaining validation items.
+See [docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md](docs/ARCHITECTURE_SIMPLIFICATION_AUDIT.md) for the component audit and remaining validation items.
 
-See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for known research limitations. That document contains historical test results and should not be read as a current performance report.
+See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for historical research limitations. It is not a current performance report.
 
 ## License
 
 MIT License — see [LICENSE](LICENSE).
-
 
 ## پروژه‌های مستقل این ریپو
 
