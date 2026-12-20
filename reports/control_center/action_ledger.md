@@ -1706,3 +1706,14 @@
 - در نتیجه، چهار workflow اجرایی `ai-review.yml`، `automated_regime_paper.yml`، `bale_schedule_watchdog.yml` و `groq_no_tools_check.yml` به _disabled منتقل شده‌اند؛ `bale_chat.yml` نیز در ریشه و disabled_manually باقی می‌ماند.
 - فایل‌های کد Groq خطادار همچنان در archive/disabled_agents نگهداری می‌شوند؛ هیچ کد اجرایی جدیدی اضافه نشده است.
 - این اصلاح برای حفظ CI روی PR انجام شد؛ هنوز هیچ workflow dispatch یا PAPER اجرا نشده است.
+
+
+### ACT-20261220-HEALTH-INVENTORY-ALIGNMENT — پیش از اقدام
+- محرک: CI run 50613541617 در PR #109 پس از موفقیت checkout/setup/dependency install و compile، در test_health_monitor شکست خورد.
+- علت شواهددار: health_monitor.py و regression tests هنوز پنج workflow قدیمی را در ریشه لازم می‌دانند؛ سه workflow منتقل‌شده (bale_schedule_watchdog.yml، groq_no_tools_check.yml و automated_regime_paper.yml) باعث FileNotFoundError و mismatch در EXPECTED_WORKFLOWS شدند. CI run: https://github.com/David212law/Price_bot/actions/runs/50613541617.
+- هدف: همسان‌سازی Health Monitor، regression tests، README و WORKFLOW_CATALOG با ساختار manager-first freeze؛ حفظ fail-closed بودن و الزام وجود فایل‌های آرشیوی.
+- محدوده: scripts/health_monitor.py، tests/test_health_monitor.py، README.md، docs/WORKFLOW_CATALOG.md، PROJECT_CONTROL.md، docs/CURRENT_TASK.md و action_ledger؛ فقط inventory/validation و مستندات. هیچ workflow/secret/permission/account/trading logic تغییر دیگری ندارد.
+- مجوز مالک: دستور صریح همین گفتگو برای توقف workflowها و آرشیو قابل‌بازیابی؛ اصلاح کوچک لازم برای حفظ آزمون سلامت و کنترل ساختار.
+- ریسک/کنترل: EXPECTED_WORKFLOWS به دو فایل ریشه (Bale نگهداری‌شده و CI PR/manual) محدود می‌شود؛ آرشیوها جداگانه الزام وجود خواهند داشت؛ هیچ schedule/dispatch/PAPER اجرا نمی‌شود. CI باید دوباره PASS شود؛ در غیر این صورت merge ممنوع.
+- گیت پنج‌سندی main پیش از اقدام: PASS؛ HEAD=da95ad7a06c8f1772dc1c4ccc81a083b226f93b1؛ PROJECT_CONTROL.md=1bc5796238c1f689294a7dae1cf530b80e63a261; PROJECT_PLAN.md=d69c1d1939454d1fbba2b188a9a1b5cb554223d0; docs/STATE.md=be5bcd9552b35a34457312f11b17f461b3974862; docs/PLAN.md=6b002c40f5f81689b8000272c418457c8f88361a; docs/CURRENT_TASK.md=622e2fdaad757bd34468ae67bb83f52d15c9e5fa.
+- وضعیت پیش از اقدام: PR #109 باز؛ run 50613541617 FAILED در 3 خطای missing workflow و 1 خطای inventory؛ هیچ ادغام انجام نشده است.
