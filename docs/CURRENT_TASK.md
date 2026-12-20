@@ -1,7 +1,8 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- اولویت جدید مالک: مدیر اجرایی ابتدا تثبیت شود؛ سپس ابزارها یکی‌یکی متصل شوند. مدیر ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی شده اما PAUSED است؛ هنوز اجرا یا اتصال ابزار جدید انجام نشده است. شرح پایدار: docs/EXECUTIVE_MANAGER.md.
+- اولویت جدید مالک: مدیر اجرایی ابتدا تثبیت شود؛ سپس ابزارها یکی‌یکی متصل شوند.
+- CI run 50613541617 در PR #109 شکست خورد چون health_monitor و regression tests هنوز پنج workflow قدیمی را در ریشه لازم می‌دانستند؛ اصلاح حداقلی inventory، مسیرهای archive و README/catalog در همین PR در حال انجام است. ادغام تا PASS شدن CI ممنوع است. مدیر ChatGPT با عنوان «مدیر اجرایی Price_bot» پیکربندی شده اما PAUSED است؛ هنوز اجرا یا اتصال ابزار جدید انجام نشده است. شرح پایدار: docs/EXECUTIVE_MANAGER.md.
 - مرحله توقف: workflowهای اجرایی خطادار/زمان‌بندی‌شده در PR شاخه ops/freeze-and-archive-20261220 به پوشه .github/workflows/_disabled منتقل می‌شوند؛ دستیار Groq به archive/disabled_agents منتقل می‌شود. تا merge شدن PR، وضعیت main هنوز متوقف نشده است.
 - اختیار پایدار مالک: ایجنت نگهداری خودکار فقط برای ضدفراموشی/نظارت/سلامت/کنترل‌سنتر/Gateway و تست مستقیم، مجاز به اصلاح در شاخه مستقل، PR و ادغام خودکار PR خودش پس از عبور کامل از دروازه‌های PROJECT_CONTROL.md بند 11 است؛ bale_chat.yml خارج از اختیار است. هیچ PR دیگران یا trading/PAPER/strategy/venue/secrets/permissions/account/cost مجاز نیست.
 - عنوان: تکمیل proof-of-connection عمومی/read-only، کنترل کیفیت Wallex و پذیرش زنده ضدفراموشی Bale.
