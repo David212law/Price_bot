@@ -9,7 +9,7 @@
 
 - مالک صریحاً درخواست کرده است کل ایجنت Bale غیرفعال و آرشیو شود؛ این تصمیم جدید، بندهای قدیمی‌تر حفظ/غیرفعال‌سازی دستی Bale و هر اشاره به poller فعال را supersede می‌کند.
 - workflow، gateway اصلی، state و تست اختصاصی Bale در archive/disabled_agents/bale/ نگهداری می‌شوند؛ هیچ حذف دائمی انجام نمی‌شود. scripts/bale_gateway.py فقط stub بی‌اثر است و هیچ polling، credential lookup، شبکه یا ارسال پیام ندارد.
-- تمام مسیرهای اجرایی و اعلان Bale غیرفعال‌اند. هیچ Bale workflow در ریشه .github/workflows/ باقی نمی‌ماند. بازگردانی Bale بدون درخواست صریح جدید مالک ممنوع است.
+- تمام مسیرهای اجرایی و اعلان Bale غیرفعال‌اند. هیچ Bale workflow در ریشه .github/workflows/ باقی نمی‌ماند؛ تابع transport در scripts/trade_reporting_agent.py نیز fail-closed است و هیچ درخواست شبکه‌ای نمی‌فرستد. بازگردانی Bale بدون درخواست صریح جدید مالک ممنوع است.
 - مدیر اجرایی جدید یک ChatGPT Automation ساده و بدون کدنویسی اختصاصی است؛ وظیفه آن هماهنگی/برنامه‌ریزی/گزارش است، نه برنامه‌نویسی یا اجرای workflow. فعلاً PAUSED و فقط گزارش/پیشنهاد؛ ابزار برنامه‌نویس و بازبین بعداً جداگانه متصل می‌شوند.
 - فقط control_center_tests.yml به‌عنوان CI guard برای PR/manual باقی می‌ماند؛ هیچ schedule یا PAPER اجرا نمی‌شود.
 - این تصمیم به هیچ وجه مجوز تغییر secret، credential، permission، حساب، branch protection، trading/PAPER logic یا هزینه ایجاد نمی‌کند.
