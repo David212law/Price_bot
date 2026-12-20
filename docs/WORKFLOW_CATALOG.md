@@ -1,40 +1,38 @@
-# Workflow architecture (2026-12-18)
+# Workflow architecture — manager-first freeze (2026-12-20)
 
-## Active workflows on main
+## Top-level workflow files
 
-Exactly five top-level workflows are expected to be active. This list must stay synchronized with `scripts/health_monitor.py:EXPECTED_WORKFLOWS`; `tests/test_health_monitor.py` checks that this catalog and README mention every allowlisted workflow.
+Exactly two top-level workflows are retained. This inventory must stay synchronized with `scripts/health_monitor.py:EXPECTED_WORKFLOWS`; `tests/test_health_monitor.py` verifies the active root inventory and the archive paths.
 
-1. `.github/workflows/bale_chat.yml` — the single central Bale control-center workflow. It polls Bale, routes requests to `control_center.py`, receives completed PAPER workflow events, sends PAPER reports, and sends the daily digest.
-2. `.github/workflows/bale_schedule_watchdog.yml` — a fail-closed liveness watchdog. It reads all five mandatory project documents, checks the latest `bale_chat.yml` run, and dispatches only that existing poller if it is stale for more than 12 minutes. It does not create a bot, access Bale/provider secrets, or run PAPER research.
-3. `.github/workflows/automated_regime_paper.yml` — the scheduled research and PAPER replay cycle. It does not submit exchange orders.
-4. `.github/workflows/control_center_tests.yml` — core regression tests, including the control-center and provider-diagnostic tests.
-5. `.github/workflows/groq_no_tools_check.yml` — an opt-in/push-scoped provider-compatibility diagnostic. It performs direct Groq no-tools checks and synthetic tool-call/follow-up plus read-only Z.ai fallback probes; the synthetic tool is never executed and no other workflow is dispatched.
+1. `.github/workflows/bale_chat.yml` — retained for recovery, but GitHub currently marks it `disabled_manually`. It does not poll Bale while disabled.
+2. `.github/workflows/control_center_tests.yml` — the only active CI guard. It runs on pull requests or manual dispatch and has **no schedule**. It is not an operational agent and does not start PAPER research.
 
-There is no separate active trade-reporting workflow. The PAPER reporting helper is invoked inside the central Bale workflow and has no independent schedule. The Watchdog is active but only supervises the existing Bale poller.
+## Archived operational workflows
 
-## Archived workflows
+These files are preserved under `.github/workflows/_disabled/` and are not recognized as active GitHub Actions workflows:
 
-Retired standalone workflows are stored under `.github/workflows/_disabled/`. This includes former control-center entry points, data/toolchain/engine experiments, standalone provider smoke tests, and the former separate trade reporter. They are not active GitHub Actions workflows and should not be re-enabled without a specific measured need and owner review.
+1. `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
+2. `.github/workflows/_disabled/automated_regime_paper.yml` — scheduled research and PAPER replay; paused until manager acceptance.
+3. `.github/workflows/_disabled/bale_schedule_watchdog.yml` — former Bale poller watchdog; paused so it cannot dispatch Bale.
+4. `.github/workflows/_disabled/groq_no_tools_check.yml` — legacy provider-compatibility diagnostic.
 
-The historical workflow files remain available for reference. Useful retired scripts, tests, and state are retained under `archive/` or remain as central-workflow helper code; they are not parallel services.
+Older experiments and retired workflows remain archived in the same directory. The Groq assistant source is preserved at `archive/disabled_agents/groq_agent.py`.
 
-## Central manager and provider diagnostics
+## Manager status
 
-- Bale is the only user-facing command ingress.
-- Explicit PAPER requests use deterministic, allowlisted GitHub dispatch.
-- General AI requests use the central provider order: Groq primary, Nabeghe fallback, then Z.ai fallback for temporary provider failures.
-- The provider diagnostic command tests configured providers directly and exercises fallback destinations by simulating a temporary upstream failure while calling the destination API live.
-- Reports contain provider/model/status/content length and safe error categories only. Secrets and raw provider output are never printed.
-- A dispatch response means GitHub accepted the request; it does not mean the research run succeeded.
-- The manager can inspect only allowlisted workflow status. It cannot run arbitrary shell commands or submit live exchange orders.
+- ChatGPT Automation `مدیر اجرایی Price_bot` is configured but **PAUSED**.
+- `scripts/control_center.py` and `control_center/config/agents.json` are legacy Groq-based components; role labels do not create independent agents.
+- No new programmer, reviewer or external provider tools have been connected or validated.
+- The intended order is: freeze and archive → stabilize the executive manager → connect one free tool at a time → independently test programmer and reviewer → restore only the minimum required workflow.
 
-## Operational acceptance criteria
+## Restoration rules
 
-A complete operational validation requires:
-- successful core CI after the consolidation;
-- a real Bale diagnostic request showing direct provider outcomes;
-- a successful PAPER run on `main`;
-- the resulting `workflow_run` event and report delivered by the central Bale workflow;
-- a real scheduled Watchdog event and successful job/log, separate from a successful Bale schedule run.
+- Read the five mandatory project documents from `main` before any action.
+- Restore one workflow at a time through a separate PR, with a clear need, owner approval, CI and a recovery path.
+- Keep the Control Center Tests workflow as the PR/manual CI guard; it has no schedule.
+- PAPER ONLY. No live trading, withdrawals, transfers or account-permission changes.
+- No paid usage or automatic billing. Stop safely when a free quota ends or billing is required.
 
-Passing CI or a simulated fallback-path test alone does not prove live provider availability, real outage recovery, or trading profitability.
+## Acceptance
+
+The freeze is accepted only when the main branch inventory matches this catalog, Bale remains disabled, the archived workflows are absent from the top-level directory, and the health monitor plus regression tests pass. CI success alone does not prove that the manager or any external agent is operational.
