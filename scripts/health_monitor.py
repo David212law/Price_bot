@@ -146,9 +146,7 @@ def run(root: pathlib.Path = ROOT, notify: bool = False, write_state: bool = Tru
     changed = previous.get("fingerprint") != fingerprint
     result["status_changed"] = changed
     if notify and changed:
-        heading = "🟢 سلامت مخزن Price_bot: PASS" if result["status"] == "PASS" else "🔴 هشدار سلامت مخزن Price_bot"
-        details = "\n".join("- " + item for item in result["problems"]) or "- فایل‌های ضروری، نحو پایتون و ساختار گردش‌کارها سالم‌اند."
-        _send_bale(heading + "\n" + details + "\nحالت بررسی: فقط‌خواندنی؛ هیچ فایل کد یا Secret اصلاح نشده است.")
+        result["notification"] = "disabled_bale_agent_archived"
     return result
 
 
