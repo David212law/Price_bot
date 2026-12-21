@@ -1915,3 +1915,12 @@
 - محدودیت: هیچ event trigger خودکار، schedule، auto-merge، push permission، shell، secret mapping، provider call، OAuth، پرداخت یا PAPER مجاز در این اقدام نیست. Workflow فقط پس از نصب App و پیکربندی امن در Console قابل اجراست.
 - ریسک/کنترل: Pullfrog App و OIDC باید توسط مالک در GitHub نصب/تأیید شود؛ shell و code pushes در تنظیمات Pullfrog باید disabled شوند؛ auto-merge و approval خاموش بمانند. مدل/کلید تا تعیین مسیر رایگان و بدون billing تنظیم نمی‌شود.
 - پیش‌نیاز: پنج سند مرجع از شاخه کاری همین PR خوانده و بررسی شده‌اند؛ STATE معتبر تا 2026-12-29 است.
+
+
+### ACT-20261222-PULLFROG-MANUAL-WORKFLOW — نتیجه پس از اقدام
+- `.github/workflows/pullfrog.yml` و `docs/PULLFROG_SETUP.md` ایجاد شدند؛ commits: df3dd95940c30a88a9360abda7f1a27d715ef268 و 06d319a2d34310480e3b79d0691fc7c9bfd73259.
+- Workflow فقط `workflow_dispatch` دارد؛ confirmation دقیق `RUN_READ_ONLY_TEST`، `contents: read`، `id-token: write`، checkout با `persist-credentials: false`؛ بدون schedule، PR/issue trigger، secret/provider env، push permission یا shell.
+- راهنمای نصب، رایگان‌بودن پلن شخصی/عمومی در مقابل جدا بودن هزینه مدل، BYOK، و تنظیمات امنیتی `push=disabled`، `shell=disabled`، `auto-merge=false)، approval خاموش را ثبت می‌کند.
+- STATE/CURRENT_TASK/PLAN به‌روزرسانی شدند؛ STATE=43 خط و markerهای parser حفظ شده‌اند. Read-back پنج سند مرجع و فایل‌های جدید انجام شد.
+- وضعیت نصب: Pullfrog GitHub App و OAuth انجام نشده؛ این تنها گام وابسته به مالک است. تا نصب App و تنظیم مدل رایگان، هیچ اجرای Pullfrog انجام نمی‌شود.
+- هیچ secret خوانده/چاپ یا به workflow پاس داده نشد؛ هیچ provider call، workflow dispatch، پرداخت، PAPER یا معامله‌ای انجام نشد.
