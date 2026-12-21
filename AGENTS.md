@@ -12,7 +12,7 @@ Before any task, decision, tool call, dispatch, file change, or automated action
 4. `PROJECT_CONTROL.md`
 5. `PROJECT_PLAN.md`
 
-Do not substitute chat memory, a prior summary, a local stale checkout, or a previous session. Verify the STATE update/expiry dates, the current task, relevant approvals, and consistency between the two authoritative books. If a document is missing, empty, unreadable, expired, over budget, or contradictory, stop before network, dispatch, execution, or writes and record/report the blocker.
+Do not substitute chat memory, a prior summary, a local stale checkout, or a previous session. Verify the STATE update/expiry dates, the current task, relevant approvals, and consistency between the two authoritative books. If a document is missing, empty, unreadable, over budget, or contradictory, stop the affected action and record/report the blocker. STATE expiry alone may be resolved only through the owner-authorized recovery procedure in PROJECT_CONTROL.md section 0 and docs/PLAN.md A5; until recovery is complete, do not run workflows, provider calls, PAPER, or operational actions.
 
 Re-read the relevant source documents and re-check the scope before each materially separate action. A new session starts from the documents, not from assumptions about the previous session.
 
@@ -31,7 +31,7 @@ Re-read the relevant source documents and re-check the scope before each materia
 - Use a working branch and pull request; do not push directly to `main`. Merge only when the owner has explicitly authorized the merge and required checks pass.
 - Never expose API keys, tokens, chat IDs, or other secrets in code, prompts, reports, or logs.
 - Prefer independent tools and minimal code. Do not build or change a trading engine merely for convenience.
-- Keep the existing Bale bot and protected poller; do not create a replacement bot.
+- Bale is archived and disabled by the owner's 2026-12-20 decision; do not restore its poller/Gateway unless the owner gives a new explicit instruction.
 
 ## Agent compatibility
 
