@@ -1862,3 +1862,18 @@
 - محدوده: اصلاح docs/STATE.md، docs/CURRENT_TASK.md و docs/PLAN.md روی همان شاخه؛ حفظ رفتار fail-closed برای عملیات عادی و سازگارکردن متن با parser/testهای واقعی؛ سپس read-back و CI.
 - ریسک/کنترل: هیچ کد اجرایی، secret، workflow config، permission، account، billing، provider API، PAPER یا trade تغییر نمی‌کند. هیچ merge به main انجام نمی‌شود.
 - اقدام پسینی مورد انتظار: STATE حداکثر 50 خط و شامل markerهای اجباری parser؛ CURRENT_TASK شامل دقیقاً یک `## کار جاری` و یک `## اقدام بعدی`؛ PLAN/A4 صریحاً استثنای بازیابی مستند را منعکس کند.
+
+
+### ACT-20261222-CI-FAILURE-DOC-GATE-FIX — نتیجه پس از اقدام
+- اصلاحات docs/STATE.md، docs/CURRENT_TASK.md و docs/PLAN.md ثبت شد.
+- STATE اکنون 43 خط است و markerهای parser موجود در scripts/project_control.py را حفظ می‌کند: آخرین به‌روزرسانی، اعتبار، مرجع نهایی، ممنوعیت معامله واقعی، فقط سبد رژیم جاری، و فهرست پنج سند اجباری.
+- CURRENT_TASK دقیقاً عنوان‌های الزامی `## کار جاری` و `## اقدام بعدی` را دارد.
+- PLAN/A4 اکنون انقضای STATE را از اسناد مفقود/ناخوانا/متناقض جدا می‌کند و مسیر بازیابی A5 را به‌عنوان استثنای مستندسازی با مجوز مالک تصریح می‌کند؛ عملیات اجرایی تا پایان بازیابی همچنان ممنوع است.
+- Read-back هر پنج سند از شاخه انجام شد؛ SHAها:
+  - PROJECT_CONTROL.md: 884176985f3cf0799a4b87072f4089c2c8f35fe1
+  - PROJECT_PLAN.md: de67f2fb67d5aca6b3707c7c3266fe552a3ae1f6
+  - docs/STATE.md: e6f3e64a227ba063d0b4abc7db6283b6f9d435ab
+  - docs/PLAN.md: 9f0fc3c798f1840250b65e91767b6b616d02984d
+  - docs/CURRENT_TASK.md: 5341e705c2507d90b89acc29c1338e23f0a531a9
+- CI شکست قبلی: run 50929643815، job unit-tests؛ تنها خطای دیده‌شده در لاگ، test_repository_reference_documents_fit_source_read_budget به علت فقدان تاریخ/markerهای STATE بود. Compile مراحل قبلی موفق بود.
+- وضعیت: منتظر CI جدید روی head اصلاح‌شده؛ هنوز هیچ merge، provider call، workflow اجرایی، OAuth، پرداخت یا PAPER انجام نشده است.
