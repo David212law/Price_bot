@@ -7,7 +7,7 @@
 - اسناد حاکمیتی در PR #115 روی شاخه مستقل به‌روزرسانی شده‌اند؛ CI آخرین head شکست خورده و علت آن ناسازگاری markerهای STATE/CURRENT_TASK با parser مستند است.
 - Groq در main آرشیو است؛ PR #114 باید از نظر امنیت، بودجه، triggerها و وضعیت CI ممیزی شود.
 - Qwen Code در حالت plan/read-only ارزیابی می‌شود؛ PR #108 باید از نظر علت شکست‌های قبلی و مصرف quota بررسی شود.
-- Pullfrog هنوز نصب/متصل نیست؛ OAuth و نصب GitHub App فقط توسط مالک در حساب GitHub انجام می‌شود.
+- Pullfrog: Workflow دستی guarded و راهنمای docs/PULLFROG_SETUP.md در PR #115 آماده شده؛ OAuth و نصب GitHub App فقط توسط مالک در حساب GitHub انجام می‌شود.
 - Bale آرشیو و غیرفعال باقی می‌ماند.
 
 ## محدوده و مجوز
@@ -20,7 +20,7 @@
 ## اقدام بعدی
 1. رفع ناسازگاری اسناد با گیت پنج‌سندی و اجرای CI مجدد از طریق commit اصلاحی.
 2. ممیزی PR #114 و #108 و ثبت شواهد/موانع در action_ledger.
-3. ارزیابی Pullfrog و آماده‌سازی راهنمای نصب امن؛ مشخص‌کردن تنها گام OAuth/App که مالک باید انجام دهد.
+3. تکمیل PR #115 شامل Workflow دستی Pullfrog و راهنمای نصب؛ پس از نصب App توسط مالک، فقط آزمون read-only با confirmation دقیق اجرا شود.
 4. ساخت PRهای مستقل و آزمون read-only؛ بدون dispatch ابزارهای اجرایی/Provider تا عبور گیت‌ها.
 5. ارائه گزارش پذیرش فقط با شواهد واقعی PR review، Issue triage، گزارش‌دهی، prompt-injection و توقف quota.
 
