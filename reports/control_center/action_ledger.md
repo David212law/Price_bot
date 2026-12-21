@@ -1853,3 +1853,12 @@
 - پاسخ GitHub در زمان ایجاد، mergeable=false گزارش کرد؛ ادغام انجام نشده است.
 - CI run اولیه برای head: 50929605264، وضعیت queued؛ نتیجه هنوز مشخص نیست و باید برای head نهایی دوباره بررسی شود.
 - این ثبت ledger یک commit جدید ایجاد می‌کند؛ بنابراین CI قبلی مربوط به head پیشین است و به‌تنهایی پذیرش head نهایی را ثابت نمی‌کند.
+
+
+## ACT-20261222-CI-FAILURE-DOC-GATE-FIX — پیش از اقدام
+- زمان: 2026-12-22 UTC؛ شاخه کاری `ops/owner-authorized-assistant-pullfrog-20261222`.
+- محرک: CI PR #115 run 50929643815 شکست خورد. شواهد job نشان داد خطا در `test_repository_reference_documents_fit_source_read_budget` است: STATE فاقد برچسب‌های تاریخی مورد انتظار گیت (`آخرین به‌روزرسانی`، `اعتبار:`) و markerهای الزام‌آور سازگاری است؛ علاوه بر آن، CURRENT_TASK عنوان‌های الزامی قدیمی را حفظ نکرده و PLAN/A4 هنوز انقضا را بدون استثنای بازیابی بیان می‌کند.
+- مجوز: در محدوده مجوز مستمر مالک برای تکمیل دستیار و اصلاح اسناد ضدفراموشی.
+- محدوده: اصلاح docs/STATE.md، docs/CURRENT_TASK.md و docs/PLAN.md روی همان شاخه؛ حفظ رفتار fail-closed برای عملیات عادی و سازگارکردن متن با parser/testهای واقعی؛ سپس read-back و CI.
+- ریسک/کنترل: هیچ کد اجرایی، secret، workflow config، permission، account، billing، provider API، PAPER یا trade تغییر نمی‌کند. هیچ merge به main انجام نمی‌شود.
+- اقدام پسینی مورد انتظار: STATE حداکثر 50 خط و شامل markerهای اجباری parser؛ CURRENT_TASK شامل دقیقاً یک `## کار جاری` و یک `## اقدام بعدی`؛ PLAN/A4 صریحاً استثنای بازیابی مستند را منعکس کند.
