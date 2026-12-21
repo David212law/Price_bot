@@ -1877,3 +1877,10 @@
   - docs/CURRENT_TASK.md: 5341e705c2507d90b89acc29c1338e23f0a531a9
 - CI شکست قبلی: run 50929643815، job unit-tests؛ تنها خطای دیده‌شده در لاگ، test_repository_reference_documents_fit_source_read_budget به علت فقدان تاریخ/markerهای STATE بود. Compile مراحل قبلی موفق بود.
 - وضعیت: منتظر CI جدید روی head اصلاح‌شده؛ هنوز هیچ merge، provider call، workflow اجرایی، OAuth، پرداخت یا PAPER انجام نشده است.
+
+
+## ACT-20261222-UPDATE-HISTORICAL-CI-FIXTURE — پیش از اقدام
+- محرک: CI run 50930150278 پس از اصلاح markerها خطای جدیدی نشان داد: `test_repository_reference_documents_fit_source_read_budget`، خط 235، تاریخ آزمون را به‌صورت ثابت 2026-12-20 تعیین کرده، درحالی‌که STATE معتبر جدید 2026-12-22 است؛ در نتیجه تست fixture معتبر را به‌اشتباه «آینده» تلقی می‌کند.
+- مجوز: محدوده مستمر مالک برای رفع خطاهای CI و تکمیل دستیار.
+- محدوده: فقط به‌روزرسانی تاریخ مرجع در همین تست به تاریخ جاری سند (2026-12-22)؛ هیچ منطق اجرایی یا سند اصلی دیگری تغییر نمی‌کند.
+- کنترل: آزمون صرفاً read-only؛ بدون provider call، workflow dispatch، secrets، OAuth، پرداخت یا PAPER/trade؛ PR #115 باقی می‌ماند و merge نمی‌شود.
