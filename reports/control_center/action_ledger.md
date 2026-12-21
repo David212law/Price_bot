@@ -1892,3 +1892,10 @@
 - Commit تغییر تست: 00b64fcec8cc02c148ff714171bbfc5e724cda88.
 - هیچ کد عملیاتی/Provider، secret، workflow trigger، permission، حساب یا منطق PAPER تغییر نکرد.
 - منتظر CI جدید برای head این شاخه؛ ادغام انجام نشده است.
+
+
+## ACT-20261222-CI-RETRIGGER-FIXTURE-COMMENT — پیش از اقدام
+- هدف: ایجاد یک commit مستند و مرتبط در مسیر `tests/test_project_control.py` تا CI مربوط به PR #115 دوباره روی fixture اصلاح‌شده اجرا شود؛ اجرای قبلی #451 مربوط به snapshot پیش از اصلاح fixture بود.
+- محدوده: افزودن توضیح inline کنار تاریخ تست؛ بدون تغییر رفتار تست.
+- مجوز: اختیار مستمر مالک برای اصلاح CI و تکمیل پروژه.
+- کنترل: فقط CI غیرعملیاتی؛ بدون provider call، workflow اجرایی، secret، OAuth، هزینه، PAPER یا معامله؛ بدون merge.
