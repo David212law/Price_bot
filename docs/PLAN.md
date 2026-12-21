@@ -68,3 +68,13 @@
 6. پس‌بررسی ledger، read-back همه فایل‌های تغییرکرده و ثبت SHA/commit الزامی است.
 7. تا پایان موفق بازیابی، فقط مستندسازی و آزمون‌های غیرعملیاتی مجازند؛ provider API، workflow اجرایی، PAPER، سفارش و معامله ممنوع.
 8. اگر مالک صریحاً بازیابی را مجاز نکرده باشد، یا snapshot/fingerprint قابل‌اعتماد نباشد، فقط همان اقدام متوقف می‌شود. کارهای مستقلِ امن و مجاز می‌توانند ادامه یابند.
+
+
+### E. استقرار مرحله‌ای Pullfrog
+1. PR-محور، فقط Workflow دستی `workflow_dispatch` با confirmation دقیق `RUN_READ_ONLY_TEST`؛ هیچ trigger خودکار در فاز نصب.
+2. پیش‌نیاز owner-only: GitHub OAuth و نصب Pullfrog GitHub App فقط روی مخزن هدف؛ تا قبل از نصب، هیچ run موفقی ادعا نشود.
+3. امنیت اولیه در Console: `push=disabled`، `shell=disabled`، `auto-merge=false)، `review.approve=false)، non-collaborator mentions خاموش؛ همه automationها ابتدا خاموش.
+4. مدل فقط با سهمیه رایگانِ تأییدشده یا مدل رایگان؛ BYOK، بدون Router/card/auto-reload. Model tokens جدا از پلن Pullfrog هستند؛ quota نامعلوم/تمام = توقف.
+5. آزمون نخست فقط خواندن پنج سند و گزارش خلاصه؛ هیچ comment/review/label/write، shell، network خارجی یا secret access.
+6. پس از اثبات read-only، PR review و issue triage فقط به‌صورت مرحله‌ای و با حداقل مجوز فعال شوند؛ auto-merge و code push خاموش بمانند.
+7. workflow template و جزئیات مالک‌محور در `docs/PULLFROG_SETUP.md` ثبت شده‌اند.
