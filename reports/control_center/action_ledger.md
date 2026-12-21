@@ -1906,3 +1906,12 @@
 - Commit: fc448185193bc1752adf5d6ae062813957d8a2aa.
 - این تغییر فقط توضیح fixture است؛ هیچ رفتار اجرایی تغییر نکرد.
 - منتظر بررسی اینکه GitHub روی head جدید run تازه‌ای ایجاد کند؛ هنوز ادغام نشده است.
+
+
+## ACT-20261222-PULLFROG-MANUAL-WORKFLOW — پیش از اقدام
+- هدف: آماده‌سازی Pullfrog به‌صورت PR-محور با Workflow دستی و فقط‌خواندنی، تا پس از نصب GitHub App توسط مالک قابل آزمون باشد.
+- مجوز: دستور صریح مالک برای تکمیل دستیار و Pullfrog، ایجاد شاخه/PR و اصلاح اسناد بدون درخواست تأیید تکراری.
+- محدوده: فقط افزودن `.github/workflows/pullfrog.yml` با `workflow_dispatch` و confirmation guard، و مستند `docs/PULLFROG_SETUP.md`؛ به‌روزرسانی STATE/PLAN/CURRENT_TASK برای ثبت وضعیت.
+- محدودیت: هیچ event trigger خودکار، schedule، auto-merge، push permission، shell، secret mapping، provider call، OAuth، پرداخت یا PAPER مجاز در این اقدام نیست. Workflow فقط پس از نصب App و پیکربندی امن در Console قابل اجراست.
+- ریسک/کنترل: Pullfrog App و OIDC باید توسط مالک در GitHub نصب/تأیید شود؛ shell و code pushes در تنظیمات Pullfrog باید disabled شوند؛ auto-merge و approval خاموش بمانند. مدل/کلید تا تعیین مسیر رایگان و بدون billing تنظیم نمی‌شود.
+- پیش‌نیاز: پنج سند مرجع از شاخه کاری همین PR خوانده و بررسی شده‌اند؛ STATE معتبر تا 2026-12-29 است.
