@@ -2006,3 +2006,18 @@
 - شواهد: PR #115 merged=true؛ CI #472 (50931188587) success؛ STATE 43 خط و PLAN 3886 کاراکتر در PR پیش از merge.
 - محدودیت: Pullfrog GitHub App/OAuth هنوز نصب نشده؛ workflow دستی در main موجود است اما غیرعملیاتی تا نصب App و پیکربندی free-only. PR #114 و #108 ادغام نمی‌شوند.
 - کنترل: هیچ provider call، dispatch، secret access، billing، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-MERGE-PR115-OWNER-AUTHORIZED — نتیجه پس از اقدام
+- PR #115 با موفقیت squash-merge شد؛ merge commit: 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3.
+- اکنون در main موجود است: پروتکل بازیابی اسناد، اولویت تکمیل دستیار/Pullfrog، Workflow دستی Pullfrog، راهنمای docs/PULLFROG_SETUP.md، inventory به‌روزشده و تست‌های CI.
+- CI #472 (50931188587) success بود؛ هیچ PR #114 یا #108 ادغام نشد.
+- Pullfrog هنوز نصب/متصل نیست؛ workflow فقط دستی است و تا نصب App/OAuth و پیکربندی مدل رایگان توسط مالک اجراشدنی/عملیاتی نیست.
+- docs/STATE.md و docs/CURRENT_TASK.md روی شاخه پس از ادغام به‌روزرسانی شدند؛ STATE=44 خط؛ docs/PLAN.md=3886 کاراکتر؛ پنج سند read-back شدند.
+- SHAهای read-back:
+  - PROJECT_CONTROL.md: 8aedb1c8a5d9782d8305f87a591f95ffb2383fce
+  - PROJECT_PLAN.md: a005b4eddb175744e64428c6583c56b274603e0b
+  - docs/STATE.md: 664402563eed7c2b0b4a1bc3691a5da2aca856f4
+  - docs/PLAN.md: 7285983a4a1b8e284c9826a87adf1c8f53b9090b
+  - docs/CURRENT_TASK.md: a53f0d175d19a84d763f69e3acb9d9890208e226
+- هیچ provider call، OAuth/App install، secret access، billing، PAPER یا معامله‌ای انجام نشد.
