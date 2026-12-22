@@ -2102,3 +2102,15 @@
 - نتیجه: بازبینی کد و CI برای PR #117 با شواهد PASS؛ آزمون عملیاتی Pullfrog، سهمیه واقعی Groq، نصب GitHub App/OAuth و تنظیمات Console همچنان OPEN و فقط توسط مالک/پس از انتشار مجاز قابل تکمیل‌اند.
 - هیچ merge به main، dispatch، provider call، OAuth/App install، secret access، billing، PAPER یا trade انجام نشد. PR #114 و #108 دست‌نخورده ماندند.
 - اقدام بعدی: مالک باید پس از بررسی و مجوز جداگانه merge، PR #117 را منتشر کند؛ سپس App را فقط برای همین repo نصب و تنظیمات push=disabled، shell=disabled، approval=false، auto-merge=false و تمام automationها=off را در Console اعمال کند؛ سهمیه Free را در Groq Limits تأیید کند؛ بعد فقط آزمون دستی read-only انجام شود.
+
+
+## ACT-20261222-PULLFROG-PR117-SQUASH-MERGE — پیش از اقدام
+- هدف: ادغام کنترل‌شده PR #117 به main با روش Squash پس از مجوز صریح مالک.
+- مجوز: مالک در گفتگو صریحاً گفت «بله موافقم» در پاسخ به درخواست مشخص Squash Merge PR #117.
+- مبنا: پنج سند الزامی از main در همین نوبت بازخوانی شدند؛ snapshot اصلی main=e0be7a19ab2bbd59c3cd1aae5679da6c346e690c. PR #117 باز، Draft، unmerged و mergeable=true؛ head=caa3ede8baffc75365586dd9cbe1c322fbf87f21.
+- بازبینی: پنج فایل تغییرکرده؛ workflow فقط workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST؛ contents:read؛ مدل Groq pin؛ push و shell disabled؛ secret فقط به env step map شده و مقدارش خوانده/چاپ/تغییر نشده؛ review/comments/threads خالی.
+- CI: run 51041568253 روی همین head موفق، job unit-tests موفق. این فقط CI کد است و آزمون عملیاتی Pullfrog/Groq نیست.
+- محدودیت بررسی: endpoint خواندن branch protection با 403 رد شد؛ rulesets قابل مشاهده خالی بود. Merge API باید تمام قواعد GitHub را خودش enforce کند؛ هیچ check یا قاعده‌ای دور زده نمی‌شود. اگر GitHub merge را رد کند، توقف و گزارش.
+- اعلام مالک: GitHub App قبلاً نصب شده است؛ این اعلام به‌عنوان گزارش مالک ثبت می‌شود، نه تأیید مستقل نصب یا تنظیمات Console.
+- محدوده: فقط PR #117 به main با squash؛ PRهای #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
+- نتیجه پس از اقدام باید با SHA ادغام، وضعیت PR، main و CI پس از merge ثبت شود.
