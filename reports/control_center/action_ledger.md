@@ -2062,3 +2062,8 @@
 - گام بعد: بازخوانی/fingerprint پنج سند و diff؛ سپس PR Draft و انتظار CI. هیچ merge به main انجام نمی‌شود.
 
 - پس‌بررسی: اولین جایگزینی متنی STATE به‌دلیل تفاوت عبارت، محتوای مورد انتظار را وارد نکرد؛ read-back این نقص را آشکار کرد. اصلاح شد و STATE دوباره خوانده شد (47 خط). CURRENT_TASK نیز پس از read-back اصلاح شد تا بازبینی PR مقدم بر نصب App باشد. هیچ تغییری به main نرسید.
+
+### ACT-20261222-PULLFROG-GROQ-FREE-READONLY — ثبت PR
+- PR #117 ایجاد شد: https://github.com/David212law/Price_bot/pull/117؛ شاخه `feat/pullfrog-groq-free-readonly-20261222` به `main`، Draft، باز و ادغام‌نشده.
+- هنگام ایجاد، GitHub مقدار mergeable را false برگرداند؛ CI و علت وضعیت mergeability هنوز بررسی نشده و نباید PASS فرض شود.
+- هیچ dispatch، provider call، نصب App/OAuth، secret access، billing، PAPER یا معامله انجام نشد. Merge ممنوع تا بازبینی و مجوز جداگانه مالک.
