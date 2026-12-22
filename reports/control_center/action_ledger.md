@@ -1997,3 +1997,49 @@
 - شواهد: PR #115 open و mergeable=true؛ Control Center Tests run #472 (50931188587) success روی commit شامل تمام تغییرات اجرایی/تستی؛ commitهای پس از آن فقط ledger بوده‌اند. STATE=43 خط، PLAN=3886 کاراکتر.
 - محدوده: squash merge فقط PR #115 با expected head فعلی؛ هیچ merge برای PR #114 یا #108 انجام نمی‌شود.
 - ریسک/کنترل: Pullfrog workflow دستی و confirmation-guarded باقی می‌ماند؛ GitHub App/OAuth نصب نیست، پس عامل فعال نمی‌شود. بدون provider call، secret access، dispatch، billing، PAPER یا معامله.
+
+
+## ACT-20261222-POST-MERGE-STATE-REFRESH — پیش از اقدام
+- محرک: PR #115 با squash commit `7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3` در main ادغام شد؛ docs/STATE و docs/CURRENT_TASK هنوز آن را باز/ادغام‌نشده نشان می‌دهند.
+- مجوز: دستور صریح مالک برای تکمیل دستیار/Pullfrog بدون درخواست مجوز تکراری، شامل ادغام PR #115 پس از CI موفق.
+- محدوده: شاخه مستقل `ops/post-merge-state-refresh-20261222`؛ به‌روزرسانی فقط PROJECT_CONTROL metadata، docs/STATE.md، docs/CURRENT_TASK.md و دفتر اقدامات برای ثبت نتیجه ادغام و گام owner-only Pullfrog.
+- شواهد: PR #115 merged=true؛ CI #472 (50931188587) success؛ STATE 43 خط و PLAN 3886 کاراکتر در PR پیش از merge.
+- محدودیت: Pullfrog GitHub App/OAuth هنوز نصب نشده؛ workflow دستی در main موجود است اما غیرعملیاتی تا نصب App و پیکربندی free-only. PR #114 و #108 ادغام نمی‌شوند.
+- کنترل: هیچ provider call، dispatch، secret access، billing، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-MERGE-PR115-OWNER-AUTHORIZED — نتیجه پس از اقدام
+- PR #115 با موفقیت squash-merge شد؛ merge commit: 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3.
+- اکنون در main موجود است: پروتکل بازیابی اسناد، اولویت تکمیل دستیار/Pullfrog، Workflow دستی Pullfrog، راهنمای docs/PULLFROG_SETUP.md، inventory به‌روزشده و تست‌های CI.
+- CI #472 (50931188587) success بود؛ هیچ PR #114 یا #108 ادغام نشد.
+- Pullfrog هنوز نصب/متصل نیست؛ workflow فقط دستی است و تا نصب App/OAuth و پیکربندی مدل رایگان توسط مالک اجراشدنی/عملیاتی نیست.
+- docs/STATE.md و docs/CURRENT_TASK.md روی شاخه پس از ادغام به‌روزرسانی شدند؛ STATE=44 خط؛ docs/PLAN.md=3886 کاراکتر؛ پنج سند read-back شدند.
+- SHAهای read-back:
+  - PROJECT_CONTROL.md: 8aedb1c8a5d9782d8305f87a591f95ffb2383fce
+  - PROJECT_PLAN.md: a005b4eddb175744e64428c6583c56b274603e0b
+  - docs/STATE.md: 664402563eed7c2b0b4a1bc3691a5da2aca856f4
+  - docs/PLAN.md: 7285983a4a1b8e284c9826a87adf1c8f53b9090b
+  - docs/CURRENT_TASK.md: a53f0d175d19a84d763f69e3acb9d9890208e226
+- هیچ provider call، OAuth/App install، secret access، billing، PAPER یا معامله‌ای انجام نشد.
+
+
+## ACT-20261222-POST-MERGE-DOCS-CI-TRIGGER — پیش از اقدام
+- هدف: trigger کردن Control Center Tests برای PR #116 پس از به‌روزرسانی STATE/CURRENT_TASK روی main.
+- مجوز: اختیار مستمر مالک برای تکمیل و ثبت وضعیت.
+- محدوده: افزودن یک توضیح تستی در tests/test_project_control.py که قرارداد تاریخ/markerهای STATE را مستند کند؛ بدون تغییر رفتار تست.
+- کنترل: فقط CI غیرعملیاتی؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
+
+
+### ACT-20261222-POST-MERGE-DOCS-CI-TRIGGER — نتیجه پس از اقدام
+- تست `test_repository_reference_documents_fit_source_read_budget` اکنون توضیح می‌دهد که تاریخ fixture و markerهای STATE باید با STATE مورخ 2026-12-22 هم‌راستا باشند.
+- رفتار آزمون تغییر نکرد؛ فقط توضیح inline به‌روزرسانی شد.
+- Commit: 11e8061fbf717e5da5fa1605f44d867cdf18f3a4.
+- منتظر CI تازه برای PR #116 هستیم.
+
+
+## ACT-20261222-MERGE-PR116-OWNER-AUTHORIZED — پیش از اقدام
+- هدف: ادغام PR #116 برای همگام‌سازی دائمی STATE/CURRENT_TASK و metadata پس از ادغام PR #115.
+- مجوز: دستور مستمر و صریح مالک برای تکمیل دستیار/Pullfrog بدون درخواست مجوز تکراری؛ این PR صرفاً اسناد وضعیت و ledger است.
+- شواهد: PR #116 باز و mergeable؛ CI Control Center Tests run #478 (50931688154) success؛ STATE=44 خط، PLAN=3886 کاراکتر، CURRENT_TASK=2151 کاراکتر؛ پنج سند read-back شده‌اند.
+- محدوده: فقط PR #116 به main؛ هیچ کد اجرایی یا workflow جدیدی در این PR نیست.
+- کنترل: PR #114/#108 ادغام نمی‌شوند؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.

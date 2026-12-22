@@ -8,7 +8,7 @@
 پژوهش و PAPER قابل ممیزی، ابزارمحور و کم‌کد برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست. فقط سبد رژیم جاری فعال باشد.
 
 ## اولویت جاری مالک
-تکمیل دستیار خودکار کم‌کدنویسی Price_bot و ارزیابی/راه‌اندازی امن Pullfrog؛ ابزارهای آماده/GitHub-native و سهمیه رایگان، بدون پرداخت خودکار.
+تکمیل دستیار خودکار کم‌کدنویسی Price_bot و راه‌اندازی امن Pullfrog؛ ابزارهای آماده/GitHub-native و سهمیه رایگان، بدون پرداخت خودکار.
 
 ## ضدفراموشی
 - پنج سند مرجع از شاخه هدف خوانده و fingerprint شوند؛ حافظه گفتگو مرجع وضعیت نیست.
@@ -17,21 +17,22 @@
 
 ## مدیر و ابزارها
 - ChatGPT Automation مدیر اجرایی ساده پیکربندی و PAUSED است؛ نقش هماهنگی/گزارش.
-- Groq PR #114 باز است اما با schedule روزانه، write permissions و prompt مستقیم از متن Issue/PR برای فعال‌سازی امن نیست؛ یک run موفق، تست امنیتی/واحد و کنترل quota کامل را ثابت نمی‌کند.
-- Qwen Code در شروع plan/read-only؛ PR #108 فقط workflow_dispatch دارد و تا ورود workflow به default branch اجراشدنی نیست؛ آزمایش جداگانه fixture با NaN شکست خورد.
-- Pullfrog: workflow دستی guarded و راهنما در PR #115 آماده است؛ PR هنوز ادغام نشده و App/OAuth نصب نیست. شروع: push/shell/approval/auto-merge خاموش.
+- Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن Issue/PR دارد و برای ادغام امن نیست.
+- Qwen PR #108 باز/آزمایشی و workflow_dispatch-only است؛ آزمایش fixture جداگانه با NaN شکست خورد؛ Qwen تأیید نشده.
+- Pullfrog manual-only workflow و راهنمای نصب اکنون در main هستند؛ GitHub App/OAuth نصب نشده، پس Pullfrog هنوز عملیاتی نیست.
 - Gemini CLI از برنامه فعلی حذف شده؛ مالک کلید API دریافت نکرده است.
 
 ## آرشیو و CI
 - Bale کاملاً آرشیو و غیرفعال؛ دستورهای قدیمی حفظ poller فعال superseded هستند.
-- CI run #466 (50930941487) برای snapshot شامل Workflow inventory و تست‌های به‌روزشده PASS شد؛ PR #115 باز، mergeable و هنوز ادغام نشده است.
-- PR #114 (Groq) و #108 (Qwen) نیازمند ممیزی وضعیت فعلی هستند.
+- PR #115 با commit 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3 در main ادغام شد.
+- CI run #472 (50931188587) موفق شد؛ شامل گیت اسناد، تست‌های inventory و compile بود.
+- Pullfrog فقط با workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST؛ بدون schedule یا trigger خودکار.
 
 ## قواعد حیاتی
 - PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر مجوز حساب.
 - بدون خرید، billing، اشتراک یا پرداخت خودکار؛ پایان quota/rate limit = توقف امن.
 - Secret/credential هرگز خوانده یا چاپ نشود.
-- هیچ merge به main بدون مجوز صریح مالک و CI موفق.
+- code push، shell، approval و auto-merge در Pullfrog خاموش؛ PR review/Issue triage فقط پس از آزمون read-only.
 - CI یا dispatch پذیرفته‌شده به‌تنهایی اثبات موفقیت عملیاتی نیست.
 
 ## فایل‌های اجباری برای مطالعه
