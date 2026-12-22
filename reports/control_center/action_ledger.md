@@ -2201,3 +2201,13 @@
 - fingerprint پنج سند main: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
 - وضعیت پیش از اقدام: APPROVED_FOR_BRANCH_PR_CI; READ_ONLY_DESIGN; NO_PULLFROG_DISPATCH; NO_PROVIDER_CALL; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
 - شرط توقف: هر پنج سند باید در checkout CI معتبر و از یک snapshot باشند؛ هر نقص/تعارض/بودجه بیش‌ازحد، prompt بزرگ‌تر از حد تعیین‌شده، CI ناموفق یا عدم امکان اثبات جلوگیری از اجرای مدل در مرحله آماده‌سازی، به معنی توقف و گزارش است.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — نتیجه پس از اقدام
+- نتیجه تغییرات: اسکریپت scripts/pullfrog_context.py و tests/test_pullfrog_context.py افزوده شدند؛ Workflow Pullfrog اکنون پس از checkout ابتدا پنج سند را کامل با گیت موجود می‌خواند/اعتبارسنجی می‌کند، fingerprintها را محاسبه می‌کند و brief فشرده را به‌عنوان prompt می‌سازد؛ ورودی آزاد prompt حذف شد. مسیرهای جدید به Control Center Tests اضافه شدند.
+- کنترل‌ها: بررسی snapshot قبل/بعد از خواندن؛ استخراج sectionهای کامل و یکتا بدون truncate؛ سقف محلی 14,000 کاراکتر؛ fail-closed در سند/heading مفقود یا تکراری و عبور از بودجه؛ خروجی multiline برای GitHub Actions. اسکریپت صرفاً محلی است و هیچ provider call یا secret access ندارد.
+- مستندات docs/PULLFROG_SETUP.md و docs/CURRENT_TASK.md به‌روزرسانی شدند. action_ledger پیش از تغییر ثبت شده بود.
+- نتیجه برآوردی روی محتوای main: brief حدود 13,551 کاراکتر در برابر 207,921 کاراکتر محتوای کامل پنج سند؛ این عدد فقط اندازه prompt تولیدشده است و نه token count نهایی درخواست داخلی Pullfrog.
+- مقایسه Git: main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ branch=fix/pullfrog-compact-context-20261222؛ 7 فایل تغییرکرده، 8 commit جلوتر از main، بدون عقب‌ماندگی؛ فایل‌ها فقط Workflowهای Pullfrog/CI، اسکریپت/تست context، دو سند راهنما و ledger هستند.
+- آزمون: هنوز اجرا نشده؛ CI فقط پس از ساخت PR قابل مشاهده خواهد بود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console change، PAPER یا معامله انجام نشد.
+- وضعیت نهایی این مرحله: IMPLEMENTED_ON_BRANCH; WAITING_FOR_PR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MERGE.
