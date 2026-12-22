@@ -4,12 +4,13 @@
 
 **Project control and action ledger:** [PROJECT_CONTROL.md](PROJECT_CONTROL.md) — mandatory project rules, execution plan, decisions and append-only action history. Read it before any project action.
 
-## Current operational status — 2026-12-20
+## Current operational status — 2026-12-22
 
 The repository is in a manager-first freeze. The ChatGPT Automation **«مدیر اجرایی ساده Price_bot»** has been configured but is **PAUSED**. No new programmer/reviewer tools have been connected or tested.
 
-Exactly one top-level workflow file is retained:
-- `.github/workflows/control_center_tests.yml` — the only active CI guard; runs on pull requests or manual dispatch and has **no schedule**. It is not an agent or trading workflow.
+Two top-level workflow files are retained in the owner-authorized assistant/Pullfrog PR:
+- `.github/workflows/control_center_tests.yml` — CI guard for pull requests/manual dispatch; no schedule and no PAPER execution.
+- `.github/workflows/pullfrog.yml` — manual-only Pullfrog read-only trial; exact confirmation `RUN_READ_ONLY_TEST`; no event trigger, schedule, provider secret, shell or code-push permission. It remains inactive until the owner installs the Pullfrog GitHub App and the workflow reaches the default branch.
 
 The Bale agent and operational workflows are archived and cannot be triggered from the top-level workflows directory:
 - `.github/workflows/_disabled/ai-review.yml` — legacy Groq assistant workflow.
@@ -39,6 +40,7 @@ The legacy Groq assistant is preserved at `archive/disabled_agents/groq_agent.py
 |---|---|
 | Executive manager | ChatGPT Automation «مدیر اجرایی Price_bot» — PAUSED |
 | CI guard | `.github/workflows/control_center_tests.yml` — PR/manual only, no schedule |
+| Pullfrog trial | `.github/workflows/pullfrog.yml` — manual confirmation only; not active until App installation and default-branch availability |
 | Archived Groq assistant | `archive/disabled_agents/groq_agent.py` |
 | Archived Bale agent | `archive/disabled_agents/bale/` |
 | PAPER research engine | `scripts/research/automated_regime_paper.py` — retained, no active schedule |
