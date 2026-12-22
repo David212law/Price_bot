@@ -2043,3 +2043,11 @@
 - شواهد: PR #116 باز و mergeable؛ CI Control Center Tests run #478 (50931688154) success؛ STATE=44 خط، PLAN=3886 کاراکتر، CURRENT_TASK=2151 کاراکتر؛ پنج سند read-back شده‌اند.
 - محدوده: فقط PR #116 به main؛ هیچ کد اجرایی یا workflow جدیدی در این PR نیست.
 - کنترل: PR #114/#108 ادغام نمی‌شوند؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
+
+
+## ACT-20261222-PULLFROG-GROQ-FREE-READONLY — پیش از اقدام
+- هدف: اتصال امن Groq به Workflow دستی Pullfrog با مدل رایگان فعلی Groq و استفاده از GitHub Actions secret موجود با نام GROQ_API_KEY.
+- مجوز: تصمیم صریح و مستمر مالک در PROJECT_CONTROL.md بخش 0 برای تکمیل Pullfrog، اصلاح workflow/اسناد، شاخه و PR و آزمون read-only بدون هزینه؛ بدون درخواست تأیید تکراری.
+- مبنا: پنج سند الزامی از main در همین نشست بازخوانی شدند؛ STATE/CURRENT_TASK معتبر تا 2026-12-29. Workflow فعلی فقط workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST دارد.
+- محدوده: شاخه feat/pullfrog-groq-free-readonly-20261222؛ تغییر فقط workflow Pullfrog و مستندات setup/status/ledger. انتخاب مدل `groq/openai/gpt-oss-120b` بر اساس فهرست مدل Groq و نمونه syntax رسمی Pullfrog؛ secret فقط با نام متغیر به env نگاشت می‌شود و مقدار آن خوانده/چاپ/تغییر نمی‌شود.
+- کنترل: BYOK؛ بدون Router، پرداخت، خرید، کارت، اشتراک، OAuth، dispatch یا provider call. push/shell/approval/auto-merge و تمام automationها خاموش می‌مانند. فقط آزمون دستی read-only پس از نصب App و تأیید رایگان‌بودن/سهمیه مجاز است. هیچ merge به main انجام نمی‌شود.
