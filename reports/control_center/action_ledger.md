@@ -2067,3 +2067,10 @@
 - PR #117 ایجاد شد: https://github.com/David212law/Price_bot/pull/117؛ شاخه `feat/pullfrog-groq-free-readonly-20261222` به `main`، Draft، باز و ادغام‌نشده.
 - هنگام ایجاد، GitHub مقدار mergeable را false برگرداند؛ CI و علت وضعیت mergeability هنوز بررسی نشده و نباید PASS فرض شود.
 - هیچ dispatch، provider call، نصب App/OAuth، secret access، billing، PAPER یا معامله انجام نشد. Merge ممنوع تا بازبینی و مجوز جداگانه مالک.
+
+
+## ACT-20261222-PULLFROG-GROQ-HARDENING — ادامه بازبینی
+- مبنا: پنج سند الزامی از main در همین turn مجدداً خوانده شدند؛ fingerprint: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN.md=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE.md=664402563eed7c2b0b4a1bc3691a5da2aca856f4؛ PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK.md=a53f0d175d19a84d763f69e3acb9d9890208e226.
+- هدف: سخت‌سازی PR #117 و تصحیح توضیحات هزینه/مدل پس از بررسی مستندات رسمی Pullfrog و Groq.
+- یافته: action.yml ورودی‌های رسمی `model`، `push` و `shell` را می‌پذیرد؛ مستندات Pullfrog برای Groq، `GROQ_API_KEY` در GitHub Actions Secrets و model specifier را نمونه زده‌اند. Groq Free Plan برای مدل فعلی محدودیت پایه دارد؛ سهمیه حساب‌محور باید در Limits بررسی شود. Pullfrog for OSS فقط برای پروژه‌های پذیرفته‌شده است؛ عضویت این ریپو فرض نمی‌شود.
+- محدوده: همان شاخه PR #117؛ فقط read-only hardening و مستندات؛ بدون merge, dispatch, provider call, OAuth, secret read, billing یا PAPER.
