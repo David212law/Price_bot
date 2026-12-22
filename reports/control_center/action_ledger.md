@@ -2161,3 +2161,11 @@
 - CI روی head فعلی: Control Center Tests run 51048050767 با conclusion=success؛ job unit-tests و مراحل compile و unit tests همگی موفق.
 - محدوده: فقط PR #119 به main با روش Squash و expected_head_sha؛ PR #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
 - شرط توقف: تغییر head، شکست/نامشخص‌بودن CI، از دست رفتن mergeability یا رد درخواست GitHub؛ در این حالت ادغام انجام نشود و فقط گزارش شود.
+
+
+## ACT-20261222-PULLFROG-PR119-POSTMERGE-AUDIT — پیش از اقدام
+- هدف: ثبت نتیجه ادغام PR #119، ثبت وضعیت ممیزی read-only رویدادهای Pullfrog، و مشخص‌کردن اقدام بعدی بدون اجرای مدل.
+- مبنا: PR #119 با Squash ادغام شد؛ merge commit=`debe4124d27d243751396200d6cf4ee0783f084c`. پنج سند از main پس از ادغام خوانده شدند: PROJECT_CONTROL=`8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN=`a733cfc53114cf3d166c4b872a02512939cf2815`؛ STATE=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ PLAN=`7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ CURRENT_TASK=`502d4f14984c231b4e0d325156c4fb938749df1b`.
+- محدوده: فقط مستندسازی در شاخه مستقل و PR؛ بررسی GET/read-only کامنت‌ها و لینک‌های run Pullfrog. هیچ workflow dispatch، provider call، secret read/change، billing، خرید، PAPER، معامله یا تغییر Console انجام نمی‌شود.
+- شواهد: CI روی head نهایی PR #119 برابر run `51048489343` با conclusion=success؛ job unit-tests و مراحل compile و unit tests موفق. Pullfrog bot در PR #119 لینک run با شناسه `13e92cff-60ca-49f1-8699-fd426f3957ec` گذاشت؛ لینک run قبلی PR #117 شناسه `fc424e9c-834d-4306-8c3b-00c0d390501b` نیز در سابقه موجود است. هر دو لینک از دسترسی فعلی قابل بازشدن نیستند؛ جزئیات مدل/مصرف/نتیجه نامعلوم است.
+- شرط توقف: تا زمان مشاهده جزئیات اجرای قبلی و روشن‌شدن هزینه/سهمیه، هیچ آزمون جدید `RUN_READ_ONLY_TEST` یا provider call اجرا نشود. هیچ ادغامی بدون مجوز جداگانه انجام نشود.
