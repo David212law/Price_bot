@@ -1997,3 +1997,12 @@
 - شواهد: PR #115 open و mergeable=true؛ Control Center Tests run #472 (50931188587) success روی commit شامل تمام تغییرات اجرایی/تستی؛ commitهای پس از آن فقط ledger بوده‌اند. STATE=43 خط، PLAN=3886 کاراکتر.
 - محدوده: squash merge فقط PR #115 با expected head فعلی؛ هیچ merge برای PR #114 یا #108 انجام نمی‌شود.
 - ریسک/کنترل: Pullfrog workflow دستی و confirmation-guarded باقی می‌ماند؛ GitHub App/OAuth نصب نیست، پس عامل فعال نمی‌شود. بدون provider call، secret access، dispatch، billing، PAPER یا معامله.
+
+
+## ACT-20261222-POST-MERGE-STATE-REFRESH — پیش از اقدام
+- محرک: PR #115 با squash commit `7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3` در main ادغام شد؛ docs/STATE و docs/CURRENT_TASK هنوز آن را باز/ادغام‌نشده نشان می‌دهند.
+- مجوز: دستور صریح مالک برای تکمیل دستیار/Pullfrog بدون درخواست مجوز تکراری، شامل ادغام PR #115 پس از CI موفق.
+- محدوده: شاخه مستقل `ops/post-merge-state-refresh-20261222`؛ به‌روزرسانی فقط PROJECT_CONTROL metadata، docs/STATE.md، docs/CURRENT_TASK.md و دفتر اقدامات برای ثبت نتیجه ادغام و گام owner-only Pullfrog.
+- شواهد: PR #115 merged=true؛ CI #472 (50931188587) success؛ STATE 43 خط و PLAN 3886 کاراکتر در PR پیش از merge.
+- محدودیت: Pullfrog GitHub App/OAuth هنوز نصب نشده؛ workflow دستی در main موجود است اما غیرعملیاتی تا نصب App و پیکربندی free-only. PR #114 و #108 ادغام نمی‌شوند.
+- کنترل: هیچ provider call، dispatch، secret access، billing، PAPER یا معامله انجام نمی‌شود.
