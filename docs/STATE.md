@@ -16,8 +16,8 @@
 - ledger پیش/پس، شاخه مستقل، حل تعارض، read-back و fingerprint نهایی الزامی است.
 
 ## مدیر و ابزارها
-- شاخه آزمایشی `feat/pullfrog-groq-free-readonly-20261222` برای اتصال BYOK به مدل رایگان Groq `groq/openai/gpt-oss-120b` آماده شده و PR در انتظار ثبت/بازبینی است.
-- Workflow فقط Secret موجود `GROQ_API_KEY` را با نام env به step می‌دهد؛ مقدار secret خوانده/چاپ نمی‌شود. سهمیه واقعی سازمان باید مالک در Groq Limits تأیید کند.
+- PR #117 در شاخه `feat/pullfrog-groq-free-readonly-20261222` برای BYOK Groq باز و Draft است؛ Workflow مدل `groq/openai/gpt-oss-120b` را pin و `push: disabled` و `shell: disabled` را صریحاً اعمال می‌کند.
+- Workflow فقط Secret موجود `GROQ_API_KEY` را با نام env به step می‌دهد؛ مقدار secret خوانده/چاپ نمی‌شود. Groq Free برای مدل فعلی سهمیه محدود دارد؛ مقدار حساب باید در Groq Limits بررسی شود.
 - تا merge مجاز و نصب App، هیچ اجرای Pullfrog انجام نشده؛ Router، پرداخت، fallback پولی، schedule، push، shell و auto-merge خاموش می‌مانند.
 - ChatGPT Automation مدیر اجرایی ساده پیکربندی و PAUSED است؛ نقش هماهنگی/گزارش.
 - Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن Issue/PR دارد و برای ادغام امن نیست.
