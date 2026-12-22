@@ -2123,3 +2123,12 @@
 - شواهد: PR #117 merged=true؛ CI run 51042276643 روی head نهایی PR success. Pullfrog bot در PR #117 کامنت آغاز فعالیت و لینک workflow-run گذاشت؛ این شاهدی از پاسخ‌گویی App به رویداد PR است، نه اثبات تکمیل review یا موفقیت مدل/Groq. صفحه جزئیات workflow-run از این اتصال قابل خواندن نبود؛ review submission و inline thread وجود ندارد.
 - اعلام مالک: GitHub App قبلاً نصب شده است. وضعیت Console (approval=false, auto-merge=false, push/shell disabled, automations off) و سهمیه حساب Groq هنوز مستقلاً تأیید نشده‌اند.
 - محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و همین ledger؛ بدون workflow dispatch، provider call، secret access، billing، PAPER یا trade. PR #114 و #108 بدون تغییر.
+
+
+### ACT-20261222-PULLFROG-PR117-POSTMERGE-DOCSYNC — نتیجه پس از اقدام
+- PR #117 با Squash ادغام شد؛ merge commit `139c42cdf05346c0d26c290024a6581962000df6`; PR وضعیت merged=true و closed دارد.
+- CI روی head نهایی PR `5fb2257d8b42d1b57e9d1f16efff5dd3631c7f49` با run `51042276643` موفق شد؛ این آزمون workflow Control Center است، نه اجرای Pullfrog/Groq.
+- Pullfrog bot یک پیام آغاز فعالیت و لینک workflow-run روی PR #117 گذاشت. جزئیات اجرای لینک‌شده از این اتصال قابل بازیابی نبود؛ هیچ review submission یا inline review thread ثبت نشده است. پس فقط پاسخ‌گویی bot به رویداد PR مشاهده شده، نه قبولی آزمون read-only یا موفقیت provider.
+- docs/STATE.md و docs/CURRENT_TASK.md اصلاح شدند: نصب App به‌عنوان اعلام مالک ثبت شد؛ تنظیمات Console و سهمیه واقعی Groq همچنان تأییدنشده‌اند. STATE=47 خط.
+- Read-back: STATE blob `47ffbb8451cdb574ce424ed9f8ddb2f433844493`; CURRENT_TASK blob `0c3855ded2244b9120e30ca97c200fdea1855f52`. نتیجه در همین شاخه ثبت می‌شود و برای main یک PR مستندسازی جداگانه ساخته خواهد شد؛ merge آن انجام نمی‌شود.
+- بدون dispatch دستی، provider call مستقل، secret access، billing، خرید، PAPER یا trade. PR #114 و #108 دست‌نخورده.
