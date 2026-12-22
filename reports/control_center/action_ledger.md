@@ -2089,3 +2089,16 @@
 - مبنا: پنج سند مرجع از main در همین نشست خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE=664402563eed7c2b0b4a1bc3691a5da2aca856f4؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=a53f0d175d19a84d763f69e3acb9d9890208e226.
 - محدوده: فقط GET/read-only بررسی PR #117، diff، review threads، CI runها، workflow و مستندات رسمی Pullfrog؛ ثبت نتیجه در همین ledger روی شاخه PR.
 - کنترل: بدون merge، dispatch، provider call، OAuth/App install، secret read/change، billing، خرید، PAPER یا trade. CI فقط به‌عنوان تست کد/واحد تفسیر می‌شود، نه آزمون عملیاتی Pullfrog.
+
+### ACT-20261222-PULLFROG-PR117-READONLY-AUDIT — نتیجه پس از اقدام
+- PR #117 در زمان بازبینی open، Draft، unmerged و mergeable=true بود؛ head=2fdeed4574575e933ed020b8e0bef7960ebced47؛ base main=e0be7a19ab2bbd59c3cd1aae5679da6c346e690c.
+- Diff نهایی 5 فایل را تغییر می‌دهد: .github/workflows/pullfrog.yml، docs/PULLFROG_SETUP.md، docs/STATE.md، docs/CURRENT_TASK.md و همین ledger. هیچ کد موتور معاملاتی، secret value، permission مخزن یا تنظیم حسابی تغییر نکرده است.
+- Workflow فقط workflow_dispatch دارد و confirmation دقیق RUN_READ_ONLY_TEST را می‌خواهد؛ مجوز محتوا read-only است؛ مدل Groq pin شده؛ push: disabled و shell: disabled اعمال شده؛ GROQ_API_KEY فقط به env همان step map می‌شود. مقدار secret مشاهده/چاپ/تغییر نشده است.
+- بررسی PR: هیچ review submission، inline review thread یا PR comment وجود ندارد.
+- CI روی آخرین head: Control Center Tests run 51037741425 موفق؛ job unit-tests و تمام مراحل موفق. این CI تست خود Pullfrog/مدل Groq نیست. Artifact مربوط به آن نیز وجود ندارد.
+- CI قبلی run 51037653490 نیز success است اما روی head قبلی اجرا شده بود؛ معیار نهایی head، run 51037741425 است.
+- مانع اجرای workflow: GitHub مستند می‌کند workflow_dispatch فقط وقتی قابل اجراست که فایل workflow در default branch وجود داشته باشد. PR #117 هنوز merge نشده، بنابراین نسخه به‌روزشده workflow از PR را نمی‌توان با Run workflow آزمود. هیچ دورزدنی یا trigger خودکار اضافه نشد.
+- ممیزی رسمی Pullfrog: GitHub App و workflow هر دو لازم‌اند؛ نصب App به‌تنهایی اجرا را فعال نمی‌کند؛ تنظیمات Console باید جداگانه انجام شوند. Shell=disabled ابزار shell عامل را حذف می‌کند اما مانع قطعی اجرای همه setup/dependency scripts یا کد repository نیست؛ در آزمون نخست هیچ hook/build/script اضافی مجاز نیست.
+- نتیجه: بازبینی کد و CI برای PR #117 با شواهد PASS؛ آزمون عملیاتی Pullfrog، سهمیه واقعی Groq، نصب GitHub App/OAuth و تنظیمات Console همچنان OPEN و فقط توسط مالک/پس از انتشار مجاز قابل تکمیل‌اند.
+- هیچ merge به main، dispatch، provider call، OAuth/App install، secret access، billing، PAPER یا trade انجام نشد. PR #114 و #108 دست‌نخورده ماندند.
+- اقدام بعدی: مالک باید پس از بررسی و مجوز جداگانه merge، PR #117 را منتشر کند؛ سپس App را فقط برای همین repo نصب و تنظیمات push=disabled، shell=disabled، approval=false، auto-merge=false و تمام automationها=off را در Console اعمال کند؛ سهمیه Free را در Groq Limits تأیید کند؛ بعد فقط آزمون دستی read-only انجام شود.
