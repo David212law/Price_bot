@@ -17,14 +17,14 @@
 
 ## مدیر و ابزارها
 - ChatGPT Automation مدیر اجرایی ساده پیکربندی و PAUSED است؛ نقش هماهنگی/گزارش.
-- Groq در main آرشیو؛ احیا فقط با PR، کنترل quota، prompt injection و آزمون امنیتی.
-- Qwen Code در شروع plan/read-only؛ PR #108 وضعیت جاری‌اش باید دوباره ممیزی شود.
-- Pullfrog نصب/متصل نیست؛ OAuth و نصب GitHub App نیازمند اقدام مالک. شروع: push/shell/approval/auto-merge خاموش.
+- Groq PR #114 باز است اما با schedule روزانه، write permissions و prompt مستقیم از متن Issue/PR برای فعال‌سازی امن نیست؛ یک run موفق، تست امنیتی/واحد و کنترل quota کامل را ثابت نمی‌کند.
+- Qwen Code در شروع plan/read-only؛ PR #108 فقط workflow_dispatch دارد و تا ورود workflow به default branch اجراشدنی نیست؛ آزمایش جداگانه fixture با NaN شکست خورد.
+- Pullfrog: workflow دستی guarded و راهنما در PR #115 آماده است؛ PR هنوز ادغام نشده و App/OAuth نصب نیست. شروع: push/shell/approval/auto-merge خاموش.
 - Gemini CLI از برنامه فعلی حذف شده؛ مالک کلید API دریافت نکرده است.
 
 ## آرشیو و CI
 - Bale کاملاً آرشیو و غیرفعال؛ دستورهای قدیمی حفظ poller فعال superseded هستند.
-- control_center_tests.yml گارد CI است؛ وضعیت اجرا از GitHub بررسی شود.
+- CI run #466 (50930941487) برای snapshot شامل Workflow inventory و تست‌های به‌روزشده PASS شد؛ PR #115 باز، mergeable و هنوز ادغام نشده است.
 - PR #114 (Groq) و #108 (Qwen) نیازمند ممیزی وضعیت فعلی هستند.
 
 ## قواعد حیاتی
