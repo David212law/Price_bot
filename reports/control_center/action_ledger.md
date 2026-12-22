@@ -2051,3 +2051,12 @@
 - مبنا: پنج سند الزامی از main در همین نشست بازخوانی شدند؛ STATE/CURRENT_TASK معتبر تا 2026-12-29. Workflow فعلی فقط workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST دارد.
 - محدوده: شاخه feat/pullfrog-groq-free-readonly-20261222؛ تغییر فقط workflow Pullfrog و مستندات setup/status/ledger. انتخاب مدل `groq/openai/gpt-oss-120b` بر اساس فهرست مدل Groq و نمونه syntax رسمی Pullfrog؛ secret فقط با نام متغیر به env نگاشت می‌شود و مقدار آن خوانده/چاپ/تغییر نمی‌شود.
 - کنترل: BYOK؛ بدون Router، پرداخت، خرید، کارت، اشتراک، OAuth، dispatch یا provider call. push/shell/approval/auto-merge و تمام automationها خاموش می‌مانند. فقط آزمون دستی read-only پس از نصب App و تأیید رایگان‌بودن/سهمیه مجاز است. هیچ merge به main انجام نمی‌شود.
+
+
+### ACT-20261222-PULLFROG-GROQ-FREE-READONLY — نتیجه پس از اقدام
+- شاخه مستقل از main ساخته شد: `feat/pullfrog-groq-free-readonly-20261222`.
+- Workflow اصلاح شد: مدل `groq/openai/gpt-oss-120b`، env mapping برای `GROQ_API_KEY`، حفظ trigger دستی و confirmation دقیق، و دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم بدون retry یا fallback.
+- docs/PULLFROG_SETUP.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند؛ STATE=44 خط باقی ماند.
+- Commitهای تغییر: workflow `0e04085a5b2fe914ea64715553cc9b339d33ac7a`؛ setup `2752dd675d870c7f8947c600aedec8e2ebf63f46`؛ STATE `8041595655a6aed51ca3e1e5b8f3da88be08afea`؛ CURRENT_TASK `9a6f85871c0c3ad79641e8c7e311bd89019082e4`.
+- Secret فقط به نام متغیر ارجاع داده شد؛ مقدار آن خوانده/چاپ/تغییر نشد. هیچ provider call، workflow dispatch، OAuth، billing، PAPER یا معامله‌ای انجام نشد.
+- گام بعد: بازخوانی/fingerprint پنج سند و diff؛ سپس PR Draft و انتظار CI. هیچ merge به main انجام نمی‌شود.
