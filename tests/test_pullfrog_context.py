@@ -45,7 +45,14 @@ class PullfrogCompactContextTests(unittest.TestCase):
         self.assertIn("Validated checkout commit: " + "a" * 40, prompt)
         self.assertIn("PAPER ONLY", prompt)
         self.assertIn("No merge, no billing, no secrets", prompt)
-        self.assertIn("sha256=" + hashlib.sha256(docs["docs/STATE.md"].encode()).hexdigest(), prompt)
+        # Verify every mandatory document is represented by its own path, size, and SHA-256.
+        for path in REQUIRED_PROJECT_DOCUMENTS:
+            expected = (
+                f"- {path}: chars={len(docs[path])}; "
+                f"sha256={hashlib.sha256(docs[path].encode()).hexdigest()}"
+            )
+            with self.subTest(document=path):
+                self.assertIn(expected, prompt)
         self.assertNotIn("Historical content must not enter", prompt)
         self.assertLessEqual(len(prompt), MAX_PROMPT_CHARS)
 
