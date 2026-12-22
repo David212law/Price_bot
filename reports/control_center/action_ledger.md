@@ -2254,3 +2254,15 @@
 - PR #123 بسته و merged شد؛ مقصد فقط شاخه PR #122 بود، نه main. تغییرات آن فقط تست fingerprint پنج سند و دفتر کنترل بود.
 - آزمون کد/تست روی commit ed00ea5269c9f1e07b94056167dc62d2a9a39983 قبلاً با CI run 51053372453 موفق شده بود؛ merge فقط این تغییرات را به شاخه PR #122 منتقل کرد. بررسی CI تازه PR #122 پس از به‌روزرسانی شاخه در انتظار/مرحله بررسی است.
 - وضعیت نهایی: PR123_MERGED_INTO_PR122_BRANCH; PR122_OPEN_DRAFT; MAIN_UNCHANGED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+
+### ACT-20261222-MERGE-PR122-TO-MAIN — پیش از اقدام
+- زمان UTC: 2026-12-22؛ هدف: ادغام PR #122 با روش squash در شاخه main.
+- مجوز: مالک در همین گفتگو صریحاً پاسخ «بله» داد و ادغام همین PR #122 در main را مجاز کرد؛ این مجوز به PRهای دیگر، اجرای Pullfrog/Groq، provider call یا تغییرات دیگر تسری ندارد.
+- مقصد/مبدأ: base main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ PR #122 head=2d9e53d2f309c46abd3bb90336f20a3d966e2c29؛ PR باز، Draft و mergeable=true در بررسی پیش از اقدام.
+- CI: run 51053807952 روی همین head دقیقاً completed/success؛ job unit-tests موفق؛ تست اختصاصی Pullfrog context شامل پنج تست موفق و تست fingerprint هر پنج سند. سایر مراحل compile و unit tests نیز موفق.
+- بازبینی: diff نهایی PR #122 شامل هفت فایل در محدوده Pullfrog/CI/context builder/test/docs/ledger است؛ تغییر secret، credential، permission، billing، تنظیمات حساب، trading/PAPER logic یا adapter معاملاتی مشاهده نشد. compact context پنج سند را کامل می‌خواند/اعتبارسنجی می‌کند و سپس بخش‌های منتخب را با سقف fail-closed تولید می‌کند.
+- پنج سند main و fingerprint همان snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
+- محدوده: فقط squash merge همین PR با expected_head_sha دقیق؛ پس از آن تأیید merge commit، CI و بازخوانی پنج سند از main. بدون provider call، dispatch، secret read، billing، Console change، permission change، PAPER یا معامله.
+- وضعیت پیش از اقدام: OWNER_EXPLICITLY_APPROVED_PR122_MAIN_MERGE; EXACT_HEAD_CI_PASS; REVIEWED_DIFF; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
