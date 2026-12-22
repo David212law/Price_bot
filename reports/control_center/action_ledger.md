@@ -2132,3 +2132,13 @@
 - docs/STATE.md و docs/CURRENT_TASK.md اصلاح شدند: نصب App به‌عنوان اعلام مالک ثبت شد؛ تنظیمات Console و سهمیه واقعی Groq همچنان تأییدنشده‌اند. STATE=47 خط.
 - Read-back: STATE blob `47ffbb8451cdb574ce424ed9f8ddb2f433844493`; CURRENT_TASK blob `0c3855ded2244b9120e30ca97c200fdea1855f52`. نتیجه در همین شاخه ثبت می‌شود و برای main یک PR مستندسازی جداگانه ساخته خواهد شد؛ merge آن انجام نمی‌شود.
 - بدون dispatch دستی، provider call مستقل، secret access، billing، خرید، PAPER یا trade. PR #114 و #108 دست‌نخورده.
+
+
+## ACT-20261222-PULLFROG-PR118-OWNER-AUTHORIZED-MERGE — پیش از اقدام
+- هدف: ادغام کنترل‌شده PR #118 برای همسان‌سازی STATE و CURRENT_TASK با وضعیت واقعی پس از ادغام PR #117.
+- مجوز: تأیید صریح مالک در گفتگو: «بله» در پاسخ به درخواست مشخص ادغام PR #118 پس از بازبینی نهایی و CI موفق.
+- مبنا: پنج سند الزامی از main در همین نوبت بازخوانی شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE=ffcad84ee8db297467d9089b60586a3161c3effb؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=00f039421292d2a6124eebb960562a5b077617ba.
+- بازبینی: PR #118 فقط docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md را تغییر می‌دهد؛ 29 additions و 11 deletions؛ هیچ کد اجرایی، workflow، secret، مجوز یا منطق معاملاتی تغییر نمی‌کند. PR باز، Draft، mergeable=true و head اولیه=d5f615b4a735f152f5bc0316ad61fa4a8a20eada.
+- CI روی head اولیه: Control Center Tests run 51042595629 با conclusion=success؛ چون ledger این رکورد پیشینی را به شاخه اضافه می‌کند، CI باید روی head نهایی تازه نیز موفق شود.
+- محدوده: فقط PR #118 به main با روش squash و expected_head_sha؛ PR #114 و #108 دست‌نخورده. هیچ dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
+- شرط توقف: اگر CI روی head نهایی موفق نباشد، head تغییر کند، mergeable نباشد یا GitHub merge را رد کند، ادغام متوقف و فقط گزارش می‌شود.
