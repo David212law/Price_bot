@@ -2035,3 +2035,11 @@
 - رفتار آزمون تغییر نکرد؛ فقط توضیح inline به‌روزرسانی شد.
 - Commit: 11e8061fbf717e5da5fa1605f44d867cdf18f3a4.
 - منتظر CI تازه برای PR #116 هستیم.
+
+
+## ACT-20261222-MERGE-PR116-OWNER-AUTHORIZED — پیش از اقدام
+- هدف: ادغام PR #116 برای همگام‌سازی دائمی STATE/CURRENT_TASK و metadata پس از ادغام PR #115.
+- مجوز: دستور مستمر و صریح مالک برای تکمیل دستیار/Pullfrog بدون درخواست مجوز تکراری؛ این PR صرفاً اسناد وضعیت و ledger است.
+- شواهد: PR #116 باز و mergeable؛ CI Control Center Tests run #478 (50931688154) success؛ STATE=44 خط، PLAN=3886 کاراکتر، CURRENT_TASK=2151 کاراکتر؛ پنج سند read-back شده‌اند.
+- محدوده: فقط PR #116 به main؛ هیچ کد اجرایی یا workflow جدیدی در این PR نیست.
+- کنترل: PR #114/#108 ادغام نمی‌شوند؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
