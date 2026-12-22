@@ -1924,3 +1924,10 @@
 - STATE/CURRENT_TASK/PLAN به‌روزرسانی شدند؛ STATE=43 خط و markerهای parser حفظ شده‌اند. Read-back پنج سند مرجع و فایل‌های جدید انجام شد.
 - وضعیت نصب: Pullfrog GitHub App و OAuth انجام نشده؛ این تنها گام وابسته به مالک است. تا نصب App و تنظیم مدل رایگان، هیچ اجرای Pullfrog انجام نمی‌شود.
 - هیچ secret خوانده/چاپ یا به workflow پاس داده نشد؛ هیچ provider call، workflow dispatch، پرداخت، PAPER یا معامله‌ای انجام نشد.
+
+
+## ACT-20261222-PLAN-BUDGET-CI-FIX — پیش از اقدام
+- محرک: CI run #459 (50930568574) اکنون از گیت STATE و تست تاریخ عبور کرده، اما در `test_live_core_documents_fit_and_are_fully_injected` شکست خورد؛ `docs/PLAN.md` برابر 6722 کاراکتر است و سقف تست 4500 کاراکتر.
+- مجوز: محدوده مستمر مالک برای اصلاح اسناد ضدفراموشی و تکمیل مدیر.
+- محدوده: بازنویسی فشرده docs/PLAN.md زیر 4500 کاراکتر با حفظ تمام گیت‌های ضدفراموشی، PAPER ONLY، T1-T8 و برنامه Pullfrog/Groq/Qwen.
+- کنترل: هیچ کد اجرایی، workflow، secret، provider، permission، OAuth، billing، PAPER یا trade تغییر نمی‌کند؛ پس از read-back، CI باید دوباره ارزیابی شود.
