@@ -2230,3 +2230,11 @@
 - مبنا: PR #122 branch head=c46ad4f6c71bc2a5df9191e7e58021a0d717cd70; شاخه اصلاحی از همین commit ساخته شد. پنج سند main در این اقدام بازخوانی شده‌اند و fingerprintهای فعلی در گزارش بازبینی ثبت شده‌اند.
 - وضعیت پیش از اقدام: APPROVED_FOR_TEST_ONLY; DOCS/TEST_ONLY; NO_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
 - شرط توقف: تغییر head مبنا، نامعتبر بودن snapshot پنج سند، شکست CI یا نیاز به تغییر خارج از تست و ledger موجب توقف و گزارش می‌شود.
+
+
+### ACT-20261222-PULLFROG-FIVE-FINGERPRINT-TEST — نتیجه پس از اقدام
+- اصلاح تست انجام شد: حلقه روی REQUIRED_PROJECT_DOCUMENTS اکنون برای هر پنج سند در subTest مستقل، خط fingerprint شامل path، chars و SHA-256 مورد انتظار را در prompt بررسی می‌کند؛ assert قبلی محدود به STATE حذف شد.
+- PR #123 ایجاد شد: https://github.com/David212law/Price_bot/pull/123؛ Draft و باز، base روی شاخه PR #122 قرار گرفت تا فقط تغییر test و ledger را نسبت به آن نشان دهد. PR #123 ادغام نشده است.
+- CI روی commit کد/تست ed00ea5269c9f1e07b94056167dc62d2a9a39983 موفق شد: run 51053372453، Control Center Tests؛ نصب وابستگی‌ها، compile control center، compile PAPER engine و unit tests همگی success. تغییر بعدی صرفاً ثبت این نتیجه در ledger است و کد/Workflow را تغییر نمی‌دهد.
+- محدوده واقعی: tests/test_pullfrog_context.py و reports/control_center/action_ledger.md؛ بدون تغییر runtime/workflow، provider call، Pullfrog dispatch، secret access، billing، Console، permission، PAPER یا معامله.
+- وضعیت نهایی: TEST_FIX_CI_PASS; PR123_OPEN_DRAFT; NO_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
