@@ -1964,3 +1964,11 @@
 - مجوز: محدوده مستمر مالک برای تکمیل مستندات و Pullfrog.
 - محدوده: فقط docs/PULLFROG_SETUP.md؛ افزودن هشدار درباره اجرای کد repo، hooks و model allowance اولیه شخصی؛ بدون تغییر workflow یا تنظیمات.
 - کنترل: workflow همچنان بدون shell tool، hook، dependency install یا build؛ هیچ provider/secret/OAuth/billing/dispatch/PAPER/trade.
+
+
+### ACT-20261222-PULLFROG-SHELL-NUANCE-DOC — نتیجه پس از اقدام
+- docs/PULLFROG_SETUP.md اصلاح شد تا صریحاً بگوید shell=disabled ابزار shell عامل را حذف می‌کند، اما setup/dependency scripts و git/repository code ممکن است همچنان در sandbox اجرا شوند.
+- راهنما اکنون هشدار می‌دهد در آزمون اولیه hook، dependency install، build یا script سفارشی اضافه نشود.
+- allowance مقدماتی شخصی Pullfrog به‌عنوان موقت/یک‌باره و جدا از سهمیه دائمی ذکر شد.
+- Read-back تأیید شد؛ commit: c22cd6f9a6fe47422456bc81561b162409d6c799.
+- هیچ workflow، provider key، secret، OAuth، billing یا اجرای عامل انجام نشد.
