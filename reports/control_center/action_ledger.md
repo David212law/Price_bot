@@ -2081,3 +2081,11 @@
 - docs/STATE.md به 47 خط محدود ماند؛ CURRENT_TASK با PR #117 و تنظیمات سخت‌شده همسو شد. PR #117 همچنان Draft/open و mergeable است.
 - CI run #486 (51037653490) برای head قبلی در زمان ثبت این یادداشت in_progress بود؛ نتیجه نهایی باید روی آخرین head دوباره بررسی شود.
 - هیچ provider call، dispatch، OAuth، secret read، billing، PAPER یا trade انجام نشد. main دست‌نخورده ماند؛ merge به main طبق PROJECT_CONTROL بخش 0 بدون مجوز جداگانه و صریح انجام نمی‌شود.
+
+
+## ACT-20261222-PULLFROG-PR117-READONLY-AUDIT — پیش از اقدام
+- هدف: بازبینی نهایی PR #117، تأیید وضعیت CI روی آخرین head، بررسی امنیت workflow و تعیین موانع نصب/اجرای Pullfrog.
+- مجوز: درخواست صریح مالک «همه رو انجام بده» در محدوده بررسی، آماده‌سازی و آزمون read-only Pullfrog؛ محدودیت PROJECT_CONTROL بخش 0 پابرجاست: merge به main فقط با مجوز جداگانه و صریح، OAuth/App فقط توسط مالک.
+- مبنا: پنج سند مرجع از main در همین نشست خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE=664402563eed7c2b0b4a1bc3691a5da2aca856f4؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=a53f0d175d19a84d763f69e3acb9d9890208e226.
+- محدوده: فقط GET/read-only بررسی PR #117، diff، review threads، CI runها، workflow و مستندات رسمی Pullfrog؛ ثبت نتیجه در همین ledger روی شاخه PR.
+- کنترل: بدون merge، dispatch، provider call، OAuth/App install، secret read/change، billing، خرید، PAPER یا trade. CI فقط به‌عنوان تست کد/واحد تفسیر می‌شود، نه آزمون عملیاتی Pullfrog.
