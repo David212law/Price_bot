@@ -16,13 +16,13 @@
 - ledger پیش/پس، شاخه مستقل، حل تعارض، read-back و fingerprint نهایی الزامی است.
 
 ## مدیر و ابزارها
-- PR #117 در شاخه `feat/pullfrog-groq-free-readonly-20261222` برای BYOK Groq باز و Draft است؛ Workflow مدل `groq/openai/gpt-oss-120b` را pin و `push: disabled` و `shell: disabled` را صریحاً اعمال می‌کند.
-- Workflow فقط Secret موجود `GROQ_API_KEY` را با نام env به step می‌دهد؛ مقدار secret خوانده/چاپ نمی‌شود. Groq Free برای مدل فعلی سهمیه محدود دارد؛ مقدار حساب باید در Groq Limits بررسی شود.
-- تا merge مجاز و نصب App، هیچ اجرای Pullfrog انجام نشده؛ Router، پرداخت، fallback پولی، schedule، push، shell و auto-merge خاموش می‌مانند.
+- PR #117 با Squash در 2026-12-22 به main ادغام شد؛ merge commit=`139c42cdf05346c0d26c290024a6581962000df6`. Workflow مدل `groq/openai/gpt-oss-120b` را pin و `push: disabled` و `shell: disabled` را اعمال می‌کند.
+- Secret موجود `GROQ_API_KEY` فقط به env همان step نگاشت شده؛ مقدار آن خوانده/چاپ/تغییر نشده است. Groq Free سهمیه محدود دارد و مقدار واقعی حساب باید در Groq Limits بررسی شود.
+- مالک اعلام کرده GitHub App قبلاً نصب شده؛ Pullfrog bot پس از آماده‌سازی PR #117 پیام آغاز فعالیت و لینک workflow-run ثبت کرد. جزئیات run، نتیجه review و مصرف مدل از این اتصال تأیید نشدند؛ هیچ review submission یا inline thread قابل مشاهده نبود.
 - ChatGPT Automation مدیر اجرایی ساده پیکربندی و PAUSED است؛ نقش هماهنگی/گزارش.
 - Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن Issue/PR دارد و برای ادغام امن نیست.
 - Qwen PR #108 باز/آزمایشی و workflow_dispatch-only است؛ آزمایش fixture جداگانه با NaN شکست خورد؛ Qwen تأیید نشده.
-- Pullfrog manual-only workflow و راهنمای نصب اکنون در main هستند؛ GitHub App/OAuth نصب نشده، پس Pullfrog هنوز عملیاتی نیست.
+- Pullfrog manual-only workflow و راهنمای نصب در main هستند؛ App طبق اعلام مالک نصب شده و پاسخ bot به رویداد PR دیده شد، اما اجرای read-only موفق هنوز اثبات نشده است.
 - Gemini CLI از برنامه فعلی حذف شده؛ مالک کلید API دریافت نکرده است.
 
 ## آرشیو و CI

@@ -2114,3 +2114,31 @@
 - اعلام مالک: GitHub App قبلاً نصب شده است؛ این اعلام به‌عنوان گزارش مالک ثبت می‌شود، نه تأیید مستقل نصب یا تنظیمات Console.
 - محدوده: فقط PR #117 به main با squash؛ PRهای #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
 - نتیجه پس از اقدام باید با SHA ادغام، وضعیت PR، main و CI پس از merge ثبت شود.
+
+
+## ACT-20261222-PULLFROG-PR117-POSTMERGE-DOCSYNC — پیش از اقدام
+- هدف: ثبت نتیجه Squash Merge PR #117 و همسان‌سازی STATE/CURRENT_TASK با وضعیت جدید Pullfrog.
+- مجوز: اختیار مستمر مالک برای به‌روزرسانی اسناد و ایجاد شاخه/PR در برنامه تکمیل Pullfrog؛ این اقدام فقط مستندسازی است و PR جدید بدون مجوز جداگانه ادغام نخواهد شد.
+- مبنا: پنج سند الزامی از main پس از merge دوباره خوانده شدند؛ merge commit=139c42cdf05346c0d26c290024a6581962000df6.
+- شواهد: PR #117 merged=true؛ CI run 51042276643 روی head نهایی PR success. Pullfrog bot در PR #117 کامنت آغاز فعالیت و لینک workflow-run گذاشت؛ این شاهدی از پاسخ‌گویی App به رویداد PR است، نه اثبات تکمیل review یا موفقیت مدل/Groq. صفحه جزئیات workflow-run از این اتصال قابل خواندن نبود؛ review submission و inline thread وجود ندارد.
+- اعلام مالک: GitHub App قبلاً نصب شده است. وضعیت Console (approval=false, auto-merge=false, push/shell disabled, automations off) و سهمیه حساب Groq هنوز مستقلاً تأیید نشده‌اند.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و همین ledger؛ بدون workflow dispatch، provider call، secret access، billing، PAPER یا trade. PR #114 و #108 بدون تغییر.
+
+
+### ACT-20261222-PULLFROG-PR117-POSTMERGE-DOCSYNC — نتیجه پس از اقدام
+- PR #117 با Squash ادغام شد؛ merge commit `139c42cdf05346c0d26c290024a6581962000df6`; PR وضعیت merged=true و closed دارد.
+- CI روی head نهایی PR `5fb2257d8b42d1b57e9d1f16efff5dd3631c7f49` با run `51042276643` موفق شد؛ این آزمون workflow Control Center است، نه اجرای Pullfrog/Groq.
+- Pullfrog bot یک پیام آغاز فعالیت و لینک workflow-run روی PR #117 گذاشت. جزئیات اجرای لینک‌شده از این اتصال قابل بازیابی نبود؛ هیچ review submission یا inline review thread ثبت نشده است. پس فقط پاسخ‌گویی bot به رویداد PR مشاهده شده، نه قبولی آزمون read-only یا موفقیت provider.
+- docs/STATE.md و docs/CURRENT_TASK.md اصلاح شدند: نصب App به‌عنوان اعلام مالک ثبت شد؛ تنظیمات Console و سهمیه واقعی Groq همچنان تأییدنشده‌اند. STATE=47 خط.
+- Read-back: STATE blob `47ffbb8451cdb574ce424ed9f8ddb2f433844493`; CURRENT_TASK blob `0c3855ded2244b9120e30ca97c200fdea1855f52`. نتیجه در همین شاخه ثبت می‌شود و برای main یک PR مستندسازی جداگانه ساخته خواهد شد؛ merge آن انجام نمی‌شود.
+- بدون dispatch دستی، provider call مستقل، secret access، billing، خرید، PAPER یا trade. PR #114 و #108 دست‌نخورده.
+
+
+## ACT-20261222-PULLFROG-PR118-OWNER-AUTHORIZED-MERGE — پیش از اقدام
+- هدف: ادغام کنترل‌شده PR #118 برای همسان‌سازی STATE و CURRENT_TASK با وضعیت واقعی پس از ادغام PR #117.
+- مجوز: تأیید صریح مالک در گفتگو: «بله» در پاسخ به درخواست مشخص ادغام PR #118 پس از بازبینی نهایی و CI موفق.
+- مبنا: پنج سند الزامی از main در همین نوبت بازخوانی شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE=ffcad84ee8db297467d9089b60586a3161c3effb؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=00f039421292d2a6124eebb960562a5b077617ba.
+- بازبینی: PR #118 فقط docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md را تغییر می‌دهد؛ 29 additions و 11 deletions؛ هیچ کد اجرایی، workflow، secret، مجوز یا منطق معاملاتی تغییر نمی‌کند. PR باز، Draft، mergeable=true و head اولیه=d5f615b4a735f152f5bc0316ad61fa4a8a20eada.
+- CI روی head اولیه: Control Center Tests run 51042595629 با conclusion=success؛ چون ledger این رکورد پیشینی را به شاخه اضافه می‌کند، CI باید روی head نهایی تازه نیز موفق شود.
+- محدوده: فقط PR #118 به main با روش squash و expected_head_sha؛ PR #114 و #108 دست‌نخورده. هیچ dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
+- شرط توقف: اگر CI روی head نهایی موفق نباشد، head تغییر کند، mergeable نباشد یا GitHub merge را رد کند، ادغام متوقف و فقط گزارش می‌شود.

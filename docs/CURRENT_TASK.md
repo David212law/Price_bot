@@ -5,8 +5,8 @@
 
 ## وضعیت
 - PR #115 ادغام شد: 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3؛ CI #472 (50931188587) موفق.
-- Pullfrog workflow دستی guarded و docs/PULLFROG_SETUP.md در main هستند؛ GitHub App/OAuth هنوز نصب نشده، پس هیچ اجرای Pullfrog انجام نشده است.
-- PR #117 در شاخه `feat/pullfrog-groq-free-readonly-20261222` مدل `groq/openai/gpt-oss-120b` را pin، Secret موجود `GROQ_API_KEY` را به env نگاشت، و `push: disabled` و `shell: disabled` را در YAML اعمال می‌کند؛ مقدار secret مشاهده یا تغییر نشده است. سهمیه حساب باید در Groq Limits تأیید شود.
+- Pullfrog workflow دستی guarded و docs/PULLFROG_SETUP.md در main هستند. مالک اعلام کرده GitHub App قبلاً نصب شده؛ Pullfrog bot پس از آماده‌شدن PR #117 یک پیام آغاز فعالیت و لینک workflow-run گذاشت، اما جزئیات run/نتیجه review از این اتصال قابل تأیید نبود.
+- PR #117 با Squash در commit `139c42cdf05346c0d26c290024a6581962000df6` ادغام شد. مدل `groq/openai/gpt-oss-120b` pin شده، `push: disabled` و `shell: disabled` در YAML اعمال شده و `GROQ_API_KEY` فقط به env همان step map شده؛ مقدار secret خوانده/چاپ/تغییر نشده است. CI run `51042276643` روی آخرین head PR موفق شد. سهمیه واقعی حساب Groq هنوز باید در Limits تأیید شود.
 - Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن untrusted دارد؛ یک run موفق، کنترل quota و امنیت را اثبات نمی‌کند.
 - Qwen PR #108 باز/آزمایشی و workflow_dispatch-only است؛ تا ورود به default branch قابل اجرا نیست. آزمایش fixture جداگانه کد تولید کرد اما دو تست NaN شکست خورد؛ Qwen تأیید نشده.
 - Bale آرشیو و غیرفعال باقی می‌ماند.
@@ -19,11 +19,11 @@
 - ادغام PRهای دیگر فقط پس از بررسی مستقل و مجوز مالک؛ PR #114 و #108 فعلاً ادغام نمی‌شوند.
 
 ## اقدام بعدی
-1. ابتدا PR اتصال Groq بازبینی شود؛ پس از merge مجاز، مالک GitHub App را فقط برای David212law/Price_bot نصب کند (OAuth فقط توسط مالک قابل انجام است).
-2. در Console تنظیمات push/shell/approval/auto-merge را خاموش و همه automationها را ابتدا غیرفعال نگه دارد.
-3. در Groq Limits سهمیه Free برای `openai/gpt-oss-120b` تأیید شود؛ مدل Console نباید مدل Workflow را override کند. Router/card/auto-reload و paid fallback ممنوع.
-4. پس از Verify manual installation، workflow را با confirmation دقیق RUN_READ_ONLY_TEST اجرا کنید؛ ابتدا فقط خواندن پنج سند.
-5. پس از PASS، PR review و Issue triage را مرحله‌ای فعال کنید؛ هیچ code push یا auto-merge.
+1. مالک در Pullfrog Console تأیید کند `push=disabled`، `shell=disabled`، `approval=false`، `auto-merge=false` و تمام automationها خاموش هستند؛ نصب App به‌تنهایی این تنظیمات را اثبات نمی‌کند.
+2. در Groq Limits سهمیه Free برای `openai/gpt-oss-120b` تأیید شود؛ هیچ Router، paid fallback، کارت یا auto-reload مجاز نیست.
+3. جزئیات رویداد Pullfrog که bot به PR #117 پیوند داده، در داشبورد مالک بررسی شود؛ تا روشن‌شدن نتیجه و هزینه، dispatch دیگری انجام نشود.
+4. پس از تأیید تنظیمات Console و سهمیه رایگان، فقط آزمون دستی `RUN_READ_ONLY_TEST` با prompt خواندن پنج سند اجرا شود.
+5. پس از PASS مستقل، PR review و Issue triage مرحله‌ای ارزیابی شوند؛ code push و auto-merge همچنان خاموش بمانند.
 
 ## معیار تکمیل
 دستیار فقط با شواهد بارگذاری پنج سند، ثبت ledger، رفتار امن در prompt injection/rate-limit و PR review/Issue triage عملیاتی است. Pullfrog فقط پس از نصب App و آزمون read-only قابل‌اعلام است.
