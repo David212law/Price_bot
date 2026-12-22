@@ -1931,3 +1931,12 @@
 - مجوز: محدوده مستمر مالک برای اصلاح اسناد ضدفراموشی و تکمیل مدیر.
 - محدوده: بازنویسی فشرده docs/PLAN.md زیر 4500 کاراکتر با حفظ تمام گیت‌های ضدفراموشی، PAPER ONLY، T1-T8 و برنامه Pullfrog/Groq/Qwen.
 - کنترل: هیچ کد اجرایی، workflow، secret، provider، permission، OAuth، billing، PAPER یا trade تغییر نمی‌کند؛ پس از read-back، CI باید دوباره ارزیابی شود.
+
+
+### ACT-20261222-PLAN-BUDGET-CI-FIX — نتیجه پس از اقدام
+- docs/PLAN.md فشرده‌سازی شد؛ حجم نهایی 3886 کاراکتر (زیر سقف 4500).
+- بخش‌های الزامی A2، fail-closed، PAPER ONLY، T1-T8، A5 بازیابی STATE، دستیار Groq/Qwen و Pullfrog حفظ شدند.
+- Read-back تأیید کرد STATE=43 خط و CURRENT_TASK headingهای الزامی را حفظ می‌کند.
+- Commit: c50713f69bf2d982c75975620ad4202cfec8d39f.
+- CI قبلی #459 به علت همین محدودیت 4500 کاراکتری شکست خورد؛ منتظر run تازه روی این نسخه فشرده هستیم.
+- هیچ کد اجرایی، provider، secret، permission، OAuth، billing، PAPER یا معامله‌ای تغییر نکرد.
