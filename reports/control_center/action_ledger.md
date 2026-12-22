@@ -2021,3 +2021,10 @@
   - docs/PLAN.md: 7285983a4a1b8e284c9826a87adf1c8f53b9090b
   - docs/CURRENT_TASK.md: a53f0d175d19a84d763f69e3acb9d9890208e226
 - هیچ provider call، OAuth/App install، secret access، billing، PAPER یا معامله‌ای انجام نشد.
+
+
+## ACT-20261222-POST-MERGE-DOCS-CI-TRIGGER — پیش از اقدام
+- هدف: trigger کردن Control Center Tests برای PR #116 پس از به‌روزرسانی STATE/CURRENT_TASK روی main.
+- مجوز: اختیار مستمر مالک برای تکمیل و ثبت وضعیت.
+- محدوده: افزودن یک توضیح تستی در tests/test_project_control.py که قرارداد تاریخ/markerهای STATE را مستند کند؛ بدون تغییر رفتار تست.
+- کنترل: فقط CI غیرعملیاتی؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
