@@ -1957,3 +1957,10 @@
 - CI شکست قبلی #462 به‌علت ثبت‌نشدن pullfrog.yml در inventory بود؛ منتظر CI تازه پس از اصلاح هستیم.
 - Commitهای مرتبط: 6b894c5c208768b0c2a50a4b28c7ea2c8c33498f، be89a0e1d8df7e62b0ad61109082afeba80e815a، 6f1b6212e285764c768a7c3a04d02cdf574358fc، 40e23916c4211f190919df46ac47700726dbadd4.
 - Workflow هنوز اجرا نشده؛ OAuth/App، provider key، پرداخت، PAPER و معامله انجام نشده‌اند.
+
+
+## ACT-20261222-PULLFROG-SHELL-NUANCE-DOC — پیش از اقدام
+- هدف: تکمیل راهنمای Pullfrog با محدودیت مهم مستندات رسمی: shell=disabled ابزار shell عامل را حذف می‌کند، اما اجرای setup/dependency scripts و git/repository code را به‌طور مطلق تضمیناً متوقف نمی‌کند.
+- مجوز: محدوده مستمر مالک برای تکمیل مستندات و Pullfrog.
+- محدوده: فقط docs/PULLFROG_SETUP.md؛ افزودن هشدار درباره اجرای کد repo، hooks و model allowance اولیه شخصی؛ بدون تغییر workflow یا تنظیمات.
+- کنترل: workflow همچنان بدون shell tool، hook، dependency install یا build؛ هیچ provider/secret/OAuth/billing/dispatch/PAPER/trade.
