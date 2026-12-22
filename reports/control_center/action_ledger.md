@@ -2142,3 +2142,12 @@
 - CI روی head اولیه: Control Center Tests run 51042595629 با conclusion=success؛ چون ledger این رکورد پیشینی را به شاخه اضافه می‌کند، CI باید روی head نهایی تازه نیز موفق شود.
 - محدوده: فقط PR #118 به main با روش squash و expected_head_sha؛ PR #114 و #108 دست‌نخورده. هیچ dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
 - شرط توقف: اگر CI روی head نهایی موفق نباشد، head تغییر کند، mergeable نباشد یا GitHub merge را رد کند، ادغام متوقف و فقط گزارش می‌شود.
+
+
+### ACT-20261222-PULLFROG-PR118-OWNER-AUTHORIZED-MERGE — نتیجه پس از اقدام
+- PR #118 با تأیید صریح مالک پس از بازبینی نهایی و CI موفق، از Draft به Ready for review تبدیل و با روش Squash ادغام شد؛ merge commit=`0e5bda274100e799aac06267504ab9d3abcce5c1`; PR اکنون closed و merged=true است.
+- head نهایی پیش از ادغام `7a9977c28a2c49fc56b75dfaabfb1f7afdc5bcdf` بود. CI روی همین head: Control Center Tests run `51047779868` با conclusion=success.
+- تغییرات PR فقط docs/STATE.md، docs/CURRENT_TASK.md و همین ledger بود؛ 39 additions و 11 deletions در PR نهایی. هیچ کد اجرایی، workflow، secret، permission، تنظیم حساب یا منطق معاملاتی تغییر نکرد.
+- پس از ادغام، پنج سند از main دوباره خوانده شدند. STATE blob=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ CURRENT_TASK blob=`0c3855ded2244b9120e30ca97c200fdea1855f52`. مشخص شد PROJECT_PLAN هنوز وضعیت قدیمی نصب Pullfrog را دارد؛ برای همسان‌سازی آن و ثبت تأییدهای مالک، شاخه مستقل `docs/post-pr118-merge-state-sync-20261222` ساخته شد.
+- مالک در گفتگو تأیید کرد تنظیمات Console موردبحث خاموش‌اند و سهمیه رایگان Groq موجود است؛ این‌ها گزارش مالک‌اند و از اتصال GitHub مستقلاً قابل راستی‌آزمایی نیستند. اجرای واقعی Pullfrog، نتیجه review، جزئیات run قبلی و مصرف مدل همچنان اثبات نشده‌اند.
+- بدون workflow dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده ماندند.
