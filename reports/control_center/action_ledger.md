@@ -2028,3 +2028,10 @@
 - مجوز: اختیار مستمر مالک برای تکمیل و ثبت وضعیت.
 - محدوده: افزودن یک توضیح تستی در tests/test_project_control.py که قرارداد تاریخ/markerهای STATE را مستند کند؛ بدون تغییر رفتار تست.
 - کنترل: فقط CI غیرعملیاتی؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
+
+
+### ACT-20261222-POST-MERGE-DOCS-CI-TRIGGER — نتیجه پس از اقدام
+- تست `test_repository_reference_documents_fit_source_read_budget` اکنون توضیح می‌دهد که تاریخ fixture و markerهای STATE باید با STATE مورخ 2026-12-22 هم‌راستا باشند.
+- رفتار آزمون تغییر نکرد؛ فقط توضیح inline به‌روزرسانی شد.
+- Commit: 11e8061fbf717e5da5fa1605f44d867cdf18f3a4.
+- منتظر CI تازه برای PR #116 هستیم.
