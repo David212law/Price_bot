@@ -1947,3 +1947,13 @@
 - مجوز: محدوده مستمر مالک برای تکمیل Pullfrog و رفع CI.
 - محدوده: افزودن pullfrog.yml به EXPECTED_WORKFLOWS، به‌روزرسانی آزمون inventory، README و docs/WORKFLOW_CATALOG.md تا دو workflow ریشه‌ای دقیقاً مستند شوند.
 - کنترل: Pullfrog همچنان فقط دستی/confirmation-guarded؛ بدون schedule/event trigger، provider key، shell/push/auto-merge. هیچ OAuth، dispatch، provider call، billing، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-PULLFROG-WORKFLOW-INVENTORY-CI-FIX — نتیجه پس از اقدام
+- `scripts/health_monitor.py`: EXPECTED_WORKFLOWS اکنون شامل control_center_tests.yml و pullfrog.yml است.
+- `tests/test_health_monitor.py`: آزمون inventory به دو workflow ریشه‌ای مجاز به‌روزرسانی شد؛ assertions مستندات نیز به «Two top-level workflow files» تغییر کرد.
+- README.md و docs/WORKFLOW_CATALOG.md هر دو workflow را با وضعیت درست شرح می‌دهند؛ Pullfrog فقط دستی، confirmation-guarded و غیرفعال تا نصب App/default branch.
+- Read-back فایل‌های کد، تست و مستندات انجام شد؛ allowlist/test/docs هم‌راستا هستند.
+- CI شکست قبلی #462 به‌علت ثبت‌نشدن pullfrog.yml در inventory بود؛ منتظر CI تازه پس از اصلاح هستیم.
+- Commitهای مرتبط: 6b894c5c208768b0c2a50a4b28c7ea2c8c33498f، be89a0e1d8df7e62b0ad61109082afeba80e815a، 6f1b6212e285764c768a7c3a04d02cdf574358fc، 40e23916c4211f190919df46ac47700726dbadd4.
+- Workflow هنوز اجرا نشده؛ OAuth/App، provider key، پرداخت، PAPER و معامله انجام نشده‌اند.
