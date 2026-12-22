@@ -2060,3 +2060,5 @@
 - Commitهای تغییر: workflow `0e04085a5b2fe914ea64715553cc9b339d33ac7a`؛ setup `2752dd675d870c7f8947c600aedec8e2ebf63f46`؛ STATE `8041595655a6aed51ca3e1e5b8f3da88be08afea`؛ CURRENT_TASK `9a6f85871c0c3ad79641e8c7e311bd89019082e4`.
 - Secret فقط به نام متغیر ارجاع داده شد؛ مقدار آن خوانده/چاپ/تغییر نشد. هیچ provider call، workflow dispatch، OAuth، billing، PAPER یا معامله‌ای انجام نشد.
 - گام بعد: بازخوانی/fingerprint پنج سند و diff؛ سپس PR Draft و انتظار CI. هیچ merge به main انجام نمی‌شود.
+
+- پس‌بررسی: اولین جایگزینی متنی STATE به‌دلیل تفاوت عبارت، محتوای مورد انتظار را وارد نکرد؛ read-back این نقص را آشکار کرد. اصلاح شد و STATE دوباره خوانده شد (47 خط). CURRENT_TASK نیز پس از read-back اصلاح شد تا بازبینی PR مقدم بر نصب App باشد. هیچ تغییری به main نرسید.
