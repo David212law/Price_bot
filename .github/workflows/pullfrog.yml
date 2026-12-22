@@ -36,5 +36,7 @@ jobs:
         with:
           prompt: ${{ inputs.prompt }}
           model: groq/openai/gpt-oss-120b
+          push: disabled
+          shell: disabled
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
