@@ -2247,3 +2247,10 @@
 - محدودیت: squash merge فقط به شاخه PR #122؛ هرگز main. بدون Pullfrog/provider call، dispatch، secret، billing، permission، Console، PAPER یا معامله.
 - پنج سند مرجع از main در همین اقدام بازخوانی شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
 - وضعیت پیش از اقدام: OWNER_APPROVED_BRANCH_ONLY_MERGE; PR123_TO_PR122; NO_MAIN_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261222-MERGE-PR123-INTO-PR122 — نتیجه پس از اقدام
+- PR #123 با squash merge و expected_head_sha دقیق 2e02c15a4cf4ebf0d6ee8510a7fb0b098f9fd9da با موفقیت در شاخه fix/pullfrog-compact-context-20261222 ادغام شد؛ merge commit=2a0ba0b0f1a619e9287c501213f061b424246f0c.
+- PR #123 بسته و merged شد؛ مقصد فقط شاخه PR #122 بود، نه main. تغییرات آن فقط تست fingerprint پنج سند و دفتر کنترل بود.
+- آزمون کد/تست روی commit ed00ea5269c9f1e07b94056167dc62d2a9a39983 قبلاً با CI run 51053372453 موفق شده بود؛ merge فقط این تغییرات را به شاخه PR #122 منتقل کرد. بررسی CI تازه PR #122 پس از به‌روزرسانی شاخه در انتظار/مرحله بررسی است.
+- وضعیت نهایی: PR123_MERGED_INTO_PR122_BRANCH; PR122_OPEN_DRAFT; MAIN_UNCHANGED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
