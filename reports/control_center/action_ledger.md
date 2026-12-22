@@ -1980,3 +1980,12 @@
 - محدوده: فقط docs/STATE.md و docs/CURRENT_TASK.md؛ بدون تغییر workflow یا کد اجرایی.
 - شواهد: CI run #466 (50930941487) موفق؛ PR #115 باز، mergeable=true و هنوز ادغام نشده. PR #114 دارای schedule روزانه، permissions نوشتن PR/Issue و prompt مستقیم از متن untrusted؛ یک run Groq موفق بوده ولی تست واحد/کنترل quota کامل ندارد. PR #108 فقط workflow_dispatch و تا وقتی workflow در default branch نباشد قابل اجرا نیست. آزمایش جداگانه Qwen روی fixture به علت پذیرش NaN شکست خورده است.
 - کنترل: هیچ merge، dispatch، provider call، OAuth، secret access، پرداخت، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-STATUS-REFRESH-AFTER-CI-AUDIT — نتیجه پس از اقدام
+- STATE و CURRENT_TASK با شواهد تازه همگام شدند؛ STATE=43 خط و markerهای گیت حفظ شده‌اند؛ CURRENT_TASK=2287 کاراکتر و headingهای الزامی موجودند.
+- PR #115: open، mergeable=true، unmerged؛ CI #466 (50930941487) موفق روی snapshot آزموده‌شده.
+- Groq PR #114: یک run موفق مشاهده شد، اما workflow دارای schedule روزانه، write permissions و prompt-injection exposure است؛ quota preflight و تست واحد کافی وجود ندارد.
+- Qwen: PR #108 workflow_dispatch-only است و روی default branch اجرا نشده؛ آزمایش fixture جداگانه با NaN fail شد؛ Qwen تأیید نشده.
+- Pullfrog: Workflow دستی و راهنما آماده در PR #115؛ OAuth/App و انتخاب مدل رایگان هنوز انجام نشده است.
+- هیچ merge، dispatch، provider call، OAuth، secret access، خرید، billing، PAPER یا معامله انجام نشد.
