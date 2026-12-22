@@ -1972,3 +1972,11 @@
 - allowance مقدماتی شخصی Pullfrog به‌عنوان موقت/یک‌باره و جدا از سهمیه دائمی ذکر شد.
 - Read-back تأیید شد؛ commit: c22cd6f9a6fe47422456bc81561b162409d6c799.
 - هیچ workflow، provider key، secret، OAuth، billing یا اجرای عامل انجام نشد.
+
+
+## ACT-20261222-STATUS-REFRESH-AFTER-CI-AUDIT — پیش از اقدام
+- هدف: همگام‌سازی STATE و CURRENT_TASK با شواهد جدید PR #115، CI #466، ممیزی Groq PR #114، وضعیت Qwen و آماده‌سازی Pullfrog.
+- مجوز: اختیار مستمر مالک برای تکمیل دستیار/Pullfrog و ثبت دائمی وضعیت.
+- محدوده: فقط docs/STATE.md و docs/CURRENT_TASK.md؛ بدون تغییر workflow یا کد اجرایی.
+- شواهد: CI run #466 (50930941487) موفق؛ PR #115 باز، mergeable=true و هنوز ادغام نشده. PR #114 دارای schedule روزانه، permissions نوشتن PR/Issue و prompt مستقیم از متن untrusted؛ یک run Groq موفق بوده ولی تست واحد/کنترل quota کامل ندارد. PR #108 فقط workflow_dispatch و تا وقتی workflow در default branch نباشد قابل اجرا نیست. آزمایش جداگانه Qwen روی fixture به علت پذیرش NaN شکست خورده است.
+- کنترل: هیچ merge، dispatch، provider call، OAuth، secret access، پرداخت، PAPER یا معامله انجام نمی‌شود.
