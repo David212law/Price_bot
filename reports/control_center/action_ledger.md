@@ -1940,3 +1940,10 @@
 - Commit: c50713f69bf2d982c75975620ad4202cfec8d39f.
 - CI قبلی #459 به علت همین محدودیت 4500 کاراکتری شکست خورد؛ منتظر run تازه روی این نسخه فشرده هستیم.
 - هیچ کد اجرایی، provider، secret، permission، OAuth، billing، PAPER یا معامله‌ای تغییر نکرد.
+
+
+## ACT-20261222-PULLFROG-WORKFLOW-INVENTORY-CI-FIX — پیش از اقدام
+- محرک: CI run #462 (50930734281) پس از عبور از گیت اسناد و بودجه، در `test_checked_out_active_workflow_files_match_allowlist` شکست خورد؛ فایل جدید `pullfrog.yml` در فهرست مجاز health monitor و inventory docs ثبت نشده بود.
+- مجوز: محدوده مستمر مالک برای تکمیل Pullfrog و رفع CI.
+- محدوده: افزودن pullfrog.yml به EXPECTED_WORKFLOWS، به‌روزرسانی آزمون inventory، README و docs/WORKFLOW_CATALOG.md تا دو workflow ریشه‌ای دقیقاً مستند شوند.
+- کنترل: Pullfrog همچنان فقط دستی/confirmation-guarded؛ بدون schedule/event trigger، provider key، shell/push/auto-merge. هیچ OAuth، dispatch، provider call، billing، PAPER یا معامله انجام نمی‌شود.
