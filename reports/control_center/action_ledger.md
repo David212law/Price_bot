@@ -1989,3 +1989,11 @@
 - Qwen: PR #108 workflow_dispatch-only است و روی default branch اجرا نشده؛ آزمایش fixture جداگانه با NaN fail شد؛ Qwen تأیید نشده.
 - Pullfrog: Workflow دستی و راهنما آماده در PR #115؛ OAuth/App و انتخاب مدل رایگان هنوز انجام نشده است.
 - هیچ merge، dispatch، provider call، OAuth، secret access، خرید، billing، PAPER یا معامله انجام نشد.
+
+
+## ACT-20261222-MERGE-PR115-OWNER-AUTHORIZED — پیش از اقدام
+- هدف: ادغام PR #115 به main برای انتشار مسیر بازیابی ضدفراموشی، اصلاحات CI/inventory و Workflow دستی Pullfrog.
+- مجوز: دستور صریح و جاری مالک در این گفتگو برای تکمیل دستیار و Pullfrog بدون توقف برای درخواست مجوزهای تکراری؛ این اقدام فقط به PR #115 محدود است.
+- شواهد: PR #115 open و mergeable=true؛ Control Center Tests run #472 (50931188587) success روی commit شامل تمام تغییرات اجرایی/تستی؛ commitهای پس از آن فقط ledger بوده‌اند. STATE=43 خط، PLAN=3886 کاراکتر.
+- محدوده: squash merge فقط PR #115 با expected head فعلی؛ هیچ merge برای PR #114 یا #108 انجام نمی‌شود.
+- ریسک/کنترل: Pullfrog workflow دستی و confirmation-guarded باقی می‌ماند؛ GitHub App/OAuth نصب نیست، پس عامل فعال نمی‌شود. بدون provider call، secret access، dispatch، billing، PAPER یا معامله.
