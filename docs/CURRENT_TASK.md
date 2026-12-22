@@ -19,11 +19,10 @@
 - ادغام PRهای دیگر فقط پس از بررسی مستقل و مجوز مالک؛ PR #114 و #108 فعلاً ادغام نمی‌شوند.
 
 ## اقدام بعدی
-1. مالک در Pullfrog Console تأیید کند `push=disabled`، `shell=disabled`، `approval=false`، `auto-merge=false` و تمام automationها خاموش هستند؛ نصب App به‌تنهایی این تنظیمات را اثبات نمی‌کند.
-2. در Groq Limits سهمیه Free برای `openai/gpt-oss-120b` تأیید شود؛ هیچ Router، paid fallback، کارت یا auto-reload مجاز نیست.
-3. جزئیات رویداد Pullfrog که bot به PR #117 پیوند داده، در داشبورد مالک بررسی شود؛ تا روشن‌شدن نتیجه و هزینه، dispatch دیگری انجام نشود.
-4. پس از تأیید تنظیمات Console و سهمیه رایگان، فقط آزمون دستی `RUN_READ_ONLY_TEST` با prompt خواندن پنج سند اجرا شود.
-5. پس از PASS مستقل، PR review و Issue triage مرحله‌ای ارزیابی شوند؛ code push و auto-merge همچنان خاموش بمانند.
+1. وضعیت تنظیمات Console و سهمیه Free طبق تأیید مالک ثبت شده، اما از اتصال GitHub مستقلاً قابل راستی‌آزمایی نیست؛ پیش از آزمون، مدل/سهمیه را در داشبورد Groq دوباره کنترل کند.
+2. نتیجه لینک workflow-run مربوط به پاسخ Pullfrog به PR #117 هنوز نامعلوم است؛ جزئیات آن باید در داشبورد Pullfrog بررسی شود.
+3. فقط پس از روشن‌شدن نتیجه قبلی و هزینه آن، آزمون دستی `RUN_READ_ONLY_TEST` را با prompt خواندن پنج سند اجرا کند؛ اگر quota/rate limit/billing/هزینه نامعلوم رخ داد، توقف.
+4. پس از PASS مستقل، PR review و Issue triage مرحله‌ای ارزیابی شوند؛ code push، shell، approval و auto-merge همچنان خاموش بمانند.
 
 ## معیار تکمیل
 دستیار فقط با شواهد بارگذاری پنج سند، ثبت ledger، رفتار امن در prompt injection/rate-limit و PR review/Issue triage عملیاتی است. Pullfrog فقط پس از نصب App و آزمون read-only قابل‌اعلام است.
