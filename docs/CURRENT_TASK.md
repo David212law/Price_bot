@@ -19,7 +19,7 @@
 - ادغام PRهای دیگر فقط پس از بررسی مستقل و مجوز مالک؛ PR #114 و #108 فعلاً ادغام نمی‌شوند.
 
 ## اقدام بعدی
-1. مالک در Pullfrog Console با GitHub وارد شود و App را فقط برای David212law/Price_bot نصب کند؛ این OAuth فقط توسط مالک قابل انجام است.
+1. ابتدا PR اتصال Groq بازبینی شود؛ پس از merge مجاز، مالک GitHub App را فقط برای David212law/Price_bot نصب کند (OAuth فقط توسط مالک قابل انجام است).
 2. در Console تنظیمات push/shell/approval/auto-merge را خاموش و همه automationها را ابتدا غیرفعال نگه دارد.
 3. در Groq Limits سهمیه Free برای `openai/gpt-oss-120b` تأیید شود؛ مدل Console نباید مدل Workflow را override کند. Router/card/auto-reload و paid fallback ممنوع.
 4. پس از Verify manual installation، workflow را با confirmation دقیق RUN_READ_ONLY_TEST اجرا کنید؛ ابتدا فقط خواندن پنج سند.
