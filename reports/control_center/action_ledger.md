@@ -2220,3 +2220,13 @@
 - این CI روی همان کد اجرایی/Workflow و اسناد task نهایی PR اجرا شد؛ commit بعدی صرفاً همین ثبت ledger است و مسیر ledger به‌تنهایی trigger CI نیست. هیچ کد یا Workflow پس از CI تغییر نکرده است.
 - head فعلی branch پس از ثبت این رکورد به‌روزرسانی می‌شود؛ PR همچنان Draft می‌ماند. هیچ merge یا Pullfrog dispatch/provider call انجام نشد.
 - نتیجه: IMPLEMENTED_AND_CI_PASSED; PR_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
+
+
+### ACT-20261222-PULLFROG-FIVE-FINGERPRINT-TEST — پیش از اقدام
+- زمان: 2026-12-22؛ هدف: تقویت تست واحد Pullfrog compact context تا هر پنج سند اجباری را جداگانه از نظر path، character count و SHA-256 در prompt بررسی کند.
+- علت: بازبینی PR #122 نشان داد تست موجود فقط SHA-256 سند docs/STATE.md را صریحاً assert می‌کند؛ عنوان تست درباره پنج fingerprint از پوشش واقعی آن گسترده‌تر است.
+- مجوز: پاسخ صریح مالک «بله» برای همین اصلاح کوچک؛ اختیار مستمر بخش 0 PROJECT_CONTROL برای branch/PR و آزمون غیرعملیاتی. این مجوز شامل merge یا اجرای Pullfrog/provider نیست.
+- محدوده: فقط tests/test_pullfrog_context.py و همین action ledger در شاخه مستقل؛ اجرای CI از طریق PR. بدون تغییر کد اجرایی، workflow، secret، permission، billing، Console، provider call، dispatch، PAPER یا معامله.
+- مبنا: PR #122 branch head=c46ad4f6c71bc2a5df9191e7e58021a0d717cd70; شاخه اصلاحی از همین commit ساخته شد. پنج سند main در این اقدام بازخوانی شده‌اند و fingerprintهای فعلی در گزارش بازبینی ثبت شده‌اند.
+- وضعیت پیش از اقدام: APPROVED_FOR_TEST_ONLY; DOCS/TEST_ONLY; NO_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+- شرط توقف: تغییر head مبنا، نامعتبر بودن snapshot پنج سند، شکست CI یا نیاز به تغییر خارج از تست و ledger موجب توقف و گزارش می‌شود.
