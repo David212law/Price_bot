@@ -2043,3 +2043,74 @@
 - شواهد: PR #116 باز و mergeable؛ CI Control Center Tests run #478 (50931688154) success؛ STATE=44 خط، PLAN=3886 کاراکتر، CURRENT_TASK=2151 کاراکتر؛ پنج سند read-back شده‌اند.
 - محدوده: فقط PR #116 به main؛ هیچ کد اجرایی یا workflow جدیدی در این PR نیست.
 - کنترل: PR #114/#108 ادغام نمی‌شوند؛ بدون provider call، dispatch، secret، OAuth، billing، PAPER یا trade.
+
+
+## ACT-20261222-PULLFROG-GROQ-FREE-READONLY — پیش از اقدام
+- هدف: اتصال امن Groq به Workflow دستی Pullfrog با مدل رایگان فعلی Groq و استفاده از GitHub Actions secret موجود با نام GROQ_API_KEY.
+- مجوز: تصمیم صریح و مستمر مالک در PROJECT_CONTROL.md بخش 0 برای تکمیل Pullfrog، اصلاح workflow/اسناد، شاخه و PR و آزمون read-only بدون هزینه؛ بدون درخواست تأیید تکراری.
+- مبنا: پنج سند الزامی از main در همین نشست بازخوانی شدند؛ STATE/CURRENT_TASK معتبر تا 2026-12-29. Workflow فعلی فقط workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST دارد.
+- محدوده: شاخه feat/pullfrog-groq-free-readonly-20261222؛ تغییر فقط workflow Pullfrog و مستندات setup/status/ledger. انتخاب مدل `groq/openai/gpt-oss-120b` بر اساس فهرست مدل Groq و نمونه syntax رسمی Pullfrog؛ secret فقط با نام متغیر به env نگاشت می‌شود و مقدار آن خوانده/چاپ/تغییر نمی‌شود.
+- کنترل: BYOK؛ بدون Router، پرداخت، خرید، کارت، اشتراک، OAuth، dispatch یا provider call. push/shell/approval/auto-merge و تمام automationها خاموش می‌مانند. فقط آزمون دستی read-only پس از نصب App و تأیید رایگان‌بودن/سهمیه مجاز است. هیچ merge به main انجام نمی‌شود.
+
+
+### ACT-20261222-PULLFROG-GROQ-FREE-READONLY — نتیجه پس از اقدام
+- شاخه مستقل از main ساخته شد: `feat/pullfrog-groq-free-readonly-20261222`.
+- Workflow اصلاح شد: مدل `groq/openai/gpt-oss-120b`، env mapping برای `GROQ_API_KEY`، حفظ trigger دستی و confirmation دقیق، و دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم بدون retry یا fallback.
+- docs/PULLFROG_SETUP.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند؛ STATE=44 خط باقی ماند.
+- Commitهای تغییر: workflow `0e04085a5b2fe914ea64715553cc9b339d33ac7a`؛ setup `2752dd675d870c7f8947c600aedec8e2ebf63f46`؛ STATE `8041595655a6aed51ca3e1e5b8f3da88be08afea`؛ CURRENT_TASK `9a6f85871c0c3ad79641e8c7e311bd89019082e4`.
+- Secret فقط به نام متغیر ارجاع داده شد؛ مقدار آن خوانده/چاپ/تغییر نشد. هیچ provider call، workflow dispatch، OAuth، billing، PAPER یا معامله‌ای انجام نشد.
+- گام بعد: بازخوانی/fingerprint پنج سند و diff؛ سپس PR Draft و انتظار CI. هیچ merge به main انجام نمی‌شود.
+
+- پس‌بررسی: اولین جایگزینی متنی STATE به‌دلیل تفاوت عبارت، محتوای مورد انتظار را وارد نکرد؛ read-back این نقص را آشکار کرد. اصلاح شد و STATE دوباره خوانده شد (47 خط). CURRENT_TASK نیز پس از read-back اصلاح شد تا بازبینی PR مقدم بر نصب App باشد. هیچ تغییری به main نرسید.
+
+### ACT-20261222-PULLFROG-GROQ-FREE-READONLY — ثبت PR
+- PR #117 ایجاد شد: https://github.com/David212law/Price_bot/pull/117؛ شاخه `feat/pullfrog-groq-free-readonly-20261222` به `main`، Draft، باز و ادغام‌نشده.
+- هنگام ایجاد، GitHub مقدار mergeable را false برگرداند؛ CI و علت وضعیت mergeability هنوز بررسی نشده و نباید PASS فرض شود.
+- هیچ dispatch، provider call، نصب App/OAuth، secret access، billing، PAPER یا معامله انجام نشد. Merge ممنوع تا بازبینی و مجوز جداگانه مالک.
+
+
+## ACT-20261222-PULLFROG-GROQ-HARDENING — ادامه بازبینی
+- مبنا: پنج سند الزامی از main در همین turn مجدداً خوانده شدند؛ fingerprint: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN.md=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE.md=664402563eed7c2b0b4a1bc3691a5da2aca856f4؛ PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK.md=a53f0d175d19a84d763f69e3acb9d9890208e226.
+- هدف: سخت‌سازی PR #117 و تصحیح توضیحات هزینه/مدل پس از بررسی مستندات رسمی Pullfrog و Groq.
+- یافته: action.yml ورودی‌های رسمی `model`، `push` و `shell` را می‌پذیرد؛ مستندات Pullfrog برای Groq، `GROQ_API_KEY` در GitHub Actions Secrets و model specifier را نمونه زده‌اند. Groq Free Plan برای مدل فعلی محدودیت پایه دارد؛ سهمیه حساب‌محور باید در Limits بررسی شود. Pullfrog for OSS فقط برای پروژه‌های پذیرفته‌شده است؛ عضویت این ریپو فرض نمی‌شود.
+- محدوده: همان شاخه PR #117؛ فقط read-only hardening و مستندات؛ بدون merge, dispatch, provider call, OAuth, secret read, billing یا PAPER.
+
+### ACT-20261222-PULLFROG-GROQ-HARDENING — نتیجه پس از اقدام
+- Workflow به‌روزرسانی شد: علاوه بر مدل Groq و env mapping امن، ورودی‌های رسمی `push: disabled` و `shell: disabled` صریحاً اضافه شدند. اعتبار ورودی‌ها با `action.yml` رسمی Pullfrog بررسی شد.
+- docs/PULLFROG_SETUP.md اصلاح شد: سهمیه پایه فعلی Groq Free برای مدل موردنظر و الزام بررسی Limits، تفاوت رایگان‌بودن پلن Pullfrog با هزینه مدل، عدم فرض عضویت Pullfrog for OSS، و محدودیت prompt در تضمین retry توضیح داده شد.
+- docs/STATE.md به 47 خط محدود ماند؛ CURRENT_TASK با PR #117 و تنظیمات سخت‌شده همسو شد. PR #117 همچنان Draft/open و mergeable است.
+- CI run #486 (51037653490) برای head قبلی در زمان ثبت این یادداشت in_progress بود؛ نتیجه نهایی باید روی آخرین head دوباره بررسی شود.
+- هیچ provider call، dispatch، OAuth، secret read، billing، PAPER یا trade انجام نشد. main دست‌نخورده ماند؛ merge به main طبق PROJECT_CONTROL بخش 0 بدون مجوز جداگانه و صریح انجام نمی‌شود.
+
+
+## ACT-20261222-PULLFROG-PR117-READONLY-AUDIT — پیش از اقدام
+- هدف: بازبینی نهایی PR #117، تأیید وضعیت CI روی آخرین head، بررسی امنیت workflow و تعیین موانع نصب/اجرای Pullfrog.
+- مجوز: درخواست صریح مالک «همه رو انجام بده» در محدوده بررسی، آماده‌سازی و آزمون read-only Pullfrog؛ محدودیت PROJECT_CONTROL بخش 0 پابرجاست: merge به main فقط با مجوز جداگانه و صریح، OAuth/App فقط توسط مالک.
+- مبنا: پنج سند مرجع از main در همین نشست خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a005b4eddb175744e64428c6583c56b274603e0b؛ STATE=664402563eed7c2b0b4a1bc3691a5da2aca856f4؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=a53f0d175d19a84d763f69e3acb9d9890208e226.
+- محدوده: فقط GET/read-only بررسی PR #117، diff، review threads، CI runها، workflow و مستندات رسمی Pullfrog؛ ثبت نتیجه در همین ledger روی شاخه PR.
+- کنترل: بدون merge، dispatch، provider call، OAuth/App install، secret read/change، billing، خرید، PAPER یا trade. CI فقط به‌عنوان تست کد/واحد تفسیر می‌شود، نه آزمون عملیاتی Pullfrog.
+
+### ACT-20261222-PULLFROG-PR117-READONLY-AUDIT — نتیجه پس از اقدام
+- PR #117 در زمان بازبینی open، Draft، unmerged و mergeable=true بود؛ head=2fdeed4574575e933ed020b8e0bef7960ebced47؛ base main=e0be7a19ab2bbd59c3cd1aae5679da6c346e690c.
+- Diff نهایی 5 فایل را تغییر می‌دهد: .github/workflows/pullfrog.yml، docs/PULLFROG_SETUP.md، docs/STATE.md، docs/CURRENT_TASK.md و همین ledger. هیچ کد موتور معاملاتی، secret value، permission مخزن یا تنظیم حسابی تغییر نکرده است.
+- Workflow فقط workflow_dispatch دارد و confirmation دقیق RUN_READ_ONLY_TEST را می‌خواهد؛ مجوز محتوا read-only است؛ مدل Groq pin شده؛ push: disabled و shell: disabled اعمال شده؛ GROQ_API_KEY فقط به env همان step map می‌شود. مقدار secret مشاهده/چاپ/تغییر نشده است.
+- بررسی PR: هیچ review submission، inline review thread یا PR comment وجود ندارد.
+- CI روی آخرین head: Control Center Tests run 51037741425 موفق؛ job unit-tests و تمام مراحل موفق. این CI تست خود Pullfrog/مدل Groq نیست. Artifact مربوط به آن نیز وجود ندارد.
+- CI قبلی run 51037653490 نیز success است اما روی head قبلی اجرا شده بود؛ معیار نهایی head، run 51037741425 است.
+- مانع اجرای workflow: GitHub مستند می‌کند workflow_dispatch فقط وقتی قابل اجراست که فایل workflow در default branch وجود داشته باشد. PR #117 هنوز merge نشده، بنابراین نسخه به‌روزشده workflow از PR را نمی‌توان با Run workflow آزمود. هیچ دورزدنی یا trigger خودکار اضافه نشد.
+- ممیزی رسمی Pullfrog: GitHub App و workflow هر دو لازم‌اند؛ نصب App به‌تنهایی اجرا را فعال نمی‌کند؛ تنظیمات Console باید جداگانه انجام شوند. Shell=disabled ابزار shell عامل را حذف می‌کند اما مانع قطعی اجرای همه setup/dependency scripts یا کد repository نیست؛ در آزمون نخست هیچ hook/build/script اضافی مجاز نیست.
+- نتیجه: بازبینی کد و CI برای PR #117 با شواهد PASS؛ آزمون عملیاتی Pullfrog، سهمیه واقعی Groq، نصب GitHub App/OAuth و تنظیمات Console همچنان OPEN و فقط توسط مالک/پس از انتشار مجاز قابل تکمیل‌اند.
+- هیچ merge به main، dispatch، provider call، OAuth/App install، secret access، billing، PAPER یا trade انجام نشد. PR #114 و #108 دست‌نخورده ماندند.
+- اقدام بعدی: مالک باید پس از بررسی و مجوز جداگانه merge، PR #117 را منتشر کند؛ سپس App را فقط برای همین repo نصب و تنظیمات push=disabled، shell=disabled، approval=false، auto-merge=false و تمام automationها=off را در Console اعمال کند؛ سهمیه Free را در Groq Limits تأیید کند؛ بعد فقط آزمون دستی read-only انجام شود.
+
+
+## ACT-20261222-PULLFROG-PR117-SQUASH-MERGE — پیش از اقدام
+- هدف: ادغام کنترل‌شده PR #117 به main با روش Squash پس از مجوز صریح مالک.
+- مجوز: مالک در گفتگو صریحاً گفت «بله موافقم» در پاسخ به درخواست مشخص Squash Merge PR #117.
+- مبنا: پنج سند الزامی از main در همین نوبت بازخوانی شدند؛ snapshot اصلی main=e0be7a19ab2bbd59c3cd1aae5679da6c346e690c. PR #117 باز، Draft، unmerged و mergeable=true؛ head=caa3ede8baffc75365586dd9cbe1c322fbf87f21.
+- بازبینی: پنج فایل تغییرکرده؛ workflow فقط workflow_dispatch و confirmation دقیق RUN_READ_ONLY_TEST؛ contents:read؛ مدل Groq pin؛ push و shell disabled؛ secret فقط به env step map شده و مقدارش خوانده/چاپ/تغییر نشده؛ review/comments/threads خالی.
+- CI: run 51041568253 روی همین head موفق، job unit-tests موفق. این فقط CI کد است و آزمون عملیاتی Pullfrog/Groq نیست.
+- محدودیت بررسی: endpoint خواندن branch protection با 403 رد شد؛ rulesets قابل مشاهده خالی بود. Merge API باید تمام قواعد GitHub را خودش enforce کند؛ هیچ check یا قاعده‌ای دور زده نمی‌شود. اگر GitHub merge را رد کند، توقف و گزارش.
+- اعلام مالک: GitHub App قبلاً نصب شده است؛ این اعلام به‌عنوان گزارش مالک ثبت می‌شود، نه تأیید مستقل نصب یا تنظیمات Console.
+- محدوده: فقط PR #117 به main با squash؛ PRهای #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
+- نتیجه پس از اقدام باید با SHA ادغام، وضعیت PR، main و CI پس از merge ثبت شود.
