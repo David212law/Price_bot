@@ -2114,3 +2114,12 @@
 - اعلام مالک: GitHub App قبلاً نصب شده است؛ این اعلام به‌عنوان گزارش مالک ثبت می‌شود، نه تأیید مستقل نصب یا تنظیمات Console.
 - محدوده: فقط PR #117 به main با squash؛ PRهای #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
 - نتیجه پس از اقدام باید با SHA ادغام، وضعیت PR، main و CI پس از merge ثبت شود.
+
+
+## ACT-20261222-PULLFROG-PR117-POSTMERGE-DOCSYNC — پیش از اقدام
+- هدف: ثبت نتیجه Squash Merge PR #117 و همسان‌سازی STATE/CURRENT_TASK با وضعیت جدید Pullfrog.
+- مجوز: اختیار مستمر مالک برای به‌روزرسانی اسناد و ایجاد شاخه/PR در برنامه تکمیل Pullfrog؛ این اقدام فقط مستندسازی است و PR جدید بدون مجوز جداگانه ادغام نخواهد شد.
+- مبنا: پنج سند الزامی از main پس از merge دوباره خوانده شدند؛ merge commit=139c42cdf05346c0d26c290024a6581962000df6.
+- شواهد: PR #117 merged=true؛ CI run 51042276643 روی head نهایی PR success. Pullfrog bot در PR #117 کامنت آغاز فعالیت و لینک workflow-run گذاشت؛ این شاهدی از پاسخ‌گویی App به رویداد PR است، نه اثبات تکمیل review یا موفقیت مدل/Groq. صفحه جزئیات workflow-run از این اتصال قابل خواندن نبود؛ review submission و inline thread وجود ندارد.
+- اعلام مالک: GitHub App قبلاً نصب شده است. وضعیت Console (approval=false, auto-merge=false, push/shell disabled, automations off) و سهمیه حساب Groq هنوز مستقلاً تأیید نشده‌اند.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md و همین ledger؛ بدون workflow dispatch، provider call، secret access، billing، PAPER یا trade. PR #114 و #108 بدون تغییر.
