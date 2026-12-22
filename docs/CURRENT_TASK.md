@@ -6,7 +6,7 @@
 ## وضعیت
 - PR #115 ادغام شد: 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3؛ CI #472 (50931188587) موفق.
 - Pullfrog workflow دستی guarded و docs/PULLFROG_SETUP.md در main هستند؛ GitHub App/OAuth هنوز نصب نشده، پس هیچ اجرای Pullfrog انجام نشده است.
-- PR جدید شاخه `feat/pullfrog-groq-free-readonly-20261222` مدل `groq/openai/gpt-oss-120b` را pin و Secret موجود `GROQ_API_KEY` را به‌صورت env mapping استفاده می‌کند؛ مقدار secret مشاهده یا تغییر نشده است. سهمیه باید مالک در Groq Limits تأیید کند.
+- PR #117 در شاخه `feat/pullfrog-groq-free-readonly-20261222` مدل `groq/openai/gpt-oss-120b` را pin، Secret موجود `GROQ_API_KEY` را به env نگاشت، و `push: disabled` و `shell: disabled` را در YAML اعمال می‌کند؛ مقدار secret مشاهده یا تغییر نشده است. سهمیه حساب باید در Groq Limits تأیید شود.
 - Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن untrusted دارد؛ یک run موفق، کنترل quota و امنیت را اثبات نمی‌کند.
 - Qwen PR #108 باز/آزمایشی و workflow_dispatch-only است؛ تا ورود به default branch قابل اجرا نیست. آزمایش fixture جداگانه کد تولید کرد اما دو تست NaN شکست خورد؛ Qwen تأیید نشده.
 - Bale آرشیو و غیرفعال باقی می‌ماند.
