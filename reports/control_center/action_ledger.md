@@ -2074,3 +2074,10 @@
 - هدف: سخت‌سازی PR #117 و تصحیح توضیحات هزینه/مدل پس از بررسی مستندات رسمی Pullfrog و Groq.
 - یافته: action.yml ورودی‌های رسمی `model`، `push` و `shell` را می‌پذیرد؛ مستندات Pullfrog برای Groq، `GROQ_API_KEY` در GitHub Actions Secrets و model specifier را نمونه زده‌اند. Groq Free Plan برای مدل فعلی محدودیت پایه دارد؛ سهمیه حساب‌محور باید در Limits بررسی شود. Pullfrog for OSS فقط برای پروژه‌های پذیرفته‌شده است؛ عضویت این ریپو فرض نمی‌شود.
 - محدوده: همان شاخه PR #117؛ فقط read-only hardening و مستندات؛ بدون merge, dispatch, provider call, OAuth, secret read, billing یا PAPER.
+
+### ACT-20261222-PULLFROG-GROQ-HARDENING — نتیجه پس از اقدام
+- Workflow به‌روزرسانی شد: علاوه بر مدل Groq و env mapping امن، ورودی‌های رسمی `push: disabled` و `shell: disabled` صریحاً اضافه شدند. اعتبار ورودی‌ها با `action.yml` رسمی Pullfrog بررسی شد.
+- docs/PULLFROG_SETUP.md اصلاح شد: سهمیه پایه فعلی Groq Free برای مدل موردنظر و الزام بررسی Limits، تفاوت رایگان‌بودن پلن Pullfrog با هزینه مدل، عدم فرض عضویت Pullfrog for OSS، و محدودیت prompt در تضمین retry توضیح داده شد.
+- docs/STATE.md به 47 خط محدود ماند؛ CURRENT_TASK با PR #117 و تنظیمات سخت‌شده همسو شد. PR #117 همچنان Draft/open و mergeable است.
+- CI run #486 (51037653490) برای head قبلی در زمان ثبت این یادداشت in_progress بود؛ نتیجه نهایی باید روی آخرین head دوباره بررسی شود.
+- هیچ provider call، dispatch، OAuth، secret read، billing، PAPER یا trade انجام نشد. main دست‌نخورده ماند؛ merge به main طبق PROJECT_CONTROL بخش 0 بدون مجوز جداگانه و صریح انجام نمی‌شود.
