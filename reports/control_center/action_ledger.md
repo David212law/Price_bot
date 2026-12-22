@@ -2169,3 +2169,12 @@
 - محدوده: فقط مستندسازی در شاخه مستقل و PR؛ بررسی GET/read-only کامنت‌ها و لینک‌های run Pullfrog. هیچ workflow dispatch، provider call، secret read/change، billing، خرید، PAPER، معامله یا تغییر Console انجام نمی‌شود.
 - شواهد: CI روی head نهایی PR #119 برابر run `51048489343` با conclusion=success؛ job unit-tests و مراحل compile و unit tests موفق. Pullfrog bot در PR #119 لینک run با شناسه `13e92cff-60ca-49f1-8699-fd426f3957ec` گذاشت؛ لینک run قبلی PR #117 شناسه `fc424e9c-834d-4306-8c3b-00c0d390501b` نیز در سابقه موجود است. هر دو لینک از دسترسی فعلی قابل بازشدن نیستند؛ جزئیات مدل/مصرف/نتیجه نامعلوم است.
 - شرط توقف: تا زمان مشاهده جزئیات اجرای قبلی و روشن‌شدن هزینه/سهمیه، هیچ آزمون جدید `RUN_READ_ONLY_TEST` یا provider call اجرا نشود. هیچ ادغامی بدون مجوز جداگانه انجام نشود.
+
+
+### ACT-20261222-PULLFROG-PR119-POSTMERGE-AUDIT — نتیجه پس از اقدام
+- PR #119 تأیید شد: closed/merged=true؛ merge commit=`debe4124d27d243751396200d6cf4ee0783f084c`. CI روی head نهایی PR `e29caa7e92e7f79748e523c31030608c27ba3b8d`، run `51048489343`، conclusion=success؛ job unit-tests و compile/test steps همگی موفق.
+- پنج سند main پس از ادغام بازخوانی شدند. SHAها: PROJECT_CONTROL=`8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN=`a733cfc53114cf3d166c4b872a02512939cf2815`؛ STATE=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ PLAN=`7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ CURRENT_TASK پیش از این مستندسازی=`502d4f14984c231b4e0d325156c4fb938749df1b`.
+- کامنت Pullfrog bot روی PR #119 لینک run شناسه `13e92cff-60ca-49f1-8699-fd426f3957ec` را نشان داد؛ لینک run PR #117 شناسه `fc424e9c-834d-4306-8c3b-00c0d390501b` نیز بررسی شد. هر دو URL در دسترسی فعلی خطای عدم دسترسی دادند؛ هیچ run detail، نتیجه review، مدل واقعی، token usage یا هزینه‌ای قابل تأیید نشد.
+- به همین علت آزمون جدید `RUN_READ_ONLY_TEST` dispatch نشد و هیچ provider call انجام نشد. تأیید مالک درباره خاموش‌بودن Console settings و موجودی quota رایگان فقط owner-reported باقی می‌ماند.
+- `docs/CURRENT_TASK.md` به‌روزرسانی شد تا هر دو لینک run و مانع هزینه/نتیجه را ثبت کند. این شاخه فقط مستندات را تغییر می‌دهد؛ هیچ workflow، secret، permission، Console، PAPER یا trading تغییر نکرد.
+- اقدام بعدی: مالک باید در داشبورد Pullfrog دو run را بازبینی و نتیجه/مدل/مصرف/هزینه را اعلام کند؛ تا آن زمان اجرای مجدد ممنوع. PR مستندسازی پس از CI قابل ارائه است؛ merge به main نیازمند مجوز جداگانه است.
