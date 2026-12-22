@@ -2161,3 +2161,31 @@
 - CI روی head فعلی: Control Center Tests run 51048050767 با conclusion=success؛ job unit-tests و مراحل compile و unit tests همگی موفق.
 - محدوده: فقط PR #119 به main با روش Squash و expected_head_sha؛ PR #114 و #108 دست‌نخورده. بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله.
 - شرط توقف: تغییر head، شکست/نامشخص‌بودن CI، از دست رفتن mergeability یا رد درخواست GitHub؛ در این حالت ادغام انجام نشود و فقط گزارش شود.
+
+
+## ACT-20261222-PULLFROG-PR119-POSTMERGE-AUDIT — پیش از اقدام
+- هدف: ثبت نتیجه ادغام PR #119، ثبت وضعیت ممیزی read-only رویدادهای Pullfrog، و مشخص‌کردن اقدام بعدی بدون اجرای مدل.
+- مبنا: PR #119 با Squash ادغام شد؛ merge commit=`debe4124d27d243751396200d6cf4ee0783f084c`. پنج سند از main پس از ادغام خوانده شدند: PROJECT_CONTROL=`8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN=`a733cfc53114cf3d166c4b872a02512939cf2815`؛ STATE=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ PLAN=`7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ CURRENT_TASK=`502d4f14984c231b4e0d325156c4fb938749df1b`.
+- محدوده: فقط مستندسازی در شاخه مستقل و PR؛ بررسی GET/read-only کامنت‌ها و لینک‌های run Pullfrog. هیچ workflow dispatch، provider call، secret read/change، billing، خرید، PAPER، معامله یا تغییر Console انجام نمی‌شود.
+- شواهد: CI روی head نهایی PR #119 برابر run `51048489343` با conclusion=success؛ job unit-tests و مراحل compile و unit tests موفق. Pullfrog bot در PR #119 لینک run با شناسه `13e92cff-60ca-49f1-8699-fd426f3957ec` گذاشت؛ لینک run قبلی PR #117 شناسه `fc424e9c-834d-4306-8c3b-00c0d390501b` نیز در سابقه موجود است. هر دو لینک از دسترسی فعلی قابل بازشدن نیستند؛ جزئیات مدل/مصرف/نتیجه نامعلوم است.
+- شرط توقف: تا زمان مشاهده جزئیات اجرای قبلی و روشن‌شدن هزینه/سهمیه، هیچ آزمون جدید `RUN_READ_ONLY_TEST` یا provider call اجرا نشود. هیچ ادغامی بدون مجوز جداگانه انجام نشود.
+
+
+### ACT-20261222-PULLFROG-PR119-POSTMERGE-AUDIT — نتیجه پس از اقدام
+- PR #119 تأیید شد: closed/merged=true؛ merge commit=`debe4124d27d243751396200d6cf4ee0783f084c`. CI روی head نهایی PR `e29caa7e92e7f79748e523c31030608c27ba3b8d`، run `51048489343`، conclusion=success؛ job unit-tests و compile/test steps همگی موفق.
+- پنج سند main پس از ادغام بازخوانی شدند. SHAها: PROJECT_CONTROL=`8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN=`a733cfc53114cf3d166c4b872a02512939cf2815`؛ STATE=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ PLAN=`7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ CURRENT_TASK پیش از این مستندسازی=`502d4f14984c231b4e0d325156c4fb938749df1b`.
+- کامنت Pullfrog bot روی PR #119 لینک run شناسه `13e92cff-60ca-49f1-8699-fd426f3957ec` را نشان داد؛ لینک run PR #117 شناسه `fc424e9c-834d-4306-8c3b-00c0d390501b` نیز بررسی شد. هر دو URL در دسترسی فعلی خطای عدم دسترسی دادند؛ هیچ run detail، نتیجه review، مدل واقعی، token usage یا هزینه‌ای قابل تأیید نشد.
+- به همین علت آزمون جدید `RUN_READ_ONLY_TEST` dispatch نشد و هیچ provider call انجام نشد. تأیید مالک درباره خاموش‌بودن Console settings و موجودی quota رایگان فقط owner-reported باقی می‌ماند.
+- `docs/CURRENT_TASK.md` به‌روزرسانی شد تا هر دو لینک run و مانع هزینه/نتیجه را ثبت کند. این شاخه فقط مستندات را تغییر می‌دهد؛ هیچ workflow، secret، permission، Console، PAPER یا trading تغییر نکرد.
+- اقدام بعدی: مالک باید در داشبورد Pullfrog دو run را بازبینی و نتیجه/مدل/مصرف/هزینه را اعلام کند؛ تا آن زمان اجرای مجدد ممنوع. PR مستندسازی پس از CI قابل ارائه است؛ merge به main نیازمند مجوز جداگانه است.
+
+
+## ACT-20261222-PR120-OWNER-AUTHORIZED-SQUASH-MERGE — پیش از اقدام
+- زمان: 2026-12-22؛ هدف: ادغام PR #120 پس از مجوز صریح مالک.
+- مجوز: مالک در پاسخ به درخواست مشخص ادغام PR #120 گفت «بله»؛ محدوده فقط همین PR با روش Squash است.
+- پنج سند مرجع از main در همین نوبت بازخوانی شدند: PROJECT_CONTROL.md `8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN.md `a733cfc53114cf3d166c4b872a02512939cf2815`؛ docs/STATE.md `47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ docs/PLAN.md `7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ docs/CURRENT_TASK.md `502d4f14984c231b4e0d325156c4fb938749df1b`.
+- بازبینی PR: PR #120 باز، Draft، unmerged، mergeable=true؛ head=`5f19bca3c2ba83b7c61f4bdad5ad78c2c9e9fe81`؛ base=`debe4124d27d243751396200d6cf4ee0783f084c`. فقط دو فایل مستنداتی تغییر کرده‌اند: docs/CURRENT_TASK.md و reports/control_center/action_ledger.md؛ 19 additions و 2 deletions. هیچ کد اجرایی، workflow، secret، permission، Console، PAPER یا منطق معامله تغییر نکرده است.
+- CI روی همین head: run `51049094926`، Control Center Tests، conclusion=success؛ job unit-tests و مراحل compile و unit tests همگی موفق.
+- محدوده/ریسک: فقط PR #120 به main با Squash و expected_head_sha؛ بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده.
+- شرط توقف: هر تغییر در head، شکست/نامشخص‌شدن CI، از دست رفتن mergeability یا رد merge توسط GitHub یعنی توقف و گزارش؛ هیچ قاعده‌ای دور زده نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED_FOR_PR120_ONLY; DOCS_ONLY; CI_PASS; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
