@@ -2189,3 +2189,80 @@
 - محدوده/ریسک: فقط PR #120 به main با Squash و expected_head_sha؛ بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده.
 - شرط توقف: هر تغییر در head، شکست/نامشخص‌شدن CI، از دست رفتن mergeability یا رد merge توسط GitHub یعنی توقف و گزارش؛ هیچ قاعده‌ای دور زده نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED_FOR_PR120_ONLY; DOCS_ONLY; CI_PASS; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — پیش از اقدام
+- زمان UTC: 2026-12-22؛ هدف: طراحی و پیاده‌سازی ساخت brief فشرده و deterministic برای Pullfrog، پس از خطای TPM در run 51050805318.
+- علت: درخواست مدل openai/gpt-oss-120b برابر 13,172 توکن بود و از سقف 8,000 TPM حساب Free بیشتر شد؛ درخواست با HTTP 413 رد شد. اجرای مدل تکرار نمی‌شود.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای اصلاح مستند، شاخه/PR و آزمون غیرعملیاتی؛ پاسخ «بله» در این گفتگو برای ادامه طراحی و ساخت اصلاح کم‌حجم. ادغام PR جدید نیازمند اجازه جداگانه است.
+- محدوده: فقط افزودن scripts/pullfrog_context.py و تست آن، تغییر .github/workflows/pullfrog.yml برای ساخت brief پس از checkout و پیش از Pullfrog، افزودن مسیرهای CI و به‌روزرسانی docs/CURRENT_TASK.md و همین دفتر. بدون dispatch، provider call، secret access، Console، billing، permission، PAPER یا معامله.
+- طرح ایمنی: پنج سند کامل از checkout خوانده و با گیت موجود validate شوند؛ fingerprint هر پنج ثبت شود؛ فقط بخش‌های مرتبط و bounded به prompt داده شوند؛ prompt بیش از سقف محلی یا سند نامعتبر باعث توقف قبل از اجرای Pullfrog شود. مدل/سهمیه تغییر نمی‌کند و retry/fallback/paid route اضافه نمی‌شود.
+- مبنای شاخه: main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ branch=fix/pullfrog-compact-context-20261222.
+- fingerprint پنج سند main: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
+- وضعیت پیش از اقدام: APPROVED_FOR_BRANCH_PR_CI; READ_ONLY_DESIGN; NO_PULLFROG_DISPATCH; NO_PROVIDER_CALL; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
+- شرط توقف: هر پنج سند باید در checkout CI معتبر و از یک snapshot باشند؛ هر نقص/تعارض/بودجه بیش‌ازحد، prompt بزرگ‌تر از حد تعیین‌شده، CI ناموفق یا عدم امکان اثبات جلوگیری از اجرای مدل در مرحله آماده‌سازی، به معنی توقف و گزارش است.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — نتیجه پس از اقدام
+- نتیجه تغییرات: اسکریپت scripts/pullfrog_context.py و tests/test_pullfrog_context.py افزوده شدند؛ Workflow Pullfrog اکنون پس از checkout ابتدا پنج سند را کامل با گیت موجود می‌خواند/اعتبارسنجی می‌کند، fingerprintها را محاسبه می‌کند و brief فشرده را به‌عنوان prompt می‌سازد؛ ورودی آزاد prompt حذف شد. مسیرهای جدید به Control Center Tests اضافه شدند.
+- کنترل‌ها: بررسی snapshot قبل/بعد از خواندن؛ استخراج sectionهای کامل و یکتا بدون truncate؛ سقف محلی 14,000 کاراکتر؛ fail-closed در سند/heading مفقود یا تکراری و عبور از بودجه؛ خروجی multiline برای GitHub Actions. اسکریپت صرفاً محلی است و هیچ provider call یا secret access ندارد.
+- مستندات docs/PULLFROG_SETUP.md و docs/CURRENT_TASK.md به‌روزرسانی شدند. action_ledger پیش از تغییر ثبت شده بود.
+- نتیجه برآوردی روی محتوای main: brief حدود 13,551 کاراکتر در برابر 207,921 کاراکتر محتوای کامل پنج سند؛ این عدد فقط اندازه prompt تولیدشده است و نه token count نهایی درخواست داخلی Pullfrog.
+- مقایسه Git: main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ branch=fix/pullfrog-compact-context-20261222؛ 7 فایل تغییرکرده، 8 commit جلوتر از main، بدون عقب‌ماندگی؛ فایل‌ها فقط Workflowهای Pullfrog/CI، اسکریپت/تست context، دو سند راهنما و ledger هستند.
+- آزمون: هنوز اجرا نشده؛ CI فقط پس از ساخت PR قابل مشاهده خواهد بود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console change، PAPER یا معامله انجام نشد.
+- وضعیت نهایی این مرحله: IMPLEMENTED_ON_BRANCH; WAITING_FOR_PR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MERGE.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — نتیجه PR و CI
+- PR #122 ایجاد شد: https://github.com/David212law/Price_bot/pull/122؛ Draft=true، open، unmerged؛ base main=`90ccd420628853442c82ee7fa8e0e048891fae0b`.
+- CI روی head `0e4c3d5970a07efb9dde8f937d1b713f88493531` موفق شد: Control Center Tests run `51052732355`, conclusion=success؛ job unit-tests، dependency install، compile و تمام مجموعه تست‌ها موفق.
+- تست اختصاصی context builder: 5/5 موفق؛ پوشش fingerprint، انتخاب sectionها، fail-closed برای سند/heading مفقود یا تکراری، prompt بیش‌ازبودجه و خروجی multiline GitHub Actions.
+- این CI روی همان کد اجرایی/Workflow و اسناد task نهایی PR اجرا شد؛ commit بعدی صرفاً همین ثبت ledger است و مسیر ledger به‌تنهایی trigger CI نیست. هیچ کد یا Workflow پس از CI تغییر نکرده است.
+- head فعلی branch پس از ثبت این رکورد به‌روزرسانی می‌شود؛ PR همچنان Draft می‌ماند. هیچ merge یا Pullfrog dispatch/provider call انجام نشد.
+- نتیجه: IMPLEMENTED_AND_CI_PASSED; PR_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
+
+
+### ACT-20261222-PULLFROG-FIVE-FINGERPRINT-TEST — پیش از اقدام
+- زمان: 2026-12-22؛ هدف: تقویت تست واحد Pullfrog compact context تا هر پنج سند اجباری را جداگانه از نظر path، character count و SHA-256 در prompt بررسی کند.
+- علت: بازبینی PR #122 نشان داد تست موجود فقط SHA-256 سند docs/STATE.md را صریحاً assert می‌کند؛ عنوان تست درباره پنج fingerprint از پوشش واقعی آن گسترده‌تر است.
+- مجوز: پاسخ صریح مالک «بله» برای همین اصلاح کوچک؛ اختیار مستمر بخش 0 PROJECT_CONTROL برای branch/PR و آزمون غیرعملیاتی. این مجوز شامل merge یا اجرای Pullfrog/provider نیست.
+- محدوده: فقط tests/test_pullfrog_context.py و همین action ledger در شاخه مستقل؛ اجرای CI از طریق PR. بدون تغییر کد اجرایی، workflow، secret، permission، billing، Console، provider call، dispatch، PAPER یا معامله.
+- مبنا: PR #122 branch head=c46ad4f6c71bc2a5df9191e7e58021a0d717cd70; شاخه اصلاحی از همین commit ساخته شد. پنج سند main در این اقدام بازخوانی شده‌اند و fingerprintهای فعلی در گزارش بازبینی ثبت شده‌اند.
+- وضعیت پیش از اقدام: APPROVED_FOR_TEST_ONLY; DOCS/TEST_ONLY; NO_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+- شرط توقف: تغییر head مبنا، نامعتبر بودن snapshot پنج سند، شکست CI یا نیاز به تغییر خارج از تست و ledger موجب توقف و گزارش می‌شود.
+
+
+### ACT-20261222-PULLFROG-FIVE-FINGERPRINT-TEST — نتیجه پس از اقدام
+- اصلاح تست انجام شد: حلقه روی REQUIRED_PROJECT_DOCUMENTS اکنون برای هر پنج سند در subTest مستقل، خط fingerprint شامل path، chars و SHA-256 مورد انتظار را در prompt بررسی می‌کند؛ assert قبلی محدود به STATE حذف شد.
+- PR #123 ایجاد شد: https://github.com/David212law/Price_bot/pull/123؛ Draft و باز، base روی شاخه PR #122 قرار گرفت تا فقط تغییر test و ledger را نسبت به آن نشان دهد. PR #123 ادغام نشده است.
+- CI روی commit کد/تست ed00ea5269c9f1e07b94056167dc62d2a9a39983 موفق شد: run 51053372453، Control Center Tests؛ نصب وابستگی‌ها، compile control center، compile PAPER engine و unit tests همگی success. تغییر بعدی صرفاً ثبت این نتیجه در ledger است و کد/Workflow را تغییر نمی‌دهد.
+- محدوده واقعی: tests/test_pullfrog_context.py و reports/control_center/action_ledger.md؛ بدون تغییر runtime/workflow، provider call، Pullfrog dispatch، secret access، billing، Console، permission، PAPER یا معامله.
+- وضعیت نهایی: TEST_FIX_CI_PASS; PR123_OPEN_DRAFT; NO_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261222-MERGE-PR123-INTO-PR122 — پیش از اقدام
+- مجوز: مالک صریحاً اجازه داد PR #123 فقط در شاخه PR #122 ادغام شود؛ این اجازه شامل main نیست.
+- مقصد دقیق: base branch fix/pullfrog-compact-context-20261222 (PR #122). مبدأ PR #123 branch fix/pullfrog-five-fingerprint-test-20261222.
+- بررسی: PR #123 فقط tests/test_pullfrog_context.py و action_ledger.md را تغییر می‌دهد؛ patch بازبینی شد. CI run 51053372453 روی کد/تست commit ed00ea5269c9f1e07b94056167dc62d2a9a39983 موفق است؛ پس از آن فقط ledger تغییر کرده است. PR #123 و PR #122 هر دو open و mergeable گزارش شده‌اند.
+- محدودیت: squash merge فقط به شاخه PR #122؛ هرگز main. بدون Pullfrog/provider call، dispatch، secret، billing، permission، Console، PAPER یا معامله.
+- پنج سند مرجع از main در همین اقدام بازخوانی شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
+- وضعیت پیش از اقدام: OWNER_APPROVED_BRANCH_ONLY_MERGE; PR123_TO_PR122; NO_MAIN_MERGE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261222-MERGE-PR123-INTO-PR122 — نتیجه پس از اقدام
+- PR #123 با squash merge و expected_head_sha دقیق 2e02c15a4cf4ebf0d6ee8510a7fb0b098f9fd9da با موفقیت در شاخه fix/pullfrog-compact-context-20261222 ادغام شد؛ merge commit=2a0ba0b0f1a619e9287c501213f061b424246f0c.
+- PR #123 بسته و merged شد؛ مقصد فقط شاخه PR #122 بود، نه main. تغییرات آن فقط تست fingerprint پنج سند و دفتر کنترل بود.
+- آزمون کد/تست روی commit ed00ea5269c9f1e07b94056167dc62d2a9a39983 قبلاً با CI run 51053372453 موفق شده بود؛ merge فقط این تغییرات را به شاخه PR #122 منتقل کرد. بررسی CI تازه PR #122 پس از به‌روزرسانی شاخه در انتظار/مرحله بررسی است.
+- وضعیت نهایی: PR123_MERGED_INTO_PR122_BRANCH; PR122_OPEN_DRAFT; MAIN_UNCHANGED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+
+### ACT-20261222-MERGE-PR122-TO-MAIN — پیش از اقدام
+- زمان UTC: 2026-12-22؛ هدف: ادغام PR #122 با روش squash در شاخه main.
+- مجوز: مالک در همین گفتگو صریحاً پاسخ «بله» داد و ادغام همین PR #122 در main را مجاز کرد؛ این مجوز به PRهای دیگر، اجرای Pullfrog/Groq، provider call یا تغییرات دیگر تسری ندارد.
+- مقصد/مبدأ: base main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ PR #122 head=2d9e53d2f309c46abd3bb90336f20a3d966e2c29؛ PR باز، Draft و mergeable=true در بررسی پیش از اقدام.
+- CI: run 51053807952 روی همین head دقیقاً completed/success؛ job unit-tests موفق؛ تست اختصاصی Pullfrog context شامل پنج تست موفق و تست fingerprint هر پنج سند. سایر مراحل compile و unit tests نیز موفق.
+- بازبینی: diff نهایی PR #122 شامل هفت فایل در محدوده Pullfrog/CI/context builder/test/docs/ledger است؛ تغییر secret، credential، permission، billing، تنظیمات حساب، trading/PAPER logic یا adapter معاملاتی مشاهده نشد. compact context پنج سند را کامل می‌خواند/اعتبارسنجی می‌کند و سپس بخش‌های منتخب را با سقف fail-closed تولید می‌کند.
+- پنج سند main و fingerprint همان snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
+- محدوده: فقط squash merge همین PR با expected_head_sha دقیق؛ پس از آن تأیید merge commit، CI و بازخوانی پنج سند از main. بدون provider call، dispatch، secret read، billing، Console change، permission change، PAPER یا معامله.
+- وضعیت پیش از اقدام: OWNER_EXPLICITLY_APPROVED_PR122_MAIN_MERGE; EXACT_HEAD_CI_PASS; REVIEWED_DIFF; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.

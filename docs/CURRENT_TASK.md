@@ -1,28 +1,26 @@
 # کار جاری Price_bot
 
 ## کار جاری
-تکمیل دستیار خودکار کم‌کدنویسی Price_bot و راه‌اندازی امن Pullfrog با ابزارهای آماده/GitHub-native و سهمیه رایگان.
+اصلاح کم‌حجم‌کردن ورودی Pullfrog پس از خطای TPM، با حفظ خواندن کامل و اعتبارسنجی پنج سند مرجع.
 
 ## وضعیت
-- PR #115 ادغام شد: 7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3؛ CI #472 (50931188587) موفق.
-- Pullfrog workflow دستی guarded و docs/PULLFROG_SETUP.md در main هستند. مالک اعلام کرده GitHub App قبلاً نصب شده؛ Pullfrog bot پس از آماده‌شدن PR #117 یک پیام آغاز فعالیت و لینک workflow-run گذاشت، اما جزئیات run/نتیجه review از این اتصال قابل تأیید نبود.
-- PR #117 با Squash در commit `139c42cdf05346c0d26c290024a6581962000df6` ادغام شد. مدل `groq/openai/gpt-oss-120b` pin شده، `push: disabled` و `shell: disabled` در YAML اعمال شده و `GROQ_API_KEY` فقط به env همان step map شده؛ مقدار secret خوانده/چاپ/تغییر نشده است. CI run `51042276643` روی آخرین head PR موفق شد. سهمیه واقعی حساب Groq هنوز باید در Limits تأیید شود.
-- Groq PR #114 باز و ادغام‌نشده است؛ schedule روزانه، write permissions و prompt مستقیم از متن untrusted دارد؛ یک run موفق، کنترل quota و امنیت را اثبات نمی‌کند.
-- Qwen PR #108 باز/آزمایشی و workflow_dispatch-only است؛ تا ورود به default branch قابل اجرا نیست. آزمایش fixture جداگانه کد تولید کرد اما دو تست NaN شکست خورد؛ Qwen تأیید نشده.
-- Bale آرشیو و غیرفعال باقی می‌ماند.
+- مبنای main: 90ccd420628853442c82ee7fa8e0e048891fae0b؛ پنج سند مرجع پیش از اقدام از همین snapshot خوانده شدند.
+- Pullfrog read-only trial run 51050805318 در 2026-12-22 اجرا شد اما پیش از انجام وظیفه با HTTP 413 رد شد: درخواست 13,172 توکن در برابر سقف 8,000 TPM برای Groq Free. این خطا محدودیت اندازه درخواست است؛ موفقیت اتصال/مدل یا انجام review را ثابت نمی‌کند.
+- هیچ retry، provider call یا dispatch دیگری انجام نشده است؛ ارتقا/پرداخت پولی ممنوع است.
+- PR #121 همچنان Draft و ادغام‌نشده است؛ head=2ab2ad5757fb5ec6e475d03aa5447d79cbcb1ac3. این PR مستقل از اصلاح حاضر است و مجوز ادغام ندارد.
+- شاخه fix/pullfrog-compact-context-20261222 برای افزودن scripts/pullfrog_context.py و تست، تغییر Workflow Pullfrog، اتصال تست به CI و همگام‌سازی این راهنما/کار جاری ایجاد شده است.
+- طراحی جدید: گیت موجود هر پنج سند را کامل می‌خواند و validate می‌کند؛ fingerprintها ثبت می‌شوند؛ فقط excerptهای کامل و منتخب به prompt فرستاده می‌شوند؛ سقف محلی 14,000 کاراکتر است و هر نقص/عبور از سقف fail-closed می‌شود. این هنوز تضمین نمی‌کند کل درخواست داخلی Pullfrog زیر سقف TPM بماند.
+- اسکریپت context builder هیچ provider call یا secret read ندارد؛ مدل، quota، Console، permission، push، shell، approval و auto-merge تغییر نمی‌کنند.
 
 ## محدوده و مجوز
-- مجوز صریح مالک (2026-12-22): تکمیل دستیار/Pullfrog، اصلاح اسناد، شاخه/PR و مراحل عادی read-only/آزمایشی بدون درخواست مجوز تکراری.
-- فقط ابزار/مدل رایگان و سهمیه رایگان؛ بدون billing، خرید، اشتراک، کارت یا پرداخت خودکار؛ پایان quota/rate limit = توقف امن.
-- Pullfrog در شروع: push=disabled، shell=disabled، approval=false، auto-merge=false؛ automationهای خودکار خاموش تا پایان آزمون.
-- PAPER ONLY؛ معامله واقعی، سفارش، برداشت، انتقال وجه، دسترسی/تغییر حساب صرافی و خواندن/چاپ secret ممنوع.
-- ادغام PRهای دیگر فقط پس از بررسی مستقل و مجوز مالک؛ PR #114 و #108 فعلاً ادغام نمی‌شوند.
+- اختیار مستمر مالک برای اصلاح کم‌خطر، شاخه/PR و CI غیرعملیاتی؛ پاسخ «بله» در 2026-12-22 برای ادامه طراحی و ساخت اصلاح.
+- فقط ابزار/مدل رایگان و سهمیه رایگان؛ بدون billing، خرید، اشتراک، کارت یا پرداخت خودکار؛ پایان quota/rate limit یا هزینه نامعلوم = توقف امن.
+- Pullfrog در شروع: push=disabled، shell=disabled، approval=false، auto-merge=false؛ automationهای خودکار خاموش.
+- PAPER ONLY؛ معامله واقعی، سفارش، برداشت، انتقال وجه، تغییر حساب/permission و خواندن/چاپ secret ممنوع.
+- ادغام PR جدید فقط با مجوز صریح جداگانه مالک؛ هیچ merge در این اقدام مجاز نیست.
 
 ## اقدام بعدی
-1. وضعیت تنظیمات Console و سهمیه Free طبق تأیید مالک ثبت شده، اما از اتصال GitHub مستقلاً قابل راستی‌آزمایی نیست؛ پیش از آزمون، مدل/سهمیه را در داشبورد Groq دوباره کنترل کند.
-2. دو لینک workflow-run مربوط به پاسخ Pullfrog به PR #117 و PR #119 (شناسه‌ها در action_ledger) از اتصال فعلی قابل مشاهده نیستند؛ مالک باید در داشبورد Pullfrog نتیجه، مدل/مصرف و هزینه هر دو را بررسی کند.
-3. تا روشن‌شدن جزئیات runهای قبلی و تأیید سهمیه/هزینه رایگان، آزمون دستی `RUN_READ_ONLY_TEST` اجرا نشود. پس از رفع این مانع، فقط آزمون read-only با prompt پنج سند و confirmation دقیق اجرا شود؛ در 429/quota/billing/هزینه نامعلوم فوراً توقف.
-4. پس از PASS مستقل، PR review و Issue triage مرحله‌ای ارزیابی شوند؛ code push، shell، approval و auto-merge همچنان خاموش بمانند.
+PR #122 باز و Draft است؛ پس از تأیید CI روی head نهایی، بازبینی مالک و در صورت تمایل درخواست مجوز جداگانه برای ادغام. تا دریافت مجوز صریح جداگانه و تأیید مجدد سهمیه رایگان، هیچ Pullfrog dispatch یا provider call اجرا نشود.
 
 ## معیار تکمیل
-دستیار فقط با شواهد بارگذاری پنج سند، ثبت ledger، رفتار امن در prompt injection/rate-limit و PR review/Issue triage عملیاتی است. Pullfrog فقط پس از نصب App و آزمون read-only قابل‌اعلام است.
+CI موفق روی head دقیق PR؛ تست‌های واحد اثبات کنند پنج fingerprint، استخراج section کامل، fail-closed در سند/heading مفقود و سقف prompt، و تولید خروجی چندخطی GitHub Actions؛ بدون provider call یا تغییر امنیتی. رفع قطعی TPM فقط پس از آزمون واقعیِ مجاز و log قابل‌بررسی قابل ادعاست.
