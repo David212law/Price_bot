@@ -2211,3 +2211,12 @@
 - مقایسه Git: main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ branch=fix/pullfrog-compact-context-20261222؛ 7 فایل تغییرکرده، 8 commit جلوتر از main، بدون عقب‌ماندگی؛ فایل‌ها فقط Workflowهای Pullfrog/CI، اسکریپت/تست context، دو سند راهنما و ledger هستند.
 - آزمون: هنوز اجرا نشده؛ CI فقط پس از ساخت PR قابل مشاهده خواهد بود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console change، PAPER یا معامله انجام نشد.
 - وضعیت نهایی این مرحله: IMPLEMENTED_ON_BRANCH; WAITING_FOR_PR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MERGE.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — نتیجه PR و CI
+- PR #122 ایجاد شد: https://github.com/David212law/Price_bot/pull/122؛ Draft=true، open، unmerged؛ base main=`90ccd420628853442c82ee7fa8e0e048891fae0b`.
+- CI روی head `0e4c3d5970a07efb9dde8f937d1b713f88493531` موفق شد: Control Center Tests run `51052732355`, conclusion=success؛ job unit-tests، dependency install، compile و تمام مجموعه تست‌ها موفق.
+- تست اختصاصی context builder: 5/5 موفق؛ پوشش fingerprint، انتخاب sectionها، fail-closed برای سند/heading مفقود یا تکراری، prompt بیش‌ازبودجه و خروجی multiline GitHub Actions.
+- این CI روی همان کد اجرایی/Workflow و اسناد task نهایی PR اجرا شد؛ commit بعدی صرفاً همین ثبت ledger است و مسیر ledger به‌تنهایی trigger CI نیست. هیچ کد یا Workflow پس از CI تغییر نکرده است.
+- head فعلی branch پس از ثبت این رکورد به‌روزرسانی می‌شود؛ PR همچنان Draft می‌ماند. هیچ merge یا Pullfrog dispatch/provider call انجام نشد.
+- نتیجه: IMPLEMENTED_AND_CI_PASSED; PR_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
