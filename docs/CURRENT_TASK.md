@@ -1,19 +1,28 @@
 # کار جاری Price_bot
 
 ## کار جاری
-- اولویت مالک: ایجاد و تثبیت یک مدیر اجرایی ساده و بدون کدنویسی، سپس اتصال مرحله‌ای ابزارهای آماده و رایگان.
-- ChatGPT Automation «مدیر اجرایی ساده Price_bot» پیکربندی شده و PAUSED است؛ مأموریت آن فقط هماهنگی، برنامه‌ریزی، پیگیری، ارزیابی ابزار و گزارش است. ابزار جدیدی هنوز متصل/آزموده نشده است.
-- Bale به‌طور کامل در شاخه کاری آرشیو شده: workflow، gateway اصلی، state و تست اختصاصی به archive/disabled_agents/bale/ منتقل می‌شوند؛ هیچ polling، پیام‌رسانی یا اجرای فرمان باقی نمی‌ماند؛ transport قدیمی در trade_reporting_agent.py نیز fail-closed است. scripts/bale_gateway.py فقط stub بی‌اثر است.
-- دستیار Groq و workflowهای اجرایی قبلی در آرشیو باقی می‌مانند. حذف دائمی انجام نمی‌شود.
-- فقط control_center_tests.yml برای PR/manual CI باقی می‌ماند؛ هیچ schedule، dispatch اجرایی، PAPER یا معامله‌ای انجام نمی‌شود.
-- PR جاری: آرشیو کامل Bale و ساده‌سازی مدیر اجرایی؛ تا CI نهایی PASS نشود ادغام انجام نشود.
+تکمیل دستیار خودکار کم‌کدنویسی Price_bot و ارزیابی/راه‌اندازی امن Pullfrog با ابزارهای آماده/GitHub-native و سهمیه رایگان.
+
+## وضعیت
+- PR #115 شامل اصلاح حاکمیت، بازیابی STATE، Workflow دستی Pullfrog، راهنمای نصب و هماهنگ‌سازی inventory است؛ CI run #466 (50930941487) روی snapshot آزموده‌شده PASS شد. PR باز و mergeable=true است، اما هنوز ادغام نشده.
+- Groq PR #114 ممیزی شد: schedule روزانه، permissions نوشتن PR/Issue، prompt مستقیم از متن untrusted و نبود preflight بودجه/تست واحد؛ یک run موفق است ولی PR برای ادغام امن نیست.
+- Qwen PR #108 فقط workflow_dispatch دارد و تا ورود به default branch قابل dispatch نیست؛ آزمایش جداگانه Qwen روی fixture کد ساخت اما تست مستقل دو ورودی NaN را رد نکرد؛ Qwen هنوز تأیید نشده.
+- Pullfrog: Workflow دستی guarded و راهنمای docs/PULLFROG_SETUP.md در PR #115 آماده شده؛ App/OAuth و انتخاب مدل با سهمیه رایگان هنوز انجام نشده و فقط مالک می‌تواند App را نصب کند.
+- Bale آرشیو و غیرفعال باقی می‌ماند.
 
 ## محدوده و مجوز
-- فقط آرشیو قابل‌بازیابی Bale، حذف مسیرهای polling/notification، به‌روزرسانی تست‌ها و اسناد وضعیت/مدیر.
-- مدیر اجرایی جدید کدنویسی نمی‌کند و فعلاً PAUSED می‌ماند.
-- هیچ secret، credential، permission، حساب، branch protection، PAPER logic، strategy، venue adapter یا هزینه‌ای تغییر نمی‌کند.
-- PAPER ONLY؛ معامله واقعی، سفارش، برداشت و انتقال وجه ممنوع.
+- مجوز صریح مالک (2026-12-22): اصلاح اسناد، شاخه/PR، ممیزی read-only و مراحل عادی برنامه دستیار/Pullfrog بدون درخواست مجوز تکراری.
+- فقط ابزار/مدل رایگان و سهمیه رایگان؛ بدون billing، خرید، اشتراک یا پرداخت خودکار؛ پایان quota/rate limit = توقف امن.
+- Pullfrog ابتدا فقط review/triage؛ code push، shell، approval و auto-merge خاموش.
+- PAPER ONLY؛ معامله واقعی، سفارش، برداشت، انتقال وجه، دسترسی/تغییر حساب صرافی و خواندن/چاپ secret ممنوع.
+- هیچ merge به main بدون مجوز صریح مالک و CI موفق.
 
 ## اقدام بعدی
-- CI PR آرشیو Bale را بررسی کن؛ در صورت شکست، فقط علت را با شواهد گزارش کن و تا رفع امن، ادغام نکن.
-- پس از تثبیت مدیر، یک ابزار آماده رایگان را بررسی کن؛ در اتمام سهمیه یا نیاز به billing توقف امن.
+1. PR #115 را پس از بررسی وضعیت checks و مجوز ادغام مالک به main منتقل کنید؛ تا آن زمان تغییرات شاخه‌ای‌اند.
+2. PR #114 را به نسخه امن manual/read-only بازطراحی کنید یا از مسیر Groq در Pullfrog استفاده کنید؛ schedule و write permissions فعلی قابل قبول نیست.
+3. PR #108 و آزمایش Qwen را با اصلاح fixture و تست مستقل تکمیل کنید؛ هیچ provider call بدون سهمیه رایگان تأییدشده.
+4. تنها گام بیرونی باقیمانده برای Pullfrog: مالک GitHub App/OAuth را نصب کند؛ سپس تنظیمات رایگان و آزمون دستی read-only.
+5. پس از PASS، PR review و Issue triage را مرحله‌ای فعال و با شواهد ثبت کنید.
+
+## معیار تکمیل
+دستیار فقط با اثبات بارگذاری پنج سند، ثبت ledger، رفتار امن در prompt injection/rate-limit و PR review/Issue triage عملیاتی محسوب می‌شود. Pullfrog فقط پس از نصب توسط مالک و آزمون read-only قابل‌اعلام است.

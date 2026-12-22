@@ -1815,3 +1815,185 @@
 - Health Monitor فاقد BALE_BOT_TOKEN و تابع ارسال Bale است؛ scripts/bale_gateway.py فقط stub بی‌اثر است؛ workflowهای Bale در archive/disabled_agents/bale/ نگهداری می‌شوند.
 - پس از PR #113، تنها workflow ریشه control_center_tests.yml است؛ مدیر اجرایی ساده همچنان PAUSED است.
 - نتیجه: هیچ مسیر اجرایی یا transport فعال Bale باقی نمانده؛ نسخه‌های قدیمی فقط برای بازیابی در archive محفوظ‌اند. هیچ Workflow/PAPER/معامله واقعی/سفارش/برداشت/تغییر حساب/هزینه اجرا یا تغییر نکرد.
+
+
+## ACT-20261222-OWNER-AUTHORIZED-ASSISTANT-PULLFROG — پیش از اقدام
+- زمان: 2026-12-22 UTC
+- عامل: ChatGPT / GitHub connector
+- محرک و مجوز صریح مالک: مالک دستور داده است اهداف جدید تکمیل دستیار خودکار Price_bot و راه‌اندازی Pullfrog در اسناد ثبت شوند، قواعد متعارض قبلی اصلاح شوند و برای مراحل عادی درخواست مجوز تکراری مطرح نشود.
+- هدف: اصلاح حاکمیت و برنامه پروژه برای بازیابی امن اسناد منقضی، سپس تکمیل مرحله‌ای دستیار کم‌کدنویسی با Groq/Qwen و Pullfrog.
+- محدوده این اقدام: فقط اسناد حاکمیتی/برنامه‌ای و دفتر اقدامات؛ شاخه کاری مستقل `ops/owner-authorized-assistant-pullfrog-20261222` بر پایه main. تغییرات ابتدا در PR؛ هیچ ادغام به main در این اقدام انجام نمی‌شود.
+- تغییرات برنامه‌ریزی‌شده: تعریف مسیر بازیابی مجاز با دستور صریح مالک؛ ثبت هدف‌های Groq/Qwen/Pullfrog؛ اصلاح وضعیت قدیمی Bale؛ تعیین محدودیت‌های رایگان/عدم پرداخت و امنیت.
+- ریسک/کنترل: اصلاح قواعد انقضا نباید به معنی نادیده‌گرفتن سند نامعتبر، تعارض حل‌نشده یا نبود مجوز باشد؛ بازیابی فقط با اختیار صریح مالک، ثبت ledger، بازخوانی همه پنج سند و تطبیق snapshot/fingerprints انجام می‌شود. هیچ secret خوانده/چاپ نمی‌شود؛ هیچ خرید/پرداخت، اتصال حساب صرافی، PAPER یا معامله واقعی انجام نمی‌شود؛ merge همچنان نیازمند مجوز صریح و CI موفق است.
+- وضعیت پیش از اقدام: main دارای STATE با تاریخ اعتبار 2026-12-21 و دستور توقف مطلق در انقضا بود؛ مالک اکنون صریحاً اصلاح همین قاعده و ثبت برنامه جدید را مجاز کرده است. Bale آرشیو است؛ Groq در main آرشیو است؛ PRهای قبلی #114 و #108 طبق شواهد قبلی باز/ادغام‌نشده‌اند و باید دوباره بررسی شوند، نه اینکه فرض موفقیت شوند.
+- پس‌بررسی: در انتظار اعمال تغییرات اسناد و بازخوانی آن‌ها در همین شاخه.
+
+
+### ACT-20261222-OWNER-AUTHORIZED-ASSISTANT-PULLFROG — نتیجه پس از اقدام اسنادی
+- شاخه کاری: `ops/owner-authorized-assistant-pullfrog-20261222`؛ بر پایه main.
+- اسناد به‌روزرسانی‌شده: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و AGENTS.md.
+- پروتکل بازیابی اضافه شد: انقضای STATE به‌تنهایی مانع مستندسازیِ بازیابیِ صریحاً مجازشده توسط مالک نیست؛ ledger پیشینی، شاخه مستقل، خواندن پنج سند، حل تعارض، read-back و fingerprint الزامی است. تا پایان بازیابی، workflow اجرایی/provider/PAPER ممنوع.
+- هدف جدید دستیار کم‌کدنویسی و Pullfrog ثبت شد؛ Groq آرشیوی، Qwen plan/read-only، Pullfrog محدود read-only در شروع، quota رایگان و توقف امن، و الزام OAuth/App توسط مالک ثبت شد.
+- تعارض Bale اصلاح شد: Bale آرشیو و غیرفعال است؛ متن قدیمی حفظ poller فعال superseded شد.
+- docs/STATE.md اکنون 42 خط است (حداکثر مجاز 50) و تاریخ بازبینی 2026-12-22 با اعتبار تا 2026-12-29 درج شد.
+- Commitهای فایل‌ها:
+  - PROJECT_CONTROL.md: 23961feb836db5c29f34fa1770361cd56258ccb7
+  - PROJECT_PLAN.md: 202dfd0c8e9fd522794e64c5cf03f4721edf7d4e
+  - docs/STATE.md: ac274470b464618fecef58539b81796e86a71d27
+  - docs/PLAN.md: f90e94982af7eba31dadaaddd8a1c8ae5055c234
+  - docs/CURRENT_TASK.md: 41473a16dd9a0268951cda41af7ba9557510527a
+  - AGENTS.md: e58b83210951228884e6943010328125398a2082
+- محدودیت: این تغییرات فقط روی شاخه کاری هستند؛ هنوز PR ساخته نشده/ادغام نشده و هیچ provider، Pullfrog، workflow اجرایی یا OAuth نصب/اجرا نشده است. هیچ secret خوانده/چاپ، پرداخت، PAPER یا معامله‌ای انجام نشد.
+- نتیجه: مرحله بازیابی و همسان‌سازی اسناد در شاخه کاری انجام شد؛ بازخوانی نهایی و PR در گام بعدی.
+
+
+### ACT-20261222-OWNER-AUTHORIZED-ASSISTANT-PULLFROG — ثبت PR و CI
+- PR ایجاد شد: #115 — https://github.com/David212law/Price_bot/pull/115
+- وضعیت اولیه PR: open، ready-for-review، merged=false؛ base=main؛ head=5d786d87b25725ca70e6f58ad3e6039c97c5b47f.
+- پاسخ GitHub در زمان ایجاد، mergeable=false گزارش کرد؛ ادغام انجام نشده است.
+- CI run اولیه برای head: 50929605264، وضعیت queued؛ نتیجه هنوز مشخص نیست و باید برای head نهایی دوباره بررسی شود.
+- این ثبت ledger یک commit جدید ایجاد می‌کند؛ بنابراین CI قبلی مربوط به head پیشین است و به‌تنهایی پذیرش head نهایی را ثابت نمی‌کند.
+
+
+## ACT-20261222-CI-FAILURE-DOC-GATE-FIX — پیش از اقدام
+- زمان: 2026-12-22 UTC؛ شاخه کاری `ops/owner-authorized-assistant-pullfrog-20261222`.
+- محرک: CI PR #115 run 50929643815 شکست خورد. شواهد job نشان داد خطا در `test_repository_reference_documents_fit_source_read_budget` است: STATE فاقد برچسب‌های تاریخی مورد انتظار گیت (`آخرین به‌روزرسانی`، `اعتبار:`) و markerهای الزام‌آور سازگاری است؛ علاوه بر آن، CURRENT_TASK عنوان‌های الزامی قدیمی را حفظ نکرده و PLAN/A4 هنوز انقضا را بدون استثنای بازیابی بیان می‌کند.
+- مجوز: در محدوده مجوز مستمر مالک برای تکمیل دستیار و اصلاح اسناد ضدفراموشی.
+- محدوده: اصلاح docs/STATE.md، docs/CURRENT_TASK.md و docs/PLAN.md روی همان شاخه؛ حفظ رفتار fail-closed برای عملیات عادی و سازگارکردن متن با parser/testهای واقعی؛ سپس read-back و CI.
+- ریسک/کنترل: هیچ کد اجرایی، secret، workflow config، permission، account، billing، provider API، PAPER یا trade تغییر نمی‌کند. هیچ merge به main انجام نمی‌شود.
+- اقدام پسینی مورد انتظار: STATE حداکثر 50 خط و شامل markerهای اجباری parser؛ CURRENT_TASK شامل دقیقاً یک `## کار جاری` و یک `## اقدام بعدی`؛ PLAN/A4 صریحاً استثنای بازیابی مستند را منعکس کند.
+
+
+### ACT-20261222-CI-FAILURE-DOC-GATE-FIX — نتیجه پس از اقدام
+- اصلاحات docs/STATE.md، docs/CURRENT_TASK.md و docs/PLAN.md ثبت شد.
+- STATE اکنون 43 خط است و markerهای parser موجود در scripts/project_control.py را حفظ می‌کند: آخرین به‌روزرسانی، اعتبار، مرجع نهایی، ممنوعیت معامله واقعی، فقط سبد رژیم جاری، و فهرست پنج سند اجباری.
+- CURRENT_TASK دقیقاً عنوان‌های الزامی `## کار جاری` و `## اقدام بعدی` را دارد.
+- PLAN/A4 اکنون انقضای STATE را از اسناد مفقود/ناخوانا/متناقض جدا می‌کند و مسیر بازیابی A5 را به‌عنوان استثنای مستندسازی با مجوز مالک تصریح می‌کند؛ عملیات اجرایی تا پایان بازیابی همچنان ممنوع است.
+- Read-back هر پنج سند از شاخه انجام شد؛ SHAها:
+  - PROJECT_CONTROL.md: 884176985f3cf0799a4b87072f4089c2c8f35fe1
+  - PROJECT_PLAN.md: de67f2fb67d5aca6b3707c7c3266fe552a3ae1f6
+  - docs/STATE.md: e6f3e64a227ba063d0b4abc7db6283b6f9d435ab
+  - docs/PLAN.md: 9f0fc3c798f1840250b65e91767b6b616d02984d
+  - docs/CURRENT_TASK.md: 5341e705c2507d90b89acc29c1338e23f0a531a9
+- CI شکست قبلی: run 50929643815، job unit-tests؛ تنها خطای دیده‌شده در لاگ، test_repository_reference_documents_fit_source_read_budget به علت فقدان تاریخ/markerهای STATE بود. Compile مراحل قبلی موفق بود.
+- وضعیت: منتظر CI جدید روی head اصلاح‌شده؛ هنوز هیچ merge، provider call، workflow اجرایی، OAuth، پرداخت یا PAPER انجام نشده است.
+
+
+## ACT-20261222-UPDATE-HISTORICAL-CI-FIXTURE — پیش از اقدام
+- محرک: CI run 50930150278 پس از اصلاح markerها خطای جدیدی نشان داد: `test_repository_reference_documents_fit_source_read_budget`، خط 235، تاریخ آزمون را به‌صورت ثابت 2026-12-20 تعیین کرده، درحالی‌که STATE معتبر جدید 2026-12-22 است؛ در نتیجه تست fixture معتبر را به‌اشتباه «آینده» تلقی می‌کند.
+- مجوز: محدوده مستمر مالک برای رفع خطاهای CI و تکمیل دستیار.
+- محدوده: فقط به‌روزرسانی تاریخ مرجع در همین تست به تاریخ جاری سند (2026-12-22)؛ هیچ منطق اجرایی یا سند اصلی دیگری تغییر نمی‌کند.
+- کنترل: آزمون صرفاً read-only؛ بدون provider call، workflow dispatch، secrets، OAuth، پرداخت یا PAPER/trade؛ PR #115 باقی می‌ماند و merge نمی‌شود.
+
+
+### ACT-20261222-UPDATE-HISTORICAL-CI-FIXTURE — نتیجه پس از اقدام
+- `tests/test_project_control.py` در شاخه کاری به‌روزرسانی شد: تست یکپارچگی مرجع اکنون `today=date(2026, 12, 22)` را به‌کار می‌برد تا با تاریخ معتبر STATE هماهنگ باشد.
+- Read-back تأیید کرد تاریخ قدیمی 2026-12-20 در همان فراخوانی باقی نمانده است.
+- Commit تغییر تست: 00b64fcec8cc02c148ff714171bbfc5e724cda88.
+- هیچ کد عملیاتی/Provider، secret، workflow trigger، permission، حساب یا منطق PAPER تغییر نکرد.
+- منتظر CI جدید برای head این شاخه؛ ادغام انجام نشده است.
+
+
+## ACT-20261222-CI-RETRIGGER-FIXTURE-COMMENT — پیش از اقدام
+- هدف: ایجاد یک commit مستند و مرتبط در مسیر `tests/test_project_control.py` تا CI مربوط به PR #115 دوباره روی fixture اصلاح‌شده اجرا شود؛ اجرای قبلی #451 مربوط به snapshot پیش از اصلاح fixture بود.
+- محدوده: افزودن توضیح inline کنار تاریخ تست؛ بدون تغییر رفتار تست.
+- مجوز: اختیار مستمر مالک برای اصلاح CI و تکمیل پروژه.
+- کنترل: فقط CI غیرعملیاتی؛ بدون provider call، workflow اجرایی، secret، OAuth، هزینه، PAPER یا معامله؛ بدون merge.
+
+
+### ACT-20261222-CI-RETRIGGER-FIXTURE-COMMENT — نتیجه پس از اقدام
+- خط تست با توضیح «Keep the fixture date aligned with docs/STATE.md» ثبت شد؛ مقدار تست همان 2026-12-22 باقی ماند.
+- Commit: fc448185193bc1752adf5d6ae062813957d8a2aa.
+- این تغییر فقط توضیح fixture است؛ هیچ رفتار اجرایی تغییر نکرد.
+- منتظر بررسی اینکه GitHub روی head جدید run تازه‌ای ایجاد کند؛ هنوز ادغام نشده است.
+
+
+## ACT-20261222-PULLFROG-MANUAL-WORKFLOW — پیش از اقدام
+- هدف: آماده‌سازی Pullfrog به‌صورت PR-محور با Workflow دستی و فقط‌خواندنی، تا پس از نصب GitHub App توسط مالک قابل آزمون باشد.
+- مجوز: دستور صریح مالک برای تکمیل دستیار و Pullfrog، ایجاد شاخه/PR و اصلاح اسناد بدون درخواست تأیید تکراری.
+- محدوده: فقط افزودن `.github/workflows/pullfrog.yml` با `workflow_dispatch` و confirmation guard، و مستند `docs/PULLFROG_SETUP.md`؛ به‌روزرسانی STATE/PLAN/CURRENT_TASK برای ثبت وضعیت.
+- محدودیت: هیچ event trigger خودکار، schedule، auto-merge، push permission، shell، secret mapping، provider call، OAuth، پرداخت یا PAPER مجاز در این اقدام نیست. Workflow فقط پس از نصب App و پیکربندی امن در Console قابل اجراست.
+- ریسک/کنترل: Pullfrog App و OIDC باید توسط مالک در GitHub نصب/تأیید شود؛ shell و code pushes در تنظیمات Pullfrog باید disabled شوند؛ auto-merge و approval خاموش بمانند. مدل/کلید تا تعیین مسیر رایگان و بدون billing تنظیم نمی‌شود.
+- پیش‌نیاز: پنج سند مرجع از شاخه کاری همین PR خوانده و بررسی شده‌اند؛ STATE معتبر تا 2026-12-29 است.
+
+
+### ACT-20261222-PULLFROG-MANUAL-WORKFLOW — نتیجه پس از اقدام
+- `.github/workflows/pullfrog.yml` و `docs/PULLFROG_SETUP.md` ایجاد شدند؛ commits: df3dd95940c30a88a9360abda7f1a27d715ef268 و 06d319a2d34310480e3b79d0691fc7c9bfd73259.
+- Workflow فقط `workflow_dispatch` دارد؛ confirmation دقیق `RUN_READ_ONLY_TEST`، `contents: read`، `id-token: write`، checkout با `persist-credentials: false`؛ بدون schedule، PR/issue trigger، secret/provider env، push permission یا shell.
+- راهنمای نصب، رایگان‌بودن پلن شخصی/عمومی در مقابل جدا بودن هزینه مدل، BYOK، و تنظیمات امنیتی `push=disabled`، `shell=disabled`، `auto-merge=false)، approval خاموش را ثبت می‌کند.
+- STATE/CURRENT_TASK/PLAN به‌روزرسانی شدند؛ STATE=43 خط و markerهای parser حفظ شده‌اند. Read-back پنج سند مرجع و فایل‌های جدید انجام شد.
+- وضعیت نصب: Pullfrog GitHub App و OAuth انجام نشده؛ این تنها گام وابسته به مالک است. تا نصب App و تنظیم مدل رایگان، هیچ اجرای Pullfrog انجام نمی‌شود.
+- هیچ secret خوانده/چاپ یا به workflow پاس داده نشد؛ هیچ provider call، workflow dispatch، پرداخت، PAPER یا معامله‌ای انجام نشد.
+
+
+## ACT-20261222-PLAN-BUDGET-CI-FIX — پیش از اقدام
+- محرک: CI run #459 (50930568574) اکنون از گیت STATE و تست تاریخ عبور کرده، اما در `test_live_core_documents_fit_and_are_fully_injected` شکست خورد؛ `docs/PLAN.md` برابر 6722 کاراکتر است و سقف تست 4500 کاراکتر.
+- مجوز: محدوده مستمر مالک برای اصلاح اسناد ضدفراموشی و تکمیل مدیر.
+- محدوده: بازنویسی فشرده docs/PLAN.md زیر 4500 کاراکتر با حفظ تمام گیت‌های ضدفراموشی، PAPER ONLY، T1-T8 و برنامه Pullfrog/Groq/Qwen.
+- کنترل: هیچ کد اجرایی، workflow، secret، provider، permission، OAuth، billing، PAPER یا trade تغییر نمی‌کند؛ پس از read-back، CI باید دوباره ارزیابی شود.
+
+
+### ACT-20261222-PLAN-BUDGET-CI-FIX — نتیجه پس از اقدام
+- docs/PLAN.md فشرده‌سازی شد؛ حجم نهایی 3886 کاراکتر (زیر سقف 4500).
+- بخش‌های الزامی A2، fail-closed، PAPER ONLY، T1-T8، A5 بازیابی STATE، دستیار Groq/Qwen و Pullfrog حفظ شدند.
+- Read-back تأیید کرد STATE=43 خط و CURRENT_TASK headingهای الزامی را حفظ می‌کند.
+- Commit: c50713f69bf2d982c75975620ad4202cfec8d39f.
+- CI قبلی #459 به علت همین محدودیت 4500 کاراکتری شکست خورد؛ منتظر run تازه روی این نسخه فشرده هستیم.
+- هیچ کد اجرایی، provider، secret، permission، OAuth، billing، PAPER یا معامله‌ای تغییر نکرد.
+
+
+## ACT-20261222-PULLFROG-WORKFLOW-INVENTORY-CI-FIX — پیش از اقدام
+- محرک: CI run #462 (50930734281) پس از عبور از گیت اسناد و بودجه، در `test_checked_out_active_workflow_files_match_allowlist` شکست خورد؛ فایل جدید `pullfrog.yml` در فهرست مجاز health monitor و inventory docs ثبت نشده بود.
+- مجوز: محدوده مستمر مالک برای تکمیل Pullfrog و رفع CI.
+- محدوده: افزودن pullfrog.yml به EXPECTED_WORKFLOWS، به‌روزرسانی آزمون inventory، README و docs/WORKFLOW_CATALOG.md تا دو workflow ریشه‌ای دقیقاً مستند شوند.
+- کنترل: Pullfrog همچنان فقط دستی/confirmation-guarded؛ بدون schedule/event trigger، provider key، shell/push/auto-merge. هیچ OAuth، dispatch، provider call، billing، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-PULLFROG-WORKFLOW-INVENTORY-CI-FIX — نتیجه پس از اقدام
+- `scripts/health_monitor.py`: EXPECTED_WORKFLOWS اکنون شامل control_center_tests.yml و pullfrog.yml است.
+- `tests/test_health_monitor.py`: آزمون inventory به دو workflow ریشه‌ای مجاز به‌روزرسانی شد؛ assertions مستندات نیز به «Two top-level workflow files» تغییر کرد.
+- README.md و docs/WORKFLOW_CATALOG.md هر دو workflow را با وضعیت درست شرح می‌دهند؛ Pullfrog فقط دستی، confirmation-guarded و غیرفعال تا نصب App/default branch.
+- Read-back فایل‌های کد، تست و مستندات انجام شد؛ allowlist/test/docs هم‌راستا هستند.
+- CI شکست قبلی #462 به‌علت ثبت‌نشدن pullfrog.yml در inventory بود؛ منتظر CI تازه پس از اصلاح هستیم.
+- Commitهای مرتبط: 6b894c5c208768b0c2a50a4b28c7ea2c8c33498f، be89a0e1d8df7e62b0ad61109082afeba80e815a، 6f1b6212e285764c768a7c3a04d02cdf574358fc، 40e23916c4211f190919df46ac47700726dbadd4.
+- Workflow هنوز اجرا نشده؛ OAuth/App، provider key، پرداخت، PAPER و معامله انجام نشده‌اند.
+
+
+## ACT-20261222-PULLFROG-SHELL-NUANCE-DOC — پیش از اقدام
+- هدف: تکمیل راهنمای Pullfrog با محدودیت مهم مستندات رسمی: shell=disabled ابزار shell عامل را حذف می‌کند، اما اجرای setup/dependency scripts و git/repository code را به‌طور مطلق تضمیناً متوقف نمی‌کند.
+- مجوز: محدوده مستمر مالک برای تکمیل مستندات و Pullfrog.
+- محدوده: فقط docs/PULLFROG_SETUP.md؛ افزودن هشدار درباره اجرای کد repo، hooks و model allowance اولیه شخصی؛ بدون تغییر workflow یا تنظیمات.
+- کنترل: workflow همچنان بدون shell tool، hook، dependency install یا build؛ هیچ provider/secret/OAuth/billing/dispatch/PAPER/trade.
+
+
+### ACT-20261222-PULLFROG-SHELL-NUANCE-DOC — نتیجه پس از اقدام
+- docs/PULLFROG_SETUP.md اصلاح شد تا صریحاً بگوید shell=disabled ابزار shell عامل را حذف می‌کند، اما setup/dependency scripts و git/repository code ممکن است همچنان در sandbox اجرا شوند.
+- راهنما اکنون هشدار می‌دهد در آزمون اولیه hook، dependency install، build یا script سفارشی اضافه نشود.
+- allowance مقدماتی شخصی Pullfrog به‌عنوان موقت/یک‌باره و جدا از سهمیه دائمی ذکر شد.
+- Read-back تأیید شد؛ commit: c22cd6f9a6fe47422456bc81561b162409d6c799.
+- هیچ workflow، provider key، secret، OAuth، billing یا اجرای عامل انجام نشد.
+
+
+## ACT-20261222-STATUS-REFRESH-AFTER-CI-AUDIT — پیش از اقدام
+- هدف: همگام‌سازی STATE و CURRENT_TASK با شواهد جدید PR #115، CI #466، ممیزی Groq PR #114، وضعیت Qwen و آماده‌سازی Pullfrog.
+- مجوز: اختیار مستمر مالک برای تکمیل دستیار/Pullfrog و ثبت دائمی وضعیت.
+- محدوده: فقط docs/STATE.md و docs/CURRENT_TASK.md؛ بدون تغییر workflow یا کد اجرایی.
+- شواهد: CI run #466 (50930941487) موفق؛ PR #115 باز، mergeable=true و هنوز ادغام نشده. PR #114 دارای schedule روزانه، permissions نوشتن PR/Issue و prompt مستقیم از متن untrusted؛ یک run Groq موفق بوده ولی تست واحد/کنترل quota کامل ندارد. PR #108 فقط workflow_dispatch و تا وقتی workflow در default branch نباشد قابل اجرا نیست. آزمایش جداگانه Qwen روی fixture به علت پذیرش NaN شکست خورده است.
+- کنترل: هیچ merge، dispatch، provider call، OAuth، secret access، پرداخت، PAPER یا معامله انجام نمی‌شود.
+
+
+### ACT-20261222-STATUS-REFRESH-AFTER-CI-AUDIT — نتیجه پس از اقدام
+- STATE و CURRENT_TASK با شواهد تازه همگام شدند؛ STATE=43 خط و markerهای گیت حفظ شده‌اند؛ CURRENT_TASK=2287 کاراکتر و headingهای الزامی موجودند.
+- PR #115: open، mergeable=true، unmerged؛ CI #466 (50930941487) موفق روی snapshot آزموده‌شده.
+- Groq PR #114: یک run موفق مشاهده شد، اما workflow دارای schedule روزانه، write permissions و prompt-injection exposure است؛ quota preflight و تست واحد کافی وجود ندارد.
+- Qwen: PR #108 workflow_dispatch-only است و روی default branch اجرا نشده؛ آزمایش fixture جداگانه با NaN fail شد؛ Qwen تأیید نشده.
+- Pullfrog: Workflow دستی و راهنما آماده در PR #115؛ OAuth/App و انتخاب مدل رایگان هنوز انجام نشده است.
+- هیچ merge، dispatch، provider call، OAuth، secret access، خرید، billing، PAPER یا معامله انجام نشد.
+
+
+## ACT-20261222-MERGE-PR115-OWNER-AUTHORIZED — پیش از اقدام
+- هدف: ادغام PR #115 به main برای انتشار مسیر بازیابی ضدفراموشی، اصلاحات CI/inventory و Workflow دستی Pullfrog.
+- مجوز: دستور صریح و جاری مالک در این گفتگو برای تکمیل دستیار و Pullfrog بدون توقف برای درخواست مجوزهای تکراری؛ این اقدام فقط به PR #115 محدود است.
+- شواهد: PR #115 open و mergeable=true؛ Control Center Tests run #472 (50931188587) success روی commit شامل تمام تغییرات اجرایی/تستی؛ commitهای پس از آن فقط ledger بوده‌اند. STATE=43 خط، PLAN=3886 کاراکتر.
+- محدوده: squash merge فقط PR #115 با expected head فعلی؛ هیچ merge برای PR #114 یا #108 انجام نمی‌شود.
+- ریسک/کنترل: Pullfrog workflow دستی و confirmation-guarded باقی می‌ماند؛ GitHub App/OAuth نصب نیست، پس عامل فعال نمی‌شود. بدون provider call، secret access، dispatch، billing، PAPER یا معامله.

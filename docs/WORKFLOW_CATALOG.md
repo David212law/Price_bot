@@ -1,41 +1,32 @@
-# Workflow architecture — manager-first freeze (2026-12-20)
+# Workflow architecture — owner-authorized assistant and Pullfrog (2026-12-22)
 
 ## Top-level workflow files
 
-Exactly one top-level workflow is retained. This inventory must stay synchronized with scripts/health_monitor.py EXPECTED_WORKFLOWS; tests/test_health_monitor.py verifies the active root inventory and archive paths.
+Two top-level workflow files are retained. This inventory must match scripts/health_monitor.py EXPECTED_WORKFLOWS and tests/test_health_monitor.py.
 
-1. .github/workflows/control_center_tests.yml — the only active CI guard. It runs on pull requests or manual dispatch and has no schedule. It is not an operational agent and does not start PAPER research.
+1. .github/workflows/control_center_tests.yml — CI guard for PR/manual dispatch; no schedule and no PAPER execution.
+2. .github/workflows/pullfrog.yml — manual-only read-only trial; exact confirmation RUN_READ_ONLY_TEST; no automatic event trigger or schedule. It requires owner installation of Pullfrog GitHub App and availability on the default branch before it can run.
 
 ## Archived operational workflows
 
-These files are preserved outside the active top-level workflow directory:
+- .github/workflows/_disabled/ai-review.yml — legacy Groq assistant.
+- .github/workflows/_disabled/automated_regime_paper.yml — scheduled research/PAPER workflow.
+- .github/workflows/_disabled/groq_no_tools_check.yml — provider diagnostic.
+- archive/disabled_agents/bale/bale_chat.yml — Bale polling workflow.
+- archive/disabled_agents/bale/bale_gateway.py — original Bale gateway.
+- archive/disabled_agents/bale/bale_schedule_watchdog.yml — retired watchdog.
+- Bale archived tests/state remain under archive/disabled_agents/bale/.
 
-1. .github/workflows/_disabled/ai-review.yml — legacy Groq assistant workflow.
-2. .github/workflows/_disabled/automated_regime_paper.yml — scheduled research/PAPER workflow, paused.
-3. .github/workflows/_disabled/groq_no_tools_check.yml — provider-compatibility diagnostic.
-4. archive/disabled_agents/bale/bale_chat.yml — Bale polling workflow.
-5. archive/disabled_agents/bale/bale_gateway.py — original Bale gateway implementation.
-6. archive/disabled_agents/bale/bale_schedule_watchdog.yml — retired Bale watchdog.
-7. archive/disabled_agents/bale/test_bale_gateway.py and bale_state.json — archived tests and runtime offset.
+## Manager and agent status
 
-The original Bale implementation is recoverable from archive/disabled_agents/bale/. scripts/bale_gateway.py is an inert stub without polling, credentials, network or message delivery.
+- ChatGPT Automation «مدیر اجرایی ساده Price_bot» is configured but PAUSED; it coordinates and reports.
+- Groq PR #114 is not approved as-is: it has a daily schedule, write permissions and untrusted issue/PR text in prompts.
+- Qwen Code remains experimental; independent fixture tests rejected NaN inputs.
+- Pullfrog workflow is prepared for manual read-only evaluation only. App/OAuth is not installed; do not claim it is operational.
 
-## Manager status
+## Safety
 
-- ChatGPT Automation «مدیر اجرایی ساده Price_bot» is configured but PAUSED.
-- The manager is no-code: planning, prioritization, coordination, tool assessment and reporting only.
-- scripts/control_center.py and control_center/config/agents.json are legacy Groq-based components; role labels do not create independent agents.
-- No new programmer or independent reviewer tools have been connected or validated.
-- Order: stabilize the no-code manager → connect one free tool at a time → independently test programmer and reviewer. Bale is not scheduled for restoration.
-
-## Safety and restoration
-
-- Read the five mandatory project documents from main before any action.
-- Do not restore Bale. Restore any other archived workflow only by a separate PR, with owner approval, CI and a recovery path.
-- Keep Control Center Tests as the only PR/manual CI guard; no schedule.
+- Pullfrog Console initial settings: code pushes disabled, shell disabled, auto-merge false, approvals false; automatic event automations off until the read-only test passes.
+- Use only a verified free model/quota; no Router, card, auto-reload, purchase or automatic billing.
 - PAPER ONLY; no live trading, withdrawals, transfers or account-permission changes.
-- No paid usage or automatic billing. Stop safely when a free quota ends or billing is required.
-
-## Acceptance
-
-The freeze is accepted only when main has exactly one top-level workflow, Bale is archived outside the workflow tree, and health monitor plus regression tests pass. CI success alone does not prove that the manager or any external agent is operational.
+- CI success does not prove the external manager is operational.

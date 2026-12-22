@@ -19,9 +19,10 @@ if str(ROOT) not in sys.path:
 
 from scripts.project_control import read_required_project_documents
 STATE_PATH = ROOT / "reports" / "control_center" / "health_state.json"
-# Only the PR/manual CI guard remains active; all operational workflows are archived.
+# Active root workflows: PR/manual CI guard and owner-authorized manual Pullfrog read-only trial.
 EXPECTED_WORKFLOWS = {
     "control_center_tests.yml",
+    "pullfrog.yml",
 }
 ARCHIVED_WORKFLOWS = {
     "ai-review.yml": ".github/workflows/_disabled/ai-review.yml",

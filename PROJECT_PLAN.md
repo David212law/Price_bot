@@ -400,3 +400,13 @@
 - GitHub Actions run 50447741320 داده عمومی Aster/Hyperliquid/KuCoin/Wallex را از CCXT/Wallex REST دریافت کرد؛ این اتصال runtime است، نه ChatGPT connector. P2 run 48865483217 روی 6 بازار PASS_WITH_WARNINGS؛ Wallex فقط 481 bar پیوسته، یک gap تاریخی 8h، fee/volume unit تأییدنشده.
 - نتیجه T1: Activepieces فقط orchestration؛ API رسمی هر venue منبع اصلی؛ Yahoo Finance مرجع BTC/ETH متصل ولی timestamp-alignment ناقص؛ ابزارهای مستقل strategy discovery، regime، statistical validation، portfolio/risk و execution simulation هنوز OPEN. T3 آغاز شده اما کامل نیست.
 - هیچ حساب/Wallet/API key/اشتراک/ابزار نصب یا متصل نشد؛ هیچ workflow، کد، PAPER یا سفارش اجرا نشد. بررسی تفصیلی در docs/INDEPENDENT_TOOLS_AUDIT_2026-12-12.md بخش 11 و دفتر ACT-20261218-009 ثبت شده است.
+
+
+## G12 — تکمیل دستیار خودکار و Pullfrog (تصمیم صریح مالک، 2026-12-22)
+- هدف: ساخت مدیر خودکار GitHub برای PR review، Issue triage، گزارش روزانه و کمک برنامه‌نویسی، با حداقل کدنویسی اختصاصی و اولویت ابزارهای آماده/GitHub-native.
+- گزینه‌ها: Groq به‌عنوان provider در صورت دسترسی به سهمیه رایگان؛ Qwen Code به‌عنوان برنامه‌نویس آزمایشی در حالت plan/read-only؛ Pullfrog به‌عنوان عامل GitHub با تنظیمات محدود. Gemini CLI از مسیر فعلی حذف است، چون مالک اعلام کرده کلید API دریافت نشده است.
+- معیار پذیرش: اجرای مستند PR review و Issue triage روی داده کنترل‌شده، گزارش قابل‌ردیابی، بارگذاری/رعایت پنج سند مرجع، کنترل prompt injection، ثبت ledger و توقف امن در quota/rate-limit/billing. صرف نصب یا ایجاد PR، موفقیت محسوب نمی‌شود.
+- محدودیت هزینه: فقط پلن/مدل رایگان یا سهمیه رایگان موجود؛ هیچ Router/پرداخت/کارت/اشتراک پولی. quota نامشخص یا تمام‌شده = توقف امن.
+- محدودیت Pullfrog: در شروع code push، shell، approval و auto-merge خاموش؛ فقط review/triage read-only. افزایش اختیار فقط پس از آزمون مستقل و مجوز جداگانه مالک.
+- وضعیت شروع: Groq source/workflow در main آرشیو؛ PR #114 قبلاً گزارش شده اما باید از GitHub دوباره بررسی شود. Qwen PR #108 آزمایشی و Draft گزارش شده و dispatch نشده است. Pullfrog هنوز نصب/متصل نشده؛ GitHub OAuth و نصب GitHub App فقط توسط مالک در حساب خودش قابل انجام است.
+- ترتیب: (1) بازیابی و همسان‌سازی اسناد، (2) ممیزی وضعیت PRهای #114 و #108، (3) ارزیابی Pullfrog و دستورالعمل نصب امن، (4) پیکربندی/PR مستقل برای هر ابزار، (5) CI و آزمون read-only، (6) گزارش پذیرش/محدودیت‌ها.
