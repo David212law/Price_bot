@@ -2189,3 +2189,12 @@
 - محدوده/ریسک: فقط PR #120 به main با Squash و expected_head_sha؛ بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده.
 - شرط توقف: هر تغییر در head، شکست/نامشخص‌شدن CI، از دست رفتن mergeability یا رد merge توسط GitHub یعنی توقف و گزارش؛ هیچ قاعده‌ای دور زده نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED_FOR_PR120_ONLY; DOCS_ONLY; CI_PASS; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
+
+
+### ACT-20261222-PR120-OWNER-AUTHORIZED-SQUASH-MERGE — نتیجه پس از اقدام
+- مجوز مالک: پاسخ صریح «بله» به درخواست مشخص ادغام PR #120 با روش Squash.
+- نتیجه GitHub: PR #120 بسته و ادغام‌شده؛ merge commit=`90ccd420628853442c82ee7fa8e0e048891fae0b`. ادغام با expected_head_sha=`841a3c76448ef207c51975382e0e44ea33453522` انجام شد.
+- CI روی همان head: run `51049505175`، Control Center Tests، conclusion=success؛ job `unit-tests`، نصب وابستگی‌ها، compile ماژول‌های Control Center، compile موتور PAPER و unit tests همگی success.
+- بازخوانی پس از ادغام: هر پنج سند از main خوانده شدند؛ PROJECT_CONTROL=`8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN=`a733cfc53114cf3d166c4b872a02512939cf2815`؛ docs/STATE=`47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ docs/PLAN=`7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ docs/CURRENT_TASK=`4d86825421b7f0e2bc84864f4485cb9ce041bdaf`.
+- محدوده: PR #120 فقط مستندات را تغییر داد (docs/CURRENT_TASK.md و action_ledger.md). هیچ provider call، Pullfrog dispatch، secret access/change، billing، PAPER، معامله، یا تغییر Console انجام نشد. PR #108 و #114 دست‌نخورده ماندند.
+- وضعیت: MERGED; CI_PASS; MAIN_VERIFIED; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
