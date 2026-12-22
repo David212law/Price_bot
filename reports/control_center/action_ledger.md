@@ -2178,3 +2178,14 @@
 - به همین علت آزمون جدید `RUN_READ_ONLY_TEST` dispatch نشد و هیچ provider call انجام نشد. تأیید مالک درباره خاموش‌بودن Console settings و موجودی quota رایگان فقط owner-reported باقی می‌ماند.
 - `docs/CURRENT_TASK.md` به‌روزرسانی شد تا هر دو لینک run و مانع هزینه/نتیجه را ثبت کند. این شاخه فقط مستندات را تغییر می‌دهد؛ هیچ workflow، secret، permission، Console، PAPER یا trading تغییر نکرد.
 - اقدام بعدی: مالک باید در داشبورد Pullfrog دو run را بازبینی و نتیجه/مدل/مصرف/هزینه را اعلام کند؛ تا آن زمان اجرای مجدد ممنوع. PR مستندسازی پس از CI قابل ارائه است؛ merge به main نیازمند مجوز جداگانه است.
+
+
+## ACT-20261222-PR120-OWNER-AUTHORIZED-SQUASH-MERGE — پیش از اقدام
+- زمان: 2026-12-22؛ هدف: ادغام PR #120 پس از مجوز صریح مالک.
+- مجوز: مالک در پاسخ به درخواست مشخص ادغام PR #120 گفت «بله»؛ محدوده فقط همین PR با روش Squash است.
+- پنج سند مرجع از main در همین نوبت بازخوانی شدند: PROJECT_CONTROL.md `8aedb1c8a5d9782d8305f87a591f95ffb2383fce`؛ PROJECT_PLAN.md `a733cfc53114cf3d166c4b872a02512939cf2815`؛ docs/STATE.md `47ffbb8451cdb574ce424ed9f8ddb2f433844493`؛ docs/PLAN.md `7285983a4a1b8e284c9826a87adf1c8f53b9090b`؛ docs/CURRENT_TASK.md `502d4f14984c231b4e0d325156c4fb938749df1b`.
+- بازبینی PR: PR #120 باز، Draft، unmerged، mergeable=true؛ head=`5f19bca3c2ba83b7c61f4bdad5ad78c2c9e9fe81`؛ base=`debe4124d27d243751396200d6cf4ee0783f084c`. فقط دو فایل مستنداتی تغییر کرده‌اند: docs/CURRENT_TASK.md و reports/control_center/action_ledger.md؛ 19 additions و 2 deletions. هیچ کد اجرایی، workflow، secret، permission، Console، PAPER یا منطق معامله تغییر نکرده است.
+- CI روی همین head: run `51049094926`، Control Center Tests، conclusion=success؛ job unit-tests و مراحل compile و unit tests همگی موفق.
+- محدوده/ریسک: فقط PR #120 به main با Squash و expected_head_sha؛ بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده.
+- شرط توقف: هر تغییر در head، شکست/نامشخص‌شدن CI، از دست رفتن mergeability یا رد merge توسط GitHub یعنی توقف و گزارش؛ هیچ قاعده‌ای دور زده نمی‌شود.
+- وضعیت پیش از اقدام: APPROVED_FOR_PR120_ONLY; DOCS_ONLY; CI_PASS; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
