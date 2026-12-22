@@ -2189,3 +2189,15 @@
 - محدوده/ریسک: فقط PR #120 به main با Squash و expected_head_sha؛ بدون dispatch، provider call، secret access، billing، خرید، PAPER یا معامله. PR #114 و #108 دست‌نخورده.
 - شرط توقف: هر تغییر در head، شکست/نامشخص‌شدن CI، از دست رفتن mergeability یا رد merge توسط GitHub یعنی توقف و گزارش؛ هیچ قاعده‌ای دور زده نمی‌شود.
 - وضعیت پیش از اقدام: APPROVED_FOR_PR120_ONLY; DOCS_ONLY; CI_PASS; NO_PROVIDER_CALL; NO_SECRET/BILLING/PAPER/TRADE.
+
+
+### ACT-20261222-PULLFROG-COMPACT-CONTEXT — پیش از اقدام
+- زمان UTC: 2026-12-22؛ هدف: طراحی و پیاده‌سازی ساخت brief فشرده و deterministic برای Pullfrog، پس از خطای TPM در run 51050805318.
+- علت: درخواست مدل openai/gpt-oss-120b برابر 13,172 توکن بود و از سقف 8,000 TPM حساب Free بیشتر شد؛ درخواست با HTTP 413 رد شد. اجرای مدل تکرار نمی‌شود.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای اصلاح مستند، شاخه/PR و آزمون غیرعملیاتی؛ پاسخ «بله» در این گفتگو برای ادامه طراحی و ساخت اصلاح کم‌حجم. ادغام PR جدید نیازمند اجازه جداگانه است.
+- محدوده: فقط افزودن scripts/pullfrog_context.py و تست آن، تغییر .github/workflows/pullfrog.yml برای ساخت brief پس از checkout و پیش از Pullfrog، افزودن مسیرهای CI و به‌روزرسانی docs/CURRENT_TASK.md و همین دفتر. بدون dispatch، provider call، secret access، Console، billing، permission، PAPER یا معامله.
+- طرح ایمنی: پنج سند کامل از checkout خوانده و با گیت موجود validate شوند؛ fingerprint هر پنج ثبت شود؛ فقط بخش‌های مرتبط و bounded به prompt داده شوند؛ prompt بیش از سقف محلی یا سند نامعتبر باعث توقف قبل از اجرای Pullfrog شود. مدل/سهمیه تغییر نمی‌کند و retry/fallback/paid route اضافه نمی‌شود.
+- مبنای شاخه: main=90ccd420628853442c82ee7fa8e0e048891fae0b؛ branch=fix/pullfrog-compact-context-20261222.
+- fingerprint پنج سند main: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
+- وضعیت پیش از اقدام: APPROVED_FOR_BRANCH_PR_CI; READ_ONLY_DESIGN; NO_PULLFROG_DISPATCH; NO_PROVIDER_CALL; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MERGE.
+- شرط توقف: هر پنج سند باید در checkout CI معتبر و از یک snapshot باشند؛ هر نقص/تعارض/بودجه بیش‌ازحد، prompt بزرگ‌تر از حد تعیین‌شده، CI ناموفق یا عدم امکان اثبات جلوگیری از اجرای مدل در مرحله آماده‌سازی، به معنی توقف و گزارش است.
