@@ -2277,3 +2277,12 @@
 - پنج سند main پیش از این اقدام: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - محدوده: فقط ledger، docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستقل؛ بدون کد/Workflow/provider/secret/billing/permission/Console/PAPER/trade.
 - وضعیت پیش از اقدام: PR122_MERGED_TO_MAIN; CI_PASS_ON_EXACT_HEAD; DOCS_SYNC_REQUIRED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261222-POST-MERGE-PR122-DOC-SYNC — نتیجه پس از اقدام
+- PR #122 با squash در main ادغام شد؛ merge commit=765fd660a5df16b58da2e7cb7110c7db150aacb9؛ PR closed/merged=true.
+- CI run 51054191931 روی head نهایی PR #122 یعنی 954211d5c5d25ea804c2e2b05e8ff68e427c0d78 completed/success؛ job unit-tests، dependency install، compile control center، compile PAPER engine و تمام unit tests موفق.
+- docs/STATE.md و docs/CURRENT_TASK.md در شاخه مستنداتی مستقل به‌روزرسانی شدند تا PR #122 را merged ثبت کنند، خطای TPM قبلی و محدودیت واقعی را حفظ کنند و اجرای provider را تا بررسی سهمیه و مجوز جداگانه متوقف نگه دارند.
+- read-back شاخه: docs/STATE.md sha256 content blob=5418c111bb20bb9ff9169d320a7cd18f3b3f899f؛ docs/CURRENT_TASK.md blob=52a6041c49a97dfb4e60382536affd827f105eb5؛ ledger پیش از ثبت نتیجه blob=5549bc682425e2d56aad547478fcc6ff91d4687c.
+- تغییرات فقط مستندات و action ledger هستند؛ هیچ کد اجرایی/Workflow، secret، credential، permission، billing، Console، provider، dispatch، PAPER یا معامله‌ای تغییر/اجرا نشد.
+- وضعیت: PR122_MERGED_MAIN; CI_PASS_EXACT_HEAD; STATE_AND_CURRENT_TASK_SYNCED_ON_DOC_BRANCH; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
