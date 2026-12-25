@@ -66,7 +66,7 @@ def build_prompt(documents: dict[str, str], checkout_commit: str) -> str:
 
     if len(pullfrog_policy) > MAX_POLICY_SOURCE_CHARS:
         raise RuntimeError(
-            f"Pullfrog policy source exceeds compact-context budget: {len(pullfrog_policy)} chars "
+            f"Pullfrog policy source exceeds local budget: {len(pullfrog_policy)} chars "
             f"(limit {MAX_POLICY_SOURCE_CHARS}); Pullfrog launch blocked without truncation."
         )
 
