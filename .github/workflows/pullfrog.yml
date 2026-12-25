@@ -15,7 +15,7 @@ on:
       provider:
         description: "Select an already configured provider. Nabeghe free uses only its gift-token pool."
         required: false
-        default: groq
+        default: nabeghe
         type: choice
         options:
           - groq
@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   read-only:
-    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' || inputs.prompt == 'RUN_READ_ONLY_TEST' }}
+    if: ${{ github.actor == 'pullfrog[bot]' || inputs.confirmation == 'RUN_READ_ONLY_TEST' || inputs.prompt == 'RUN_READ_ONLY_TEST' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
