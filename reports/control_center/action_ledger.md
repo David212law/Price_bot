@@ -2578,3 +2578,13 @@ STATE-RECOVERY — پیش از اقدام
 ### ACT-20261225-PULLFROG-FREE-MODEL — اصلاح مستندات پس از بازبینی
 - پس از بازخوانی، STATE و CURRENT_TASK صریحاً بین وضعیت فعلی main (هنوز Groq) و شاخه مهاجرت (OpenCode Free) تفکیک شدند؛ راهنمای setup نیز توضیح BYOK را با مسیر OpenCode هماهنگ کرد.
 - این اصلاح صرفاً مستنداتی است؛ هیچ provider call، dispatch، secret، billing، Router یا تغییر حسابی انجام نشد.
+
+
+### ACT-20261225-PULLFROG-GROQ-RESTORE — تصمیم و اقدام اصلاحی
+- به‌دلیل وجود مسیر Groq از قبل، PR مهاجرت OpenCode به مسیر پیشنهادی DeepSeek لغو شد؛ مستندات فعلی Pullfrog free models را Big Pickle، Flint و MiMo معرفی می‌کند و DeepSeek را به‌عنوان free model قطعی برای این مسیر تضمین نمی‌کند.
+- PR #130 اصلاح می‌شود تا `groq/openai/gpt-oss-120b` و secret موجود `GROQ_API_KEY` را حفظ کند؛ هیچ کلید یا secret خوانده/تغییر داده نمی‌شود.
+- Context builder به‌جای ارسال بخش کامل سیاست، خلاصه کنترل‌شده می‌فرستد و سقف prompt را به 1,800 کاراکتر کاهش می‌دهد؛ پنج سند همچنان کامل محلی خوانده و اعتبارسنجی می‌شوند. بودجه بخش سیاست 1,200 کاراکتر است؛ عبور از آن fail-closed.
+- این فشرده‌سازی فقط احتمال خطای 413 را کاهش می‌دهد؛ موفقیت درخواست/سهمیه/هزینه را اثبات نمی‌کند. سقف رسمی فعلی مدل 8K TPM و 200K TPD است؛ سهمیه باقی‌مانده حساب نامعلوم.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
+- پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت: GROQ_RETAINED_ON_PR130; PROMPT_BUDGET=1800_CHARS; CI_PENDING; GROQ_QUOTA_AND_HISTORICAL_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
