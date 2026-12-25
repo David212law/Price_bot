@@ -2329,3 +2329,10 @@
 - commit تست=1ba041150ab3b9b51d980865b542810bbe511b61؛ ثبت پیشینی ledger=71178cea0c69464feef1009ae1b44637b8f68585.
 - این تغییر فقط تست است؛ هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission، PAPER، معامله یا merge به main انجام نشد. CI جدید PR #126 باید روی head جدید اجرا شود.
 - وضعیت: LIVE_CONTEXT_TEST_ADDED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — CI نتیجه
+- PR #126 head نهایی این آزمون=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 با conclusion=success تکمیل شد.
+- Job unit-tests، نصب وابستگی‌ها، هر دو compile و اجرای تست‌ها success شدند؛ تست جدید current_repository_documents_fit_compact_budget نیز در مجموعه تست‌ها اجرا شد.
+- این نتیجه صحت CI و عبور prompt فعلی از سقف محلی را نشان می‌دهد؛ اجرای مدل Pullfrog، سهمیه حساب یا هزینه runهای قبلی را ثابت نمی‌کند.
+- وضعیت: LIVE_CONTEXT_CI_PASS; PR126_OPEN_DRAFT; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
