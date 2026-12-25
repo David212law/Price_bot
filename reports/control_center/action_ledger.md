@@ -2312,3 +2312,12 @@
 - Job unit-tests موفق؛ checkout، setup Python، نصب وابستگی‌های PAPER، compile کنترل‌سنتر، compile موتور پژوهش و اجرای همه تست‌ها success.
 - CI روی کد و تست جدید انجام شده؛ تغییر بعدی فقط ثبت این رکورد در ledger است. این موفقیت فقط صحت تست/compile را نشان می‌دهد و TPM یا اجرای provider را اثبات نمی‌کند.
 - وضعیت: CODE_TEST_CI_PASS; PR126_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — پیش از اقدام
+- هدف: افزودن آزمون یکپارچه غیرعملیاتی که پنج سند واقعی مخزن را کامل بخواند/اعتبارسنجی کند و اندازه prompt واقعی را زیر 4,500 کاراکتر اثبات کند؛ تست fixture به‌تنهایی این موضوع را ثابت نمی‌کند.
+- محدوده: فقط tests/test_pullfrog_context.py و action_ledger.md در شاخه fix/pullfrog-token-budget-20261225؛ بدون تغییر workflow اجرایی یا کد provider.
+- مجوز: اختیار مستمر مالک برای تست/CI غیرعملیاتی و تکمیل Pullfrog در PROJECT_CONTROL بخش 0؛ بدون dispatch/provider call/secret/billing/Console/permission/PAPER/trading/merge main.
+- پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- محاسبه read-only روی snapshot فعلی main: prompt با منطق PR #126 برابر 2,437 کاراکتر است؛ سقف 4,500. آزمون دائمی به CI افزوده می‌شود تا این فرض در تغییرات آینده regress نشود.
+- وضعیت پیش از اقدام: TEST_ONLY; LIVE_DOC_PROMPT_ESTIMATE=2437; LIMIT=4500; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
