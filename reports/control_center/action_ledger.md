@@ -2588,3 +2588,11 @@ STATE-RECOVERY — پیش از اقدام
 - هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
 - پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - وضعیت: GROQ_RETAINED_ON_PR130; PROMPT_BUDGET=1800_CHARS; CI_PENDING; GROQ_QUOTA_AND_HISTORICAL_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+### ACT-20261225-PR130-CI-TEST-FIX — پیش از اقدام
+- هدف: رفع شکست تست واحد PR #130 که assertion قدیمی `Validated checkout:` را در برابر برچسب فعلی `Checkout:` انتظار دارد.
+- محدوده: فقط اصلاح assertion تست و ثبت نتیجه در action_ledger روی شاخه موجود PR #130؛ بدون تغییر workflow/provider/model یا تنظیمات حساب.
+- مبنا: پنج سند main در همین نوبت خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ docs/STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR130_OPEN; CI run=51820091988 FAILURE فقط در test_prompt_contains_five_fingerprints_and_compact_live_context؛ علت AssertionError برای متن `Validated checkout:`؛ هیچ provider call/dispatch انجام نشده است.
+- ایمنی: بدون secret access، provider/API call، dispatch، billing، Router، PAPER یا معامله؛ پس از اصلاح CI دوباره بررسی می‌شود.
