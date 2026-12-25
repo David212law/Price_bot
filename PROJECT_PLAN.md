@@ -411,7 +411,7 @@
 - لینک‌های run مربوط به PRهای #117، #119 و #123 از اتصال فعلی قابل دسترسی نیستند؛ هزینه/مصرف آن‌ها نامعلوم است. سهمیه باقی‌مانده حساب و هزینه اجرای قبلی بدون Usage/Limits یا شواهد معتبر provider قابل اثبات نیست.
 - PR #121 باز/Draft و مستقل است؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
 - PR #128 ورودی‌های workflow_dispatch به نام‌های prompt و name را اضافه کرد؛ اجرای job فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST ممکن است. CI نهایی PR #128 run=51818861160 موفق بود.
-- مسیر جایگزین رایگان در شاخه کاری آماده شده: `opencode/deepseek-v4.1-flash-free` با `PULLFROG_MODEL` pin شده تا Console/Router نتواند مدل پولی را override کند؛ قیمت توکن در فهرست رسمی OpenCode صفر و سیاست داده zero-retention/no-training اعلام شده است. این مدل رایگان موقت است و `OPENCODE_API_KEY` برای احراز هویت لازم دارد.
-- اقدام بعدی: پس از CI و ادغام مجاز PR مهاجرت، فقط مالک حساب `OPENCODE_API_KEY` را بدون افزودن کارت/اعتبار در GitHub Actions secret ذخیره کند؛ سپس اجرای read-only با confirmation دقیق. تا قبل از وجود credential، هیچ dispatch/provider call انجام نشود.
+- PR #130 مسیر موجود Groq را حفظ می‌کند: `groq/openai/gpt-oss-120b` + `GROQ_API_KEY`. Context builder prompt را تا سقف 1,800 کاراکتر فشرده می‌کند تا احتمال عبور از سقف 8K TPM کاهش یابد؛ این کار به‌تنهایی موفقیت provider را تضمین نمی‌کند.
+- اقدام بعدی: پس از CI، سهمیه واقعی و هزینه‌های تاریخی Groq باید تأیید شود؛ تا آن زمان هیچ dispatch/provider call انجام نشود.
 - محدودیت‌ها: فقط سهمیه رایگان؛ بدون billing، خرید، کارت، Router، paid fallback یا auto-reload. code push، shell، approval، auto-merge و automationهای خودکار خاموش. PAPER ONLY؛ secret/credential خوانده یا چاپ نشود.
 - معیار پذیرش: اجرای واقعی read-only با شواهد پنج سند/fingerprint، هزینه صفر یا مصرف در سهمیه رایگان، log قابل بررسی، و توقف امن در quota/rate-limit. صرف نصب App، پیام bot یا CI سبز موفقیت محسوب نمی‌شود.
