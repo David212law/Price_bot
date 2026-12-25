@@ -2364,3 +2364,13 @@
 - نتیجه: هیچ راه امن و مستقل برای اثبات current remaining quota و prior-run cost از اتصال فعلی وجود ندارد. PR #125 و #126 باز/Draft/mergeable و ادغام‌نشده باقی ماندند. هیچ provider call، API inference، dispatch، retry، secret read، billing، Console/permission change، PAPER یا معامله انجام نشد.
 - اقدام بعدی ایمن: نگه‌داشتن Pullfrog در حالت دستی/read-only و غیرفعال ماندن هر trigger خودکار؛ تا زمانی که Usage/Limits یا شواهد رسمی هزینه و quota قابل‌دسترسی شود، هیچ مدل‌اجرا انجام نشود. تکمیل عملیاتی Pullfrog هنوز PASS نیست.
 - وضعیت نهایی: QUOTA_AUDIT_RECORDED; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; PULLFROG_NOT_ACCEPTED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-DOC-CONSISTENCY — پیش از اقدام
+- هدف: رفع ناسازگاری در اسناد شاخه PR #125؛ STATE و G12 هنوز سقف 14,000 chars را به‌عنوان وضعیت جاری توصیف می‌کنند، در حالی که PR #126 پیشنهاد 4,500 chars دارد. همچنین وضعیت CI دو PR باید با runهای دقیق ثبت شود.
+- محدوده: فقط docs/STATE.md، PROJECT_PLAN.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ هیچ تغییر Workflow، کد اجرایی، secret، billing، Console، permission، PAPER یا trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی در PROJECT_CONTROL بخش 0 و درخواست جاری مالک برای تکمیل کار و ثبت اقدامات؛ بدون merge به main.
+- پنج سند کامل از main همین مرحله بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 head پیش از اقدام=4d2207ff7ba726a520b629beb6dab106c08c0e28؛ CI run 51777899529 completed/success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. این‌ها فقط CI هستند، نه اجرای مدل.
+- طرح اصلاح: در STATE/G12 سقف 14,000 را به‌عنوان وضعیت main نگه داریم و PR #126 با 4,500 را صرفاً تغییر پیشنهادی/منتظر merge بنویسیم؛ هزینه و سهمیه Groq نامعلوم بماند؛ اقدام بعدی صرفاً حل blocker مشاهده‌پذیری و عدم provider call تا روشن‌شدن آن باشد.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_CI_PASS; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
