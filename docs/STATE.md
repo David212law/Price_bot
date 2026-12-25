@@ -18,7 +18,7 @@
 ## مدیر و Pullfrog
 - PR #117 به main ادغام شده؛ Workflow دستی و فقط با confirmation دقیق RUN_READ_ONLY_TEST اجرا می‌شود.
 - Workflow در main: .github/workflows/pullfrog.yml؛ contents: read، push=disabled، shell=disabled؛ مدل pin شده groq/openai/gpt-oss-120b.
-- نسخه موجود در main سقف محلی 14,000 کاراکتر دارد. PR #126 (باز/Draft، CI run 51777102291 موفق) پیشنهاد کاهش سقف به 4,500 کاراکتر را می‌دهد؛ این تغییر تا ادغام PR در main اعمال‌شده محسوب نمی‌شود.
+- نسخه موجود در main سقف محلی 14,000 کاراکتر دارد. PR #126 (باز/Draft، head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 موفق، شامل آزمون prompt واقعی) پیشنهاد کاهش سقف به 4,500 کاراکتر را می‌دهد؛ این تغییر تا ادغام PR در main اعمال‌شده محسوب نمی‌شود.
 - PR #122 با merge commit 765fd660a5df16b58da2e7cb7110c7db150aacb9 به main ادغام شده؛ تست context و CI موفق بوده‌اند. PR #123 تست fingerprint هر پنج سند را در شاخه PR #122 تکمیل کرده و از طریق PR #122 به main رسیده است.
 - Pullfrog trial run 51050805318 شکست خورد؛ job read-only در مرحله اجرای Pullfrog failure است. گزارش قبلی خطای HTTP 413 را برای درخواست 13,172 توکن در برابر سقف 8,000 TPM ثبت کرده است.
 - PR #121 باز، Draft و ادغام‌نشده است؛ head=2ab2ad5757fb5ec6e475d03aa5447d79cbcb1ac3. این PR صرفاً ثبت قدیمی merge PR #120 است و وضعیت main را تعیین نمی‌کند.
