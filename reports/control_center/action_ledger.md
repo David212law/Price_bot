@@ -2656,3 +2656,16 @@ STATE-RECOVERY — پیش از اقدام
 - اسناد در شاخه به‌روزرسانی شدند: STATE=1bfd877548e2aab9ed0ff6ad6492b236ee15a1aa؛ CURRENT_TASK=62fbfc78d1f603c9ad2ccb33edd404ef935b261b؛ PLAN=f011acdb4dd48a3fb1545e651bd1ed2cac7580c6؛ PULLFROG_SETUP=8f1bfeb19862cb353a71fed159e6018682d28406؛ PROJECT_PLAN=f13604f0c8aa9d7d912588a7c0ee5083bed1ba49.
 - Workflow اجرایی تغییر نکرد؛ هیچ secret read/write، billing، Router، Console/permission، PAPER، معامله یا merge به main انجام نشد.
 - وضعیت: DOCS_SYNCED_ON_PR_BRANCH; UNIT_TESTS_PREVIOUS_HEAD_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION; QUOTA_AND_COST_UNKNOWN; WAITING_FOR_FINAL_CI_AND_OWNER_MERGE_DECISION; NO_MERGE.
+
+
+### ACT-20261225-PULLFROG-POST-MERGE-DOCSYNC — پیش از اقدام
+- زمان: 2026-12-25 UTC.
+- هدف: ثبت نتیجه ادغام واقعی PR #132 در main و همگام‌سازی اسناد ضدفراموشی؛ سپس بررسی read-only وضعیت CI، workflow و اتصال‌های قابل مشاهده.
+- علت: PR #132 با merge commit واقعی ادغام شده، اما STATE/CURRENT_TASK/PLAN و راهنمای Pullfrog هنوز وضعیت پیش از ادغام را نمایش می‌دهند.
+- مجوز: درخواست صریح فعلی مالک برای ادامه همه مراحل بدون درخواست تأیید تکراری؛ اختیار مستمر بخش 0 PROJECT_CONTROL برای مستندسازی، شاخه/PR و CI غیرعملیاتی. هیچ اقدام پرهزینه یا provider dispatch مجاز نیست.
+- مبنای main: 7ebd4d5aecb00883ed2f411b721eaefea8720bb2. شاخه مستنداتی مستقل: docs/pullfrog-post-merge-sync-20261225.
+- پنج سند کامل از main و سپس از شاخه مبنا خوانده شدند؛ fingerprint blobها از snapshot یکسان: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=2b8738e26b4aaad0037fc594dce5eb97df9147cf؛ docs/STATE=2d8041bd561f38efba89028bf10f55699cefadee؛ docs/PLAN=a4be0a6d63895e559f74321253c2e2a55a0a1907؛ docs/CURRENT_TASK=a465d72e5fb91612e69a1afa1f83ef1d498786d8.
+- وضعیت واقعی PR #132: merged=true؛ merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2؛ workflow چندارائه‌دهنده در main موجود است. CI نهایی روی head پیش از ادغام قبلاً پاس شده؛ check خودکار Pullfrog skipped/superseded بود.
+- محدوده: فقط اسناد پروژه و read-only GitHub/Hookdeck inspection؛ بدون workflow dispatch، provider/API call، secret read/write، Console/billing/permission change، auto-merge activation، PAPER یا معامله.
+- ریسک/مانع: quota و هزینه واقعی/تاریخی Groq، Nabeghe، Z.ai و سهمیه اجرای Pullfrog نامعلوم؛ هر provider dispatch یا تست مدل تا اثبات رایگان‌بودن متوقف است.
+- وضعیت پیش از اقدام: MERGED_PR132; DOCS_STALE; SAFE_DOCS_SYNC_AUTHORIZED; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
