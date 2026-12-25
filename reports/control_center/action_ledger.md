@@ -2295,3 +2295,11 @@
 - پنج سند main پیش از اقدام بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - شواهد: PR #125 CI run 51776725385 conclusion=failure؛ جزئیات job از GitHub API این اتصال 404 برگرداند. با توجه به قرارداد validator، STATE باید شامل نشانگرهای دقیق «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» باشد؛ اصلاح صرفاً بازگرداندن این عبارات است.
 - وضعیت پیش از اقدام: DOCS_ONLY; CI_FAILURE_REMEDIATION; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-VALIDATOR-COMPAT — نتیجه پس از اقدام
+- docs/STATE.md مأموریت را با دو نشانگر دقیق موردنیاز validator همگام کرد: «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد»؛ STATE همچنان 37 خط است.
+- commit اصلاح STATE=912b8d18a0c6ca46d46123bbe24279112650e609؛ ledger pre-action=b4554b49002d661285eac9dfc17006b5200edbaa.
+- CI قبلی PR #125 run 51776725385 failure ثبت شد؛ GitHub API برای دریافت jobs آن run 404 داد، بنابراین علت دقیق log-verified نیست و این اصلاح بر مبنای قرارداد validator انجام شد.
+- هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد؛ PR #125 همچنان بدون merge است.
+- وضعیت: STATE_MARKERS_RESTORED; WAITING_FOR_CI_RETRY; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
