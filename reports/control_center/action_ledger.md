@@ -2696,3 +2696,12 @@ STATE-RECOVERY — پیش از اقدام
 - پنج سند کامل از main در همین snapshot خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7e2d3b755f3d72dfde85c0e933732590ac495d27؛ STATE=828b121d1ef3d950c385b5f1fd91c6c9d3c70323؛ PLAN=2f837b75cd772f507682f0df221ced3bcb436860؛ CURRENT_TASK=10a678fce73f5e1ed00d80315ae94c24b713c21b.
 - شواهد: PR #133 merge commit=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ docs-only، بدون check-runs (هیچ CI برای docs اجرا نشد).
 - وضعیت پیش از اقدام: PR133_MERGED; POSTMERGE_LEDGER_PENDING; HOOKDECK_SOURCE_WITHOUT_CONNECTION_OR_DESTINATION_OR_SUBSCRIPTION; NO_PROVIDER_QUOTA_EVIDENCE; DOCS_ONLY.
+
+
+#### نتیجه ACT-20261225-HOOKDECK-POSTMERGE-RECORD
+- PR #133 در main با squash ادغام شد؛ merge commit=87dba56c4572ade5b63fb4a19018fb00e9fde282. پنج سند از main پس از ادغام دوباره خوانده شدند.
+- این شاخه، STATE/CURRENT_TASK/PLAN/PROJECT_PLAN را با مانع واقعی Hookdeck همگام می‌کند. fingerprintهای نهایی از یک snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=f3154aaf5b36bb5b42314d355ed9e2d5a95746bd؛ PLAN=62ed1aabb4c0f7787ca1e8e2a0435d3d8f0b8b06؛ CURRENT_TASK=500215cab9b8811556d64f333093b5f25fc71133.
+- STATE=47 lines (limit 50); CURRENT_TASK=32 lines، یک کار جاری و یک اقدام بعدی دارد.
+- Hookdeck inspection remains read-only: source exposed, event price_bot_repo_failure available, but no subscriptions/connections/destinations; latest 20 requests were rejected NO_CONNECTION. No target endpoint or supported in-chat subscription action was available to complete delivery. No Hookdeck account changes were made.
+- Provider quota/cost remains unverified. No model dispatch, provider/API call, workflow dispatch, secret access, billing, Router, PAPER or trade was performed.
+- وضعیت: PR133_MERGED; POSTMERGE_STATE_VERIFIED; HOOKDECK_ROUTE_BLOCKED_BY_MISSING_DESTINATION_AND_CONFIRMATION; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
