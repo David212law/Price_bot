@@ -45,9 +45,10 @@
 - علاوه بر ورودی‌های Workflow، همین محدودیت‌ها را در Console نیز نگه دارید؛ shell disabled ابزار shell عامل را حذف می‌کند، اما اجرای احتمالی کد setup/dependency یا git را به‌طور مطلق حذف نمی‌کند.
 
 ## وضعیت PR #132 و check خودکار (2026-12-25)
-- تغییرات چندارائه‌دهنده در PR #132 و شاخه مستقل قرار دارد؛ CI واحدها run=51828892507 موفق است.
-- Pullfrog check خودکار پس از بازشدن PR شروع شد، اما run=51828896029 و job read-only=160232865085 با وضعیت `skipped` و علت superseded خاتمه یافتند. این به معنی اجرای موفق/ناموفق مدل نیست؛ هیچ inference، token usage یا هزینه‌ای از این check اثبات نشده است.
-- تا زمانی که سهمیه و هزینهٔ رایگان یک provider به‌طور مستقل تأیید نشده، هیچ dispatch یا retry انجام نشود. PR نیز بدون مجوز جداگانه به main ادغام نشود.
+- PR #132 با squash در 2026-12-25 به main ادغام شد؛ merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2.
+- CI واحدها روی head نهایی PR #132 موفق بود (run=51829465410). Pullfrog auto-check run=51829467905 به علت superseded شدن skipped شد؛ بنابراین اجرای agent/model، inference، token usage یا هزینه از آن check اثبات نشده است.
+- Workflow اصلی اکنون انتخاب دستی Groq/Nabeghe/Z.ai را دارد؛ Groq پیش‌فرض است. Secret names فقط map شده‌اند و هیچ مقدار secret خوانده یا تغییر داده نشده است.
+- هزینه/مصرف تاریخی Pullfrog و سهمیه جاری هر سه provider نامعلوم است. تا تأیید مستقل سهمیه رایگان و هزینه صفر/درون‌سهمیه، هیچ dispatch یا retry انجام نشود.
 
 ## پس از آزمون اولیه
 پس از اثبات اجرای read-only و تأیید رایگان‌بودن مدل، می‌توان جداگانه و مرحله‌ای فقط PR review و issue triage را فعال کرد. هرگونه نوشتن نظر/برچسب باید با حداقل مجوز و آزمون prompt-injection انجام شود. auto-merge و code push همچنان خاموش می‌مانند.
