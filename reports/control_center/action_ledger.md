@@ -2328,3 +2328,10 @@
 - مجوز: اختیار مستمر مالک برای مستندسازی و CI غیرعملیاتی؛ درخواست جاری تکمیل Pullfrog و ثبت اقدامات. بدون merge main یا provider call.
 - پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - وضعیت پیش از اقدام: DOCS_ONLY; VALIDATOR_COMPAT_FIX; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-REQUIRED-HEADING — نتیجه پس از اقدام
+- docs/STATE.md عنوان دقیق «## فایل‌های اجباری برای مطالعه» را بازیابی کرد؛ سایر محتوای STATE بدون تغییر ماند.
+- commit STATE=216def2f085698610f4f9e80141c3cf16426f8c5؛ preledger=8b4e0c8553dca65e4d09001dec4b904a4227e89c.
+- هیچ کد اجرایی، Workflow، provider، secret، billing، Console، PAPER یا معامله تغییر نکرد. CI جدید PR #125 باید روی head جدید اجرا شود.
+- وضعیت: REQUIRED_HEADING_RESTORED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
