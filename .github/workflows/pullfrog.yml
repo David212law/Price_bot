@@ -12,6 +12,15 @@ on:
         description: "Pullfrog run name."
         required: false
         type: string
+      provider:
+        description: "Select an already configured provider. Nabeghe free uses only its gift-token pool."
+        required: false
+        default: groq
+        type: choice
+        options:
+          - groq
+          - nabeghe
+          - zai
       confirmation:
         description: "Type RUN_READ_ONLY_TEST for a manual GitHub Actions run."
         required: false
@@ -44,8 +53,18 @@ jobs:
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ steps.context.outputs.prompt }}
-          model: groq/openai/gpt-oss-120b
+          model: ${{ inputs.provider == 'nabeghe' && 'openai-compatible/nabeghe' || inputs.provider == 'zai' && 'openai-compatible/zai' || 'groq/openai/gpt-oss-120b' }}
           push: disabled
           shell: disabled
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_COMPATIBLE_NABEGHE_BASE_URL: https://nabegheapi.ir/v1
+          OPENAI_COMPATIBLE_NABEGHE_API_KEY: ${{ secrets.NANBEIGE_API_KEY }}
+          OPENAI_COMPATIBLE_NABEGHE_MODEL: nabeghe/free
+          OPENAI_COMPATIBLE_NABEGHE_CONTEXT: "8192"
+          OPENAI_COMPATIBLE_NABEGHE_MAX_OUTPUT: "1024"
+          OPENAI_COMPATIBLE_ZAI_BASE_URL: https://api.z.ai/api/paas/v4
+          OPENAI_COMPATIBLE_ZAI_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          OPENAI_COMPATIBLE_ZAI_MODEL: glm-4.7-flash
+          OPENAI_COMPATIBLE_ZAI_CONTEXT: "131072"
+          OPENAI_COMPATIBLE_ZAI_MAX_OUTPUT: "16384"

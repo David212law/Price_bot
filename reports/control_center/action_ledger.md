@@ -2617,3 +2617,42 @@ STATE-RECOVERY — پیش از اقدام
 - ثبت وضعیت ادغام PR #130 و مانع quota/cost؛ PR #129 به‌عنوان PR عقب‌افتاده و ادغام‌نشده ثبت شد.
 - هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
 - وضعیت: PR130_MERGED; CI_SUCCESS; DOCSYNC_PR_PENDING; GROQ_QUOTA_AND_HISTORICAL_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+### ACT-20261225-PULLFROG-MULTI-PROVIDER — پیش از اقدام
+- هدف: اتصال گزینه‌های موجود Groq، Nabeghe و Z.ai به workflow Pullfrog با انتخاب دستی provider؛ بدون اجرای مدل.
+- محدوده: شاخه مستقل feat/pullfrog-multi-provider-20261225؛ workflow، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و این ledger.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای تکمیل امن Pullfrog، تغییر workflow در branch/PR و CI غیرعملیاتی؛ بدون merge به main.
+- پنج سند کامل main در همین snapshot خوانده شدند؛ blob SHA: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7413d051e9237053ebc162dc720a8dbef501f450؛ docs/STATE=a21474f68cbfd165317bf7eb62fdd2b91c9b13e3؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=739ead3f34a5e11eae636ef266e5658515067d86.
+- شواهد کد موجود: scripts/control_center.py از NABEGHE_API_KEY و ZHIPU_API_KEY با endpointهای Nabeghe و Z.ai پشتیبانی می‌کند؛ archive/disabled_agents/bale/bale_chat.yml نام secret قدیمی نابغه را NANBEIGE_API_KEY و Z.ai را ZHIPU_API_KEY نگاشت کرده است. مقادیر secret خوانده نمی‌شوند.
+- شواهد Pullfrog: مستند رسمی OpenAI-compatible endpoints از named endpoints و envهای OPENAI_COMPATIBLE_<NAME>_* پشتیبانی می‌کند؛ مدل در هر اجرا انتخاب می‌شود. Nabeghe/free فقط از توکن هدیهٔ همین گروه استفاده می‌کند؛ Z.ai رایگان‌بودن سهمیه حساب را هنوز اثبات نکرده است.
+- طراحی: ورودی انتخاب دستی groq/nabeghe/zai؛ Groq پیش‌فرض حفظ می‌شود. Nabeghe endpoint/model: https://nabegheapi.ir/v1 / nabeghe/free؛ Z.ai endpoint/model: https://api.z.ai/api/paas/v4 / glm-4.7-flash. Context/output محافظه‌کارانه تنظیم می‌شود.
+- ایمنی: confirmation دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و عدم وجود trigger خودکار حفظ؛ هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، auto-reload، PAPER یا معامله انجام نمی‌شود. هیچ merge به main انجام نمی‌شود.
+- وضعیت پیش از اقدام: GROQ_ONLY_IN_PULLFROG_WORKFLOW; NABEGHE_AND_ZAI_EXIST_IN_PROJECT_CODE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING.
+
+#### نتیجه اقدام ACT-20261225-PULLFROG-MULTI-PROVIDER
+- workflow در شاخه مستقل به‌روزرسانی شد: ورودی choice دستی provider با گزینه‌های groq/nabeghe/zai و پیش‌فرض groq؛ مدل Groq قبلی حفظ شد؛ named endpointهای `openai-compatible/nabeghe` و `openai-compatible/zai` تعریف شدند.
+- نگاشت‌ها: `NANBEIGE_API_KEY` به endpoint نابغه (`nabeghe/free`) و `ZHIPU_API_KEY` به endpoint Z.ai (`glm-4.7-flash`)؛ هیچ مقدار secret خوانده یا تغییر داده نشد.
+- workflow همچنان فقط workflow_dispatch است؛ confirmation دقیق، contents:read، push=disabled و shell=disabled حفظ شدند. هیچ merge به main انجام نشد.
+- اسناد docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و docs/PULLFROG_SETUP.md همگام شدند.
+- محدودیت هزینه: Nabeghe/free فقط به توکن هدیهٔ همین گروه محدود است ولی اعتبار حساب نامعلوم؛ Z.ai سهمیه رایگان حساب تأیید نشده. بنابراین هیچ provider call یا dispatch انجام نشد.
+- commitها: workflow=20a2d9a295dd1c16313142ee6614016ecfbd4591؛ STATE=052750ddf994b483f8a4f760354720fcd3ca257c؛ PLAN=23d172f34ae908cd5dab928df7b3942dc2d0302a؛ CURRENT_TASK=64c6bc6364f289a36ac3e4ee512056dbaefc59cf؛ setup=580099bca0396f81653f88e7851b20fe17955673.
+- وضعیت: MULTI_PROVIDER_CONFIGURED_ON_BRANCH; WAITING_FOR_CI_AND_PR; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-RUN-STATUS-CORRECTION — پیش از اقدام
+- هدف: اصلاح وضعیت مستند PR #132 بر اساس نتیجه نهایی checkهای GitHub؛ تفکیک شروع خودکار GitHub App از اجرای واقعی مدل Pullfrog.
+- محدوده: فقط اسناد در شاخه feat/pullfrog-multi-provider-20261225: action_ledger.md، docs/STATE.md، docs/CURRENT_TASK.md، docs/PLAN.md، docs/PULLFROG_SETUP.md و بخش G12 در PROJECT_PLAN.md؛ بدون تغییر workflow یا کد.
+- مجوز: اختیار مستمر مالک برای تکمیل امن Pullfrog، مستندسازی و CI غیرعملیاتی در شاخه/PR؛ پیام فعلی مالک برای ادامه کار. بدون merge به main.
+- پنج سند کامل از main پیش از اقدام خوانده شدند؛ snapshot main= c1e894ee296e0af88f336683d277c872b90b6c56؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7413d051e9237053ebc162dc720a8dbef501f450؛ STATE=a21474f68cbfd165317bf7eb62fdd2b91c9b13e3؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=739ead3f34a5e11eae636ef266e5658515067d86.
+- شواهد: PR #132 head=fec4e977ae39115307612b79c95df80911d1feb8؛ unit-tests run=51828892507 completed/success؛ Pullfrog check run=160232841941 completed/skipped با توضیح superseded؛ workflow run=51828896029 و job read-only=160232865085 completed/skipped. بنابراین GitHub App trigger/check ایجاد شد اما اجرای واقعی agent/model اثبات نشده و هیچ provider result یا token/cost log موجود نیست.
+- ریسک/محدودیت: هزینه تاریخی Pullfrog و سهمیه Groq/Nabeghe/Z.ai همچنان نامعلوم؛ هیچ dispatch مجدد یا provider call انجام نشود. هیچ secret خوانده/تغییر داده نشود.
+- وضعیت پیش از اقدام: PR132_CI_UNIT_TESTS_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION_EVIDENCE; QUOTA_AND_COST_UNKNOWN; NO_MERGE.
+
+
+#### نتیجه ACT-20261225-PULLFROG-RUN-STATUS-CORRECTION
+- شواهد نهایی GitHub: PR #132 باز و mergeable=true؛ head=fec4e977ae39115307612b79c95df80911d1feb8. unit-tests run=51828892507 completed/success. Pullfrog check run=160232841941 completed/skipped با توضیح superseded؛ workflow run=51828896029 و job read-only=160232865085 نیز completed/skipped.
+- نتیجه‌گیری دقیق: GitHub App check ایجاد شد اما job مدل اجرا نشد؛ هیچ شواهدی از inference، مصرف توکن، هزینه یا موفقیت/شکست provider وجود ندارد. هیچ dispatch مجدد یا provider call انجام نشد.
+- اسناد در شاخه به‌روزرسانی شدند: STATE=1bfd877548e2aab9ed0ff6ad6492b236ee15a1aa؛ CURRENT_TASK=62fbfc78d1f603c9ad2ccb33edd404ef935b261b؛ PLAN=f011acdb4dd48a3fb1545e651bd1ed2cac7580c6؛ PULLFROG_SETUP=8f1bfeb19862cb353a71fed159e6018682d28406؛ PROJECT_PLAN=f13604f0c8aa9d7d912588a7c0ee5083bed1ba49.
+- Workflow اجرایی تغییر نکرد؛ هیچ secret read/write، billing، Router، Console/permission، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: DOCS_SYNCED_ON_PR_BRANCH; UNIT_TESTS_PREVIOUS_HEAD_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION; QUOTA_AND_COST_UNKNOWN; WAITING_FOR_FINAL_CI_AND_OWNER_MERGE_DECISION; NO_MERGE.
