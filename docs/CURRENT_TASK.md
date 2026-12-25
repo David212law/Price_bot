@@ -5,7 +5,7 @@
 
 ## وضعیت
 - PR #126 با commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1 و PR #128 با commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa در main ادغام شدند.
-- نسخه main اکنون context builder با سقف fail-closed برابر 4,500 کاراکتر دارد؛ پنج سند کامل محلی خوانده و اعتبارسنجی می‌شوند و فقط brief منتخب و fingerprintها به مدل ارسال می‌شوند. Workflow نیز ورودی‌های prompt/name را دارد و فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST اجرا می‌شود.
+- نسخه main اکنون context builder با سقف fail-closed برابر 4,500 کاراکتر دارد؛ پنج سند کامل محلی خوانده و اعتبارسنجی می‌شوند و فقط brief منتخب و fingerprintها به مدل ارسال می‌شوند. Workflow main هنوز Groq را pin می‌کند؛ شاخه مهاجرت، OpenCode DeepSeek V4.1 Flash Free را pin کرده است. اجرای Workflow فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST ممکن است.
 - CI run 51779260732 روی head نهایی PR #126 و CI run 51818861160 روی head نهایی PR #128 موفق بودند؛ این نتایج اجرای مدل را اثبات نمی‌کنند.
 - PR #125 پس از ادغام #126 با main diverged شد؛ تغییرات مستنداتی آن از شاخه جدید PR #127 بازپایه‌گذاری و ادغام شد.
 - Pullfrog trial run 51050805318 شکست خورد: HTTP 413 برای درخواست 13,172 توکن در برابر سقف 8,000 TPM.
