@@ -2342,3 +2342,15 @@
 - Job unit-tests، نصب وابستگی‌ها، دو مرحله compile و همه تست‌ها success شدند. دو CI شکست‌خورده قبلی نیز با شواهد و اصلاحاتشان در همین ledger حفظ شدند.
 - تغییر پس از CI صرفاً ثبت همین نتیجه در ledger است؛ کد/تست/STATE پس از head آزموده‌شده تغییر نکرده است.
 - وضعیت: DOCS_SYNC_CI_PASS; PR125_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-GROQ-QUOTA-ALTERNATIVE-AUDIT — پیش از اقدام
+- هدف: یافتن راه غیرمتکی به دسترسی مرورگری Groq Console برای تشخیص سهمیه/مصرف، و تعیین امکان ادامه امن Pullfrog.
+- محدوده: فقط ممیزی read-only اسناد main، متادیتای PR و لاگ GitHub Actions، به‌علاوه مستندات عمومی رسمی Groq و Pullfrog؛ بدون provider call، dispatch، secret read، billing، Console/permission، PAPER یا معامله.
+- مجوز: اختیار مستمر مستندسازی/ممیزی read-only در PROJECT_CONTROL.md بخش 0؛ پیام جاری مالک برای تکمیل Pullfrog و ثبت همه اقدامات. بدون merge به main.
+- پنج سند کامل از main خوانده شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce (151522 chars)؛ PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت PRها در زمان ممیزی: #125 و #126 باز، Draft، mergeable=true، ادغام‌نشده؛ CIهای ثبت‌شده قبلی موفق‌اند، اما Pullfrog model run موفق نیست.
+- شواهد: job مربوط به run 51050805318 در GitHub Actions completed/failure؛ لاگ نشان می‌دهد workflow مدل Groq را فراخوانده، push و shell disabled بوده‌اند؛ جزئیات قبلی ثبت‌شده در CURRENT_TASK/ledger خطای HTTP 413 برای 13,172 tokens در برابر 8,000 TPM است. سه لینک run در Pullfrog platform قبلاً از این اتصال قابل‌دسترسی نبودند؛ هزینه و مصرف آن‌ها نامعلوم است.
+- مستندات رسمی عمومی: Groq برای openai/gpt-oss-120b در Free Plan سقف پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD منتشر می‌کند؛ مقدار دقیق سازمان در Limits page حساب دیده می‌شود. مستندات می‌گویند remaining-token و remaining-request در response headers ارائه می‌شوند؛ این نیازمند یک درخواست API است. Pullfrog Free plan مدل‌توکن را شامل نمی‌شود؛ مصرف مدل جداگانه است.
+- تصمیم پیش از اقدام: هیچ inference/API request، dispatch یا retry انجام نشود تا هزینه اجرای قبلی و سهمیه/هزینه فعلی حساب بدون ابهام تأیید شوند. فقط ثبت و ممیزی read-only مجاز است.
+- وضعیت: QUOTA_AUDIT_READ_ONLY; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
