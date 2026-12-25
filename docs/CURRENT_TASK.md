@@ -1,28 +1,27 @@
 # کار جاری Price_bot
 
 ## کار جاری
-تعیین تکلیف PR #129 و رفع مانع مشاهده‌پذیری هزینه اجراهای قبلی و سهمیه جاری Groq؛ سپس ارزیابی امن آزمون Pullfrog read-only.
+تکمیل و اعتبارسنجی اتصال چندارائه‌دهنده Pullfrog در PR شاخه مستقل؛ سپس آزمون read-only فقط با مسیر دارای سهمیه رایگان تأییدشده.
 
 ## وضعیت
-- PR #130 با تأیید صریح مالک در 2026-12-25 با squash merge commit=7dacddae8ae16543f882342bf3b5af8e6f530a76 ادغام شد.
-- CI نهایی PR #130 روی head=edd899cfa5fecbdb7a6ccde04b807fc753e3f392 موفق بود؛ run=51820832207.
-- Groq (groq/openai/gpt-oss-120b) و secret reference موجود GROQ_API_KEY حفظ شدند؛ context prompt به 1,800 کاراکتر محدود شد.
-- PR #129 باز اما mergeable=false و عقب‌افتاده است؛ ادغام نشده.
-- Pullfrog trial run 51050805318 پیش‌تر با HTTP 413 شکست خورد: 13,172 توکن در برابر سقف 8,000 TPM.
-- هزینه/مصرف اجراهای قبلی و سهمیه واقعی فعلی Groq نامعلوم است؛ هیچ dispatch یا provider call انجام نشود تا ابهام برطرف شود.
-- هیچ secret خوانده یا چاپ نشود؛ billing، خرید، Router، paid fallback، auto-reload و PAPER/معامله واقعی ممنوع.
+- PR #129 بسته شده و ادغام نشده؛ PRهای #126، #128، #130 و #131 ادغام شده‌اند.
+- Groq در workflow اصلی فعال و پیش‌فرض است: groq/openai/gpt-oss-120b با GROQ_API_KEY.
+- کد مدیر داخلی از قبل Nabeghe و Z.ai را پشتیبانی می‌کرد؛ workflow آرشیوی قدیمی نام secret نابغه را NANBEIGE_API_KEY و Z.ai را ZHIPU_API_KEY ثبت کرده بود.
+- شاخه feat/pullfrog-multi-provider-20261225 انتخاب دستی provider و named endpoints برای Nabeghe (nabeghe/free) و Z.ai (glm-4.7-flash) را اضافه می‌کند؛ secretها فقط با نامشان map شده‌اند و خوانده نشده‌اند.
+- Nabeghe/free فقط از هدیه همان گروه استفاده می‌کند؛ موجودی هدیه حساب نامعلوم است. سهمیه رایگان Z.ai نیز تأیید نشده است.
+- هیچ provider/API call یا Pullfrog dispatch انجام نشده؛ هیچ هزینه‌ای ایجاد/تأیید نشده است.
 
 ## محدوده و ایمنی
-- مستندسازی، شاخه مستقل، PR و CI غیرعملیاتی در محدوده مجاز است.
-- فقط ابزار/سهمیه رایگان؛ در quota/rate limit/429/هزینه نامعلوم/نیاز billing توقف فوری.
-- PAPER ONLY؛ هیچ معامله واقعی، سفارش، برداشت، انتقال وجه یا تغییر حساب/permission.
+- فقط ابزار و سهمیه رایگان؛ توقف در quota، 429، 402، هزینه یا اعتبار نامعلوم.
+- confirmation دقیق RUN_READ_ONLY_TEST حفظ شود؛ contents:read، push/shell disabled؛ بدون schedule، trigger خودکار، Router، paid fallback، کارت یا auto-reload.
+- هیچ secret خوانده/چاپ/تغییر داده نشود؛ PAPER ONLY؛ هیچ معامله واقعی یا عملیات حساب صرافی.
 
 ## اقدام بعدی
-بررسی مسیر معتبر و بدون هزینه برای تعیین هزینه تاریخی Pullfrog و quota جاری Groq؛ همچنین تعیین تکلیف PR #129. تا آن زمان هیچ provider/API call یا Pullfrog dispatch انجام نشود.
+اعتبارسنجی YAML و CI شاخه، بازخوانی workflow و اسناد؛ سپس PR. تا اثبات سهمیه رایگان، هیچ dispatch یا provider call انجام نشود.
 
 ## معیار تکمیل
-1. اسناد ضدفراموشی با وضعیت واقعی PRها و Pullfrog همگام و CI روی head نهایی موفق باشد.
-2. اجرای Pullfrog read-only روی پنج سند و ثبت fingerprintها، بدون تغییر فایل/PR/نظر/label.
-3. اثبات مدل انتخابی، مصرف توکن و هزینه صفر/درون سهمیه رایگان.
-4. توقف امن در quota/rate-limit و عدم retry/paid fallback.
-5. پس از PASS مستقل، ارزیابی جداگانه PR review و Issue triage؛ push/shell/approval/auto-merge همچنان خاموش.
+1. CI و تست‌های workflow موفق.
+2. سه provider در انتخاب دستی و نگاشت secretهای موجود ثبت شده باشند.
+3. سهمیه/هزینه هر provider جداگانه روشن باشد؛ هیچ اجرای پولی یا fallback.
+4. آزمون read-only فقط پس از اثبات هزینه صفر و با confirmation صریح انجام شود.
+5. push، shell، approval و auto-merge همچنان خاموش بمانند.
