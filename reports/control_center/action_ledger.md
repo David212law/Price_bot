@@ -2277,3 +2277,12 @@
 - Pullfrog run links مربوط به PRهای #117، #119 و #123 از این اتصال قابل دسترسی نیستند؛ هیچ مصرف/هزینه یا موفقیت مدل از آن‌ها قابل تأیید نیست. سهمیه و تنظیمات Console فقط طبق اعلام قبلی مالک شناخته می‌شوند و اکنون مستقلاً قابل تأیید نیستند.
 - شرط توقف: تا روشن‌شدن هزینه/مصرف اجرای قبلی و سهمیه جاری رایگان، هیچ Pullfrog dispatch یا provider call انجام نشود؛ در صورت هزینه نامعلوم/429/quota/billing توقف امن. PRها فقط با CI و مجوز مربوطه؛ هیچ merge به main در این اقدام.
 - وضعیت پیش از اقدام: DOCS_RECOVERY_ONLY; BRANCH_CREATED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-STATE-RECOVERY — نتیجه پس از اقدام
+- شاخه مستقل docs/pullfrog-current-state-sync-20261225 از main ساخته شد؛ commitهای مستندسازی: ledger pre-action=7918ae2399d94b9f3c6237a39659a5d60f6f1a22؛ STATE=708bb3cff629aa8ad573caff8d1dad9d4d3f15d4؛ CURRENT_TASK=6a51a70a080c603db0cedc62785d678a000aaf5f؛ PROJECT_PLAN=a9cf639ecde96c84b7bf9b294eaea708c6711e39.
+- STATE بازنویسی و زیر 50 خط نگه داشته شد؛ CURRENT_TASK اکنون فقط یک کار جاری و یک اقدام بعدی دارد؛ G12 در PROJECT_PLAN با وضعیت واقعی PRها و Pullfrog همگام شد.
+- Workflow و کد اجرایی دست‌نخورده ماندند. هیچ Pullfrog dispatch، provider call، Groq request، secret read، billing، Console/permission change، PAPER یا معامله انجام نشد.
+- تلاش برای مشاهده سه لینک Pullfrog run در PRهای #117/#119/#123 ناموفق بود؛ هر سه URL از ابزار وب قابل دسترسی نیستند. بنابراین token usage، هزینه و نتیجه آن runها همچنان نامعلوم است.
+- run 51050805318 در GitHub Actions: job read-only completed/failure؛ step اجرای Pullfrog failure. CI run 51053807952 روی کد اصلاح context completed/success، اما این فقط CI است نه provider test.
+- نتیجه: DOCS_SYNCED_ON_BRANCH; WAITING_FOR_PR_CI; PULLFROG_COST_AND_QUOTA_UNVERIFIED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
