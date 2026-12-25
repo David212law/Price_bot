@@ -58,6 +58,7 @@
 - ابتدا فقط workflow_dispatch با confirmation دقیق RUN_READ_ONLY_TEST؛ بدون schedule/event trigger.
 - Console: push=disabled، shell=disabled، auto-merge=false، approval=false؛ سایر automationها خاموش.
 - فقط مدل رایگان یا BYOK با سهمیه رایگان تأییدشده؛ توکن مدل جدا از پلن است؛ Router/card ممنوع.
+- شاخه feat/pullfrog-multi-provider-20261225 مسیر انتخاب دستی Groq/Nabeghe/Z.ai را آماده می‌کند؛ Groq پیش‌فرض است. Nabeghe فقط با مدل nabeghe/free (توکن هدیه) مجاز؛ Z.ai تا تأیید سهمیه رایگان غیرفعال برای اجرا بماند. هیچ provider call/dispatch بدون تأیید هزینه.
 - آزمون اول فقط خواندن پنج سند؛ سپس PR review و Issue triage مرحله‌ای؛ push/auto-merge خاموش.
 
 ## F — ایمنی
