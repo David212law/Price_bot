@@ -2604,3 +2604,16 @@ STATE-RECOVERY — پیش از اقدام
 - نتیجه نهایی CI برای head جدید هنوز در انتظار است؛ تا دریافت نتیجه، PR ادغام نمی‌شود.
 - هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
 - وضعیت: TEST_ASSERTION_ALIGNED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PR130-MERGE-DOCSYNC — پیش از اقدام
+- هدف: همگام‌سازی اسناد مرجع پس از ادغام PR #130.
+- مجوز: تأیید صریح مالک برای ادغام PR #130؛ اختیار مستمر مستندسازی، branch/PR و CI غیرعملیاتی.
+- پنج سند main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN=688eaa24524ff2940832e109d331bbd1a4fe164a; STATE=18c24e986f8cc012ab910a3753a9b192996d7344; PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b; CURRENT_TASK=40b7a3ca83c61b3c1c57764f7a16bfbed86c3aa0.
+- مبنای main: 7dacddae8ae16543f882342bf3b5af8e6f530a76. PR #130 merged؛ CI نهایی=51820832207 SUCCESS؛ PR #129 باز و mergeable=false.
+- محدوده: PROJECT_PLAN، docs/STATE، docs/CURRENT_TASK و action_ledger فقط؛ هیچ workflow/runtime/provider/secret/billing تغییر نمی‌کند.
+
+### ACT-20261225-PR130-MERGE-DOCSYNC — نتیجه پس از اقدام
+- ثبت وضعیت ادغام PR #130 و مانع quota/cost؛ PR #129 به‌عنوان PR عقب‌افتاده و ادغام‌نشده ثبت شد.
+- هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: PR130_MERGED; CI_SUCCESS; DOCSYNC_PR_PENDING; GROQ_QUOTA_AND_HISTORICAL_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
