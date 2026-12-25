@@ -1,7 +1,7 @@
 # راه‌اندازی امن Pullfrog برای Price_bot
 
 ## وضعیت
-این مخزن فقط Workflow دستی و محافظت‌شده Pullfrog را در شاخه کاری/PR آماده کرده است. تا نصب GitHub App و فعال‌شدن Workflow در شاخه پیش‌فرض، Pullfrog به مخزن متصل یا عملیاتی نیست.
+این مخزن Workflow دستی و محافظت‌شده Pullfrog را در شاخه پیش‌فرض دارد. Pullfrog App برای dispatch به ورودی‌های prompt و name نیاز دارد؛ هر دو تعریف شده‌اند. برای حفظ کنترل هزینه، اجرای job فقط وقتی مجاز است که confirmation دقیق RUN_READ_ONLY_TEST باشد یا prompt با همین عبارت آغاز شود.
 
 ## مدل هزینه
 - Pullfrog برای حساب شخصی و مخازن عمومی رایگان است؛ استفاده از مدل/توکن جدا از پلن Pullfrog محاسبه می‌شود.
@@ -25,12 +25,14 @@
 - توجه: shell=disabled ابزار shell عامل را حذف می‌کند، اما به‌تنهایی تضمین نمی‌کند که هیچ کد repository اجرا نشود؛ setup/dependency scripts و git هنوز ممکن است در محیط sandbox اجرا شوند. در آزمون اولیه هیچ hook، dependency install، build یا script سفارشی اضافه نکنید.
 3. در Billing فقط BYOK/مدل رایگان را انتخاب کنید؛ Router یا هر تنظیم کارت/پرداخت را فعال نکنید.
 4. اگر از Groq استفاده می‌کنید، تنها مدل مشخصی را انتخاب کنید که حساب Groq واقعاً در سهمیه رایگان ارائه می‌دهد؛ وجود secret به‌تنهایی اثبات رایگان‌بودن مصرف نیست. کلید را فقط در محل امن تنظیمات Pullfrog یا GitHub Actions secret نگه دارید؛ هرگز در Issue، PR، prompt، فایل یا log قرار ندهید.
-5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد.
+5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. برای اجرای دستی از GitHub Actions، مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد. از Pullfrog Console فقط با شروع prompt به همین عبارت استفاده کنید؛ باقی متن prompt به مدل منتقل نمی‌شود و context کنترل‌شده جایگزین آن است.
 6. نتیجه را با log/artifact واقعی بررسی کنید. تا قبولی آزمون، هیچ PR review خودکار، issue labeling، CI fix، code push یا auto-merge را روشن نکنید.
 
 ## Workflow این PR
-- فقط `workflow_dispatch` دارد؛ هیچ schedule، pull_request یا issues trigger ندارد.
-- شرط اجرا، confirmation دقیق `RUN_READ_ONLY_TEST` است.
+- فقط `workflow_dispatch` دارد؛ هیچ schedule، pull_request یا issues trigger در خود Workflow تعریف نشده است.
+- ورودی‌های اختیاری `prompt` و `name` با schema رسمی Pullfrog تعریف شده‌اند؛ `name` فقط نام اجرای Actions را تعیین می‌کند.
+- گیت اجرا: confirmation دقیق `RUN_READ_ONLY_TEST` در GitHub Actions، یا شروع prompt ارسالی از Pullfrog Console با همین عبارت. prompt خام به مدل داده نمی‌شود؛ مدل فقط context فشرده و اعتبارسنجی‌شده را از `scripts/pullfrog_context.py` می‌گیرد.
+- بنابراین هر اجرای کنسولی باید با پیشوند `RUN_READ_ONLY_TEST` به‌صورت دستی آغاز شود؛ dispatchهای خودکار که این عبارت را ندارند job را اجرا نمی‌کنند. این گیت تا زمان تأیید هزینه/quota حفظ می‌شود.
 - `contents: read` و `id-token: write` فقط برای checkout و احراز هویت OIDC خود Pullfrog است.
 - `persist-credentials: false` استفاده شده است.
 - Workflow مدل `groq/openai/gpt-oss-120b` را pin می‌کند و Secret با نام `GROQ_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد.
