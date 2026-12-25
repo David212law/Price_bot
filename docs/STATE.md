@@ -1,6 +1,6 @@
 # وضعیت جاری پروژه Price_bot
 
-> آخرین به‌روزرسانی: 2026-12-25 (UTC)
+> آخرین به‌روزرسانی: 2026-12-26 (UTC)
 > اعتبار: تا 2026-12-29؛ پس از آن مسیر بازیابی PROJECT_CONTROL.md و docs/PLAN.md اجرا شود.
 > مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md.
 
@@ -25,7 +25,8 @@
 - CI واحدهای PR #132 روی head نهایی پیش از ادغام موفق بود (run=51829465410). Pullfrog auto-check به علت superseded شدن skipped شد (run=51829467905)؛ اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
 - آزمایش قدیمی Pullfrog run=51050805318 با HTTP 413 شکست خورد: درخواست 13,172 توکن در برابر سقف 8,000 TPM؛ رفع قطعی این محدودیت با CI یا فشرده‌سازی prompt اثبات نشده است.
 - PR #129 بسته و ادغام‌نشده است. PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
-- PR #136 با squash در 2026-12-25 ادغام شد؛ commit=e2905245808291681d01f328c37a8732eaf7f91d. فعال‌سازی شرط actor رسمی و پیش‌فرض Nabeghe در main ثبت شد؛ آزمون مدل واقعی هنوز در انتظار PR بعدی است.
+- PR #136 با squash در 2026-12-25 ادغام شد؛ commit=e2905245808291681d01f328c37a8732eaf7f91d. فعال‌سازی شرط actor رسمی و پیش‌فرض Nabeghe در main ثبت شد.
+- PR #137 با squash در 2026-12-26 ادغام شد؛ merge commit=cadd7de7e52c6bfcbfd1966f32bebe0835591f5f؛ CI نهایی run=51848448887 موفق. این PR وضعیت inference موفق run=51832703546 را ثبت کرد؛ بازبینی واقعی یک PR کدنویسی هنوز تأیید نشده است.
 
 ## نظارت GitHub و Hookdeck
 - Hookdeck project=Event Gateway Starter؛ منبع GitHub به نام price-bot-ci موجود و exposed است.
