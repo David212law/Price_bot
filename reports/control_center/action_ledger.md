@@ -2266,3 +2266,14 @@
 - پنج سند main و fingerprint همان snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
 - محدوده: فقط squash merge همین PR با expected_head_sha دقیق؛ پس از آن تأیید merge commit، CI و بازخوانی پنج سند از main. بدون provider call، dispatch، secret read، billing، Console change، permission change، PAPER یا معامله.
 - وضعیت پیش از اقدام: OWNER_EXPLICITLY_APPROVED_PR122_MAIN_MERGE; EXACT_HEAD_CI_PASS; REVIEWED_DIFF; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — پیش از اقدام
+- زمان: 2026-12-25؛ هدف: کاهش بیشتر prompt کنترل‌شده Pullfrog برای پایین‌آوردن ریسک عبور از سقف 8,000 TPM رایگان Groq.
+- علت: لاگ کامل run 51050805318 اکنون تأیید می‌کند provider درخواست 13,172 توکنی را با خطای 413 رد کرده؛ سقف 8,000 TPM. compact-context فعلی سقف 14,000 کاراکتر دارد و برای این TPM هنوز محافظه‌کارانه نیست.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای اصلاح محدود کد/تست، شاخه/PR و CI غیرعملیاتی؛ پیام فعلی مالک تکمیل Pullfrog و ثبت اقدامات را مجاز می‌کند. هیچ dispatch/provider call یا merge به main در این مرحله مجاز نیست.
+- محدوده: فقط scripts/pullfrog_context.py، tests/test_pullfrog_context.py، docs/PULLFROG_SETUP.md و این ledger در شاخه مستقل fix/pullfrog-token-budget-20261225؛ بدون تغییر workflow/permission/secret/Console/billing/PAPER/trading.
+- پنج سند کامل از main همین حالا خوانده شدند؛ fingerprint blobها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- طرح: حفظ خواندن کامل و validation پنج سند، اما جایگزینی excerptهای بلند با brief مالک‌محور بسیار کوتاه، درج fingerprint هر پنج سند، سقف محلی سخت‌گیرانه و fail-closed. هدف اولیه prompt<=4,500 کاراکتر است؛ این عدد تضمین سقف توکن provider نیست.
+- شرط توقف: CI ناموفق، تغییر خارج از محدوده، یا نیاز به provider call/هزینه نامعلوم. هیچ retry یا paid fallback.
+- وضعیت پیش از اقدام: BRANCH_CREATED; CODE/TEST/DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
