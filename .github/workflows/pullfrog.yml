@@ -1,11 +1,21 @@
 name: Pullfrog Read-only Trial
+run-name: ${{ inputs.name || github.workflow }}
 
 on:
   workflow_dispatch:
     inputs:
+      prompt:
+        description: "Pullfrog task prompt; used only for the explicit read-only confirmation gate."
+        required: false
+        type: string
+      name:
+        description: "Pullfrog run name."
+        required: false
+        type: string
       confirmation:
-        description: "Type RUN_READ_ONLY_TEST to start the guarded read-only trial."
-        required: true
+        description: "Type RUN_READ_ONLY_TEST for a manual GitHub Actions run."
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -13,7 +23,7 @@ permissions:
 
 jobs:
   read-only:
-    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' }}
+    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' || inputs.prompt == 'RUN_READ_ONLY_TEST' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
