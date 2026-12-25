@@ -2532,3 +2532,11 @@ STATE-RECOVERY — پیش از اقدام
 - commitهای workflow=322900c34f49f92d5d7cae879fb7dba71b5c495a؛ guide=b7b7686c1cb8f980998fa19a9269502bc7990767.
 - هیچ Pullfrog dispatch، provider/API call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد. CI غیرعملیاتی لازم است.
 - وضعیت: DISPATCH_INPUT_SCHEMA_FIXED_ON_BRANCH; CONFIRMATION_GATE_PRESERVED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
+
+
+### ACT-20261225-PR128-MERGE — پیش از اقدام
+- هدف: ثبت نتیجه ادغام PR #128 و همگام‌سازی اسناد جاری با وضعیت واقعی Pullfrog.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger؛ شاخه مستقل docs/record-pr128-merge-20261225، بدون تغییر workflow/runtime یا provider execution.
+- مجوز: تأیید صریح مالک در گفتگو برای ادغام PR #128؛ اختیار مستمر برای مستندسازی، شاخه/PR و CI غیرعملیاتی.
+- پنج سند main پیش از این اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR128_MERGED; merge_commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa; CI=51818861160 SUCCESS; schema inputs prompt/name موجود در main؛ هنوز هیچ provider call/dispatch اجرا نشده؛ هزینه و quota نامعلوم.
