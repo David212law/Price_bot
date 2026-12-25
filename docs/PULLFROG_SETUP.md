@@ -31,8 +31,8 @@
 ## Workflow این PR
 - فقط `workflow_dispatch` دارد؛ هیچ schedule، pull_request یا issues trigger در خود Workflow تعریف نشده است.
 - ورودی‌های اختیاری `prompt` و `name` با schema رسمی Pullfrog تعریف شده‌اند؛ `name` فقط نام اجرای Actions را تعیین می‌کند.
-- گیت اجرا: confirmation دقیق `RUN_READ_ONLY_TEST` در GitHub Actions، یا شروع prompt ارسالی از Pullfrog Console با همین عبارت. prompt خام به مدل داده نمی‌شود؛ مدل فقط context فشرده و اعتبارسنجی‌شده را از `scripts/pullfrog_context.py` می‌گیرد.
-- بنابراین هر اجرای کنسولی باید با پیشوند `RUN_READ_ONLY_TEST` به‌صورت دستی آغاز شود؛ dispatchهای خودکار که این عبارت را ندارند job را اجرا نمی‌کنند. این گیت تا زمان تأیید هزینه/quota حفظ می‌شود.
+- گیت اجرا: confirmation دقیق `RUN_READ_ONLY_TEST` در GitHub Actions، یا برابر بودن prompt ارسالی از Pullfrog Console با همین عبارت. prompt خام به مدل داده نمی‌شود؛ مدل فقط context فشرده و اعتبارسنجی‌شده را از `scripts/pullfrog_context.py` می‌گیرد.
+- بنابراین هر اجرای کنسولی باید prompt دقیقاً برابر `RUN_READ_ONLY_TEST` داشته باشد؛ dispatchهای خودکار که این عبارت را ندارند job را اجرا نمی‌کنند. این گیت تا زمان تأیید هزینه/quota حفظ می‌شود.
 - `contents: read` و `id-token: write` فقط برای checkout و احراز هویت OIDC خود Pullfrog است.
 - `persist-credentials: false` استفاده شده است.
 - Workflow مدل `groq/openai/gpt-oss-120b` را pin می‌کند و Secret با نام `GROQ_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد.
