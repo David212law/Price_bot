@@ -2721,3 +2721,11 @@ STATE-RECOVERY — پیش از اقدام
 - اصلاح: بخش مستقل Hookdeck از docs/PLAN.md حذف شد؛ جزئیات Hookdeck در docs/STATE.md، docs/CURRENT_TASK.md و PROJECT_PLAN.md باقی است. docs/PLAN.md اکنون 4228 کاراکتر و بخش E برابر 895 کاراکتر است؛ هر دو زیر سقف‌های 4500 و 1200.
 - commit اصلاح دوم=cac0ffe6a2f1ff8729144bf63a8d8ae1be138152. run=51830620725 روی head قبلی 67f0fae9aaf1c51b27455a1aecf015aaea931b61 در زمان ثبت این یادداشت در حال اجرا بود و برای head نهایی معتبر نیست.
 - وضعیت: DOCUMENT_BUDGETS_WITHIN_LIMITS; WAITING_FOR_FINAL_CI; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+#### نتیجه CI نهایی روی نسخه اصلاح‌شده PR #134
+- run=51830690368 روی commit cac0ffe6a2f1ff8729144bf63a8d8ae1be138152 موفق شد؛ run=51830710999 روی head fcdf6d7b5df89539a7aae0560464c8b44c695c9a نیز completed/success شد.
+- این دو run پس از اصلاح بودجه docs/PLAN.md اجرا شدند؛ run نهایی 51830710999 روی head پیش از این ثبت ledger موفق است. تست‌ها شامل کنترل‌سنتر، context Pullfrog، compile و تست‌های واحد مرتبط بودند.
+- PR #134 باز، non-draft، mergeable=true؛ diff نهایی فقط 5 فایل مستنداتی را تغییر می‌دهد؛ base main=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ head پیش از ثبت این نتیجه=fcdf6d7b5df89539a7aae0560464c8b44c695c9a.
+- Pullfrog auto-check PR #134 run=51830690159 skipped است؛ اجرای مدل/provider و مصرف توکن اثبات نشده. هیچ provider call، dispatch، secret access، billing یا PAPER انجام نشد.
+- وضعیت: DOCS_BUDGETS_PASS; CI_FINAL_HEAD_PASS; PR134_READY_FOR_SQUASH_MERGE; NO_PROVIDER_CALL; NO_DISPATCH.
