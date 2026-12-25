@@ -5,7 +5,7 @@
 > مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md.
 
 ## مأموریت
-پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ معامله واقعی مطلقاً ممنوع است.
+پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست؛ فقط PAPER. فقط سبد رژیم جاری فعال باشد.
 
 ## اولویت جاری مالک
 تکمیل امن Pullfrog به‌عنوان ابزار GitHub کم‌کدنویسی؛ سپس ارزیابی PR review و Issue triage و مدیر چندعاملی. فقط ابزار و سهمیه رایگان؛ بدون پرداخت.
