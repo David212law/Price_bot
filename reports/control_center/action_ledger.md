@@ -2777,3 +2777,14 @@ STATE-RECOVERY — پیش از اقدام
 - کنترل‌ها: workflow در main از contents:read و push/shell disabled استفاده می‌کند؛ در log هیچ push یا shell اجرا نشده است. هیچ secret خوانده/تغییر داده نشد.
 - اقدام بعدی: PR #137 را پس از CI موفق و اصلاح مستندات ادغام کن؛ سپس برای بازبینی PR کدنویسی، تا روشن‌شدن هزینه/سهمیه اجرای مدل جدید انجام نده.
 - وضعیت: MODEL_INFERENCE_CONFIRMED; CODE_REVIEW_NOT_YET_CONFIRMED; PROVIDER_COST_AND_QUOTA_UNKNOWN; DOCS_UPDATE_PENDING; NO_NEW_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20261226-PR137-POSTMERGE — ثبت نتیجه ادغام
+- هدف: ثبت نتیجه squash merge PR #137 و read-back اسناد جاری.
+- مجوز: تأیید صریح مالک برای ادغام PR #137 و ادامه تکمیل کارهای مرتبط؛ این ثبت فقط مستندات است.
+- مبنای ادغام: main= e2905245808291681d01f328c37a8732eaf7f91d؛ PR #137 head=19f9af827831db93eddbc35ba3ba1e168ffc6c59؛ merge commit=cadd7de7e52c6bfcbfd1966f32bebe0835591f5f.
+- پنج سند کامل از main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8e4af568a377a9cb1481611d7f7afb9a357fd90a؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=45938672d0838e20c06fd6deaefd3ef4ce267209؛ PLAN=09363bda1c9d8a353e2222713f112627f93c6ca9؛ CURRENT_TASK=01848665828b9b24784bb935412a4ad60f910e27.
+- CI روی head نهایی PR #137: run=51848448887، unit-tests completed/success؛ compile و unit tests موفق.
+- main پس از ادغام و پنج سند بازخوانی شدند؛ PR #137 closed/merged=true. این شاخه فقط STATE/CURRENT_TASK/ledger را با نتیجه ادغام و گیت بعدی همگام می‌کند.
+- گیت بعدی: quota/cost Nabeghe نامعلوم است؛ هیچ اجرای جدید Pullfrog/provider call انجام نشود تا هزینه و موجودی از منبع معتبر روشن شود. PR کدنویسی مناسب برای review بعدی هنوز انتخاب نشده است.
+- وضعیت: PR137_MERGED; CI_PASS; POSTMERGE_READBACK_PASS; MODEL_INFERENCE_CONFIRMED; CODE_REVIEW_PENDING; PROVIDER_COST_AND_QUOTA_UNKNOWN; NO_NEW_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
