@@ -1,27 +1,27 @@
 # کار جاری Price_bot
 
 ## کار جاری
-تعیین تکلیف PR #132 اتصال چندارائه‌دهنده Pullfrog؛ پس از ادغام مجاز و اثبات سهمیه رایگان، اجرای read-only کنترل‌شده.
+راستی‌آزمایی read-only تنظیمات حساب Pullfrog و شواهد سهمیه/هزینه؛ بدون اجرای مدل تا اثبات رایگان‌بودن.
 
 ## وضعیت
-- PR #129 بسته شده و ادغام نشده؛ PRهای #126، #128، #130 و #131 ادغام شده‌اند.
-- Groq در workflow اصلی فعال و پیش‌فرض است: groq/openai/gpt-oss-120b با GROQ_API_KEY.
-- کد مدیر داخلی از قبل Nabeghe و Z.ai را پشتیبانی می‌کرد؛ workflow آرشیوی قدیمی نام secret نابغه را NANBEIGE_API_KEY و Z.ai را ZHIPU_API_KEY ثبت کرده بود.
-- شاخه feat/pullfrog-multi-provider-20261225 انتخاب دستی provider و named endpoints برای Nabeghe (nabeghe/free) و Z.ai (glm-4.7-flash) را اضافه می‌کند؛ secretها فقط با نامشان map شده‌اند و خوانده نشده‌اند.
-- Nabeghe/free فقط از هدیه همان گروه استفاده می‌کند؛ موجودی هدیه حساب نامعلوم است. سهمیه رایگان Z.ai نیز تأیید نشده است.
-- CI واحدها روی PR #132 موفق است (run=51828892507). check خودکار Pullfrog به run=51828896029 رسید اما job read-only=160232865085 با وضعیت skipped خاتمه یافت؛ اجرای مدل/provider اثبات نشده است.
+- PR #132 اتصال انتخاب دستی Groq/Nabeghe/Z.ai را در 2026-12-25 با squash به main ادغام کرد؛ merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2.
+- Workflow اصلی در .github/workflows/pullfrog.yml فقط دستی است؛ confirmation دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و بدون schedule یا auto-merge.
+- انتخاب provider: Groq پیش‌فرض؛ Nabeghe با nabeghe/free؛ Z.ai با glm-4.7-flash. Secret names map شده‌اند اما مقدار/وجود/اعتبارشان بررسی نشده و نباید خوانده شوند.
+- CI واحدهای PR #132 روی head نهایی موفق بود (run=51829465410). Pullfrog check skipped/superseded بود (run=51829467905)؛ اجرای مدل/provider اثبات نشده است.
+- هزینه/مصرف تاریخی Pullfrog و سهمیه جاری Groq، Nabeghe و Z.ai نامعلوم است. Nabeghe gift-token pool فقط در صورت داشتن موجودی قابل استفاده است؛ Z.ai رایگان‌بودنش اثبات نشده.
+- آزمایش قدیمی Pullfrog run=51050805318 با HTTP 413 (13,172 tokens در برابر 8,000 TPM) شکست خورد.
 
 ## محدوده و ایمنی
-- فقط ابزار و سهمیه رایگان؛ توقف در quota، 429، 402، هزینه یا اعتبار نامعلوم.
+- فقط بررسی GET و تنظیمات قابل مشاهده؛ هیچ secret read/write، dispatch، provider/API call، billing، Router، PAPER یا معامله.
+- فقط سهمیه رایگان؛ توقف در quota، 429، 402، هزینه یا اعتبار نامعلوم.
 - confirmation دقیق RUN_READ_ONLY_TEST حفظ شود؛ contents:read، push/shell disabled؛ بدون schedule، trigger خودکار، Router، paid fallback، کارت یا auto-reload.
-- هیچ secret خوانده/چاپ/تغییر داده نشود؛ PAPER ONLY؛ هیچ معامله واقعی یا عملیات حساب صرافی.
 
 ## اقدام بعدی
-اقدام بعدی: تصمیم جداگانه مالک درباره ادغام PR #132. تا روشن‌شدن هزینه/سهمیه رایگان، هیچ dispatch یا provider call اجرا نشود.
+اقدام بعدی: بررسی read-only وضعیت Pullfrog App/Hookdeck و runهای Actions، بدون اجرای مدل یا تغییر تنظیمات.
 
 ## معیار تکمیل
-1. CI واحدها روی head نهایی PR موفق است.
-2. انتخاب دستی Groq/Nabeghe/Z.ai و نگاشت نام secretها در شاخه ثبت شده است؛ مقدار secretها تأیید یا خوانده نشده.
-3. check خودکار Pullfrog skipped بوده؛ اجرای مدل و هزینه/توکن نامعلوم است.
-4. ادغام فقط با مجوز جداگانه؛ آزمون read-only فقط پس از اثبات سهمیه رایگان.
-5. push، shell، approval و auto-merge خاموش بمانند.
+1. PR #132 در main ادغام شده و commit آن ثبت شده است.
+2. workflow چندارائه‌دهنده در main موجود و محدودیت‌های read-only حفظ شده‌اند.
+3. CI موفق است، اما اجرای مدل و هزینه/توکن اثبات نشده است.
+4. سهمیه و هزینه هر provider باید مستقل و بدون دسترسی به secret اثبات شود.
+5. تا اثبات رایگان‌بودن، هیچ dispatch یا provider call انجام نشود.
