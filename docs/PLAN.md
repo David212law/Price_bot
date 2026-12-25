@@ -61,7 +61,9 @@
 - PR #132 در 2026-12-25 با squash به main ادغام شد (merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2). انتخاب دستی Groq/Nabeghe/Z.ai در workflow اصلی موجود است؛ Groq پیش‌فرض، Nabeghe فقط با nabeghe/free (توکن هدیه)، و Z.ai فقط پس از اثبات سهمیه رایگان قابل اجراست.
 - CI واحدهای PR #132 روی head نهایی موفق بود (run=51829465410)؛ Pullfrog auto-check به علت superseded شدن skipped شد (run=51829467905). اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
 - هزینه/مصرف تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai نامعلوم است؛ تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه هیچ provider call یا dispatch انجام نشود.
-- گام بعد: بررسی read-only تنظیمات App/Hookdeck و runهای Actions؛ سپس آزمون فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
+- Hookdeck source price-bot-ci موجود و exposed است؛ event price_bot_repo_failure در دسترس است، اما هیچ subscription، connection یا destination وجود ندارد و 20 درخواست اخیر با NO_CONNECTION رد شده‌اند. subscriber باید branch=main و conclusion=failure را فیلتر کند.
+- تکمیل Hookdeck نیازمند مقصد واقعی اعلان و تأیید تغییرات است؛ هیچ URL یا مقصدی حدس زده نشود.
+- گام بعد: تعیین مقصد و تکمیل مسیر Hookdeck؛ آزمون Pullfrog فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
 
 ## F — ایمنی
 هیچ مرحله‌ای مجوز معامله واقعی، secret/credential/account/permission change، خرید یا merge به main نمی‌دهد. تغییرات در شاخه و PR؛ merge فقط با مجوز صریح مالک و CI موفق. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
