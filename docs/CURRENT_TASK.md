@@ -5,7 +5,7 @@
 
 ## وضعیت تأییدشده
 - ممیزی 2026-12-25: راه مستقلِ بدون Groq Console و بدون درخواست API برای خواندن سهمیه باقی‌مانده پیدا نشد؛ سقف‌های عمومی جایگزین سهمیه حساب نیستند. هیچ درخواست provider/API برای سنجش سهمیه ارسال نشد.
-- PR #125 باز/Draft، head=4d2207ff7ba726a520b629beb6dab106c08c0e28؛ CI run 51777899529 completed/success. PR #126 باز/Draft، head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. هر دو هنوز merge نشده‌اند.
+- PR #125 باز/Draft، head=59c4fb53218488e32bada80d8367bae136535d46؛ CI run 51778539780 completed/success روی همین head. PR #126 باز/Draft، head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. هر دو هنوز merge نشده‌اند؛ CI فقط تست/کامپایل است و اجرای Pullfrog را ثابت نمی‌کند.
 - PR #122 به main ادغام شده است؛ merge commit=765fd660a5df16b58da2e7cb7110c7db150aacb9. اصلاح context builder، Workflow دستی و تست‌های آن در main هستند.
 - PR #123 فقط به شاخه PR #122 ادغام شد و تست Fingerprint هر پنج سند را تقویت کرد؛ این تغییر همراه PR #122 به main رسیده است.
 - CI روی کد اصلاح‌شده موفق بوده؛ این موفقیت فقط تست/کامپایل است و اجرای Pullfrog یا Groq را ثابت نمی‌کند.
