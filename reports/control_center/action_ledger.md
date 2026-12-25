@@ -2402,3 +2402,12 @@
 - commitهای سندی: PROJECT_PLAN=54df4b9e3b3e088e681e8f2badb583b7afcd89ea؛ STATE=afa66e0788287e81fa07ed065d0494b083bfc406؛ CURRENT_TASK=8727fb01fad26768cacd3e7309fd5943e370cc67؛ ثبت پیشینی ledger=2036eeb8547233096f21546e234bce085959771c.
 - بازخوانی پس از نوشتن انجام شد؛ هر سه متن جدید در شاخه موجود است. PR #125 هنوز Draft/open/unmerged است. هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
 - وضعیت: DOCS_AND_LEDGER_SYNCED; PR125_EXACT_HEAD_CI_PASS; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — پیش از اقدام
+- هدف: همگام‌سازی اسناد PR #125 با head و CI نهایی PR #126 پس از افزودن آزمون prompt واقعی.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/secret/Console/permission/billing/provider/PAPER/trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی طبق PROJECT_CONTROL بخش 0؛ بدون merge به main و بدون provider call/dispatch.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 head=6ee57a27c913ce1fda4ed140091e0c3ec983ce05؛ CI run 51779047862 success. PR #126 head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 success؛ تست real-document prompt budget نیز در این CI اجرا شد.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_LIVE_CONTEXT_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
