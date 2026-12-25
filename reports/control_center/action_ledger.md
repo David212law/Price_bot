@@ -2629,3 +2629,12 @@ STATE-RECOVERY — پیش از اقدام
 - طراحی: ورودی انتخاب دستی groq/nabeghe/zai؛ Groq پیش‌فرض حفظ می‌شود. Nabeghe endpoint/model: https://nabegheapi.ir/v1 / nabeghe/free؛ Z.ai endpoint/model: https://api.z.ai/api/paas/v4 / glm-4.7-flash. Context/output محافظه‌کارانه تنظیم می‌شود.
 - ایمنی: confirmation دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و عدم وجود trigger خودکار حفظ؛ هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، auto-reload، PAPER یا معامله انجام نمی‌شود. هیچ merge به main انجام نمی‌شود.
 - وضعیت پیش از اقدام: GROQ_ONLY_IN_PULLFROG_WORKFLOW; NABEGHE_AND_ZAI_EXIST_IN_PROJECT_CODE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING.
+
+#### نتیجه اقدام ACT-20261225-PULLFROG-MULTI-PROVIDER
+- workflow در شاخه مستقل به‌روزرسانی شد: ورودی choice دستی provider با گزینه‌های groq/nabeghe/zai و پیش‌فرض groq؛ مدل Groq قبلی حفظ شد؛ named endpointهای `openai-compatible/nabeghe` و `openai-compatible/zai` تعریف شدند.
+- نگاشت‌ها: `NANBEIGE_API_KEY` به endpoint نابغه (`nabeghe/free`) و `ZHIPU_API_KEY` به endpoint Z.ai (`glm-4.7-flash`)؛ هیچ مقدار secret خوانده یا تغییر داده نشد.
+- workflow همچنان فقط workflow_dispatch است؛ confirmation دقیق، contents:read، push=disabled و shell=disabled حفظ شدند. هیچ merge به main انجام نشد.
+- اسناد docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و docs/PULLFROG_SETUP.md همگام شدند.
+- محدودیت هزینه: Nabeghe/free فقط به توکن هدیهٔ همین گروه محدود است ولی اعتبار حساب نامعلوم؛ Z.ai سهمیه رایگان حساب تأیید نشده. بنابراین هیچ provider call یا dispatch انجام نشد.
+- commitها: workflow=20a2d9a295dd1c16313142ee6614016ecfbd4591؛ STATE=052750ddf994b483f8a4f760354720fcd3ca257c؛ PLAN=23d172f34ae908cd5dab928df7b3942dc2d0302a؛ CURRENT_TASK=64c6bc6364f289a36ac3e4ee512056dbaefc59cf؛ setup=580099bca0396f81653f88e7851b20fe17955673.
+- وضعیت: MULTI_PROVIDER_CONFIGURED_ON_BRANCH; WAITING_FOR_CI_AND_PR; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/ROUTER/PAPER/TRADE.
