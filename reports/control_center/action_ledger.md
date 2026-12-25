@@ -2573,3 +2573,8 @@ STATE-RECOVERY — پیش از اقدام
 - پنج سند کامل main قبل از اقدام خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
 - وضعیت: FREE_MODEL_PINNED_ON_BRANCH; WAITING_FOR_CI_AND_PR; OPENCODE_API_KEY_NOT_CONFIGURED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — اصلاح مستندات پس از بازبینی
+- پس از بازخوانی، STATE و CURRENT_TASK صریحاً بین وضعیت فعلی main (هنوز Groq) و شاخه مهاجرت (OpenCode Free) تفکیک شدند؛ راهنمای setup نیز توضیح BYOK را با مسیر OpenCode هماهنگ کرد.
+- این اصلاح صرفاً مستنداتی است؛ هیچ provider call، dispatch، secret، billing، Router یا تغییر حسابی انجام نشد.
