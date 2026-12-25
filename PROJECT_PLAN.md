@@ -418,5 +418,7 @@
 - CI واحدهای PR #132 روی head نهایی پیش از ادغام موفق بود (run=51829465410). Pullfrog auto-check run=51829467905 به علت superseded شدن skipped شد؛ اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
 - هزینه/مصرف تاریخی Pullfrog و سهمیه جاری Groq، Nabeghe و Z.ai نامعلوم است. Nabeghe/free فقط از gift-token pool استفاده می‌کند اما موجودی حساب نامعلوم؛ سهمیه رایگان Z.ai نیز اثبات نشده. تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه، هیچ dispatch یا provider call انجام نشود.
 - PR #129 بسته و ادغام‌نشده است.
-- اقدام بعدی: بررسی read-only وضعیت Pullfrog App/Hookdeck و runهای Actions؛ سپس آزمون مدل فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
+- Hookdeck source price-bot-ci موجود و exposed است؛ event price_bot_repo_failure در دسترس است، اما هیچ subscription، connection یا destination وجود ندارد و 20 درخواست اخیر با NO_CONNECTION رد شده‌اند. subscriber باید head_branch=main و conclusion=failure را فیلتر کند؛ event اختصاصی main failure فعلاً available=false است.
+- تکمیل Hookdeck به مقصد واقعی اعلان و تأیید تغییرات نیاز دارد؛ هیچ URL یا مقصدی حدس زده نشود.
+- اقدام بعدی: تعیین مقصد و تکمیل مسیر Hookdeck؛ آزمون مدل Pullfrog فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
 - معیار پذیرش: اجرای واقعی read-only با شواهد پنج سند/fingerprint، هزینه صفر یا مصرف در سهمیه رایگان، log قابل بررسی، و توقف امن در quota/rate-limit. صرف CI سبز یا پیام bot موفقیت مدل محسوب نمی‌شود.

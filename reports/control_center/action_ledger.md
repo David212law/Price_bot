@@ -2687,3 +2687,45 @@ STATE-RECOVERY — پیش از اقدام
 - وضعیت CI/check روی head: combined status بدون status check و check-runs total_count=0؛ به‌علت docs-only بودن تغییرات، workflow تست کد اجرا نشده است. branch protection روی main نیز enabled=false گزارش شد. بنابراین هیچ ادعای CI PASS برای PR #133 مطرح نمی‌شود؛ تغییرات صرفاً مستنداتی‌اند.
 - تصمیم ادغام: درخواست صریح فعلی مالک برای تکمیل همه مراحل، به‌عنوان مجوز مشخص این همگام‌سازی مستنداتی و PR #133 ثبت شد؛ merge فقط پس از بازبینی diff docs-only و mergeable=true، بدون دور زدن هیچ check موجود.
 - وضعیت: PR133_READY_FOR_SQUASH_MERGE; DOCS_ONLY; NO_CODE_OR_WORKFLOW_CHANGE; NO_CHECK_RUNS_CONFIGURED.
+
+
+### ACT-20261225-HOOKDECK-POSTMERGE-RECORD — پیش از اقدام
+- هدف: تکمیل ledger پس از ادغام PR #133 و به‌روزرسانی STATE/CURRENT_TASK با مانع واقعی نظارت Hookdeck؛ فقط مستندات.
+- مجوز: درخواست فعلی مالک برای ادامه مراحل بدون تأیید تکراری؛ صرفاً branch/PR/CI غیرعملیاتی. هیچ تغییر Hookdeck، event subscription، destination، secret یا workflow مجاز در این اقدام نیست.
+- مبنای main: 87dba56c4572ade5b63fb4a19018fb00e9fde282؛ PR #133 با squash ادغام شده است.
+- پنج سند کامل از main در همین snapshot خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7e2d3b755f3d72dfde85c0e933732590ac495d27؛ STATE=828b121d1ef3d950c385b5f1fd91c6c9d3c70323؛ PLAN=2f837b75cd772f507682f0df221ced3bcb436860؛ CURRENT_TASK=10a678fce73f5e1ed00d80315ae94c24b713c21b.
+- شواهد: PR #133 merge commit=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ docs-only، بدون check-runs (هیچ CI برای docs اجرا نشد).
+- وضعیت پیش از اقدام: PR133_MERGED; POSTMERGE_LEDGER_PENDING; HOOKDECK_SOURCE_WITHOUT_CONNECTION_OR_DESTINATION_OR_SUBSCRIPTION; NO_PROVIDER_QUOTA_EVIDENCE; DOCS_ONLY.
+
+
+#### نتیجه ACT-20261225-HOOKDECK-POSTMERGE-RECORD
+- PR #133 در main با squash ادغام شد؛ merge commit=87dba56c4572ade5b63fb4a19018fb00e9fde282. پنج سند از main پس از ادغام دوباره خوانده شدند.
+- این شاخه، STATE/CURRENT_TASK/PLAN/PROJECT_PLAN را با مانع واقعی Hookdeck همگام می‌کند. fingerprintهای نهایی از یک snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=f3154aaf5b36bb5b42314d355ed9e2d5a95746bd؛ PLAN=62ed1aabb4c0f7787ca1e8e2a0435d3d8f0b8b06؛ CURRENT_TASK=500215cab9b8811556d64f333093b5f25fc71133.
+- STATE=47 lines (limit 50); CURRENT_TASK=32 lines، یک کار جاری و یک اقدام بعدی دارد.
+- Hookdeck inspection remains read-only: source exposed, event price_bot_repo_failure available, but no subscriptions/connections/destinations; latest 20 requests were rejected NO_CONNECTION. No target endpoint or supported in-chat subscription action was available to complete delivery. No Hookdeck account changes were made.
+- Provider quota/cost remains unverified. No model dispatch, provider/API call, workflow dispatch, secret access, billing, Router, PAPER or trade was performed.
+- وضعیت: PR133_MERGED; POSTMERGE_STATE_VERIFIED; HOOKDECK_ROUTE_BLOCKED_BY_MISSING_DESTINATION_AND_CONFIRMATION; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### اصلاح نتیجه CI مستندات و محدودیت Pullfrog — PR #134
+- پس از ایجاد PR #133، workflow کنترل‌سنتر برخلاف انتظار اجرا شد؛ run=51830305019 (همچنین run=51830272279 روی commit قبلی) شکست خورد.
+- علت دقیق از log job unit-tests=160237341366: test_current_repository_documents_fit_compact_budget؛ RuntimeError اعلام کرد بخش سیاست Pullfrog برابر 1238 کاراکتر است و سقف MAX_POLICY_SOURCE_CHARS=1200 است. این خطا ناشی از متن docs/PLAN.md بود، نه provider/model execution.
+- اصلاح روی همین شاخه: جزئیات Hookdeck به بخش مستقل G — Hookdeck منتقل شد و بخش E — Pullfrog کوتاه شد؛ اندازه استخراج‌شده فعلی بخش E برابر 895 کاراکتر است (زیر سقف 1200). commit اصلاح=683669bfee9db9b9d2cbf7173589f551c25d7072.
+- CI روی head قبل از اصلاح هنوز در حال اجرا بود (run=51830569242، commit=1589791be1520367cab3e7794a50b8f1d73abd97) و برای پذیرش نهایی معتبر نیست؛ باید run جدید روی head اصلاح‌شده موفق شود.
+- Pullfrog auto-checkهای PR #133/#134 با conclusion=skipped خاتمه یافتند؛ هیچ مدل یا provider اجرا نشد.
+- وضعیت: DOCS_POLICY_BUDGET_FIXED; WAITING_FOR_CI_ON_FINAL_HEAD; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+#### اصلاح دوم CI بودجه اسناد — PR #134
+- run=51830594339 روی commit=683669bfee9db9b9d2cbf7173589f551c25d7072 شکست خورد؛ job unit-tests=160238278373؛ علت دقیق test_live_core_documents_fit_and_are_fully_injected: docs/PLAN.md برابر 4567 کاراکتر بود، درحالی‌که سقف منبع 4500 است.
+- اصلاح: بخش مستقل Hookdeck از docs/PLAN.md حذف شد؛ جزئیات Hookdeck در docs/STATE.md، docs/CURRENT_TASK.md و PROJECT_PLAN.md باقی است. docs/PLAN.md اکنون 4228 کاراکتر و بخش E برابر 895 کاراکتر است؛ هر دو زیر سقف‌های 4500 و 1200.
+- commit اصلاح دوم=cac0ffe6a2f1ff8729144bf63a8d8ae1be138152. run=51830620725 روی head قبلی 67f0fae9aaf1c51b27455a1aecf015aaea931b61 در زمان ثبت این یادداشت در حال اجرا بود و برای head نهایی معتبر نیست.
+- وضعیت: DOCUMENT_BUDGETS_WITHIN_LIMITS; WAITING_FOR_FINAL_CI; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+#### نتیجه CI نهایی روی نسخه اصلاح‌شده PR #134
+- run=51830690368 روی commit cac0ffe6a2f1ff8729144bf63a8d8ae1be138152 موفق شد؛ run=51830710999 روی head fcdf6d7b5df89539a7aae0560464c8b44c695c9a نیز completed/success شد.
+- این دو run پس از اصلاح بودجه docs/PLAN.md اجرا شدند؛ run نهایی 51830710999 روی head پیش از این ثبت ledger موفق است. تست‌ها شامل کنترل‌سنتر، context Pullfrog، compile و تست‌های واحد مرتبط بودند.
+- PR #134 باز، non-draft، mergeable=true؛ diff نهایی فقط 5 فایل مستنداتی را تغییر می‌دهد؛ base main=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ head پیش از ثبت این نتیجه=fcdf6d7b5df89539a7aae0560464c8b44c695c9a.
+- Pullfrog auto-check PR #134 run=51830690159 skipped است؛ اجرای مدل/provider و مصرف توکن اثبات نشده. هیچ provider call، dispatch، secret access، billing یا PAPER انجام نشد.
+- وضعیت: DOCS_BUDGETS_PASS; CI_FINAL_HEAD_PASS; PR134_READY_FOR_SQUASH_MERGE; NO_PROVIDER_CALL; NO_DISPATCH.

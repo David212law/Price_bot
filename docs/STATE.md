@@ -26,6 +26,12 @@
 - PR #129 بسته و ادغام‌نشده است. PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
 - هر provider dispatch، Pullfrog run یا آزمون مدل تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه ممنوع است. quota/هزینه نامعلوم، 429، 402 یا billing یعنی توقف امن.
 
+## نظارت GitHub و Hookdeck
+- Hookdeck project=Event Gateway Starter؛ منبع GitHub به نام price-bot-ci موجود و exposed است.
+- Event price-bot-ci.price_bot_repo_failure در دسترس است و subscriber باید head_branch=main و conclusion=failure را فیلتر کند؛ event اختصاصی main failure فعلاً available=false است.
+- هیچ subscription، connection یا destination فعال/تعریف‌شده‌ای وجود ندارد؛ 20 درخواست اخیر به‌دلیل NO_CONNECTION رد شده‌اند. بنابراین اعلان/نظارت خودکار از Hookdeck هنوز فعال نیست.
+- برای تکمیل، مقصد واقعی اعلان و روش subscription باید مشخص و تأیید شود؛ URL یا مقصد حدس زده نشود.
+
 ## قواعد حیاتی
 - PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر مجوز حساب.
 - هیچ secret/credential خوانده یا چاپ نشود.
