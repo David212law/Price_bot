@@ -2638,3 +2638,13 @@ STATE-RECOVERY — پیش از اقدام
 - محدودیت هزینه: Nabeghe/free فقط به توکن هدیهٔ همین گروه محدود است ولی اعتبار حساب نامعلوم؛ Z.ai سهمیه رایگان حساب تأیید نشده. بنابراین هیچ provider call یا dispatch انجام نشد.
 - commitها: workflow=20a2d9a295dd1c16313142ee6614016ecfbd4591؛ STATE=052750ddf994b483f8a4f760354720fcd3ca257c؛ PLAN=23d172f34ae908cd5dab928df7b3942dc2d0302a؛ CURRENT_TASK=64c6bc6364f289a36ac3e4ee512056dbaefc59cf؛ setup=580099bca0396f81653f88e7851b20fe17955673.
 - وضعیت: MULTI_PROVIDER_CONFIGURED_ON_BRANCH; WAITING_FOR_CI_AND_PR; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-RUN-STATUS-CORRECTION — پیش از اقدام
+- هدف: اصلاح وضعیت مستند PR #132 بر اساس نتیجه نهایی checkهای GitHub؛ تفکیک شروع خودکار GitHub App از اجرای واقعی مدل Pullfrog.
+- محدوده: فقط اسناد در شاخه feat/pullfrog-multi-provider-20261225: action_ledger.md، docs/STATE.md، docs/CURRENT_TASK.md، docs/PLAN.md، docs/PULLFROG_SETUP.md و بخش G12 در PROJECT_PLAN.md؛ بدون تغییر workflow یا کد.
+- مجوز: اختیار مستمر مالک برای تکمیل امن Pullfrog، مستندسازی و CI غیرعملیاتی در شاخه/PR؛ پیام فعلی مالک برای ادامه کار. بدون merge به main.
+- پنج سند کامل از main پیش از اقدام خوانده شدند؛ snapshot main= c1e894ee296e0af88f336683d277c872b90b6c56؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7413d051e9237053ebc162dc720a8dbef501f450؛ STATE=a21474f68cbfd165317bf7eb62fdd2b91c9b13e3؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=739ead3f34a5e11eae636ef266e5658515067d86.
+- شواهد: PR #132 head=fec4e977ae39115307612b79c95df80911d1feb8؛ unit-tests run=51828892507 completed/success؛ Pullfrog check run=160232841941 completed/skipped با توضیح superseded؛ workflow run=51828896029 و job read-only=160232865085 completed/skipped. بنابراین GitHub App trigger/check ایجاد شد اما اجرای واقعی agent/model اثبات نشده و هیچ provider result یا token/cost log موجود نیست.
+- ریسک/محدودیت: هزینه تاریخی Pullfrog و سهمیه Groq/Nabeghe/Z.ai همچنان نامعلوم؛ هیچ dispatch مجدد یا provider call انجام نشود. هیچ secret خوانده/تغییر داده نشود.
+- وضعیت پیش از اقدام: PR132_CI_UNIT_TESTS_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION_EVIDENCE; QUOTA_AND_COST_UNKNOWN; NO_MERGE.
