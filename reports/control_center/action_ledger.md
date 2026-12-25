@@ -2419,3 +2419,9 @@
 - بازخوانی متون جدید تأیید کرد شناسه‌های head و CI ثبت شده‌اند. CI موفق معادل اجرای مدل نیست. PR #125 همچنان Draft/open/unmerged و CI جدید روی head نهایی این sync باید اجرا شود.
 - هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
 - وضعیت: PR125_DOCS_SYNCED; PR126_LIVE_CONTEXT_CI_PASS; WAITING_FOR_PR125_FINAL_CI; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — CI نتیجه
+- CI run 51779368515 روی head اسناد PR #125 برابر 3428c03dab13024c134af9c189ea26f3ebd3826c با conclusion=success تکمیل شد؛ unit-tests، نصب وابستگی‌ها، دو compile و همه تست‌ها موفق بودند.
+- این CI پس از همگام‌سازی اسناد با وضعیت PR #126 اجرا شد. آخرین تغییر پس از CI صرفاً ثبت نتیجه در ledger است؛ کد و اسناد وضعیت تغییر نکرده‌اند.
+- وضعیت: PR125_DOCS_CI_PASS; PR126_LIVE_CONTEXT_CI_PASS; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
