@@ -2757,3 +2757,11 @@ STATE-RECOVERY — پیش از اقدام
 - تشخیص: workflow run=51830984506 توسط actor رسمی pullfrog[bot] با conclusion=skipped؛ شرط job فقط confirmation/prompt دقیق را می‌پذیرد، اما app dispatch آن‌ها را ارسال نکرده است.
 - تغییر محدود: actor رسمی pullfrog[bot] مجاز به job خواندنی؛ اجرای دستی همچنان confirmation دقیق؛ default provider به Nabeghe/nabeghe-free؛ push/shell disabled و بدون schedule/auto-merge.
 - وضعیت پیش از اقدام: APP_CONNECTED_PER_OWNER; PROVIDERS_FREE_PER_OWNER; PULLFROG_JOB_SKIPPED; NO_SECRET_ACCESS; NO_PROVIDER_RETRY.
+
+
+#### نتیجه ACT-20261225-PULLFROG-ACTIVATE
+- PR #136 با squash در main ادغام شد؛ merge commit=e2905245808291681d01f328c37a8732eaf7f91d؛ head نهایی=70d785e865a188599b48114462add2ba2d1d8889.
+- CI کنترل‌سنتر run=51832556583 completed/success روی head نهایی. Pullfrog status check مربوط به PR #136 به‌علت superseded شدن skipped شد و workflow از نسخه قبلی main اجرا شده بود؛ بنابراین inference مدل هنوز اثبات نشده است.
+- main پس از ادغام بازخوانی شد؛ workflow شرط actor رسمی pullfrog[bot] را دارد و provider پیش‌فرض nabeghe است. push/shell disabled، contents:read، بدون schedule/auto-merge.
+- هیچ secret read/write، provider retry، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: PR136_MERGED; CI_PASS; PULLFROG_ACTIVATION_CONFIG_ON_MAIN; MODEL_EXECUTION_PENDING_NEXT_PR; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
