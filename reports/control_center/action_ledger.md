@@ -2286,3 +2286,13 @@
 - docs/PULLFROG_SETUP.md نیز با سقف 4,500 کاراکتر همگام شد. commitها: script=f021a84c3fab45849000f5faab98d1f5fe96727e؛ tests=1eede57902fc245cc5da8c46d500ab95a975f044؛ setup=76db7a4108467b77e54b2d39d90bc39dd7f474b5.
 - این مرحله فقط code/test/docs روی شاخه است؛ CI هنوز باید اجرا شود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد.
 - وضعیت نهایی: COMPACT_PROMPT_REDUCED_TO_4500_CHARS; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-COMPACT-TEST-FIX — پیش از اقدام
+- هدف: رفع شکست تست budget در PR #126 و دقیق‌کردن راهنمای نحوه ارسال context.
+- شواهد: CI run 51776873565؛ 17 تست project_control موفق و 4/5 تست Pullfrog موفق؛ تست budget به‌علت افزودن متن به بخشی از CURRENT_TASK که در prompt انتخاب نمی‌شود، خطا را ایجاد نکرد. این خطای fixture/test است، نه شکست runtime.
+- محدوده: فقط tests/test_pullfrog_context.py و docs/PULLFROG_SETUP.md در شاخه fix/pullfrog-token-budget-20261225؛ بدون تغییر کد اجرایی/Workflow/provider/secret/billing/Console/PAPER/trading.
+- مجوز: اختیار مستمر مالک برای اصلاح تست/مستندات و CI غیرعملیاتی در PROJECT_CONTROL بخش 0 و درخواست جاری برای تکمیل Pullfrog؛ بدون merge به main یا dispatch.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- اصلاح برنامه‌ریزی‌شده: بزرگ‌کردن بخش واقعاً منتخب Pullfrog policy در fixture تا budget از حد بگذرد؛ اصلاح راهنما تا فقط snippetهای مأموریت/کار/اقدام بعدی و سیاست Pullfrog را شرح دهد.
+- وضعیت پیش از اقدام: TEST_FIX_ONLY; DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
