@@ -2286,3 +2286,12 @@
 - تلاش برای مشاهده سه لینک Pullfrog run در PRهای #117/#119/#123 ناموفق بود؛ هر سه URL از ابزار وب قابل دسترسی نیستند. بنابراین token usage، هزینه و نتیجه آن runها همچنان نامعلوم است.
 - run 51050805318 در GitHub Actions: job read-only completed/failure؛ step اجرای Pullfrog failure. CI run 51053807952 روی کد اصلاح context completed/success، اما این فقط CI است نه provider test.
 - نتیجه: DOCS_SYNCED_ON_BRANCH; WAITING_FOR_PR_CI; PULLFROG_COST_AND_QUOTA_UNVERIFIED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-VALIDATOR-COMPAT — پیش از اقدام
+- هدف: رفع شکست CI در PR #125 پس از بازنویسی STATE؛ علت محتمل حذف نشانگرهای دقیق الزامی validator برای PAPER و سبد رژیم جاری.
+- محدوده: فقط docs/STATE.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/provider/secret/billing/Console/PAPER/trading.
+- مجوز: اختیار مستمر مالک برای اصلاح مستندات و CI غیرعملیاتی در PROJECT_CONTROL بخش 0؛ پیام جاری تکمیل Pullfrog و ثبت اقدامات را پوشش می‌دهد. بدون merge به main.
+- پنج سند main پیش از اقدام بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 CI run 51776725385 conclusion=failure؛ جزئیات job از GitHub API این اتصال 404 برگرداند. با توجه به قرارداد validator، STATE باید شامل نشانگرهای دقیق «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» باشد؛ اصلاح صرفاً بازگرداندن این عبارات است.
+- وضعیت پیش از اقدام: DOCS_ONLY; CI_FAILURE_REMEDIATION; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
