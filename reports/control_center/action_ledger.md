@@ -2551,3 +2551,15 @@ STATE-RECOVERY — پیش از اقدام
 - Pullfrog bot پیش از ادغام دو بار خطای نبود ورودی prompt/name گزارش کرده بود؛ پس از ادغام هنوز dispatch/provider call انجام نشده و رفع خطا در عمل اثبات نشده است.
 - هیچ secret read، billing، Console/permission، provider/API call، Pullfrog dispatch، PAPER یا معامله انجام نشد. هزینه اجراهای قبلی و quota جاری همچنان نامعلوم است.
 - وضعیت نهایی اقدام: PR128_MERGED; CI_SUCCESS; FIVE_DOCS_READ_BACK; DOC_SYNC_BRANCH_READY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — پیش از اقدام
+- هدف: آماده‌سازی مسیر مدل رایگان OpenCode Zen برای حذف وابستگی مصرف توکن به Groq؛ بدون اجرای مدل.
+- شواهد رسمی: Pullfrog Model access می‌گوید free models هزینه توکن ندارند اما به OPENCODE_API_KEY نیاز دارند؛ OpenCode Console Models فهرست DeepSeek V4.1 Flash 1214 Free را با قیمت صفر و سیاست zero-retention/no-training نشان می‌دهد. منابع: https://pullfrog.com/docs/model-access و https://opencode.ai/docs/console/models .
+- مدل انتخابی پیشنهادی: opencode/deepseek-v4.1-flash-free؛ در workflow هم model و هم PULLFROG_MODEL pin می‌شوند تا تنظیم Console/Router نتواند مدل پولی را جایگزین کند.
+- محدوده: workflow، راهنمای setup، PROJECT_PLAN، STATE، CURRENT_TASK و action_ledger؛ branch مستقل fix/pullfrog-opencode-free-model-20261225.
+- گیت اجرا: confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST؛ no push, no shell; contents:read; بدون schedule/auto triggers.
+- credential: فقط نام OPENCODE_API_KEY به‌صورت env mapping؛ هیچ secret ساخته، خوانده یا چاپ نمی‌شود. تا زمانی که مالک کلید را در GitHub Actions secrets یا Pullfrog BYOK ذخیره نکند، اجرا در شروع متوقف می‌شود.
+- هیچ Router، کارت، اعتبار، auto-reload، paid fallback یا خرید فعال نمی‌شود. مدل رایگان موقت است و سهمیه‌اش تضمین دائمی ندارد؛ در صورت عدم دسترسی/429/quota توقف.
+- پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR128_MERGED; PR129_DOC_SYNC_PENDING; GROQ_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
