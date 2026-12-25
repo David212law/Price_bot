@@ -80,7 +80,7 @@ def build_prompt(documents: dict[str, str], checkout_commit: str) -> str:
         + "\\n\\nTASK\\n" + task
         + "\\n\\nNEXT\\n" + next_action
         + "\\n\\nPOLICY\\n"
-        "Manual-only workflow_dispatch; read-only; free quota/BYOK only; no billing/Router/card/paid "
+        "Manual-only, read-only workflow_dispatch; free quota/BYOK only; no billing/Router/card/paid "
         "fallback; no push/shell/approval/auto-merge.\\n"
         "PAPER ONLY; no secrets or real trades. Stop on uncertain quota/cost/rate limit; no retries. "
         "Report concise status/blockers. This is not authorization for a provider test."
