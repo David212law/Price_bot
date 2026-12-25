@@ -2336,3 +2336,12 @@
 - Job unit-tests، نصب وابستگی‌ها، هر دو compile و اجرای تست‌ها success شدند؛ تست جدید current_repository_documents_fit_compact_budget نیز در مجموعه تست‌ها اجرا شد.
 - این نتیجه صحت CI و عبور prompt فعلی از سقف محلی را نشان می‌دهد؛ اجرای مدل Pullfrog، سهمیه حساب یا هزینه runهای قبلی را ثابت نمی‌کند.
 - وضعیت: LIVE_CONTEXT_CI_PASS; PR126_OPEN_DRAFT; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-REBASE-RECOVERY — پیش از اقدام
+- هدف: بازپایه‌گذاری همگام‌سازی اسناد PR #125 پس از ادغام موفق PR #126 و رفع تداخل action_ledger.
+- شواهد: PR #126 با Squash در main ادغام شد؛ merge commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1. PR #125 پس از این ادغام diverged و mergeable=false شد؛ compare main...branch وضعیت diverged، ahead=34 و behind=1 را نشان داد. تداخل عمدتاً ناشی از تغییرات موازی action_ledger است.
+- محدوده: شاخه مستقل docs/pullfrog-state-sync-post-pr126-20261225 از main فعلی؛ انتقال مستندات/تست‌های غیرعملیاتی PR #125 به شاخه جدید، حفظ تاریخچه هر دو ledger و ثبت نتیجه. بدون تغییر Workflow اجرایی، provider call، dispatch، secret، billing، Console، permission، PAPER یا معامله.
+- مجوز: تأیید مالک برای ترتیب ادغام PR #126 سپس PR #125؛ اختیار مستمر برای مستندسازی/شاخه/PR و CI غیرعملیاتی. هیچ provider call یا تغییر امنیتی مجاز نیست.
+- پنج سند کامل main پس از ادغام #126 بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت پیش از اقدام: PR126_MERGED; PR125_DIVERGED; NEW_BRANCH_FROM_CURRENT_MAIN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
