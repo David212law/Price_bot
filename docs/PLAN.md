@@ -58,9 +58,10 @@
 - ابتدا فقط workflow_dispatch با confirmation دقیق RUN_READ_ONLY_TEST؛ بدون schedule/event trigger.
 - Console: push=disabled، shell=disabled، auto-merge=false، approval=false؛ سایر automationها خاموش.
 - فقط مدل رایگان یا BYOK با سهمیه رایگان تأییدشده؛ توکن مدل جدا از پلن است؛ Router/card ممنوع.
-- شاخه feat/pullfrog-multi-provider-20261225 مسیر انتخاب دستی Groq/Nabeghe/Z.ai را آماده می‌کند؛ Groq پیش‌فرض است. Nabeghe فقط با مدل nabeghe/free (توکن هدیه) مجاز؛ Z.ai تا تأیید سهمیه رایگان غیرفعال برای اجرا بماند. هیچ provider call/dispatch بدون تأیید هزینه.
-- PR #132 CI واحدها را پاس کرده (run=51828892507)؛ check خودکار Pullfrog به علت superseded شدن skipped شد (run=51828896029، job=160232865085). این رویداد اجرای مدل یا مصرف/هزینه را اثبات نمی‌کند؛ هیچ retry/dispatch تا تأیید سهمیه و هزینه مجاز نیست.
-- آزمون اول فقط خواندن پنج سند؛ سپس PR review و Issue triage مرحله‌ای؛ push/auto-merge خاموش.
+- PR #132 در 2026-12-25 با squash به main ادغام شد (merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2). انتخاب دستی Groq/Nabeghe/Z.ai در workflow اصلی موجود است؛ Groq پیش‌فرض، Nabeghe فقط با nabeghe/free (توکن هدیه)، و Z.ai فقط پس از اثبات سهمیه رایگان قابل اجراست.
+- CI واحدهای PR #132 روی head نهایی موفق بود (run=51829465410)؛ Pullfrog auto-check به علت superseded شدن skipped شد (run=51829467905). اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
+- هزینه/مصرف تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai نامعلوم است؛ تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه هیچ provider call یا dispatch انجام نشود.
+- گام بعد: بررسی read-only تنظیمات App/Hookdeck و runهای Actions؛ سپس آزمون فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
 
 ## F — ایمنی
 هیچ مرحله‌ای مجوز معامله واقعی، secret/credential/account/permission change، خرید یا merge به main نمی‌دهد. تغییرات در شاخه و PR؛ merge فقط با مجوز صریح مالک و CI موفق. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
