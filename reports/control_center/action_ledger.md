@@ -2321,3 +2321,11 @@
 - پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - محاسبه read-only روی snapshot فعلی main: prompt با منطق PR #126 برابر 2,437 کاراکتر است؛ سقف 4,500. آزمون دائمی به CI افزوده می‌شود تا این فرض در تغییرات آینده regress نشود.
 - وضعیت پیش از اقدام: TEST_ONLY; LIVE_DOC_PROMPT_ESTIMATE=2437; LIMIT=4500; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — نتیجه پس از اقدام
+- تست tests/test_pullfrog_context.py اکنون read_required_project_documents را روی ریشه checkout واقعی CI اجرا می‌کند، هر پنج سند را با گیت پروژه می‌خواند/اعتبارسنجی می‌کند، سپس build_prompt واقعی را اجرا و سقف 4,500 کاراکتر را assert می‌کند.
+- برآورد مستقل snapshot فعلی main برابر 2,437 کاراکتر از سقف 4,500 است؛ تست CI این شرط را در هر تغییر آینده دوباره بررسی می‌کند.
+- commit تست=1ba041150ab3b9b51d980865b542810bbe511b61؛ ثبت پیشینی ledger=71178cea0c69464feef1009ae1b44637b8f68585.
+- این تغییر فقط تست است؛ هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission، PAPER، معامله یا merge به main انجام نشد. CI جدید PR #126 باید روی head جدید اجرا شود.
+- وضعیت: LIVE_CONTEXT_TEST_ADDED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
