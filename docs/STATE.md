@@ -32,5 +32,5 @@
 - خرید، billing، اشتراک، کارت، auto-reload و fallback پولی ممنوع؛ quota/rate limit/هزینه نامعلوم = توقف امن.
 - CI سبز یا پیام آغازین bot به‌تنهایی اثبات اجرای موفق مدل یا review نیست.
 
-## فایل‌های اجباری
+## فایل‌های اجباری برای مطالعه
 PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md.
