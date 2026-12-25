@@ -2729,3 +2729,21 @@ STATE-RECOVERY — پیش از اقدام
 - PR #134 باز، non-draft، mergeable=true؛ diff نهایی فقط 5 فایل مستنداتی را تغییر می‌دهد؛ base main=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ head پیش از ثبت این نتیجه=fcdf6d7b5df89539a7aae0560464c8b44c695c9a.
 - Pullfrog auto-check PR #134 run=51830690159 skipped است؛ اجرای مدل/provider و مصرف توکن اثبات نشده. هیچ provider call، dispatch، secret access، billing یا PAPER انجام نشد.
 - وضعیت: DOCS_BUDGETS_PASS; CI_FINAL_HEAD_PASS; PR134_READY_FOR_SQUASH_MERGE; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+### ACT-20261225-PR134-POSTMERGE-LEDGER — پیش از اقدام
+- هدف: ثبت نتیجه واقعی ادغام PR #134 و CI نهایی در دفتر append-only؛ فقط مستندات.
+- مجوز: درخواست فعلی مالک برای تکمیل همه مراحل؛ فقط branch/PR/CI مستنداتی، بدون تغییر workflow، Hookdeck، provider، secret، billing یا PAPER.
+- مبنای main: d2ae39e7ba2fa15d9548df3d431424911b453c02؛ PR #134 با squash ادغام شده است.
+- پنج سند کامل از main در همین snapshot خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=f3154aaf5b36bb5b42314d355ed9e2d5a95746bd؛ PLAN=8b2648948c3da12548a0b1b80f4f25bb3d2cf70b؛ CURRENT_TASK=500215cab9b8811556d64f333093b5f25fc71133.
+- شواهد: PR #134 merged؛ merge commit=d2ae39e7ba2fa15d9548df3d431424911b453c02؛ CI run=51830832680 completed/success روی head=6ed4152036a29d7d4df8aa8f3269ff698963b493؛ Pullfrog auto-check run=51830831852 skipped.
+- وضعیت پیش از اقدام: PR134_MERGED; POSTMERGE_LEDGER_PENDING; HOOKDECK_DESTINATION_MISSING; PROVIDER_QUOTA_UNKNOWN; DOCS_ONLY.
+
+
+#### نتیجه ACT-20261225-PR134-POSTMERGE-LEDGER
+- PR #134 با squash در main ادغام شد؛ merge commit=d2ae39e7ba2fa15d9548df3d431424911b453c02. main و پنج سند پس از ادغام دوباره خوانده شدند.
+- fingerprintهای نهایی از یک snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=f3154aaf5b36bb5b42314d355ed9e2d5a95746bd؛ PLAN=8b2648948c3da12548a0b1b80f4f25bb3d2cf70b؛ CURRENT_TASK=500215cab9b8811556d64f333093b5f25fc71133.
+- CI نهایی PR #134 run=51830832680 completed/success روی head=6ed4152036a29d7d4df8aa8f3269ff698963b493؛ Pullfrog auto-check run=51830831852 completed/skipped، بنابراین مدل/provider اجرا نشد.
+- STATE=47 lines (limit 50)؛ docs/PLAN=4228 chars (limit 4500)؛ CURRENT_TASK=32 lines و یک کار/اقدام بعدی دارد.
+- Hookdeck همچنان بدون destination/connection/subscription است؛ 20 درخواست اخیر NO_CONNECTION. تکمیل نیازمند مقصد واقعی و تأیید تغییر است. Quota/cost ارائه‌دهنده‌ها نامعلوم؛ هیچ dispatch، provider call، secret access، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت نهایی: PR134_MERGED; POSTMERGE_READBACK_PASS; CI_PASS; HOOKDECK_ROUTE_BLOCKED_BY_DESTINATION; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
