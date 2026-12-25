@@ -2714,3 +2714,10 @@ STATE-RECOVERY — پیش از اقدام
 - CI روی head قبل از اصلاح هنوز در حال اجرا بود (run=51830569242، commit=1589791be1520367cab3e7794a50b8f1d73abd97) و برای پذیرش نهایی معتبر نیست؛ باید run جدید روی head اصلاح‌شده موفق شود.
 - Pullfrog auto-checkهای PR #133/#134 با conclusion=skipped خاتمه یافتند؛ هیچ مدل یا provider اجرا نشد.
 - وضعیت: DOCS_POLICY_BUDGET_FIXED; WAITING_FOR_CI_ON_FINAL_HEAD; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+#### اصلاح دوم CI بودجه اسناد — PR #134
+- run=51830594339 روی commit=683669bfee9db9b9d2cbf7173589f551c25d7072 شکست خورد؛ job unit-tests=160238278373؛ علت دقیق test_live_core_documents_fit_and_are_fully_injected: docs/PLAN.md برابر 4567 کاراکتر بود، درحالی‌که سقف منبع 4500 است.
+- اصلاح: بخش مستقل Hookdeck از docs/PLAN.md حذف شد؛ جزئیات Hookdeck در docs/STATE.md، docs/CURRENT_TASK.md و PROJECT_PLAN.md باقی است. docs/PLAN.md اکنون 4228 کاراکتر و بخش E برابر 895 کاراکتر است؛ هر دو زیر سقف‌های 4500 و 1200.
+- commit اصلاح دوم=cac0ffe6a2f1ff8729144bf63a8d8ae1be138152. run=51830620725 روی head قبلی 67f0fae9aaf1c51b27455a1aecf015aaea931b61 در زمان ثبت این یادداشت در حال اجرا بود و برای head نهایی معتبر نیست.
+- وضعیت: DOCUMENT_BUDGETS_WITHIN_LIMITS; WAITING_FOR_FINAL_CI; NO_PROVIDER_CALL; NO_DISPATCH.
