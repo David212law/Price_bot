@@ -2296,3 +2296,12 @@
 - پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - اصلاح برنامه‌ریزی‌شده: بزرگ‌کردن بخش واقعاً منتخب Pullfrog policy در fixture تا budget از حد بگذرد؛ اصلاح راهنما تا فقط snippetهای مأموریت/کار/اقدام بعدی و سیاست Pullfrog را شرح دهد.
 - وضعیت پیش از اقدام: TEST_FIX_ONLY; DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-COMPACT-TEST-FIX — نتیجه پس از اقدام
+- علت تست: fixture متن اضافه را به بخش CURRENT_TASK خارج از snippet انتخاب‌شده می‌افزود؛ بنابراین build_prompt به‌درستی آن را وارد prompt نمی‌کرد و تست budget fail نمی‌شد.
+- اصلاح: متن حجیم اکنون به بخش واقعی انتخاب‌شده در docs/PLAN.md fixture افزوده می‌شود؛ تست همچنان بررسی می‌کند prompt بدون truncate از سقف عبور کند و fail-closed شود.
+- docs/PULLFROG_SETUP.md اصلاح شد تا دقیقاً مشخص کند همه پنج سند کامل محلی خوانده می‌شوند اما فقط snippetهای mission/task/next action/Pullfrog policy و fingerprintها به مدل می‌رسند.
+- commits: preledger=4407003737037eb2340109406d81bc9af95c49fe؛ test=1b61b5e9c5647d4495862b9a7b28dfad5fcf3bbc؛ setup=a0567675fbec1c8ddcb630ae59fced6c63b1cf50.
+- هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد. CI مجدد باید روی head جدید اجرا شود.
+- وضعیت: TEST_FIX_COMMITTED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
