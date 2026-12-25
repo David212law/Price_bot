@@ -17,7 +17,7 @@
 
 ## مدیر و Pullfrog
 - PR #117 و PR #122 به main ادغام شده‌اند؛ Workflow Pullfrog دستی و فقط با confirmation دقیق RUN_READ_ONLY_TEST اجرا می‌شود.
-- Workflow در main: .github/workflows/pullfrog.yml؛ contents: read، push=disabled، shell=disabled؛ مدل pin شده groq/openai/gpt-oss-120b.
+- Workflow در main: .github/workflows/pullfrog.yml؛ contents: read، push=disabled، shell=disabled؛ مدل فعلی main هنوز groq/openai/gpt-oss-120b است؛ شاخه مهاجرت مدل رایگان را pin می‌کند.
 - PR #126 با commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1 و PR #128 با commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa در 2026-12-25 squash شدند. PR #126 سقف fail-closed context را به 4,500 کاراکتر کاهش می‌دهد؛ PR #128 ورودی‌های prompt/name را به workflow_dispatch افزود.
 - CI run 51779260732 روی head نهایی PR #126 موفق بود؛ این CI اجرای مدل یا سهمیه/هزینه provider را اثبات نمی‌کند.
 - Pullfrog trial run 51050805318 شکست خورد؛ HTTP 413 برای 13,172 توکن در برابر سقف 8,000 TPM. اجرای موفق مدل هنوز اثبات نشده است.
