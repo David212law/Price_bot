@@ -50,7 +50,7 @@ class PullfrogCompactContextTests(unittest.TestCase):
     def test_prompt_contains_five_fingerprints_and_compact_live_context(self):
         docs = fixture_documents()
         prompt = build_prompt(docs, "a" * 40)
-        self.assertIn("Validated checkout: " + "a" * 40, prompt)
+        self.assertIn("Checkout: " + "a" * 40, prompt)
         self.assertIn("Auditable PAPER only", prompt)
         self.assertIn("Verify Pullfrog read-only safely", prompt)
         self.assertIn("Check quota and prior run costs", prompt)

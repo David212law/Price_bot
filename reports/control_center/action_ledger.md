@@ -2532,3 +2532,75 @@ STATE-RECOVERY — پیش از اقدام
 - commitهای workflow=322900c34f49f92d5d7cae879fb7dba71b5c495a؛ guide=b7b7686c1cb8f980998fa19a9269502bc7990767.
 - هیچ Pullfrog dispatch، provider/API call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد. CI غیرعملیاتی لازم است.
 - وضعیت: DISPATCH_INPUT_SCHEMA_FIXED_ON_BRANCH; CONFIRMATION_GATE_PRESERVED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
+
+
+### ACT-20261225-PR128-MERGE — پیش از اقدام
+- هدف: ثبت نتیجه ادغام PR #128 و همگام‌سازی اسناد جاری با وضعیت واقعی Pullfrog.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger؛ شاخه مستقل docs/record-pr128-merge-20261225، بدون تغییر workflow/runtime یا provider execution.
+- مجوز: تأیید صریح مالک در گفتگو برای ادغام PR #128؛ اختیار مستمر برای مستندسازی، شاخه/PR و CI غیرعملیاتی.
+- پنج سند main پیش از این اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR128_MERGED; merge_commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa; CI=51818861160 SUCCESS; schema inputs prompt/name موجود در main؛ هنوز هیچ provider call/dispatch اجرا نشده؛ هزینه و quota نامعلوم.
+
+
+### ACT-20261225-PR128-MERGE — نتیجه پس از اقدام
+- PR #128 با مجوز صریح مالک، روش squash و expected_head_sha=f04afd40cdb03932daaaca664616bfe3c01d0f49 در main ادغام شد؛ merge commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa.
+- CI روی head نهایی PR #128 موفق بود: run=51818861160؛ تمام مراحل setup، dependency install، compile و unit tests موفق.
+- تغییرات PR فقط .github/workflows/pullfrog.yml، docs/PULLFROG_SETUP.md و action_ledger بود؛ prompt/name تعریف شدند، شرط دقیق confirmation حفظ شد، contents:read و push/shell disabled بدون تغییر ماندند.
+- پس از ادغام، پنج سند اجباری main دوباره خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- PROJECT_PLAN، STATE و CURRENT_TASK در این شاخه با merge commit #128، schema ورودی‌ها و اقدام بعدی همگام شدند.
+- Pullfrog bot پیش از ادغام دو بار خطای نبود ورودی prompt/name گزارش کرده بود؛ پس از ادغام هنوز dispatch/provider call انجام نشده و رفع خطا در عمل اثبات نشده است.
+- هیچ secret read، billing، Console/permission، provider/API call، Pullfrog dispatch، PAPER یا معامله انجام نشد. هزینه اجراهای قبلی و quota جاری همچنان نامعلوم است.
+- وضعیت نهایی اقدام: PR128_MERGED; CI_SUCCESS; FIVE_DOCS_READ_BACK; DOC_SYNC_BRANCH_READY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — پیش از اقدام
+- هدف: آماده‌سازی مسیر مدل رایگان OpenCode Zen برای حذف وابستگی مصرف توکن به Groq؛ بدون اجرای مدل.
+- شواهد رسمی: Pullfrog Model access می‌گوید free models هزینه توکن ندارند اما به OPENCODE_API_KEY نیاز دارند؛ OpenCode Console Models فهرست DeepSeek V4.1 Flash 1214 Free را با قیمت صفر و سیاست zero-retention/no-training نشان می‌دهد. منابع: https://pullfrog.com/docs/model-access و https://opencode.ai/docs/console/models .
+- مدل انتخابی پیشنهادی: opencode/deepseek-v4.1-flash-free؛ در workflow هم model و هم PULLFROG_MODEL pin می‌شوند تا تنظیم Console/Router نتواند مدل پولی را جایگزین کند.
+- محدوده: workflow، راهنمای setup، PROJECT_PLAN، STATE، CURRENT_TASK و action_ledger؛ branch مستقل fix/pullfrog-opencode-free-model-20261225.
+- گیت اجرا: confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST؛ no push, no shell; contents:read; بدون schedule/auto triggers.
+- credential: فقط نام OPENCODE_API_KEY به‌صورت env mapping؛ هیچ secret ساخته، خوانده یا چاپ نمی‌شود. تا زمانی که مالک کلید را در GitHub Actions secrets یا Pullfrog BYOK ذخیره نکند، اجرا در شروع متوقف می‌شود.
+- هیچ Router، کارت، اعتبار، auto-reload، paid fallback یا خرید فعال نمی‌شود. مدل رایگان موقت است و سهمیه‌اش تضمین دائمی ندارد؛ در صورت عدم دسترسی/429/quota توقف.
+- پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR128_MERGED; PR129_DOC_SYNC_PENDING; GROQ_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — نتیجه پس از اقدام
+- Workflow در شاخه کاری از Groq به مدل رایگان OpenCode تغییر کرد: `opencode/deepseek-v4.1-flash-free`; متغیر `PULLFROG_MODEL` نیز روی همان مدل pin شد تا انتخاب Console/Router نتواند مدل پولی را override کند.
+- تنها credential موردنیاز `OPENCODE_API_KEY` است و فقط به env همان step نگاشت می‌شود؛ مقدار secret خوانده/ساخته/چاپ نشده است. بدون این credential، اجرا باید در شروع fail-closed شود.
+- مدل طبق فهرست رسمی OpenCode در حال حاضر قیمت ورودی/خروجی صفر و سیاست zero-retention/no-training دارد؛ رایگان‌بودن موقت است و محدودیت/ظرفیت آینده تضمین نشده است.
+- docs/PULLFROG_SETUP.md، PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند. گیت دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و عدم وجود trigger خودکار حفظ شدند.
+- پنج سند کامل main قبل از اقدام خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
+- وضعیت: FREE_MODEL_PINNED_ON_BRANCH; WAITING_FOR_CI_AND_PR; OPENCODE_API_KEY_NOT_CONFIGURED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — اصلاح مستندات پس از بازبینی
+- پس از بازخوانی، STATE و CURRENT_TASK صریحاً بین وضعیت فعلی main (هنوز Groq) و شاخه مهاجرت (OpenCode Free) تفکیک شدند؛ راهنمای setup نیز توضیح BYOK را با مسیر OpenCode هماهنگ کرد.
+- این اصلاح صرفاً مستنداتی است؛ هیچ provider call، dispatch، secret، billing، Router یا تغییر حسابی انجام نشد.
+
+
+### ACT-20261225-PULLFROG-GROQ-RESTORE — تصمیم و اقدام اصلاحی
+- به‌دلیل وجود مسیر Groq از قبل، PR مهاجرت OpenCode به مسیر پیشنهادی DeepSeek لغو شد؛ مستندات فعلی Pullfrog free models را Big Pickle، Flint و MiMo معرفی می‌کند و DeepSeek را به‌عنوان free model قطعی برای این مسیر تضمین نمی‌کند.
+- PR #130 اصلاح می‌شود تا `groq/openai/gpt-oss-120b` و secret موجود `GROQ_API_KEY` را حفظ کند؛ هیچ کلید یا secret خوانده/تغییر داده نمی‌شود.
+- Context builder به‌جای ارسال بخش کامل سیاست، خلاصه کنترل‌شده می‌فرستد و سقف prompt را به 1,800 کاراکتر کاهش می‌دهد؛ پنج سند همچنان کامل محلی خوانده و اعتبارسنجی می‌شوند. بودجه بخش سیاست 1,200 کاراکتر است؛ عبور از آن fail-closed.
+- این فشرده‌سازی فقط احتمال خطای 413 را کاهش می‌دهد؛ موفقیت درخواست/سهمیه/هزینه را اثبات نمی‌کند. سقف رسمی فعلی مدل 8K TPM و 200K TPD است؛ سهمیه باقی‌مانده حساب نامعلوم.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
+- پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت: GROQ_RETAINED_ON_PR130; PROMPT_BUDGET=1800_CHARS; CI_PENDING; GROQ_QUOTA_AND_HISTORICAL_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+### ACT-20261225-PR130-CI-TEST-FIX — پیش از اقدام
+- هدف: رفع شکست تست واحد PR #130 که assertion قدیمی `Validated checkout:` را در برابر برچسب فعلی `Checkout:` انتظار دارد.
+- محدوده: فقط اصلاح assertion تست و ثبت نتیجه در action_ledger روی شاخه موجود PR #130؛ بدون تغییر workflow/provider/model یا تنظیمات حساب.
+- مبنا: پنج سند main در همین نوبت خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ docs/STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- وضعیت پیش از اقدام: PR130_OPEN; CI run=51820091988 FAILURE فقط در test_prompt_contains_five_fingerprints_and_compact_live_context؛ علت AssertionError برای متن `Validated checkout:`؛ هیچ provider call/dispatch انجام نشده است.
+- ایمنی: بدون secret access، provider/API call، dispatch، billing، Router، PAPER یا معامله؛ پس از اصلاح CI دوباره بررسی می‌شود.
+
+
+### ACT-20261225-PR130-CI-TEST-FIX — نتیجه پس از اقدام
+- assertion تست از `Validated checkout:` به `Checkout:` همسان شد؛ رفتار اجرایی، سقف prompt، مدل Groq، نگاشت secret و گیت‌های ایمنی تغییر نکردند.
+- commit اصلاح تست=63b33d026859a2324f51359a302f09b44fe356f0؛ اصلاح روی شاخه PR #130 ثبت شد.
+- نتیجه نهایی CI برای head جدید هنوز در انتظار است؛ تا دریافت نتیجه، PR ادغام نمی‌شود.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: TEST_ASSERTION_ALIGNED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.

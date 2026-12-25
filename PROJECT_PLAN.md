@@ -405,11 +405,13 @@
 ## G12 — تکمیل دستیار خودکار و Pullfrog (تصمیم صریح مالک، 2026-12-22)
 
 - هدف: مدیر GitHub کم‌کدنویسی برای PR review، Issue triage و گزارش، با اولویت ابزارهای آماده/GitHub-native و سهمیه رایگان.
-- Pullfrog manual-only workflow در main است؛ PR #117 و PR #122 ادغام شده‌اند. PR #126 در 2026-12-25 با squash merge commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1 ادغام شد.
+- Pullfrog manual-only workflow در main است؛ PRهای #117، #122، #126 و #128 ادغام شده‌اند. PR #126 با commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1 و PR #128 با commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa در 2026-12-25 squash شدند.
 - نسخه main اکنون scripts/pullfrog_context.py را با سقف fail-closed برابر 4,500 کاراکتر اجرا می‌کند؛ هر پنج سند کامل محلی خوانده و اعتبارسنجی می‌شوند، اما فقط brief منتخب و fingerprintها به مدل می‌رسند. CI دقیق PR #126 روی head=41e1f9e954c1681d40101a4291e0c6de7aa78483 با run=51779260732 موفق بود.
 - Pullfrog read-only trial run 51050805318 شکست خورد؛ HTTP 413 برای درخواست 13,172 توکن در برابر سقف 8,000 TPM. اصلاح prompt هنوز موفقیت provider/model را اثبات نمی‌کند.
 - لینک‌های run مربوط به PRهای #117، #119 و #123 از اتصال فعلی قابل دسترسی نیستند؛ هزینه/مصرف آن‌ها نامعلوم است. سهمیه باقی‌مانده حساب و هزینه اجرای قبلی بدون Usage/Limits یا شواهد معتبر provider قابل اثبات نیست.
 - PR #121 باز/Draft و مستقل است؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
-- اقدام بعدی: تکمیل همگام‌سازی اسناد وضعیت پس از ادغام #126، سپس رفع مانع مشاهده‌پذیری سهمیه و هزینه؛ تا آن زمان هیچ dispatch یا provider call انجام نشود.
+- PR #128 ورودی‌های workflow_dispatch به نام‌های prompt و name را اضافه کرد؛ اجرای job فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST ممکن است. CI نهایی PR #128 run=51818861160 موفق بود.
+- PR #130 مسیر موجود Groq را حفظ می‌کند: `groq/openai/gpt-oss-120b` + `GROQ_API_KEY`. Context builder prompt را تا سقف 1,800 کاراکتر فشرده می‌کند تا احتمال عبور از سقف 8K TPM کاهش یابد؛ این کار به‌تنهایی موفقیت provider را تضمین نمی‌کند.
+- اقدام بعدی: پس از CI، سهمیه واقعی و هزینه‌های تاریخی Groq باید تأیید شود؛ تا آن زمان هیچ dispatch/provider call انجام نشود.
 - محدودیت‌ها: فقط سهمیه رایگان؛ بدون billing، خرید، کارت، Router، paid fallback یا auto-reload. code push، shell، approval، auto-merge و automationهای خودکار خاموش. PAPER ONLY؛ secret/credential خوانده یا چاپ نشود.
 - معیار پذیرش: اجرای واقعی read-only با شواهد پنج سند/fingerprint، هزینه صفر یا مصرف در سهمیه رایگان، log قابل بررسی، و توقف امن در quota/rate-limit. صرف نصب App، پیام bot یا CI سبز موفقیت محسوب نمی‌شود.
