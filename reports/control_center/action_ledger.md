@@ -2374,3 +2374,14 @@
 - شواهد: PR #125 head پیش از اقدام=4d2207ff7ba726a520b629beb6dab106c08c0e28؛ CI run 51777899529 completed/success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. این‌ها فقط CI هستند، نه اجرای مدل.
 - طرح اصلاح: در STATE/G12 سقف 14,000 را به‌عنوان وضعیت main نگه داریم و PR #126 با 4,500 را صرفاً تغییر پیشنهادی/منتظر merge بنویسیم؛ هزینه و سهمیه Groq نامعلوم بماند؛ اقدام بعدی صرفاً حل blocker مشاهده‌پذیری و عدم provider call تا روشن‌شدن آن باشد.
 - وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_CI_PASS; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-DOC-CONSISTENCY — نتیجه پس از اقدام
+- ثبت پیشینی در commit=`ccceb3e429b325f886d7776513a6d79ae11e5807` انجام شد.
+- docs/STATE.md اصلاح شد: main همچنان سقف 14,000 chars دارد؛ PR #126 با سقف پیشنهادی 4,500 chars تا زمان merge صرفاً پیشنهاد است؛ ممیزی quota و نامعلوم‌بودن هزینه اجراهای قبلی ثبت شد.
+- PROJECT_PLAN.md بخش G12 با وضعیت واقعی PR #125/#126، CIهای موفق و مانع هزینه/quota همگام شد.
+- docs/CURRENT_TASK.md وضعیت و اقدام بعدی را دقیق کرد: هیچ provider/API request یا dispatch تا روشن‌شدن هزینه قبلی و quota انجام نشود.
+- commitهای سندی: STATE=`832c724aee0d8bee6bf585bbe8230a3bbdfc721c`؛ PROJECT_PLAN=`3f7762e282ba52bee2c750b0225dcdacc1c6ff0f`؛ CURRENT_TASK=`9fbc5cf77550ef823d35fc84bfa35ab420ea7811`.
+- CI قبلی روی head پیش از این اصلاحات موفق بود (PR #125 run 51777899529)، اما تغییرات سندی جدید باید روی head نهایی دوباره CI شوند. PR #125 همچنان Draft و merge نشده است.
+- هیچ کد اجرایی، Workflow، secret، billing، Console، permission، provider call، dispatch، PAPER یا معامله تغییر/اجرا نشد. هیچ merge به main انجام نشد.
+- وضعیت: DOCS_SYNCED_ON_PR125_BRANCH; WAITING_FOR_FINAL_CI; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
