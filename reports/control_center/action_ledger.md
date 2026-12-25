@@ -2335,3 +2335,10 @@
 - commit STATE=216def2f085698610f4f9e80141c3cf16426f8c5؛ preledger=8b4e0c8553dca65e4d09001dec4b904a4227e89c.
 - هیچ کد اجرایی، Workflow، provider، secret، billing، Console، PAPER یا معامله تغییر نکرد. CI جدید PR #125 باید روی head جدید اجرا شود.
 - وضعیت: REQUIRED_HEADING_RESTORED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-STATE-RECOVERY — CI نتیجه نهایی
+- پس از اصلاح نشانگرهای STATE و تاریخ تست، CI run 51777154655 روی کد/اسناد head `8ed3bb0ff868e8517b7275fcd5c4728971e7c1bd` با conclusion=success تکمیل شد.
+- Job unit-tests، نصب وابستگی‌ها، دو مرحله compile و همه تست‌ها success شدند. دو CI شکست‌خورده قبلی نیز با شواهد و اصلاحاتشان در همین ledger حفظ شدند.
+- تغییر پس از CI صرفاً ثبت همین نتیجه در ledger است؛ کد/تست/STATE پس از head آزموده‌شده تغییر نکرده است.
+- وضعیت: DOCS_SYNC_CI_PASS; PR125_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
