@@ -2679,3 +2679,11 @@ STATE-RECOVERY — پیش از اقدام
 - نتیجه: GitHub webhook source دریافت می‌کند اما delivery/notification workflow از Hookdeck کامل نیست. برای تکمیل باید مقصد واقعی و مسیر subscription مشخص شود؛ هیچ مقصد/URL دلخواهی حدس زده نشد.
 - محدودیت هزینه: quota/هزینه تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai همچنان نامعلوم است؛ هیچ provider call، Pullfrog dispatch، workflow dispatch، secret access، billing یا پرداخت انجام نشد.
 - وضعیت نهایی این مرحله: DOCS_SYNCED_ON_BRANCH; HOOKDECK_SOURCE_EXISTS_BUT_NO_CONNECTION/DESTINATION/SUBSCRIPTION; NO_NEW_MAIN_FAILURE_IN_LATEST_100_RUNS; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE. PR/CI مستنداتی در انتظار ایجاد/بررسی است.
+
+
+#### تکمیل پیش از ادغام PR #133
+- PR #133 ایجاد شد: https://github.com/David212law/Price_bot/pull/133؛ base=main؛ head=35e2295b8796e1b4a94234792fde638fdbda2b97؛ mergeable=true؛ open؛ non-draft.
+- diff نهایی فقط 6 فایل مستنداتی را تغییر می‌دهد: PROJECT_PLAN.md، docs/CURRENT_TASK.md، docs/PLAN.md، docs/PULLFROG_SETUP.md، docs/STATE.md و reports/control_center/action_ledger.md. هیچ workflow، کد اجرایی، secret، permission یا تنظیم هزینه‌ای تغییر نکرد.
+- وضعیت CI/check روی head: combined status بدون status check و check-runs total_count=0؛ به‌علت docs-only بودن تغییرات، workflow تست کد اجرا نشده است. branch protection روی main نیز enabled=false گزارش شد. بنابراین هیچ ادعای CI PASS برای PR #133 مطرح نمی‌شود؛ تغییرات صرفاً مستنداتی‌اند.
+- تصمیم ادغام: درخواست صریح فعلی مالک برای تکمیل همه مراحل، به‌عنوان مجوز مشخص این همگام‌سازی مستنداتی و PR #133 ثبت شد؛ merge فقط پس از بازبینی diff docs-only و mergeable=true، بدون دور زدن هیچ check موجود.
+- وضعیت: PR133_READY_FOR_SQUASH_MERGE; DOCS_ONLY; NO_CODE_OR_WORKFLOW_CHANGE; NO_CHECK_RUNS_CONFIGURED.
