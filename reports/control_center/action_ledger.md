@@ -2617,3 +2617,15 @@ STATE-RECOVERY — پیش از اقدام
 - ثبت وضعیت ادغام PR #130 و مانع quota/cost؛ PR #129 به‌عنوان PR عقب‌افتاده و ادغام‌نشده ثبت شد.
 - هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
 - وضعیت: PR130_MERGED; CI_SUCCESS; DOCSYNC_PR_PENDING; GROQ_QUOTA_AND_HISTORICAL_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH.
+
+
+### ACT-20261225-PULLFROG-MULTI-PROVIDER — پیش از اقدام
+- هدف: اتصال گزینه‌های موجود Groq، Nabeghe و Z.ai به workflow Pullfrog با انتخاب دستی provider؛ بدون اجرای مدل.
+- محدوده: شاخه مستقل feat/pullfrog-multi-provider-20261225؛ workflow، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و این ledger.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای تکمیل امن Pullfrog، تغییر workflow در branch/PR و CI غیرعملیاتی؛ بدون merge به main.
+- پنج سند کامل main در همین snapshot خوانده شدند؛ blob SHA: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7413d051e9237053ebc162dc720a8dbef501f450؛ docs/STATE=a21474f68cbfd165317bf7eb62fdd2b91c9b13e3؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=739ead3f34a5e11eae636ef266e5658515067d86.
+- شواهد کد موجود: scripts/control_center.py از NABEGHE_API_KEY و ZHIPU_API_KEY با endpointهای Nabeghe و Z.ai پشتیبانی می‌کند؛ archive/disabled_agents/bale/bale_chat.yml نام secret قدیمی نابغه را NANBEIGE_API_KEY و Z.ai را ZHIPU_API_KEY نگاشت کرده است. مقادیر secret خوانده نمی‌شوند.
+- شواهد Pullfrog: مستند رسمی OpenAI-compatible endpoints از named endpoints و envهای OPENAI_COMPATIBLE_<NAME>_* پشتیبانی می‌کند؛ مدل در هر اجرا انتخاب می‌شود. Nabeghe/free فقط از توکن هدیهٔ همین گروه استفاده می‌کند؛ Z.ai رایگان‌بودن سهمیه حساب را هنوز اثبات نکرده است.
+- طراحی: ورودی انتخاب دستی groq/nabeghe/zai؛ Groq پیش‌فرض حفظ می‌شود. Nabeghe endpoint/model: https://nabegheapi.ir/v1 / nabeghe/free؛ Z.ai endpoint/model: https://api.z.ai/api/paas/v4 / glm-4.7-flash. Context/output محافظه‌کارانه تنظیم می‌شود.
+- ایمنی: confirmation دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و عدم وجود trigger خودکار حفظ؛ هیچ provider/API call، Pullfrog dispatch، secret read/write، billing، Router، auto-reload، PAPER یا معامله انجام نمی‌شود. هیچ merge به main انجام نمی‌شود.
+- وضعیت پیش از اقدام: GROQ_ONLY_IN_PULLFROG_WORKFLOW; NABEGHE_AND_ZAI_EXIST_IN_PROJECT_CODE; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING.
