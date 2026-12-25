@@ -2563,3 +2563,13 @@ STATE-RECOVERY — پیش از اقدام
 - هیچ Router، کارت، اعتبار، auto-reload، paid fallback یا خرید فعال نمی‌شود. مدل رایگان موقت است و سهمیه‌اش تضمین دائمی ندارد؛ در صورت عدم دسترسی/429/quota توقف.
 - پنج سند کامل main پیش از اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - وضعیت پیش از اقدام: PR128_MERGED; PR129_DOC_SYNC_PENDING; GROQ_USAGE_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-FREE-MODEL — نتیجه پس از اقدام
+- Workflow در شاخه کاری از Groq به مدل رایگان OpenCode تغییر کرد: `opencode/deepseek-v4.1-flash-free`; متغیر `PULLFROG_MODEL` نیز روی همان مدل pin شد تا انتخاب Console/Router نتواند مدل پولی را override کند.
+- تنها credential موردنیاز `OPENCODE_API_KEY` است و فقط به env همان step نگاشت می‌شود؛ مقدار secret خوانده/ساخته/چاپ نشده است. بدون این credential، اجرا باید در شروع fail-closed شود.
+- مدل طبق فهرست رسمی OpenCode در حال حاضر قیمت ورودی/خروجی صفر و سیاست zero-retention/no-training دارد؛ رایگان‌بودن موقت است و محدودیت/ظرفیت آینده تضمین نشده است.
+- docs/PULLFROG_SETUP.md، PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند. گیت دقیق RUN_READ_ONLY_TEST، contents:read، push/shell disabled و عدم وجود trigger خودکار حفظ شدند.
+- پنج سند کامل main قبل از اقدام خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، کارت، اعتبار، auto-reload، PAPER یا معامله انجام نشد.
+- وضعیت: FREE_MODEL_PINNED_ON_BRANCH; WAITING_FOR_CI_AND_PR; OPENCODE_API_KEY_NOT_CONFIGURED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
