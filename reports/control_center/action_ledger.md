@@ -2354,3 +2354,13 @@
 - مستندات رسمی عمومی: Groq برای openai/gpt-oss-120b در Free Plan سقف پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD منتشر می‌کند؛ مقدار دقیق سازمان در Limits page حساب دیده می‌شود. مستندات می‌گویند remaining-token و remaining-request در response headers ارائه می‌شوند؛ این نیازمند یک درخواست API است. Pullfrog Free plan مدل‌توکن را شامل نمی‌شود؛ مصرف مدل جداگانه است.
 - تصمیم پیش از اقدام: هیچ inference/API request، dispatch یا retry انجام نشود تا هزینه اجرای قبلی و سهمیه/هزینه فعلی حساب بدون ابهام تأیید شوند. فقط ثبت و ممیزی read-only مجاز است.
 - وضعیت: QUOTA_AUDIT_READ_ONLY; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-GROQ-QUOTA-ALTERNATIVE-AUDIT — نتیجه پس از اقدام
+- ثبت پیشینی این ممیزی در commit ledger=`c64360b05589bcb32ecd2f504890fd845e661a7c` انجام شد.
+- راه مستقلِ بدون دسترسی به Groq Console و بدون درخواست از API برای خواندن سهمیه باقی‌مانده حساب پیدا نشد. مستندات رسمی فقط دو راه را مستند می‌کنند: مشاهدهٔ مقدار دقیق در Groq Console → Limits/Usage، یا خواندن هدرهای remaining از پاسخ API؛ روش دوم مستلزم ارسال درخواست به provider است و نمی‌تواند پیش از احراز هزینه اجرا شود.
+- سقف پایه منتشرشده برای Groq Free / openai/gpt-oss-120b برابر 8K TPM و 200K TPD است؛ این فقط سقف پایه عمومی است، نه مقدار باقی‌مانده حساب و نه تأیید رایگان‌بودن یا صفر بودن هزینه اجراهای قبلی.
+- Pullfrog Free هزینهٔ مدل را پوشش نمی‌دهد؛ بنابراین «رایگان بودن Pullfrog» به معنی رایگان بودن inference نیست.
+- نتیجه: هیچ راه امن و مستقل برای اثبات current remaining quota و prior-run cost از اتصال فعلی وجود ندارد. PR #125 و #126 باز/Draft/mergeable و ادغام‌نشده باقی ماندند. هیچ provider call، API inference، dispatch، retry، secret read، billing، Console/permission change، PAPER یا معامله انجام نشد.
+- اقدام بعدی ایمن: نگه‌داشتن Pullfrog در حالت دستی/read-only و غیرفعال ماندن هر trigger خودکار؛ تا زمانی که Usage/Limits یا شواهد رسمی هزینه و quota قابل‌دسترسی شود، هیچ مدل‌اجرا انجام نشود. تکمیل عملیاتی Pullfrog هنوز PASS نیست.
+- وضعیت نهایی: QUOTA_AUDIT_RECORDED; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; PULLFROG_NOT_ACCEPTED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
