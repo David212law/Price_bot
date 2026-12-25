@@ -2526,7 +2526,7 @@ STATE-RECOVERY — پیش از اقدام
 
 ### ACT-20261225-PULLFROG-DISPATCH-INPUTS — نتیجه پس از اقدام
 - .github/workflows/pullfrog.yml اکنون ورودی‌های اختیاری prompt و name و run-name مطابق راهنمای رسمی Pullfrog دارد؛ confirmation نیز optional با default خالی است تا dispatch خودکار بدون تأیید اجرا نشود.
-- شرط job فقط وقتی برقرار است که confirmation دقیق RUN_READ_ONLY_TEST باشد یا prompt ارسالی از Pullfrog Console با همین عبارت آغاز شود. متن prompt ارسالی app به مدل داده نمی‌شود؛ action همچنان prompt فشرده و اعتبارسنجی‌شده scripts/pullfrog_context.py را دریافت می‌کند.
+- شرط job فقط وقتی برقرار است که confirmation دقیق RUN_READ_ONLY_TEST باشد یا prompt ارسالی از Pullfrog Console دقیقاً برابر همین عبارت باشد. متن prompt ارسالی app به مدل داده نمی‌شود؛ action همچنان prompt فشرده و اعتبارسنجی‌شده scripts/pullfrog_context.py را دریافت می‌کند.
 - docs/PULLFROG_SETUP.md با schema و روش تأیید دستی همگام شد. push/shell disabled، contents:read، مدل pin شده و نگاشت secret بدون تغییر باقی ماندند.
 - شواهد مبنا: Pullfrog bot comment در PR #127 (issuecomment-8071693105)؛ راهنمای رسمی: https://pullfrog.com/docs/getting-started .
 - commitهای workflow=322900c34f49f92d5d7cae879fb7dba71b5c495a؛ guide=b7b7686c1cb8f980998fa19a9269502bc7990767.
