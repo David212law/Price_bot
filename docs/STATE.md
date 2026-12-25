@@ -23,8 +23,9 @@
 - Pullfrog trial run 51050805318 شکست خورد؛ HTTP 413 برای 13,172 توکن در برابر سقف 8,000 TPM. اجرای موفق مدل هنوز اثبات نشده است.
 - PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
 - لینک runهای Pullfrog برای PRهای #117، #119 و #123 از اتصال فعلی قابل دسترسی نیستند؛ هزینه/مصرف آن‌ها و سهمیه فعلی حساب نامعلوم است.
-- CI نهایی PR #128 run=51818861160 موفق بود؛ شرط job فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST برقرار می‌شود. Pullfrog bot قبل از ادغام هنوز خطای نبود ورودی را کامنت کرد؛ پس از ادغام هنوز dispatch/provider call انجام نشده است.
-- تا روشن‌شدن هزینه اجراهای قبلی و سهمیه جاری، هیچ dispatch یا provider call انجام نشود.
+- CI نهایی PR #128 run=51818861160 موفق بود؛ شرط job فقط با confirmation یا prompt دقیقاً برابر RUN_READ_ONLY_TEST برقرار می‌شود.
+- شاخه مهاجرت مدل رایگان، `opencode/deepseek-v4.1-flash-free` را با `PULLFROG_MODEL` pin می‌کند؛ OpenCode قیمت صفر و zero-retention/no-training را برای این مدل اعلام می‌کند. این پیشنهاد موقت است و به `OPENCODE_API_KEY` نیاز دارد؛ secret هنوز توسط مالک تنظیم نشده است.
+- تا ایجاد credential رایگان و تأیید CI/ادغام، هیچ dispatch یا provider call انجام نشود. هزینه runهای قبلی Groq همچنان نامعلوم است.
 
 ## قواعد حیاتی
 - PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر مجوز حساب.
