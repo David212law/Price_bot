@@ -2305,3 +2305,10 @@
 - commits: preledger=4407003737037eb2340109406d81bc9af95c49fe؛ test=1b61b5e9c5647d4495862b9a7b28dfad5fcf3bbc؛ setup=a0567675fbec1c8ddcb630ae59fced6c63b1cf50.
 - هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد. CI مجدد باید روی head جدید اجرا شود.
 - وضعیت: TEST_FIX_COMMITTED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — CI result
+- PR #126: https://github.com/David212law/Price_bot/pull/126؛ head آزموده‌شده ba01bcfa65ae9570aadf6e036a52aa56316a8322؛ CI run 51777010032، Control Center Tests، completed/success.
+- Job unit-tests موفق؛ checkout، setup Python، نصب وابستگی‌های PAPER، compile کنترل‌سنتر، compile موتور پژوهش و اجرای همه تست‌ها success.
+- CI روی کد و تست جدید انجام شده؛ تغییر بعدی فقط ثبت این رکورد در ledger است. این موفقیت فقط صحت تست/compile را نشان می‌دهد و TPM یا اجرای provider را اثبات نمی‌کند.
+- وضعیت: CODE_TEST_CI_PASS; PR126_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
