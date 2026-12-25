@@ -232,7 +232,7 @@ PAPER ONLY
             read_required_project_documents,
         )
         from scripts.project_control import ROOT
-        documents = read_required_project_documents(ROOT, today=date(2026, 12, 22))  # Keep fixture date and required STATE markers aligned with the 2026-12-22 state.
+        documents = read_required_project_documents(ROOT, today=date.today())  # Validate the repository STATE against the actual CI date.
         total_chars = sum(len(documents[path]) for path in REQUIRED_PROJECT_DOCUMENTS)
         self.assertLessEqual(total_chars, MAX_PROJECT_CONTEXT_CHARS)
         self.assertLessEqual(MAX_PROJECT_CONTEXT_CHARS, 300_000)
