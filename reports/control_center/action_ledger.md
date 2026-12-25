@@ -2266,3 +2266,14 @@
 - پنج سند main و fingerprint همان snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
 - محدوده: فقط squash merge همین PR با expected_head_sha دقیق؛ پس از آن تأیید merge commit، CI و بازخوانی پنج سند از main. بدون provider call، dispatch، secret read، billing، Console change، permission change، PAPER یا معامله.
 - وضعیت پیش از اقدام: OWNER_EXPLICITLY_APPROVED_PR122_MAIN_MERGE; EXACT_HEAD_CI_PASS; REVIEWED_DIFF; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-STATE-RECOVERY — پیش از اقدام
+- زمان: 2026-12-25؛ هدف: بازیابی ضدفراموشی و همگام‌سازی STATE/CURRENT_TASK/PROJECT_PLAN با وضعیت واقعی PRها و Pullfrog.
+- علت: اسناد main هنوز PR #122 را باز و Draft می‌دانند، درحالی‌که GitHub PR #122 را merged نشان می‌دهد؛ وضعیت اجرای Pullfrog نیز با شواهد جدید باید دقیق ثبت شود.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای بازیابی مستندسازی، شاخه/PR و CI غیرعملیاتی؛ پیام فعلی مالک تکمیل Pullfrog و ثبت همه اقدامات را تأیید می‌کند. این اقدام صرفاً مستندسازی است و مجوز merge به main یا اجرای provider نمی‌دهد.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md، PROJECT_PLAN.md و همین action_ledger.md در شاخه مستقل docs/pullfrog-current-state-sync-20261225؛ بدون تغییر workflow، کد اجرایی، secret، permission، Console، billing، provider call، Pullfrog dispatch، PAPER یا معامله.
+- شواهد: PR #122 merged در commit 765fd660a5df16b58da2e7cb7110c7db150aacb9؛ PR #123 merged فقط در شاخه PR #122 و تغییر تست fingerprint در PR #122 موجود است. PR #121 همچنان Draft/open/unmerged با head 2ab2ad5757fb5ec6e475d03aa5447d79cbcb1ac3 است. Pullfrog trial run 51050805318 در GitHub Actions شکست خورده؛ job read-only failure، مرحله Pullfrog failure؛ شواهد قبلی نشان HTTP 413 و درخواست 13,172 توکن در برابر 8,000 TPM.
+- Pullfrog run links مربوط به PRهای #117، #119 و #123 از این اتصال قابل دسترسی نیستند؛ هیچ مصرف/هزینه یا موفقیت مدل از آن‌ها قابل تأیید نیست. سهمیه و تنظیمات Console فقط طبق اعلام قبلی مالک شناخته می‌شوند و اکنون مستقلاً قابل تأیید نیستند.
+- شرط توقف: تا روشن‌شدن هزینه/مصرف اجرای قبلی و سهمیه جاری رایگان، هیچ Pullfrog dispatch یا provider call انجام نشود؛ در صورت هزینه نامعلوم/429/quota/billing توقف امن. PRها فقط با CI و مجوز مربوطه؛ هیچ merge به main در این اقدام.
+- وضعیت پیش از اقدام: DOCS_RECOVERY_ONLY; BRANCH_CREATED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
