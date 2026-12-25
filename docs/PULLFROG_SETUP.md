@@ -1,7 +1,7 @@
 # راه‌اندازی امن Pullfrog برای Price_bot
 
 ## وضعیت
-این مخزن Workflow دستی و محافظت‌شده Pullfrog را در شاخه پیش‌فرض دارد. Pullfrog App برای dispatch به ورودی‌های prompt و name نیاز دارد؛ هر دو تعریف شده‌اند. برای حفظ کنترل هزینه، اجرای job فقط وقتی مجاز است که confirmation دقیق RUN_READ_ONLY_TEST باشد یا prompt با همین عبارت آغاز شود.
+این مخزن Workflow دستی و محافظت‌شده Pullfrog را در شاخه پیش‌فرض دارد. Pullfrog App برای dispatch به ورودی‌های prompt و name نیاز دارد؛ هر دو تعریف شده‌اند. برای حفظ کنترل هزینه، اجرای job فقط وقتی مجاز است که confirmation یا کل prompt دقیقاً برابر RUN_READ_ONLY_TEST باشد.
 
 ## مدل هزینه
 - Pullfrog برای حساب شخصی و مخازن عمومی رایگان است؛ استفاده از مدل/توکن جدا از پلن Pullfrog محاسبه می‌شود.
@@ -25,7 +25,7 @@
 - توجه: shell=disabled ابزار shell عامل را حذف می‌کند، اما به‌تنهایی تضمین نمی‌کند که هیچ کد repository اجرا نشود؛ setup/dependency scripts و git هنوز ممکن است در محیط sandbox اجرا شوند. در آزمون اولیه هیچ hook، dependency install، build یا script سفارشی اضافه نکنید.
 3. در Billing فقط BYOK/مدل رایگان را انتخاب کنید؛ Router یا هر تنظیم کارت/پرداخت را فعال نکنید.
 4. اگر از Groq استفاده می‌کنید، تنها مدل مشخصی را انتخاب کنید که حساب Groq واقعاً در سهمیه رایگان ارائه می‌دهد؛ وجود secret به‌تنهایی اثبات رایگان‌بودن مصرف نیست. کلید را فقط در محل امن تنظیمات Pullfrog یا GitHub Actions secret نگه دارید؛ هرگز در Issue، PR، prompt، فایل یا log قرار ندهید.
-5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. برای اجرای دستی از GitHub Actions، مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد. از Pullfrog Console فقط با شروع prompt به همین عبارت استفاده کنید؛ باقی متن prompt به مدل منتقل نمی‌شود و context کنترل‌شده جایگزین آن است.
+5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. برای اجرای دستی از GitHub Actions، مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد. از Pullfrog Console فقط prompt دقیقاً برابر RUN_READ_ONLY_TEST ارسال کنید؛ متن دیگری در این فیلد مجاز نیست و مدل همچنان فقط context کنترل‌شده را دریافت می‌کند.
 6. نتیجه را با log/artifact واقعی بررسی کنید. تا قبولی آزمون، هیچ PR review خودکار، issue labeling، CI fix، code push یا auto-merge را روشن نکنید.
 
 ## Workflow این PR
