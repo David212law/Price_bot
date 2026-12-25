@@ -2757,3 +2757,23 @@ STATE-RECOVERY — پیش از اقدام
 - تشخیص: workflow run=51830984506 توسط actor رسمی pullfrog[bot] با conclusion=skipped؛ شرط job فقط confirmation/prompt دقیق را می‌پذیرد، اما app dispatch آن‌ها را ارسال نکرده است.
 - تغییر محدود: actor رسمی pullfrog[bot] مجاز به job خواندنی؛ اجرای دستی همچنان confirmation دقیق؛ default provider به Nabeghe/nabeghe-free؛ push/shell disabled و بدون schedule/auto-merge.
 - وضعیت پیش از اقدام: APP_CONNECTED_PER_OWNER; PROVIDERS_FREE_PER_OWNER; PULLFROG_JOB_SKIPPED; NO_SECRET_ACCESS; NO_PROVIDER_RETRY.
+
+
+#### نتیجه ACT-20261225-PULLFROG-ACTIVATE
+- PR #136 با squash در main ادغام شد؛ merge commit=e2905245808291681d01f328c37a8732eaf7f91d؛ head نهایی=70d785e865a188599b48114462add2ba2d1d8889.
+- CI کنترل‌سنتر run=51832556583 completed/success روی head نهایی. Pullfrog status check مربوط به PR #136 به‌علت superseded شدن skipped شد و workflow از نسخه قبلی main اجرا شده بود؛ بنابراین inference مدل هنوز اثبات نشده است.
+- main پس از ادغام بازخوانی شد؛ workflow شرط actor رسمی pullfrog[bot] را دارد و provider پیش‌فرض nabeghe است. push/shell disabled، contents:read، بدون schedule/auto-merge.
+- هیچ secret read/write، provider retry، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: PR136_MERGED; CI_PASS; PULLFROG_ACTIVATION_CONFIG_ON_MAIN; MODEL_EXECUTION_PENDING_NEXT_PR; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20261226-PULLFROG-RUN-VERIFY — ثبت نتیجه اجرا
+- زمان: 2026-12-25 UTC (ثبت مستندات: 2026-12-26).
+- هدف: ثبت نتیجه Pullfrog run مربوط به PR #137 و تفکیک موفقیت inference از تکمیل بازبینی فنی PR.
+- مجوز: دستور صریح مالک برای ادامه کار و تکمیل چرخه مستندسازی/PR؛ فقط مستندات و CI، بدون اجرای مدل جدید.
+- مبنای main هنگام بازخوانی: e2905245808291681d01f328c37a8732eaf7f91d. پنج سند کامل از main خوانده شدند: PROJECT_CONTROL=8e4af568a377a9cb1481611d7f7afb9a357fd90a؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=338b7cf8f9608f4765bf71e6d0762006860add4c؛ PLAN=09363bda1c9d8a353e2222713f112627f93c6ca9؛ CURRENT_TASK=7aed9e31afb2da08d53774f25a0f1556a152a749.
+- شواهد: PR #137 head=4bd0ee92379510cf832da13b1f599d5f77c37c69؛ Pullfrog run=51832703546 completed/success، actor=pullfrog[bot]، model=openai-compatible/nabeghe. Log دو مرحله توکن را ثبت می‌کند: 25,745 input + 922 output و 10,289 input + 710 output؛ مجموع 37,666 توکن.
+- محدودیت نتیجه: PR #137 مستنداتی بود؛ عامل فقط وضعیت working tree را بررسی و no_review_needed گزارش کرد. بنابراین inference موفق ثابت است، اما بازبینی فنی PR کدنویسی ثابت نیست. هزینه/موجودی هدیه/quota واقعی از log قابل تعیین نیست.
+- کنترل‌ها: workflow در main از contents:read و push/shell disabled استفاده می‌کند؛ در log هیچ push یا shell اجرا نشده است. هیچ secret خوانده/تغییر داده نشد.
+- اقدام بعدی: PR #137 را پس از CI موفق و اصلاح مستندات ادغام کن؛ سپس برای بازبینی PR کدنویسی، تا روشن‌شدن هزینه/سهمیه اجرای مدل جدید انجام نده.
+- وضعیت: MODEL_INFERENCE_CONFIRMED; CODE_REVIEW_NOT_YET_CONFIRMED; PROVIDER_COST_AND_QUOTA_UNKNOWN; DOCS_UPDATE_PENDING; NO_NEW_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.

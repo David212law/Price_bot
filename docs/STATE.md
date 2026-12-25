@@ -17,14 +17,15 @@
 
 ## مدیر و Pullfrog
 - PR #132 در 2026-12-25 با squash ادغام شد؛ merge commit: 7ebd4d5aecb00883ed2f411b721eaefea8720bb2.
-- Workflow اصلی: .github/workflows/pullfrog.yml؛ فقط workflow_dispatch؛ confirmation دقیق RUN_READ_ONLY_TEST؛ contents:read؛ push و shell غیرفعال؛ بدون schedule، Router، paid fallback یا auto-merge.
-- انتخاب دستی provider در workflow موجود است: Groq پیش‌فرض، Nabeghe با nabeghe/free، و Z.ai با glm-4.7-flash. این نگاشت‌ها صرفاً تنظیمات‌اند؛ وجود/اعتبار secretها یا quota حساب از روی آن‌ها اثبات نمی‌شود.
+- Workflow اصلی: .github/workflows/pullfrog.yml؛ workflow_dispatch؛ actor رسمی pullfrog[bot] مجاز به اجرای job خواندنی؛ اجرای دستی همچنان confirmation دقیق RUN_READ_ONLY_TEST؛ contents:read؛ push و shell غیرفعال؛ بدون schedule، Router، paid fallback یا auto-merge.
+- provider پیش‌فرض Nabeghe با مدل nabeghe/free؛ Groq و Z.ai فقط انتخاب دستی. مالک رایگان‌بودن هر سه provider را تأیید کرده است. Secretها فقط map شده‌اند و هیچ مقدارشان خوانده یا تغییر داده نشده است.
 - نام secretهای mapشده: GROQ_API_KEY، NANBEIGE_API_KEY و ZHIPU_API_KEY. هیچ مقدار secret خوانده، چاپ یا تغییر داده نشده است.
-- Nabeghe/free به توکن هدیه همان گروه محدود است، اما موجودی حساب نامعلوم است؛ سهمیه رایگان و هزینه Z.ai نیز تأیید نشده است. سهمیه باقی‌مانده Groq و هزینه/مصرف تاریخی Pullfrog هم نامعلوم است.
+- اجرای واقعی مدل در Pullfrog run=51832703546 برای PR #137 موفق شد؛ log مدل `openai-compatible/nabeghe` را نشان می‌دهد و دو مرحله مصرف ثبت‌شده در مجموع 37,666 توکن دارند. این ثابت می‌کند inference انجام شده، اما نه موجودی هدیه، صفر بودن هزینه یا quota باقی‌مانده را.
+- این اجرا بازبینی فنی کد را اثبات نمی‌کند: PR #137 فقط مستنداتی بود و عامل وضعیت working tree را بررسی کرد و `no_review_needed` گزارش داد؛ هنوز بازبینی یک PR دارای تغییر کد از سوی Pullfrog لازم است. هیچ push یا shell اجرا نشد؛ push/shell در تنظیمات disabled بود. در خطای quota، 429/402، billing یا credential، توقف امن و بدون fallback پولی.
 - CI واحدهای PR #132 روی head نهایی پیش از ادغام موفق بود (run=51829465410). Pullfrog auto-check به علت superseded شدن skipped شد (run=51829467905)؛ اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
 - آزمایش قدیمی Pullfrog run=51050805318 با HTTP 413 شکست خورد: درخواست 13,172 توکن در برابر سقف 8,000 TPM؛ رفع قطعی این محدودیت با CI یا فشرده‌سازی prompt اثبات نشده است.
 - PR #129 بسته و ادغام‌نشده است. PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
-- تصمیم تکمیلی مالک 2026-12-25: actor رسمی pullfrog[bot] می‌تواند job خواندنی را اجرا کند؛ اجرای دستی همچنان confirmation دقیق RUN_READ_ONLY_TEST می‌خواهد. پیش‌فرض Nabeghe/nabeghe-free؛ Groq و Z.ai فقط انتخاب دستی. در 429/402/quota/billing/credential failure توقف امن.
+- PR #136 با squash در 2026-12-25 ادغام شد؛ commit=e2905245808291681d01f328c37a8732eaf7f91d. فعال‌سازی شرط actor رسمی و پیش‌فرض Nabeghe در main ثبت شد؛ آزمون مدل واقعی هنوز در انتظار PR بعدی است.
 
 ## نظارت GitHub و Hookdeck
 - Hookdeck project=Event Gateway Starter؛ منبع GitHub به نام price-bot-ci موجود و exposed است.
