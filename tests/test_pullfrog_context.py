@@ -72,7 +72,7 @@ class PullfrogCompactContextTests(unittest.TestCase):
 
     def test_prompt_over_budget_blocks_instead_of_truncating(self):
         docs = fixture_documents()
-        docs["docs/CURRENT_TASK.md"] += "## Extra\n" + "x" * MAX_PROMPT_CHARS
+        docs["docs/PLAN.md"] = docs["docs/PLAN.md"].replace("Manual-only, read-only, free quota only.", "Manual-only, read-only, free quota only." + "x" * MAX_PROMPT_CHARS)
         with self.assertRaisesRegex(RuntimeError, "exceeds local budget"):
             build_prompt(docs, "a" * 40)
 
