@@ -2596,3 +2596,11 @@ STATE-RECOVERY — پیش از اقدام
 - مبنا: پنج سند main در همین نوبت خوانده شدند؛ PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ docs/STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - وضعیت پیش از اقدام: PR130_OPEN; CI run=51820091988 FAILURE فقط در test_prompt_contains_five_fingerprints_and_compact_live_context؛ علت AssertionError برای متن `Validated checkout:`؛ هیچ provider call/dispatch انجام نشده است.
 - ایمنی: بدون secret access، provider/API call، dispatch، billing، Router، PAPER یا معامله؛ پس از اصلاح CI دوباره بررسی می‌شود.
+
+
+### ACT-20261225-PR130-CI-TEST-FIX — نتیجه پس از اقدام
+- assertion تست از `Validated checkout:` به `Checkout:` همسان شد؛ رفتار اجرایی، سقف prompt، مدل Groq، نگاشت secret و گیت‌های ایمنی تغییر نکردند.
+- commit اصلاح تست=63b33d026859a2324f51359a302f09b44fe356f0؛ اصلاح روی شاخه PR #130 ثبت شد.
+- نتیجه نهایی CI برای head جدید هنوز در انتظار است؛ تا دریافت نتیجه، PR ادغام نمی‌شود.
+- هیچ provider call، Pullfrog dispatch، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: TEST_ASSERTION_ALIGNED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/ROUTER/PAPER/TRADE.
