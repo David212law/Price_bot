@@ -2656,3 +2656,34 @@ STATE-RECOVERY — پیش از اقدام
 - اسناد در شاخه به‌روزرسانی شدند: STATE=1bfd877548e2aab9ed0ff6ad6492b236ee15a1aa؛ CURRENT_TASK=62fbfc78d1f603c9ad2ccb33edd404ef935b261b؛ PLAN=f011acdb4dd48a3fb1545e651bd1ed2cac7580c6؛ PULLFROG_SETUP=8f1bfeb19862cb353a71fed159e6018682d28406؛ PROJECT_PLAN=f13604f0c8aa9d7d912588a7c0ee5083bed1ba49.
 - Workflow اجرایی تغییر نکرد؛ هیچ secret read/write، billing، Router، Console/permission، PAPER، معامله یا merge به main انجام نشد.
 - وضعیت: DOCS_SYNCED_ON_PR_BRANCH; UNIT_TESTS_PREVIOUS_HEAD_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION; QUOTA_AND_COST_UNKNOWN; WAITING_FOR_FINAL_CI_AND_OWNER_MERGE_DECISION; NO_MERGE.
+
+
+### ACT-20261225-PULLFROG-POST-MERGE-DOCSYNC — پیش از اقدام
+- زمان: 2026-12-25 UTC.
+- هدف: ثبت نتیجه ادغام واقعی PR #132 در main و همگام‌سازی اسناد ضدفراموشی؛ سپس بررسی read-only وضعیت CI، workflow و اتصال‌های قابل مشاهده.
+- علت: PR #132 با merge commit واقعی ادغام شده، اما STATE/CURRENT_TASK/PLAN و راهنمای Pullfrog هنوز وضعیت پیش از ادغام را نمایش می‌دهند.
+- مجوز: درخواست صریح فعلی مالک برای ادامه همه مراحل بدون درخواست تأیید تکراری؛ اختیار مستمر بخش 0 PROJECT_CONTROL برای مستندسازی، شاخه/PR و CI غیرعملیاتی. هیچ اقدام پرهزینه یا provider dispatch مجاز نیست.
+- مبنای main: 7ebd4d5aecb00883ed2f411b721eaefea8720bb2. شاخه مستنداتی مستقل: docs/pullfrog-post-merge-sync-20261225.
+- پنج سند کامل از main و سپس از شاخه مبنا خوانده شدند؛ fingerprint blobها از snapshot یکسان: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=2b8738e26b4aaad0037fc594dce5eb97df9147cf؛ docs/STATE=2d8041bd561f38efba89028bf10f55699cefadee؛ docs/PLAN=a4be0a6d63895e559f74321253c2e2a55a0a1907؛ docs/CURRENT_TASK=a465d72e5fb91612e69a1afa1f83ef1d498786d8.
+- وضعیت واقعی PR #132: merged=true؛ merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2؛ workflow چندارائه‌دهنده در main موجود است. CI نهایی روی head پیش از ادغام قبلاً پاس شده؛ check خودکار Pullfrog skipped/superseded بود.
+- محدوده: فقط اسناد پروژه و read-only GitHub/Hookdeck inspection؛ بدون workflow dispatch، provider/API call، secret read/write، Console/billing/permission change، auto-merge activation، PAPER یا معامله.
+- ریسک/مانع: quota و هزینه واقعی/تاریخی Groq، Nabeghe، Z.ai و سهمیه اجرای Pullfrog نامعلوم؛ هر provider dispatch یا تست مدل تا اثبات رایگان‌بودن متوقف است.
+- وضعیت پیش از اقدام: MERGED_PR132; DOCS_STALE; SAFE_DOCS_SYNC_AUTHORIZED; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### نتیجه ACT-20261225-PULLFROG-POST-MERGE-DOCSYNC
+- اسناد در شاخه مستقل همگام شدند: PROJECT_PLAN blob=7e2d3b755f3d72dfde85c0e933732590ac495d27؛ STATE=828b121d1ef3d950c385b5f1fd91c6c9d3c70323؛ PLAN=2f837b75cd772f507682f0df221ced3bcb436860؛ CURRENT_TASK=10a678fce73f5e1ed00d80315ae94c24b713c21b. PROJECT_CONTROL بدون تغییر ماند.
+- STATE نهایی 41 خط است؛ CURRENT_TASK شامل یک کار و یک اقدام بعدی است. پنج سند از همان شاخه پس از اصلاح دوباره خوانده شدند.
+- GitHub Actions: Pullfrog workflow در main فعال است و فقط workflow_dispatch دارد. در 100 run اخیر، failure شاخه main مشاهده‌شده فقط run=51050805318 است؛ این شکست قدیمی HTTP 413 قبلاً ثبت شده و failure جدیدی در نتایج اخیر پیدا نشد.
+- Hookdeck project=Event Gateway Starter؛ source price-bot-ci موجود و exposed است. Eventهای price_bot_repo_failure و github.workflow_run_completed در دسترس‌اند، اما subscription فعالی وجود ندارد. هیچ connection یا destination ثبت نشده است؛ 20 درخواست اخیر GitHub همگی با rejection_cause=NO_CONNECTION رد شده‌اند. event خاص price_bot_main_workflow_failure فعلاً available=false است.
+- نتیجه: GitHub webhook source دریافت می‌کند اما delivery/notification workflow از Hookdeck کامل نیست. برای تکمیل باید مقصد واقعی و مسیر subscription مشخص شود؛ هیچ مقصد/URL دلخواهی حدس زده نشد.
+- محدودیت هزینه: quota/هزینه تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai همچنان نامعلوم است؛ هیچ provider call، Pullfrog dispatch، workflow dispatch، secret access، billing یا پرداخت انجام نشد.
+- وضعیت نهایی این مرحله: DOCS_SYNCED_ON_BRANCH; HOOKDECK_SOURCE_EXISTS_BUT_NO_CONNECTION/DESTINATION/SUBSCRIPTION; NO_NEW_MAIN_FAILURE_IN_LATEST_100_RUNS; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE. PR/CI مستنداتی در انتظار ایجاد/بررسی است.
+
+
+#### تکمیل پیش از ادغام PR #133
+- PR #133 ایجاد شد: https://github.com/David212law/Price_bot/pull/133؛ base=main؛ head=35e2295b8796e1b4a94234792fde638fdbda2b97؛ mergeable=true؛ open؛ non-draft.
+- diff نهایی فقط 6 فایل مستنداتی را تغییر می‌دهد: PROJECT_PLAN.md، docs/CURRENT_TASK.md، docs/PLAN.md، docs/PULLFROG_SETUP.md، docs/STATE.md و reports/control_center/action_ledger.md. هیچ workflow، کد اجرایی، secret، permission یا تنظیم هزینه‌ای تغییر نکرد.
+- وضعیت CI/check روی head: combined status بدون status check و check-runs total_count=0؛ به‌علت docs-only بودن تغییرات، workflow تست کد اجرا نشده است. branch protection روی main نیز enabled=false گزارش شد. بنابراین هیچ ادعای CI PASS برای PR #133 مطرح نمی‌شود؛ تغییرات صرفاً مستنداتی‌اند.
+- تصمیم ادغام: درخواست صریح فعلی مالک برای تکمیل همه مراحل، به‌عنوان مجوز مشخص این همگام‌سازی مستنداتی و PR #133 ثبت شد؛ merge فقط پس از بازبینی diff docs-only و mergeable=true، بدون دور زدن هیچ check موجود.
+- وضعیت: PR133_READY_FOR_SQUASH_MERGE; DOCS_ONLY; NO_CODE_OR_WORKFLOW_CHANGE; NO_CHECK_RUNS_CONFIGURED.

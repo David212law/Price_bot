@@ -414,7 +414,9 @@
 - PR #129 اکنون mergeable=false و با وضعیت جدید main عقب‌افتاده است؛ باید جداگانه بررسی/بسته یا بازپایه‌گذاری شود. ادغام نشده است.
 - PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
 - فقط سهمیه رایگان؛ بدون billing، خرید، کارت، Router، paid fallback یا auto-reload. هیچ secret/credential خوانده یا چاپ نشود. PAPER ONLY؛ هیچ معامله واقعی مجاز نیست.
-- PR #132 در شاخه feat/pullfrog-multi-provider-20261225 انتخاب دستی Groq/Nabeghe/Z.ai را اضافه می‌کند؛ Groq پیش‌فرض است. CI واحدها run=51828892507 موفق شد. Pullfrog auto-check run=51828896029 و job read-only=160232865085 با وضعیت skipped (superseded) خاتمه یافت؛ اجرای مدل، مصرف توکن و هزینه اثبات نشده است.
+- PR #132 در 2026-12-25 با squash به main ادغام شد؛ merge commit=7ebd4d5aecb00883ed2f411b721eaefea8720bb2. انتخاب دستی Groq/Nabeghe/Z.ai در workflow اصلی موجود است؛ Groq پیش‌فرض است.
+- CI واحدهای PR #132 روی head نهایی پیش از ادغام موفق بود (run=51829465410). Pullfrog auto-check run=51829467905 به علت superseded شدن skipped شد؛ اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
+- هزینه/مصرف تاریخی Pullfrog و سهمیه جاری Groq، Nabeghe و Z.ai نامعلوم است. Nabeghe/free فقط از gift-token pool استفاده می‌کند اما موجودی حساب نامعلوم؛ سهمیه رایگان Z.ai نیز اثبات نشده. تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه، هیچ dispatch یا provider call انجام نشود.
 - PR #129 بسته و ادغام‌نشده است.
-- اقدام بعدی: تعیین تکلیف PR #132؛ تا مجوز جداگانه ادغام و اثبات سهمیه/هزینه رایگان، هیچ merge، dispatch یا provider call انجام نشود.
+- اقدام بعدی: بررسی read-only وضعیت Pullfrog App/Hookdeck و runهای Actions؛ سپس آزمون مدل فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
 - معیار پذیرش: اجرای واقعی read-only با شواهد پنج سند/fingerprint، هزینه صفر یا مصرف در سهمیه رایگان، log قابل بررسی، و توقف امن در quota/rate-limit. صرف CI سبز یا پیام bot موفقیت مدل محسوب نمی‌شود.
