@@ -2303,3 +2303,12 @@
 - CI قبلی PR #125 run 51776725385 failure ثبت شد؛ GitHub API برای دریافت jobs آن run 404 داد، بنابراین علت دقیق log-verified نیست و این اصلاح بر مبنای قرارداد validator انجام شد.
 - هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد؛ PR #125 همچنان بدون merge است.
 - وضعیت: STATE_MARKERS_RESTORED; WAITING_FOR_CI_RETRY; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
+
+
+### ACT-20261225-CURRENT-DATE-TEST-FIX — پیش از اقدام
+- هدف: رفع خطای تاریخ در CI PR #125.
+- شواهد: run 51776945055؛ 17 تست اجرا شد، 16 موفق و test_repository_reference_documents_fit_source_read_budget خطا داد، چون test آن را با today=2026-12-22 اجرا می‌کند ولی docs/STATE اکنون 2026-12-25 است (STATE date in the future).
+- محدوده: فقط tests/test_project_control.py و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ تغییر فقط تاریخ ثابت fixture به date.today() برای آزمون محتوای جاری repository.
+- مجوز: اختیار مستمر مالک برای تست/CI غیرعملیاتی و اصلاح مستندات؛ درخواست جاری تکمیل Pullfrog و ثبت اقدامات. بدون merge main یا provider call.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت پیش از اقدام: TEST_FIX_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
