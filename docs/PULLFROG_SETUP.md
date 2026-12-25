@@ -38,7 +38,7 @@
 - Workflow مدل `opencode/deepseek-v4.1-flash-free` را در `model` و `PULLFROG_MODEL` pin می‌کند و `OPENCODE_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد. `PULLFROG_MODEL` طبق مستند Pullfrog بر انتخاب Console/Router مقدم است.
 - مدل Workflow با `PULLFROG_MODEL` pin شده تا انتخاب Console/Router نتواند مدل پولی را جایگزین کند؛ هیچ Router یا paid fallback مجاز نیست.
 - `push: disabled` و `shell: disabled` هم در خود Workflow اعمال شده‌اند و هم باید در Console خاموش بمانند. این دو تنظیم در Workflow محدودیت اضافه ایجاد می‌کنند.
-- Prompt به عامل دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم می‌دهد، اما prompt به‌تنهایی کنترل فنی retry در لایه provider نیست؛ هیچ تضمین قطعی درباره رفتار retry داخلی OpenCode نمی‌دهیم. چون BYOK مستقیم Groq است و Router/fallback پولی تنظیم نشده، هیچ مسیر پرداخت جایگزین نباید فعال شود.
+- Prompt به عامل دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم می‌دهد، اما prompt به‌تنهایی کنترل فنی retry در لایه provider نیست؛ هیچ تضمین قطعی درباره رفتار retry داخلی OpenCode نمی‌دهیم. چون مدل رایگان OpenCode به‌صورت صریح pin شده و Router/fallback پولی تنظیم نشده، هیچ مسیر پرداخت جایگزین نباید فعال شود.
 - علاوه بر ورودی‌های Workflow، همین محدودیت‌ها را در Console نیز نگه دارید؛ shell disabled ابزار shell عامل را حذف می‌کند، اما اجرای احتمالی کد setup/dependency یا git را به‌طور مطلق حذف نمی‌کند.
 
 ## پس از آزمون اولیه
