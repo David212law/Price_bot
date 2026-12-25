@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   read-only:
-    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' || startsWith(inputs.prompt, 'RUN_READ_ONLY_TEST') }}
+    if: ${{ inputs.confirmation == 'RUN_READ_ONLY_TEST' || inputs.prompt == 'RUN_READ_ONLY_TEST' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
