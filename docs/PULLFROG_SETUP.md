@@ -8,9 +8,9 @@
 - برای این پروژه فقط BYOK با سهمیه رایگانِ تأییدشده یا مدل رایگان مجاز است.
 - Pullfrog Router، کارت بانکی، auto-reload، اعتبار پیش‌پرداخت، پلن سازمانی پولی و هر مسیر billing ممنوع است.
 - حساب شخصی ممکن است یک allowance مقدماتی مدلِ یک‌باره و محدود به 30 روز داشته باشد؛ آن را با سهمیه دائمی اشتباه نگیرید و برای این پروژه به آن اتکا نکنید.
-- مدل انتخابی این شاخه: `groq/openai/gpt-oss-120b`؛ شناسه مدل در Groq برابر `openai/gpt-oss-120b` است. صفحه رسمی Groq برای Free Plan در حال حاضر محدودیت پایه 10 درخواست در دقیقه، 100 درخواست در روز، 8K توکن در دقیقه و 200K توکن در روز را نشان می‌دهد؛ مقدار واقعی و دسترسی حساب باید در Limits همان حساب تأیید شود. نرخ‌ها ممکن است تغییر کنند.
+- مدل انتخابی شاخه مهاجرت: `opencode/deepseek-v4.1-flash-free`؛ OpenCode آن را با قیمت صفر برای ورودی/خروجی و سیاست zero-retention/no-training فهرست کرده است. رایگان‌بودن موقت است و سهمیه/دسترسی تضمین دائمی ندارد. `OPENCODE_API_KEY` برای احراز هویت لازم است؛ ساخت/ذخیره کلید در این PR انجام نمی‌شود.
 - ریپوی عمومی/حساب شخصی Pullfrog رایگان است، اما این به معنی رایگان‌بودن همه مدل‌ها نیست؛ Groq Free Plan فقط تا سقف سهمیه رایگان خود رایگان است. برنامه جداگانه Pullfrog for OSS فقط برای پروژه‌های پذیرفته‌شده (در مستندات فعلی: بیش از 1,000 ستاره و پذیرش درخواست) است و نباید فرض شود این ریپو عضو آن است.
-- GitHub Actions secret موجود با نام `GROQ_API_KEY` فقط از طریق `env: GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}` به اجرای Pullfrog نگاشت می‌شود. مقدار secret هرگز خوانده، چاپ یا در فایل/لاگ درج نمی‌شود.
+- GitHub Actions secret موردنیاز `OPENCODE_API_KEY` فقط از طریق env به اجرای Pullfrog نگاشت می‌شود. مقدار secret هرگز خوانده، چاپ یا در فایل/لاگ درج نمی‌شود. تا زمانی که مالک این secret را در GitHub Actions یا Pullfrog BYOK ذخیره نکند، اجرای مدل با `No provider available` متوقف می‌شود.
 - اگر مدل رایگان/سهمیه موجود نیست یا وضعیت هزینه نامعلوم است، اجرا نکنید. در BYOK هیچ Router یا fallback پولی پیکربندی نمی‌شود؛ در صورت 429/quota اجرا را متوقف کنید. رفتار retry داخلی provider/agent با prompt قابل تضمین نیست.
 
 ## گام‌های نصب که فقط مالک حساب می‌تواند انجام دهد
@@ -24,7 +24,7 @@
    - تمام automationهای خودکار را در شروع خاموش نگه دارید.
 - توجه: shell=disabled ابزار shell عامل را حذف می‌کند، اما به‌تنهایی تضمین نمی‌کند که هیچ کد repository اجرا نشود؛ setup/dependency scripts و git هنوز ممکن است در محیط sandbox اجرا شوند. در آزمون اولیه هیچ hook، dependency install، build یا script سفارشی اضافه نکنید.
 3. در Billing فقط BYOK/مدل رایگان را انتخاب کنید؛ Router یا هر تنظیم کارت/پرداخت را فعال نکنید.
-4. اگر از Groq استفاده می‌کنید، تنها مدل مشخصی را انتخاب کنید که حساب Groq واقعاً در سهمیه رایگان ارائه می‌دهد؛ وجود secret به‌تنهایی اثبات رایگان‌بودن مصرف نیست. کلید را فقط در محل امن تنظیمات Pullfrog یا GitHub Actions secret نگه دارید؛ هرگز در Issue، PR، prompt، فایل یا log قرار ندهید.
+4. مسیر پیشنهادی رایگان: در حساب OpenCode یک `OPENCODE_API_KEY` بسازید و فقط آن را در GitHub Actions secret با همین نام ذخیره کنید؛ هیچ اعتبار/کارت/auto-reload اضافه نکنید. این کلید صرفاً احراز هویت است؛ Workflow مدل رایگان را صریحاً pin می‌کند و `PULLFROG_MODEL` مانع override مدل توسط Console/Router می‌شود. هرگز کلید را در Issue، PR، prompt، فایل یا log قرار ندهید.
 5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. برای اجرای دستی از GitHub Actions، مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد. از Pullfrog Console فقط prompt دقیقاً برابر RUN_READ_ONLY_TEST ارسال کنید؛ متن دیگری در این فیلد مجاز نیست و مدل همچنان فقط context کنترل‌شده را دریافت می‌کند.
 6. نتیجه را با log/artifact واقعی بررسی کنید. تا قبولی آزمون، هیچ PR review خودکار، issue labeling، CI fix، code push یا auto-merge را روشن نکنید.
 
@@ -35,8 +35,8 @@
 - بنابراین هر اجرای کنسولی باید prompt دقیقاً برابر `RUN_READ_ONLY_TEST` داشته باشد؛ dispatchهای خودکار که این عبارت را ندارند job را اجرا نمی‌کنند. این گیت تا زمان تأیید هزینه/quota حفظ می‌شود.
 - `contents: read` و `id-token: write` فقط برای checkout و احراز هویت OIDC خود Pullfrog است.
 - `persist-credentials: false` استفاده شده است.
-- Workflow مدل `groq/openai/gpt-oss-120b` را pin می‌کند و Secret با نام `GROQ_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد.
-- اگر تنظیم مدل در Console روی مقدار دیگری override شده، قبل از آزمون آن را Reset کنید تا مدل Workflow اعمال شود؛ هیچ Router یا paid fallback مجاز نیست.
+- Workflow مدل `opencode/deepseek-v4.1-flash-free` را در `model` و `PULLFROG_MODEL` pin می‌کند و `OPENCODE_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد. `PULLFROG_MODEL` طبق مستند Pullfrog بر انتخاب Console/Router مقدم است.
+- مدل Workflow با `PULLFROG_MODEL` pin شده تا انتخاب Console/Router نتواند مدل پولی را جایگزین کند؛ هیچ Router یا paid fallback مجاز نیست.
 - `push: disabled` و `shell: disabled` هم در خود Workflow اعمال شده‌اند و هم باید در Console خاموش بمانند. این دو تنظیم در Workflow محدودیت اضافه ایجاد می‌کنند.
 - Prompt به عامل دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم می‌دهد، اما prompt به‌تنهایی کنترل فنی retry در لایه provider نیست؛ هیچ تضمین قطعی درباره رفتار retry داخلی OpenCode نمی‌دهیم. چون BYOK مستقیم Groq است و Router/fallback پولی تنظیم نشده، هیچ مسیر پرداخت جایگزین نباید فعال شود.
 - علاوه بر ورودی‌های Workflow، همین محدودیت‌ها را در Console نیز نگه دارید؛ shell disabled ابزار shell عامل را حذف می‌کند، اما اجرای احتمالی کد setup/dependency یا git را به‌طور مطلق حذف نمی‌کند.
