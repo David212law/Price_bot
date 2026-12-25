@@ -8,7 +8,7 @@
 پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست؛ فقط PAPER. فقط سبد رژیم جاری فعال باشد.
 
 ## اولویت جاری مالک
-تکمیل امن Pullfrog به‌عنوان ابزار GitHub کم‌کدنویسی؛ سپس ارزیابی مرحله‌ای PR review و Issue triage. فقط ابزار و سهمیه رایگان؛ بدون پرداخت.
+فعال‌سازی Pullfrog برای PR review خواندنی و سپس Issue triage؛ مالک تأیید کرده GitHub App متصل و providerها رایگان‌اند. Hookdeck فعلاً خارج از محدوده است.
 
 ## ضدفراموشی
 - پیش از هر اقدام، پنج سند مرجع از یک snapshot خوانده و fingerprint شوند.
@@ -24,7 +24,7 @@
 - CI واحدهای PR #132 روی head نهایی پیش از ادغام موفق بود (run=51829465410). Pullfrog auto-check به علت superseded شدن skipped شد (run=51829467905)؛ اجرای مدل، inference، مصرف توکن یا هزینه اثبات نشده است.
 - آزمایش قدیمی Pullfrog run=51050805318 با HTTP 413 شکست خورد: درخواست 13,172 توکن در برابر سقف 8,000 TPM؛ رفع قطعی این محدودیت با CI یا فشرده‌سازی prompt اثبات نشده است.
 - PR #129 بسته و ادغام‌نشده است. PR #121 باز/Draft و مستقل؛ PR #114 Groq باز و ناامن برای ادغام؛ PR #108 Qwen باز/Draft و تأییدنشده. Gemini حذف؛ Bale آرشیو و غیرفعال.
-- هر provider dispatch، Pullfrog run یا آزمون مدل تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه ممنوع است. quota/هزینه نامعلوم، 429، 402 یا billing یعنی توقف امن.
+- تصمیم تکمیلی مالک 2026-12-25: actor رسمی pullfrog[bot] می‌تواند job خواندنی را اجرا کند؛ اجرای دستی همچنان confirmation دقیق RUN_READ_ONLY_TEST می‌خواهد. پیش‌فرض Nabeghe/nabeghe-free؛ Groq و Z.ai فقط انتخاب دستی. در 429/402/quota/billing/credential failure توقف امن.
 
 ## نظارت GitHub و Hookdeck
 - Hookdeck project=Event Gateway Starter؛ منبع GitHub به نام price-bot-ci موجود و exposed است.

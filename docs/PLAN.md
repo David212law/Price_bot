@@ -53,15 +53,13 @@
 - خرید، اشتراک، کارت، Router، auto-reload و پرداخت خودکار ممنوع؛ quota نامعلوم/تمام = توقف.
 
 ## E — Pullfrog
-- راهنما: docs/PULLFROG_SETUP.md؛ Workflow دستی در .github/workflows/pullfrog.yml.
-- GitHub App/OAuth فقط توسط مالک؛ بدون نصب، Pullfrog غیرفعال است.
-- ابتدا فقط workflow_dispatch با confirmation دقیق RUN_READ_ONLY_TEST؛ بدون schedule/event trigger.
-- Console: push=disabled، shell=disabled، auto-merge=false، approval=false؛ سایر automationها خاموش.
-- فقط مدل رایگان یا BYOK با سهمیه رایگان تأییدشده؛ توکن مدل جدا از پلن است؛ Router/card ممنوع.
-- PR #132 ادغام شد؛ انتخاب دستی Groq/Nabeghe/Z.ai در workflow موجود است؛ Groq پیش‌فرض.
-- CI PR #132 موفق؛ Pullfrog auto-check skipped؛ اجرای مدل و هزینه اثبات نشده است.
-- هزینه/مصرف تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai نامعلوم است؛ تا اثبات سهمیه رایگان و هزینه صفر/درون‌سهمیه هیچ provider call یا dispatch انجام نشود.
-- گام بعد: آزمون read-only فقط پس از اثبات سهمیه رایگان؛ push، shell، approval و auto-merge خاموش بمانند.
+- GitHub App از قبل متصل است؛ مالک تأیید کرده providerها رایگان‌اند. Hookdeck فعلاً خارج از محدوده است.
+- Workflow فقط workflow_dispatch دارد؛ Pullfrog bot actor مجاز به اجرای job خواندنی است تا check به‌علت نبود confirmation ورودی Skip نشود. اجرای دستی همچنان confirmation دقیق RUN_READ_ONLY_TEST می‌خواهد.
+- پیش‌فرض provider برابر Nabeghe با گروه هدیه nabeghe/free است؛ Groq و Z.ai فقط انتخاب دستی.
+- push و shell disabled؛ contents:read؛ بدون schedule، Router، paid fallback، billing، auto-reload، approval یا auto-merge.
+- فقط context فشرده پنج سند و PR review خواندنی؛ هیچ تغییر کد/فایل/PR توسط عامل مجاز نیست.
+- خطای quota، 429/402، billing یا credential نامعتبر یعنی توقف امن و بدون retry پولی.
+- معیار پذیرش: اجرای واقعی Pullfrog با job موفق و log قابل‌ممیزی؛ skipped یا CI سبز به‌تنهایی موفقیت نیست.
 
 ## F — ایمنی
 هیچ مرحله‌ای مجوز معامله واقعی، secret/credential/account/permission change، خرید یا merge به main نمی‌دهد. تغییرات در شاخه و PR؛ merge فقط با مجوز صریح مالک و CI موفق. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.

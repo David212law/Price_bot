@@ -2747,3 +2747,13 @@ STATE-RECOVERY — پیش از اقدام
 - STATE=47 lines (limit 50)؛ docs/PLAN=4228 chars (limit 4500)؛ CURRENT_TASK=32 lines و یک کار/اقدام بعدی دارد.
 - Hookdeck همچنان بدون destination/connection/subscription است؛ 20 درخواست اخیر NO_CONNECTION. تکمیل نیازمند مقصد واقعی و تأیید تغییر است. Quota/cost ارائه‌دهنده‌ها نامعلوم؛ هیچ dispatch، provider call، secret access، billing، Router، PAPER یا معامله انجام نشد.
 - وضعیت نهایی: PR134_MERGED; POSTMERGE_READBACK_PASS; CI_PASS; HOOKDECK_ROUTE_BLOCKED_BY_DESTINATION; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-ACTIVATE — پیش از اقدام
+- هدف: فعال‌سازی مسیر واقعی Pullfrog برای PR review خواندنی و رفع skipped شدن jobهای dispatch شده توسط Pullfrog App.
+- مجوز: درخواست صریح مالک برای تکمیل و فعال‌سازی Pullfrog؛ مالک تأیید کرده App از قبل متصل و providerها رایگان‌اند؛ Hookdeck خارج از محدوده.
+- مبنای main: 002e779aa7cf10277c156f34ef47922cdec8d72e; شاخه مستقل: feat/pullfrog-activate-readonly-20261225.
+- fingerprint پنج سند از snapshot main: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ STATE=f3154aaf5b36bb5b42314d355ed9e2d5a95746bd؛ PLAN=8b2648948c3da12548a0b1b80f4f25bb3d2cf70b؛ CURRENT_TASK=500215cab9b8811556d64f333093b5f25fc71133.
+- تشخیص: workflow run=51830984506 توسط actor رسمی pullfrog[bot] با conclusion=skipped؛ شرط job فقط confirmation/prompt دقیق را می‌پذیرد، اما app dispatch آن‌ها را ارسال نکرده است.
+- تغییر محدود: actor رسمی pullfrog[bot] مجاز به job خواندنی؛ اجرای دستی همچنان confirmation دقیق؛ default provider به Nabeghe/nabeghe-free؛ push/shell disabled و بدون schedule/auto-merge.
+- وضعیت پیش از اقدام: APP_CONNECTED_PER_OWNER; PROVIDERS_FREE_PER_OWNER; PULLFROG_JOB_SKIPPED; NO_SECRET_ACCESS; NO_PROVIDER_RETRY.
