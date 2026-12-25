@@ -2669,3 +2669,13 @@ STATE-RECOVERY — پیش از اقدام
 - محدوده: فقط اسناد پروژه و read-only GitHub/Hookdeck inspection؛ بدون workflow dispatch، provider/API call، secret read/write، Console/billing/permission change، auto-merge activation، PAPER یا معامله.
 - ریسک/مانع: quota و هزینه واقعی/تاریخی Groq، Nabeghe، Z.ai و سهمیه اجرای Pullfrog نامعلوم؛ هر provider dispatch یا تست مدل تا اثبات رایگان‌بودن متوقف است.
 - وضعیت پیش از اقدام: MERGED_PR132; DOCS_STALE; SAFE_DOCS_SYNC_AUTHORIZED; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### نتیجه ACT-20261225-PULLFROG-POST-MERGE-DOCSYNC
+- اسناد در شاخه مستقل همگام شدند: PROJECT_PLAN blob=7e2d3b755f3d72dfde85c0e933732590ac495d27؛ STATE=828b121d1ef3d950c385b5f1fd91c6c9d3c70323؛ PLAN=2f837b75cd772f507682f0df221ced3bcb436860؛ CURRENT_TASK=10a678fce73f5e1ed00d80315ae94c24b713c21b. PROJECT_CONTROL بدون تغییر ماند.
+- STATE نهایی 41 خط است؛ CURRENT_TASK شامل یک کار و یک اقدام بعدی است. پنج سند از همان شاخه پس از اصلاح دوباره خوانده شدند.
+- GitHub Actions: Pullfrog workflow در main فعال است و فقط workflow_dispatch دارد. در 100 run اخیر، failure شاخه main مشاهده‌شده فقط run=51050805318 است؛ این شکست قدیمی HTTP 413 قبلاً ثبت شده و failure جدیدی در نتایج اخیر پیدا نشد.
+- Hookdeck project=Event Gateway Starter؛ source price-bot-ci موجود و exposed است. Eventهای price_bot_repo_failure و github.workflow_run_completed در دسترس‌اند، اما subscription فعالی وجود ندارد. هیچ connection یا destination ثبت نشده است؛ 20 درخواست اخیر GitHub همگی با rejection_cause=NO_CONNECTION رد شده‌اند. event خاص price_bot_main_workflow_failure فعلاً available=false است.
+- نتیجه: GitHub webhook source دریافت می‌کند اما delivery/notification workflow از Hookdeck کامل نیست. برای تکمیل باید مقصد واقعی و مسیر subscription مشخص شود؛ هیچ مقصد/URL دلخواهی حدس زده نشد.
+- محدودیت هزینه: quota/هزینه تاریخی Pullfrog و quota جاری Groq/Nabeghe/Z.ai همچنان نامعلوم است؛ هیچ provider call، Pullfrog dispatch، workflow dispatch، secret access، billing یا پرداخت انجام نشد.
+- وضعیت نهایی این مرحله: DOCS_SYNCED_ON_BRANCH; HOOKDECK_SOURCE_EXISTS_BUT_NO_CONNECTION/DESTINATION/SUBSCRIPTION; NO_NEW_MAIN_FAILURE_IN_LATEST_100_RUNS; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE. PR/CI مستنداتی در انتظار ایجاد/بررسی است.
