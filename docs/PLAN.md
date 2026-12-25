@@ -66,7 +66,3 @@
 ## F — ایمنی
 هیچ مرحله‌ای مجوز معامله واقعی، secret/credential/account/permission change، خرید یا merge به main نمی‌دهد. تغییرات در شاخه و PR؛ merge فقط با مجوز صریح مالک و CI موفق. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
 
-## G — Hookdeck
-- source price-bot-ci exposed است؛ event price_bot_repo_failure در دسترس است و subscriber باید branch=main و conclusion=failure را فیلتر کند.
-- هیچ subscription، connection یا destination وجود ندارد؛ 20 درخواست اخیر با NO_CONNECTION رد شده‌اند.
-- تکمیل route نیازمند مقصد واقعی اعلان و تأیید تغییرات است؛ URL حدس زده نشود.
