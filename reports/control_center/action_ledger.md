@@ -2705,3 +2705,12 @@ STATE-RECOVERY — پیش از اقدام
 - Hookdeck inspection remains read-only: source exposed, event price_bot_repo_failure available, but no subscriptions/connections/destinations; latest 20 requests were rejected NO_CONNECTION. No target endpoint or supported in-chat subscription action was available to complete delivery. No Hookdeck account changes were made.
 - Provider quota/cost remains unverified. No model dispatch, provider/API call, workflow dispatch, secret access, billing, Router, PAPER or trade was performed.
 - وضعیت: PR133_MERGED; POSTMERGE_STATE_VERIFIED; HOOKDECK_ROUTE_BLOCKED_BY_MISSING_DESTINATION_AND_CONFIRMATION; PROVIDER_QUOTA_UNKNOWN; NO_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### اصلاح نتیجه CI مستندات و محدودیت Pullfrog — PR #134
+- پس از ایجاد PR #133، workflow کنترل‌سنتر برخلاف انتظار اجرا شد؛ run=51830305019 (همچنین run=51830272279 روی commit قبلی) شکست خورد.
+- علت دقیق از log job unit-tests=160237341366: test_current_repository_documents_fit_compact_budget؛ RuntimeError اعلام کرد بخش سیاست Pullfrog برابر 1238 کاراکتر است و سقف MAX_POLICY_SOURCE_CHARS=1200 است. این خطا ناشی از متن docs/PLAN.md بود، نه provider/model execution.
+- اصلاح روی همین شاخه: جزئیات Hookdeck به بخش مستقل G — Hookdeck منتقل شد و بخش E — Pullfrog کوتاه شد؛ اندازه استخراج‌شده فعلی بخش E برابر 895 کاراکتر است (زیر سقف 1200). commit اصلاح=683669bfee9db9b9d2cbf7173589f551c25d7072.
+- CI روی head قبل از اصلاح هنوز در حال اجرا بود (run=51830569242، commit=1589791be1520367cab3e7794a50b8f1d73abd97) و برای پذیرش نهایی معتبر نیست؛ باید run جدید روی head اصلاح‌شده موفق شود.
+- Pullfrog auto-checkهای PR #133/#134 با conclusion=skipped خاتمه یافتند؛ هیچ مدل یا provider اجرا نشد.
+- وضعیت: DOCS_POLICY_BUDGET_FIXED; WAITING_FOR_CI_ON_FINAL_HEAD; NO_PROVIDER_CALL; NO_DISPATCH.
