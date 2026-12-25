@@ -2522,3 +2522,13 @@ STATE-RECOVERY — پیش از اقدام
 - مجوز: اختیار مستمر مالک برای اصلاح امن Pullfrog، branch/PR و CI غیرعملیاتی در PROJECT_CONTROL بخش 0؛ درخواست جاری تکمیل Pullfrog. بدون merge main در این مرحله.
 - پنج سند کامل main خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ docs/STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - وضعیت پیش از اقدام: PR126_MERGED; PR127_MERGED; PULLFROG_DISPATCH_SCHEMA_MISMATCH_FOUND; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-DISPATCH-INPUTS — نتیجه پس از اقدام
+- .github/workflows/pullfrog.yml اکنون ورودی‌های اختیاری prompt و name و run-name مطابق راهنمای رسمی Pullfrog دارد؛ confirmation نیز optional با default خالی است تا dispatch خودکار بدون تأیید اجرا نشود.
+- شرط job فقط وقتی برقرار است که confirmation دقیق RUN_READ_ONLY_TEST باشد یا prompt ارسالی از Pullfrog Console با همین عبارت آغاز شود. متن prompt ارسالی app به مدل داده نمی‌شود؛ action همچنان prompt فشرده و اعتبارسنجی‌شده scripts/pullfrog_context.py را دریافت می‌کند.
+- docs/PULLFROG_SETUP.md با schema و روش تأیید دستی همگام شد. push/shell disabled، contents:read، مدل pin شده و نگاشت secret بدون تغییر باقی ماندند.
+- شواهد مبنا: Pullfrog bot comment در PR #127 (issuecomment-8071693105)؛ راهنمای رسمی: https://pullfrog.com/docs/getting-started .
+- commitهای workflow=322900c34f49f92d5d7cae879fb7dba71b5c495a؛ guide=b7b7686c1cb8f980998fa19a9269502bc7990767.
+- هیچ Pullfrog dispatch، provider/API call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد. CI غیرعملیاتی لازم است.
+- وضعیت: DISPATCH_INPUT_SCHEMA_FIXED_ON_BRANCH; CONFIRMATION_GATE_PRESERVED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
