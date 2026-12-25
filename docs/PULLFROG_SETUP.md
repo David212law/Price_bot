@@ -8,7 +8,10 @@
 - برای این پروژه فقط BYOK با سهمیه رایگانِ تأییدشده یا مدل رایگان مجاز است.
 - Pullfrog Router، کارت بانکی، auto-reload، اعتبار پیش‌پرداخت، پلن سازمانی پولی و هر مسیر billing ممنوع است.
 - حساب شخصی ممکن است یک allowance مقدماتی مدلِ یک‌باره و محدود به 30 روز داشته باشد؛ آن را با سهمیه دائمی اشتباه نگیرید و برای این پروژه به آن اتکا نکنید.
-- مدل این شاخه همان Groq موجود است: `groq/openai/gpt-oss-120b` با `GROQ_API_KEY`. Free Plan فعلاً برای این مدل سقف پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD دارد؛ سهمیه واقعی سازمان را باید در Limits حساب دید. اجرای قبلی 13,172 توکن در برابر 8K TPM با HTTP 413 رد شد؛ prompt اکنون فشرده‌تر شده اما موفقیت/کفایت سهمیه هنوز اثبات نشده است.
+- Groq با `groq/openai/gpt-oss-120b` و `GROQ_API_KEY` همچنان پیش‌فرض است؛ سقف پایه Free مدل 10 RPM، 100 RPD، 8K TPM و 200K TPD است، اما سهمیه باقی‌مانده حساب نامعلوم است.
+- شاخه چندارائه‌دهنده، انتخاب دستی `groq`، `nabeghe` و `zai` را اضافه می‌کند. Nabeghe با endpoint `https://nabegheapi.ir/v1` و مدل `nabeghe/free` متصل می‌شود؛ مستند رسمی می‌گوید این گروه فقط از توکن هدیهٔ همان گروه استفاده می‌کند و از کیف‌پول تومانی کم نمی‌کند، اما موجودی هدیهٔ این حساب هنوز معلوم نیست.
+- Z.ai با endpoint `https://api.z.ai/api/paas/v4` و مدل `glm-4.7-flash` متصل می‌شود؛ رایگان‌بودن سهمیهٔ این حساب تأیید نشده و تا زمان تأیید نباید انتخاب/اجرا شود.
+- نام‌های Secret در workflow: `GROQ_API_KEY`، `NANBEIGE_API_KEY` (نام قدیمی ثبت‌شده در workflow آرشیوی نابغه) و `ZHIPU_API_KEY`. فقط referenceها map شده‌اند؛ هیچ مقدار secret خوانده/چاپ/تغییر داده نشده است.
 - ریپوی عمومی/حساب شخصی Pullfrog رایگان است، اما این به معنی رایگان‌بودن همه مدل‌ها نیست؛ Groq Free Plan فقط تا سقف سهمیه رایگان خود رایگان است. برنامه جداگانه Pullfrog for OSS فقط برای پروژه‌های پذیرفته‌شده (در مستندات فعلی: بیش از 1,000 ستاره و پذیرش درخواست) است و نباید فرض شود این ریپو عضو آن است.
 - GitHub Actions secret موجود با نام `GROQ_API_KEY` فقط از طریق env به اجرای Pullfrog نگاشت می‌شود. مقدار secret هرگز خوانده، چاپ یا در فایل/لاگ درج نمی‌شود. کلید موجود خوانده یا تغییر داده نمی‌شود.
 - اگر مدل رایگان/سهمیه موجود نیست یا وضعیت هزینه نامعلوم است، اجرا نکنید. در BYOK هیچ Router یا fallback پولی پیکربندی نمی‌شود؛ در صورت 429/quota اجرا را متوقف کنید. رفتار retry داخلی provider/agent با prompt قابل تضمین نیست.
@@ -24,7 +27,7 @@
    - تمام automationهای خودکار را در شروع خاموش نگه دارید.
 - توجه: shell=disabled ابزار shell عامل را حذف می‌کند، اما به‌تنهایی تضمین نمی‌کند که هیچ کد repository اجرا نشود؛ setup/dependency scripts و git هنوز ممکن است در محیط sandbox اجرا شوند. در آزمون اولیه هیچ hook، dependency install، build یا script سفارشی اضافه نکنید.
 3. در Billing فقط BYOK/مدل رایگان را انتخاب کنید؛ Router یا هر تنظیم کارت/پرداخت را فعال نکنید.
-4. مسیر موجود Groq را حفظ کنید: از secret موجود `GROQ_API_KEY` و مدل `groq/openai/gpt-oss-120b` استفاده می‌شود؛ کلید را در Issue، PR، prompt، فایل یا log قرار ندهید. هیچ کارت، اعتبار، auto-reload یا Router اضافه نکنید.
+4. سه مسیر در workflow با انتخاب دستی در دسترس‌اند: Groq (پیش‌فرض)، Nabeghe و Z.ai. برای Nabeghe فقط `nabeghe/free` انتخاب شود تا به گروه هدیه محدود بماند. Z.ai تا وقتی سهمیه رایگان حساب مستقلاً تأیید نشده انتخاب نشود. نام secretها فقط در workflow map شده‌اند؛ هیچ کلیدی را در Issue، PR، prompt، فایل یا log قرار ندهید.
 5. پس از ورود Workflow به شاخه پیش‌فرض و Verify manual installation، ابتدا فقط آزمون خواندن پنج سند را اجرا کنید. برای اجرای دستی از GitHub Actions، مقدار confirmation باید دقیقاً `RUN_READ_ONLY_TEST` باشد. از Pullfrog Console فقط prompt دقیقاً برابر RUN_READ_ONLY_TEST ارسال کنید؛ متن دیگری در این فیلد مجاز نیست و مدل همچنان فقط context کنترل‌شده را دریافت می‌کند.
 6. نتیجه را با log/artifact واقعی بررسی کنید. تا قبولی آزمون، هیچ PR review خودکار، issue labeling، CI fix، code push یا auto-merge را روشن نکنید.
 
@@ -35,7 +38,7 @@
 - بنابراین هر اجرای کنسولی باید prompt دقیقاً برابر `RUN_READ_ONLY_TEST` داشته باشد؛ dispatchهای خودکار که این عبارت را ندارند job را اجرا نمی‌کنند. این گیت تا زمان تأیید هزینه/quota حفظ می‌شود.
 - `contents: read` و `id-token: write` فقط برای checkout و احراز هویت OIDC خود Pullfrog است.
 - `persist-credentials: false` استفاده شده است.
-- Workflow مدل `groq/openai/gpt-oss-120b` را pin می‌کند و `GROQ_API_KEY` را فقط به محیط همان step می‌فرستد؛ مقدار secret در مخزن یا prompt قرار نمی‌گیرد. اگر مدل در Console override شده، مالک باید آن را Reset کند تا Workflow model اعمال شود.
+- ورودی دستی `provider` بین Groq، Nabeghe و Z.ai انتخاب می‌کند؛ مقدار پیش‌فرض Groq است. Pullfrog برای Nabeghe و Z.ai از named OpenAI-compatible endpoints استفاده می‌کند. secretهای `NANBEIGE_API_KEY` و `ZHIPU_API_KEY` فقط در env همان step map می‌شوند؛ مقدارشان در مخزن یا prompt قرار نمی‌گیرد. اگر مدل در Console override شده، مالک باید آن را Reset کند تا مدل workflow اعمال شود.
 - هیچ Router یا paid fallback مجاز نیست.
 - `push: disabled` و `shell: disabled` هم در خود Workflow اعمال شده‌اند و هم باید در Console خاموش بمانند. این دو تنظیم در Workflow محدودیت اضافه ایجاد می‌کنند.
 - Prompt به عامل دستور توقف در 429/quota/billing/missing credential/هزینه نامعلوم می‌دهد، اما prompt به‌تنهایی کنترل فنی retry در لایه provider نیست؛ هیچ تضمین قطعی درباره رفتار retry داخلی Groq نمی‌دهیم. چون BYOK مستقیم Groq است و Router/fallback پولی تنظیم نشده، هیچ مسیر پرداخت جایگزین نباید فعال شود.
