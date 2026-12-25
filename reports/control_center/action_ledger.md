@@ -2687,3 +2687,12 @@ STATE-RECOVERY — پیش از اقدام
 - وضعیت CI/check روی head: combined status بدون status check و check-runs total_count=0؛ به‌علت docs-only بودن تغییرات، workflow تست کد اجرا نشده است. branch protection روی main نیز enabled=false گزارش شد. بنابراین هیچ ادعای CI PASS برای PR #133 مطرح نمی‌شود؛ تغییرات صرفاً مستنداتی‌اند.
 - تصمیم ادغام: درخواست صریح فعلی مالک برای تکمیل همه مراحل، به‌عنوان مجوز مشخص این همگام‌سازی مستنداتی و PR #133 ثبت شد؛ merge فقط پس از بازبینی diff docs-only و mergeable=true، بدون دور زدن هیچ check موجود.
 - وضعیت: PR133_READY_FOR_SQUASH_MERGE; DOCS_ONLY; NO_CODE_OR_WORKFLOW_CHANGE; NO_CHECK_RUNS_CONFIGURED.
+
+
+### ACT-20261225-HOOKDECK-POSTMERGE-RECORD — پیش از اقدام
+- هدف: تکمیل ledger پس از ادغام PR #133 و به‌روزرسانی STATE/CURRENT_TASK با مانع واقعی نظارت Hookdeck؛ فقط مستندات.
+- مجوز: درخواست فعلی مالک برای ادامه مراحل بدون تأیید تکراری؛ صرفاً branch/PR/CI غیرعملیاتی. هیچ تغییر Hookdeck، event subscription، destination، secret یا workflow مجاز در این اقدام نیست.
+- مبنای main: 87dba56c4572ade5b63fb4a19018fb00e9fde282؛ PR #133 با squash ادغام شده است.
+- پنج سند کامل از main در همین snapshot خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=7e2d3b755f3d72dfde85c0e933732590ac495d27؛ STATE=828b121d1ef3d950c385b5f1fd91c6c9d3c70323؛ PLAN=2f837b75cd772f507682f0df221ced3bcb436860؛ CURRENT_TASK=10a678fce73f5e1ed00d80315ae94c24b713c21b.
+- شواهد: PR #133 merge commit=87dba56c4572ade5b63fb4a19018fb00e9fde282؛ docs-only، بدون check-runs (هیچ CI برای docs اجرا نشد).
+- وضعیت پیش از اقدام: PR133_MERGED; POSTMERGE_LEDGER_PENDING; HOOKDECK_SOURCE_WITHOUT_CONNECTION_OR_DESTINATION_OR_SUBSCRIPTION; NO_PROVIDER_QUOTA_EVIDENCE; DOCS_ONLY.
