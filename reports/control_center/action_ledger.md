@@ -2277,3 +2277,12 @@
 - طرح: حفظ خواندن کامل و validation پنج سند، اما جایگزینی excerptهای بلند با brief مالک‌محور بسیار کوتاه، درج fingerprint هر پنج سند، سقف محلی سخت‌گیرانه و fail-closed. هدف اولیه prompt<=4,500 کاراکتر است؛ این عدد تضمین سقف توکن provider نیست.
 - شرط توقف: CI ناموفق، تغییر خارج از محدوده، یا نیاز به provider call/هزینه نامعلوم. هیچ retry یا paid fallback.
 - وضعیت پیش از اقدام: BRANCH_CREATED; CODE/TEST/DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — نتیجه پس از اقدام
+- scripts/pullfrog_context.py اکنون پس از خواندن/اعتبارسنجی کامل پنج سند، فقط مأموریت جاری STATE، کار جاری و اقدام بعدی CURRENT_TASK، سیاست Pullfrog از docs/PLAN و fingerprintهای پنج سند را به مدل می‌دهد؛ متن کامل اسناد در محیط محلی خوانده می‌شود و به مدل فرستاده نمی‌شود.
+- سقف fail-closed prompt از 14,000 به 4,500 کاراکتر کاهش یافت؛ هیچ truncation، retry، provider fallback یا تغییر مدل اضافه نشد.
+- tests/test_pullfrog_context.py بازنویسی شد تا fingerprint هر پنج سند، محتوای خلاصه جاری، استخراج heading، missing-doc fail-closed، budget fail-closed و multiline output را پوشش دهد.
+- docs/PULLFROG_SETUP.md نیز با سقف 4,500 کاراکتر همگام شد. commitها: script=f021a84c3fab45849000f5faab98d1f5fe96727e؛ tests=1eede57902fc245cc5da8c46d500ab95a975f044؛ setup=76db7a4108467b77e54b2d39d90bc39dd7f474b5.
+- این مرحله فقط code/test/docs روی شاخه است؛ CI هنوز باید اجرا شود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد.
+- وضعیت نهایی: COMPACT_PROMPT_REDUCED_TO_4500_CHARS; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
