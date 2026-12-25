@@ -2394,3 +2394,11 @@
 - پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - شواهد: PR #125 فعلی head=59c4fb53218488e32bada80d8367bae136535d46؛ CI run 51778539780 completed/success روی همین head؛ job unit-tests و مراحل compile/tests همگی success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. هیچ‌یک به معنی موفقیت اجرای مدل نیست.
 - وضعیت پیش از اقدام: DOCS_ONLY; PR125_EXACT_HEAD_CI_PASS; PR126_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-CI-HEAD-SYNC — نتیجه پس از اقدام
+- head پیش از اقدام PR #125 برابر 59c4fb53218488e32bada80d8367bae136535d46 بود و CI run 51778539780 روی همین head completed/success ثبت شد؛ job unit-tests و مراحل compile و test همگی موفق بودند.
+- PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند تا head/CI دقیق را ثبت کنند و تصریح شود CI موفق معادل اجرای موفق Pullfrog/model نیست.
+- commitهای سندی: PROJECT_PLAN=54df4b9e3b3e088e681e8f2badb583b7afcd89ea؛ STATE=afa66e0788287e81fa07ed065d0494b083bfc406؛ CURRENT_TASK=8727fb01fad26768cacd3e7309fd5943e370cc67؛ ثبت پیشینی ledger=2036eeb8547233096f21546e234bce085959771c.
+- بازخوانی پس از نوشتن انجام شد؛ هر سه متن جدید در شاخه موجود است. PR #125 هنوز Draft/open/unmerged است. هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: DOCS_AND_LEDGER_SYNCED; PR125_EXACT_HEAD_CI_PASS; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
