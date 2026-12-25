@@ -2648,3 +2648,11 @@ STATE-RECOVERY — پیش از اقدام
 - شواهد: PR #132 head=fec4e977ae39115307612b79c95df80911d1feb8؛ unit-tests run=51828892507 completed/success؛ Pullfrog check run=160232841941 completed/skipped با توضیح superseded؛ workflow run=51828896029 و job read-only=160232865085 completed/skipped. بنابراین GitHub App trigger/check ایجاد شد اما اجرای واقعی agent/model اثبات نشده و هیچ provider result یا token/cost log موجود نیست.
 - ریسک/محدودیت: هزینه تاریخی Pullfrog و سهمیه Groq/Nabeghe/Z.ai همچنان نامعلوم؛ هیچ dispatch مجدد یا provider call انجام نشود. هیچ secret خوانده/تغییر داده نشود.
 - وضعیت پیش از اقدام: PR132_CI_UNIT_TESTS_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION_EVIDENCE; QUOTA_AND_COST_UNKNOWN; NO_MERGE.
+
+
+#### نتیجه ACT-20261225-PULLFROG-RUN-STATUS-CORRECTION
+- شواهد نهایی GitHub: PR #132 باز و mergeable=true؛ head=fec4e977ae39115307612b79c95df80911d1feb8. unit-tests run=51828892507 completed/success. Pullfrog check run=160232841941 completed/skipped با توضیح superseded؛ workflow run=51828896029 و job read-only=160232865085 نیز completed/skipped.
+- نتیجه‌گیری دقیق: GitHub App check ایجاد شد اما job مدل اجرا نشد؛ هیچ شواهدی از inference، مصرف توکن، هزینه یا موفقیت/شکست provider وجود ندارد. هیچ dispatch مجدد یا provider call انجام نشد.
+- اسناد در شاخه به‌روزرسانی شدند: STATE=1bfd877548e2aab9ed0ff6ad6492b236ee15a1aa؛ CURRENT_TASK=62fbfc78d1f603c9ad2ccb33edd404ef935b261b؛ PLAN=f011acdb4dd48a3fb1545e651bd1ed2cac7580c6؛ PULLFROG_SETUP=8f1bfeb19862cb353a71fed159e6018682d28406؛ PROJECT_PLAN=f13604f0c8aa9d7d912588a7c0ee5083bed1ba49.
+- Workflow اجرایی تغییر نکرد؛ هیچ secret read/write، billing، Router، Console/permission، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: DOCS_SYNCED_ON_PR_BRANCH; UNIT_TESTS_PREVIOUS_HEAD_PASS; PULLFROG_AUTO_CHECK_SKIPPED; NO_MODEL_EXECUTION; QUOTA_AND_COST_UNKNOWN; WAITING_FOR_FINAL_CI_AND_OWNER_MERGE_DECISION; NO_MERGE.
