@@ -9,43 +9,52 @@ from scripts.pullfrog_context import (
     extract_section,
     write_github_output,
 )
-from scripts.project_control import REQUIRED_PROJECT_DOCUMENTS
+from scripts.project_control import REQUIRED_PROJECT_DOCUMENTS, read_required_project_documents
 
 
 def fixture_documents():
     return {
         "PROJECT_CONTROL.md": (
-            "## 0) تصمیم جدید و مجوز مستمر مالک — تکمیل دستیار و Pullfrog (2026-12-22)\n"
-            "Owner-authorized documentation and read-only PR/CI only.\n"
+            "## 0) decision\nOwner-authorized documentation only.\n"
             "No merge, no billing, no secrets, PAPER ONLY.\n"
-            "## 1) مأموریت\nHistorical content must not enter the compact prompt.\n"
+            "## 1) mission\nHistorical content must not enter the compact prompt.\n"
         ),
         "PROJECT_PLAN.md": (
-            "## G12 — تکمیل دستیار خودکار و Pullfrog (تصمیم صریح مالک، 2026-12-22)\n"
-            "Use free quota only; stop on quota and cost uncertainty.\n"
+            "## G12 — Pullfrog\nUse free quota only; stop on quota and cost uncertainty.\n"
             "## G13 — Later\nNot selected.\n"
         ),
-        "docs/STATE.md": "# STATE\nMission: auditable PAPER only.\n",
-        "docs/PLAN.md": (
-            "### A2. مطالعه اجباری\nRead all five documents fully.\n"
-            "### A3. دفتر و snapshot\nRecord pre/post action.\n"
-            "### A4. معیار پذیرش\nFail closed on missing evidence.\n"
-            "## D — دستیار و هزینه\nFree quota only.\n"
-            "## E — Pullfrog\nManual-only and read-only.\n"
-            "## F — ایمنی\nNo merge or trade.\n"
+        "docs/STATE.md": (
+            "# STATE\n\n## مأموریت\nAuditable PAPER only; no real trading.\n"
+            "## اولویت جاری\nHistorical detail not needed.\n"
         ),
-        "docs/CURRENT_TASK.md": "# Current task\nDo not dispatch a provider test.\n",
+        "docs/PLAN.md": (
+            "## E — Pullfrog\nManual-only, read-only, free quota only.\n"
+            "## F — Safety\nNo merge or trade.\n"
+        ),
+        "docs/CURRENT_TASK.md": (
+            "# Current task\n\n## کار جاری\nVerify Pullfrog read-only safely.\n"
+            "## اقدام بعدی\nCheck quota and prior run costs before any dispatch.\n"
+            "## معیار تکمیل\nEvidence required.\n"
+        ),
     }
 
 
 class PullfrogCompactContextTests(unittest.TestCase):
-    def test_prompt_contains_five_fingerprints_and_only_selected_sections(self):
+    def test_current_repository_documents_fit_compact_budget(self):
+        # Exercise the real five-document gate and current checkout, not only fixtures.
+        root = pathlib.Path(__file__).resolve().parents[1]
+        documents = read_required_project_documents(root=root)
+        prompt = build_prompt(documents, "a" * 40)
+        self.assertLessEqual(len(prompt), MAX_PROMPT_CHARS)
+        self.assertEqual(set(documents), set(REQUIRED_PROJECT_DOCUMENTS))
+    def test_prompt_contains_five_fingerprints_and_compact_live_context(self):
         docs = fixture_documents()
         prompt = build_prompt(docs, "a" * 40)
-        self.assertIn("Validated checkout commit: " + "a" * 40, prompt)
-        self.assertIn("PAPER ONLY", prompt)
-        self.assertIn("No merge, no billing, no secrets", prompt)
-        # Verify every mandatory document is represented by its own path, size, and SHA-256.
+        self.assertIn("Validated checkout: " + "a" * 40, prompt)
+        self.assertIn("Auditable PAPER only", prompt)
+        self.assertIn("Verify Pullfrog read-only safely", prompt)
+        self.assertIn("Check quota and prior run costs", prompt)
+        self.assertIn("Manual-only, read-only", prompt)
         for path in REQUIRED_PROJECT_DOCUMENTS:
             expected = (
                 f"- {path}: chars={len(docs[path])}; "
@@ -70,7 +79,7 @@ class PullfrogCompactContextTests(unittest.TestCase):
 
     def test_prompt_over_budget_blocks_instead_of_truncating(self):
         docs = fixture_documents()
-        docs["docs/CURRENT_TASK.md"] += "x" * MAX_PROMPT_CHARS
+        docs["docs/PLAN.md"] = docs["docs/PLAN.md"].replace("Manual-only, read-only, free quota only.", "Manual-only, read-only, free quota only." + "x" * MAX_PROMPT_CHARS)
         with self.assertRaisesRegex(RuntimeError, "exceeds local budget"):
             build_prompt(docs, "a" * 40)
 

@@ -2266,3 +2266,73 @@
 - پنج سند main و fingerprint همان snapshot: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=4d86825421b7f0e2bc84864f4485cb9ce041bdaf.
 - محدوده: فقط squash merge همین PR با expected_head_sha دقیق؛ پس از آن تأیید merge commit، CI و بازخوانی پنج سند از main. بدون provider call، dispatch، secret read، billing، Console change، permission change، PAPER یا معامله.
 - وضعیت پیش از اقدام: OWNER_EXPLICITLY_APPROVED_PR122_MAIN_MERGE; EXACT_HEAD_CI_PASS; REVIEWED_DIFF; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — پیش از اقدام
+- زمان: 2026-12-25؛ هدف: کاهش بیشتر prompt کنترل‌شده Pullfrog برای پایین‌آوردن ریسک عبور از سقف 8,000 TPM رایگان Groq.
+- علت: لاگ کامل run 51050805318 اکنون تأیید می‌کند provider درخواست 13,172 توکنی را با خطای 413 رد کرده؛ سقف 8,000 TPM. compact-context فعلی سقف 14,000 کاراکتر دارد و برای این TPM هنوز محافظه‌کارانه نیست.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای اصلاح محدود کد/تست، شاخه/PR و CI غیرعملیاتی؛ پیام فعلی مالک تکمیل Pullfrog و ثبت اقدامات را مجاز می‌کند. هیچ dispatch/provider call یا merge به main در این مرحله مجاز نیست.
+- محدوده: فقط scripts/pullfrog_context.py، tests/test_pullfrog_context.py، docs/PULLFROG_SETUP.md و این ledger در شاخه مستقل fix/pullfrog-token-budget-20261225؛ بدون تغییر workflow/permission/secret/Console/billing/PAPER/trading.
+- پنج سند کامل از main همین حالا خوانده شدند؛ fingerprint blobها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- طرح: حفظ خواندن کامل و validation پنج سند، اما جایگزینی excerptهای بلند با brief مالک‌محور بسیار کوتاه، درج fingerprint هر پنج سند، سقف محلی سخت‌گیرانه و fail-closed. هدف اولیه prompt<=4,500 کاراکتر است؛ این عدد تضمین سقف توکن provider نیست.
+- شرط توقف: CI ناموفق، تغییر خارج از محدوده، یا نیاز به provider call/هزینه نامعلوم. هیچ retry یا paid fallback.
+- وضعیت پیش از اقدام: BRANCH_CREATED; CODE/TEST/DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — نتیجه پس از اقدام
+- scripts/pullfrog_context.py اکنون پس از خواندن/اعتبارسنجی کامل پنج سند، فقط مأموریت جاری STATE، کار جاری و اقدام بعدی CURRENT_TASK، سیاست Pullfrog از docs/PLAN و fingerprintهای پنج سند را به مدل می‌دهد؛ متن کامل اسناد در محیط محلی خوانده می‌شود و به مدل فرستاده نمی‌شود.
+- سقف fail-closed prompt از 14,000 به 4,500 کاراکتر کاهش یافت؛ هیچ truncation، retry، provider fallback یا تغییر مدل اضافه نشد.
+- tests/test_pullfrog_context.py بازنویسی شد تا fingerprint هر پنج سند، محتوای خلاصه جاری، استخراج heading، missing-doc fail-closed، budget fail-closed و multiline output را پوشش دهد.
+- docs/PULLFROG_SETUP.md نیز با سقف 4,500 کاراکتر همگام شد. commitها: script=f021a84c3fab45849000f5faab98d1f5fe96727e؛ tests=1eede57902fc245cc5da8c46d500ab95a975f044؛ setup=76db7a4108467b77e54b2d39d90bc39dd7f474b5.
+- این مرحله فقط code/test/docs روی شاخه است؛ CI هنوز باید اجرا شود. هیچ Pullfrog dispatch، Groq/provider call، secret read، billing، Console/permission، PAPER یا معامله انجام نشد.
+- وضعیت نهایی: COMPACT_PROMPT_REDUCED_TO_4500_CHARS; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-COMPACT-TEST-FIX — پیش از اقدام
+- هدف: رفع شکست تست budget در PR #126 و دقیق‌کردن راهنمای نحوه ارسال context.
+- شواهد: CI run 51776873565؛ 17 تست project_control موفق و 4/5 تست Pullfrog موفق؛ تست budget به‌علت افزودن متن به بخشی از CURRENT_TASK که در prompt انتخاب نمی‌شود، خطا را ایجاد نکرد. این خطای fixture/test است، نه شکست runtime.
+- محدوده: فقط tests/test_pullfrog_context.py و docs/PULLFROG_SETUP.md در شاخه fix/pullfrog-token-budget-20261225؛ بدون تغییر کد اجرایی/Workflow/provider/secret/billing/Console/PAPER/trading.
+- مجوز: اختیار مستمر مالک برای اصلاح تست/مستندات و CI غیرعملیاتی در PROJECT_CONTROL بخش 0 و درخواست جاری برای تکمیل Pullfrog؛ بدون merge به main یا dispatch.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- اصلاح برنامه‌ریزی‌شده: بزرگ‌کردن بخش واقعاً منتخب Pullfrog policy در fixture تا budget از حد بگذرد؛ اصلاح راهنما تا فقط snippetهای مأموریت/کار/اقدام بعدی و سیاست Pullfrog را شرح دهد.
+- وضعیت پیش از اقدام: TEST_FIX_ONLY; DOCS_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-COMPACT-TEST-FIX — نتیجه پس از اقدام
+- علت تست: fixture متن اضافه را به بخش CURRENT_TASK خارج از snippet انتخاب‌شده می‌افزود؛ بنابراین build_prompt به‌درستی آن را وارد prompt نمی‌کرد و تست budget fail نمی‌شد.
+- اصلاح: متن حجیم اکنون به بخش واقعی انتخاب‌شده در docs/PLAN.md fixture افزوده می‌شود؛ تست همچنان بررسی می‌کند prompt بدون truncate از سقف عبور کند و fail-closed شود.
+- docs/PULLFROG_SETUP.md اصلاح شد تا دقیقاً مشخص کند همه پنج سند کامل محلی خوانده می‌شوند اما فقط snippetهای mission/task/next action/Pullfrog policy و fingerprintها به مدل می‌رسند.
+- commits: preledger=4407003737037eb2340109406d81bc9af95c49fe؛ test=1b61b5e9c5647d4495862b9a7b28dfad5fcf3bbc؛ setup=a0567675fbec1c8ddcb630ae59fced6c63b1cf50.
+- هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد. CI مجدد باید روی head جدید اجرا شود.
+- وضعیت: TEST_FIX_COMMITTED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-TOKEN-BUDGET — CI result
+- PR #126: https://github.com/David212law/Price_bot/pull/126؛ head آزموده‌شده ba01bcfa65ae9570aadf6e036a52aa56316a8322؛ CI run 51777010032، Control Center Tests، completed/success.
+- Job unit-tests موفق؛ checkout، setup Python، نصب وابستگی‌های PAPER، compile کنترل‌سنتر، compile موتور پژوهش و اجرای همه تست‌ها success.
+- CI روی کد و تست جدید انجام شده؛ تغییر بعدی فقط ثبت این رکورد در ledger است. این موفقیت فقط صحت تست/compile را نشان می‌دهد و TPM یا اجرای provider را اثبات نمی‌کند.
+- وضعیت: CODE_TEST_CI_PASS; PR126_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — پیش از اقدام
+- هدف: افزودن آزمون یکپارچه غیرعملیاتی که پنج سند واقعی مخزن را کامل بخواند/اعتبارسنجی کند و اندازه prompt واقعی را زیر 4,500 کاراکتر اثبات کند؛ تست fixture به‌تنهایی این موضوع را ثابت نمی‌کند.
+- محدوده: فقط tests/test_pullfrog_context.py و action_ledger.md در شاخه fix/pullfrog-token-budget-20261225؛ بدون تغییر workflow اجرایی یا کد provider.
+- مجوز: اختیار مستمر مالک برای تست/CI غیرعملیاتی و تکمیل Pullfrog در PROJECT_CONTROL بخش 0؛ بدون dispatch/provider call/secret/billing/Console/permission/PAPER/trading/merge main.
+- پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- محاسبه read-only روی snapshot فعلی main: prompt با منطق PR #126 برابر 2,437 کاراکتر است؛ سقف 4,500. آزمون دائمی به CI افزوده می‌شود تا این فرض در تغییرات آینده regress نشود.
+- وضعیت پیش از اقدام: TEST_ONLY; LIVE_DOC_PROMPT_ESTIMATE=2437; LIMIT=4500; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — نتیجه پس از اقدام
+- تست tests/test_pullfrog_context.py اکنون read_required_project_documents را روی ریشه checkout واقعی CI اجرا می‌کند، هر پنج سند را با گیت پروژه می‌خواند/اعتبارسنجی می‌کند، سپس build_prompt واقعی را اجرا و سقف 4,500 کاراکتر را assert می‌کند.
+- برآورد مستقل snapshot فعلی main برابر 2,437 کاراکتر از سقف 4,500 است؛ تست CI این شرط را در هر تغییر آینده دوباره بررسی می‌کند.
+- commit تست=1ba041150ab3b9b51d980865b542810bbe511b61؛ ثبت پیشینی ledger=71178cea0c69464feef1009ae1b44637b8f68585.
+- این تغییر فقط تست است؛ هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission، PAPER، معامله یا merge به main انجام نشد. CI جدید PR #126 باید روی head جدید اجرا شود.
+- وضعیت: LIVE_CONTEXT_TEST_ADDED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-LIVE-CONTEXT-BUDGET-TEST — CI نتیجه
+- PR #126 head نهایی این آزمون=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 با conclusion=success تکمیل شد.
+- Job unit-tests، نصب وابستگی‌ها، هر دو compile و اجرای تست‌ها success شدند؛ تست جدید current_repository_documents_fit_compact_budget نیز در مجموعه تست‌ها اجرا شد.
+- این نتیجه صحت CI و عبور prompt فعلی از سقف محلی را نشان می‌دهد؛ اجرای مدل Pullfrog، سهمیه حساب یا هزینه runهای قبلی را ثابت نمی‌کند.
+- وضعیت: LIVE_CONTEXT_CI_PASS; PR126_OPEN_DRAFT; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
