@@ -2540,3 +2540,14 @@ STATE-RECOVERY — پیش از اقدام
 - مجوز: تأیید صریح مالک در گفتگو برای ادغام PR #128؛ اختیار مستمر برای مستندسازی، شاخه/PR و CI غیرعملیاتی.
 - پنج سند main پیش از این اقدام خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
 - وضعیت پیش از اقدام: PR128_MERGED; merge_commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa; CI=51818861160 SUCCESS; schema inputs prompt/name موجود در main؛ هنوز هیچ provider call/dispatch اجرا نشده؛ هزینه و quota نامعلوم.
+
+
+### ACT-20261225-PR128-MERGE — نتیجه پس از اقدام
+- PR #128 با مجوز صریح مالک، روش squash و expected_head_sha=f04afd40cdb03932daaaca664616bfe3c01d0f49 در main ادغام شد؛ merge commit=93a9963f086fb0c929f1faf8b3fa9155cb3ee5aa.
+- CI روی head نهایی PR #128 موفق بود: run=51818861160؛ تمام مراحل setup، dependency install، compile و unit tests موفق.
+- تغییرات PR فقط .github/workflows/pullfrog.yml، docs/PULLFROG_SETUP.md و action_ledger بود؛ prompt/name تعریف شدند، شرط دقیق confirmation حفظ شد، contents:read و push/shell disabled بدون تغییر ماندند.
+- پس از ادغام، پنج سند اجباری main دوباره خوانده شدند: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=573f523f0b2dfc9ee197eef25667c29dd6d8a6d4؛ STATE=d3f4b89a7f1015d5dd3222ed62343bf8f2da9571؛ PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ CURRENT_TASK=089c3994fdb12ef917492ba2a707491baa4178a3.
+- PROJECT_PLAN، STATE و CURRENT_TASK در این شاخه با merge commit #128، schema ورودی‌ها و اقدام بعدی همگام شدند.
+- Pullfrog bot پیش از ادغام دو بار خطای نبود ورودی prompt/name گزارش کرده بود؛ پس از ادغام هنوز dispatch/provider call انجام نشده و رفع خطا در عمل اثبات نشده است.
+- هیچ secret read، billing، Console/permission، provider/API call، Pullfrog dispatch، PAPER یا معامله انجام نشد. هزینه اجراهای قبلی و quota جاری همچنان نامعلوم است.
+- وضعیت نهایی اقدام: PR128_MERGED; CI_SUCCESS; FIVE_DOCS_READ_BACK; DOC_SYNC_BRANCH_READY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PERMISSION/PAPER/TRADE.
