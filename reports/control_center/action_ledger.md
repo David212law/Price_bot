@@ -2411,3 +2411,11 @@
 - پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
 - شواهد: PR #125 head=6ee57a27c913ce1fda4ed140091e0c3ec983ce05؛ CI run 51779047862 success. PR #126 head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 success؛ تست real-document prompt budget نیز در این CI اجرا شد.
 - وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_LIVE_CONTEXT_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — نتیجه پس از اقدام
+- PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md با وضعیت نهایی CI همگام شدند: PR #125 head پیش از این sync=6ee57a27c913ce1fda4ed140091e0c3ec983ce05، CI run 51779047862 success؛ PR #126 head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66، CI run 51779162015 success، شامل آزمون prompt واقعی.
+- commitهای سندی: PROJECT_PLAN=6f269e195fd51b980a805327793bb79b558059c3؛ STATE=435ef53552e2f09d4ec1d91b3a2628afefc94e41؛ CURRENT_TASK=477d09d323a2fa0363a3bea40cac07be1975d5bb؛ ledger pre-action=919baaddcbb2c8ff2a1a633f032e7e69beb8a7b8.
+- بازخوانی متون جدید تأیید کرد شناسه‌های head و CI ثبت شده‌اند. CI موفق معادل اجرای مدل نیست. PR #125 همچنان Draft/open/unmerged و CI جدید روی head نهایی این sync باید اجرا شود.
+- هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: PR125_DOCS_SYNCED; PR126_LIVE_CONTEXT_CI_PASS; WAITING_FOR_PR125_FINAL_CI; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
