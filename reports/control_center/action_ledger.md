@@ -2336,3 +2336,179 @@
 - Job unit-tests، نصب وابستگی‌ها، هر دو compile و اجرای تست‌ها success شدند؛ تست جدید current_repository_documents_fit_compact_budget نیز در مجموعه تست‌ها اجرا شد.
 - این نتیجه صحت CI و عبور prompt فعلی از سقف محلی را نشان می‌دهد؛ اجرای مدل Pullfrog، سهمیه حساب یا هزینه runهای قبلی را ثابت نمی‌کند.
 - وضعیت: LIVE_CONTEXT_CI_PASS; PR126_OPEN_DRAFT; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-REBASE-RECOVERY — پیش از اقدام
+- هدف: بازپایه‌گذاری همگام‌سازی اسناد PR #125 پس از ادغام موفق PR #126 و رفع تداخل action_ledger.
+- شواهد: PR #126 با Squash در main ادغام شد؛ merge commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1. PR #125 پس از این ادغام diverged و mergeable=false شد؛ compare main...branch وضعیت diverged، ahead=34 و behind=1 را نشان داد. تداخل عمدتاً ناشی از تغییرات موازی action_ledger است.
+- محدوده: شاخه مستقل docs/pullfrog-state-sync-post-pr126-20261225 از main فعلی؛ انتقال مستندات/تست‌های غیرعملیاتی PR #125 به شاخه جدید، حفظ تاریخچه هر دو ledger و ثبت نتیجه. بدون تغییر Workflow اجرایی، provider call، dispatch، secret، billing، Console، permission، PAPER یا معامله.
+- مجوز: تأیید مالک برای ترتیب ادغام PR #126 سپس PR #125؛ اختیار مستمر برای مستندسازی/شاخه/PR و CI غیرعملیاتی. هیچ provider call یا تغییر امنیتی مجاز نیست.
+- پنج سند کامل main پس از ادغام #126 بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت پیش از اقدام: PR126_MERGED; PR125_DIVERGED; NEW_BRANCH_FROM_CURRENT_MAIN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
+STATE-RECOVERY — پیش از اقدام
+- زمان: 2026-12-25؛ هدف: بازیابی ضدفراموشی و همگام‌سازی STATE/CURRENT_TASK/PROJECT_PLAN با وضعیت واقعی PRها و Pullfrog.
+- علت: اسناد main هنوز PR #122 را باز و Draft می‌دانند، درحالی‌که GitHub PR #122 را merged نشان می‌دهد؛ وضعیت اجرای Pullfrog نیز با شواهد جدید باید دقیق ثبت شود.
+- مجوز: اختیار مستمر مالک در PROJECT_CONTROL بخش 0 برای بازیابی مستندسازی، شاخه/PR و CI غیرعملیاتی؛ پیام فعلی مالک تکمیل Pullfrog و ثبت همه اقدامات را تأیید می‌کند. این اقدام صرفاً مستندسازی است و مجوز merge به main یا اجرای provider نمی‌دهد.
+- محدوده: فقط docs/STATE.md، docs/CURRENT_TASK.md، PROJECT_PLAN.md و همین action_ledger.md در شاخه مستقل docs/pullfrog-current-state-sync-20261225؛ بدون تغییر workflow، کد اجرایی، secret، permission، Console، billing، provider call، Pullfrog dispatch، PAPER یا معامله.
+- شواهد: PR #122 merged در commit 765fd660a5df16b58da2e7cb7110c7db150aacb9؛ PR #123 merged فقط در شاخه PR #122 و تغییر تست fingerprint در PR #122 موجود است. PR #121 همچنان Draft/open/unmerged با head 2ab2ad5757fb5ec6e475d03aa5447d79cbcb1ac3 است. Pullfrog trial run 51050805318 در GitHub Actions شکست خورده؛ job read-only failure، مرحله Pullfrog failure؛ شواهد قبلی نشان HTTP 413 و درخواست 13,172 توکن در برابر 8,000 TPM.
+- Pullfrog run links مربوط به PRهای #117، #119 و #123 از این اتصال قابل دسترسی نیستند؛ هیچ مصرف/هزینه یا موفقیت مدل از آن‌ها قابل تأیید نیست. سهمیه و تنظیمات Console فقط طبق اعلام قبلی مالک شناخته می‌شوند و اکنون مستقلاً قابل تأیید نیستند.
+- شرط توقف: تا روشن‌شدن هزینه/مصرف اجرای قبلی و سهمیه جاری رایگان، هیچ Pullfrog dispatch یا provider call انجام نشود؛ در صورت هزینه نامعلوم/429/quota/billing توقف امن. PRها فقط با CI و مجوز مربوطه؛ هیچ merge به main در این اقدام.
+- وضعیت پیش از اقدام: DOCS_RECOVERY_ONLY; BRANCH_CREATED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-STATE-RECOVERY — نتیجه پس از اقدام
+- شاخه مستقل docs/pullfrog-current-state-sync-20261225 از main ساخته شد؛ commitهای مستندسازی: ledger pre-action=7918ae2399d94b9f3c6237a39659a5d60f6f1a22؛ STATE=708bb3cff629aa8ad573caff8d1dad9d4d3f15d4؛ CURRENT_TASK=6a51a70a080c603db0cedc62785d678a000aaf5f؛ PROJECT_PLAN=a9cf639ecde96c84b7bf9b294eaea708c6711e39.
+- STATE بازنویسی و زیر 50 خط نگه داشته شد؛ CURRENT_TASK اکنون فقط یک کار جاری و یک اقدام بعدی دارد؛ G12 در PROJECT_PLAN با وضعیت واقعی PRها و Pullfrog همگام شد.
+- Workflow و کد اجرایی دست‌نخورده ماندند. هیچ Pullfrog dispatch، provider call، Groq request، secret read، billing، Console/permission change، PAPER یا معامله انجام نشد.
+- تلاش برای مشاهده سه لینک Pullfrog run در PRهای #117/#119/#123 ناموفق بود؛ هر سه URL از ابزار وب قابل دسترسی نیستند. بنابراین token usage، هزینه و نتیجه آن runها همچنان نامعلوم است.
+- run 51050805318 در GitHub Actions: job read-only completed/failure؛ step اجرای Pullfrog failure. CI run 51053807952 روی کد اصلاح context completed/success، اما این فقط CI است نه provider test.
+- نتیجه: DOCS_SYNCED_ON_BRANCH; WAITING_FOR_PR_CI; PULLFROG_COST_AND_QUOTA_UNVERIFIED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-VALIDATOR-COMPAT — پیش از اقدام
+- هدف: رفع شکست CI در PR #125 پس از بازنویسی STATE؛ علت محتمل حذف نشانگرهای دقیق الزامی validator برای PAPER و سبد رژیم جاری.
+- محدوده: فقط docs/STATE.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/provider/secret/billing/Console/PAPER/trading.
+- مجوز: اختیار مستمر مالک برای اصلاح مستندات و CI غیرعملیاتی در PROJECT_CONTROL بخش 0؛ پیام جاری تکمیل Pullfrog و ثبت اقدامات را پوشش می‌دهد. بدون merge به main.
+- پنج سند main پیش از اقدام بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 CI run 51776725385 conclusion=failure؛ جزئیات job از GitHub API این اتصال 404 برگرداند. با توجه به قرارداد validator، STATE باید شامل نشانگرهای دقیق «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد» باشد؛ اصلاح صرفاً بازگرداندن این عبارات است.
+- وضعیت پیش از اقدام: DOCS_ONLY; CI_FAILURE_REMEDIATION; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-VALIDATOR-COMPAT — نتیجه پس از اقدام
+- docs/STATE.md مأموریت را با دو نشانگر دقیق موردنیاز validator همگام کرد: «هیچ معامله واقعی مجاز نیست» و «فقط سبد رژیم جاری فعال باشد»؛ STATE همچنان 37 خط است.
+- commit اصلاح STATE=912b8d18a0c6ca46d46123bbe24279112650e609؛ ledger pre-action=b4554b49002d661285eac9dfc17006b5200edbaa.
+- CI قبلی PR #125 run 51776725385 failure ثبت شد؛ GitHub API برای دریافت jobs آن run 404 داد، بنابراین علت دقیق log-verified نیست و این اصلاح بر مبنای قرارداد validator انجام شد.
+- هیچ provider call، Pullfrog dispatch، secret، billing، Console، PAPER یا معامله انجام نشد؛ PR #125 همچنان بدون merge است.
+- وضعیت: STATE_MARKERS_RESTORED; WAITING_FOR_CI_RETRY; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
+
+
+### ACT-20261225-CURRENT-DATE-TEST-FIX — پیش از اقدام
+- هدف: رفع خطای تاریخ در CI PR #125.
+- شواهد: run 51776945055؛ 17 تست اجرا شد، 16 موفق و test_repository_reference_documents_fit_source_read_budget خطا داد، چون test آن را با today=2026-12-22 اجرا می‌کند ولی docs/STATE اکنون 2026-12-25 است (STATE date in the future).
+- محدوده: فقط tests/test_project_control.py و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ تغییر فقط تاریخ ثابت fixture به date.today() برای آزمون محتوای جاری repository.
+- مجوز: اختیار مستمر مالک برای تست/CI غیرعملیاتی و اصلاح مستندات؛ درخواست جاری تکمیل Pullfrog و ثبت اقدامات. بدون merge main یا provider call.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت پیش از اقدام: TEST_FIX_ONLY; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-CURRENT-DATE-TEST-FIX — نتیجه پس از اقدام
+- tests/test_project_control.py اکنون برای آزمون source-read-budget از date.today() استفاده می‌کند، نه تاریخ ثابت 2026-12-22؛ بنابراین STATE معتبر با تاریخ روز CI به‌اشتباه آینده تلقی نمی‌شود.
+- commit test=86d1f1ac7c6e155abb914dd82a39a4cb1ffd82f0؛ preledger=dff160b4d0c70eec793fa3a03c8e70ff7e387842.
+- هیچ کد اجرایی، Workflow، provider، secret، billing، Console، PAPER یا معامله تغییر نکرد. CI جدید PR #125 باید روی head جدید اجرا شود.
+- وضعیت: TEST_DATE_FIX_COMMITTED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-REQUIRED-HEADING — پیش از اقدام
+- هدف: رفع خطای دوم CI در PR #125.
+- شواهد: run 51777058867؛ 17 تست اجرا شد؛ test_repository_reference_documents_fit_source_read_budget خطا داد، چون validator heading دقیق «## فایل‌های اجباری برای مطالعه» را در docs/STATE.md لازم دارد. heading جدید «## فایل‌های اجباری» با آن سازگار نیست.
+- محدوده: فقط docs/STATE.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بازگرداندن عنوان الزامی بدون تغییر محتوا/سیاست.
+- مجوز: اختیار مستمر مالک برای مستندسازی و CI غیرعملیاتی؛ درخواست جاری تکمیل Pullfrog و ثبت اقدامات. بدون merge main یا provider call.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce; PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815; docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493; docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b; docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت پیش از اقدام: DOCS_ONLY; VALIDATOR_COMPAT_FIX; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-STATE-REQUIRED-HEADING — نتیجه پس از اقدام
+- docs/STATE.md عنوان دقیق «## فایل‌های اجباری برای مطالعه» را بازیابی کرد؛ سایر محتوای STATE بدون تغییر ماند.
+- commit STATE=216def2f085698610f4f9e80141c3cf16426f8c5؛ preledger=8b4e0c8553dca65e4d09001dec4b904a4227e89c.
+- هیچ کد اجرایی، Workflow، provider، secret، billing، Console، PAPER یا معامله تغییر نکرد. CI جدید PR #125 باید روی head جدید اجرا شود.
+- وضعیت: REQUIRED_HEADING_RESTORED; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PULLFROG-STATE-RECOVERY — CI نتیجه نهایی
+- پس از اصلاح نشانگرهای STATE و تاریخ تست، CI run 51777154655 روی کد/اسناد head `8ed3bb0ff868e8517b7275fcd5c4728971e7c1bd` با conclusion=success تکمیل شد.
+- Job unit-tests، نصب وابستگی‌ها، دو مرحله compile و همه تست‌ها success شدند. دو CI شکست‌خورده قبلی نیز با شواهد و اصلاحاتشان در همین ledger حفظ شدند.
+- تغییر پس از CI صرفاً ثبت همین نتیجه در ledger است؛ کد/تست/STATE پس از head آزموده‌شده تغییر نکرده است.
+- وضعیت: DOCS_SYNC_CI_PASS; PR125_OPEN_DRAFT; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-GROQ-QUOTA-ALTERNATIVE-AUDIT — پیش از اقدام
+- هدف: یافتن راه غیرمتکی به دسترسی مرورگری Groq Console برای تشخیص سهمیه/مصرف، و تعیین امکان ادامه امن Pullfrog.
+- محدوده: فقط ممیزی read-only اسناد main، متادیتای PR و لاگ GitHub Actions، به‌علاوه مستندات عمومی رسمی Groq و Pullfrog؛ بدون provider call، dispatch، secret read، billing، Console/permission، PAPER یا معامله.
+- مجوز: اختیار مستمر مستندسازی/ممیزی read-only در PROJECT_CONTROL.md بخش 0؛ پیام جاری مالک برای تکمیل Pullfrog و ثبت همه اقدامات. بدون merge به main.
+- پنج سند کامل از main خوانده شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce (151522 chars)؛ PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- وضعیت PRها در زمان ممیزی: #125 و #126 باز، Draft، mergeable=true، ادغام‌نشده؛ CIهای ثبت‌شده قبلی موفق‌اند، اما Pullfrog model run موفق نیست.
+- شواهد: job مربوط به run 51050805318 در GitHub Actions completed/failure؛ لاگ نشان می‌دهد workflow مدل Groq را فراخوانده، push و shell disabled بوده‌اند؛ جزئیات قبلی ثبت‌شده در CURRENT_TASK/ledger خطای HTTP 413 برای 13,172 tokens در برابر 8,000 TPM است. سه لینک run در Pullfrog platform قبلاً از این اتصال قابل‌دسترسی نبودند؛ هزینه و مصرف آن‌ها نامعلوم است.
+- مستندات رسمی عمومی: Groq برای openai/gpt-oss-120b در Free Plan سقف پایه 10 RPM، 100 RPD، 8K TPM و 200K TPD منتشر می‌کند؛ مقدار دقیق سازمان در Limits page حساب دیده می‌شود. مستندات می‌گویند remaining-token و remaining-request در response headers ارائه می‌شوند؛ این نیازمند یک درخواست API است. Pullfrog Free plan مدل‌توکن را شامل نمی‌شود؛ مصرف مدل جداگانه است.
+- تصمیم پیش از اقدام: هیچ inference/API request، dispatch یا retry انجام نشود تا هزینه اجرای قبلی و سهمیه/هزینه فعلی حساب بدون ابهام تأیید شوند. فقط ثبت و ممیزی read-only مجاز است.
+- وضعیت: QUOTA_AUDIT_READ_ONLY; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-GROQ-QUOTA-ALTERNATIVE-AUDIT — نتیجه پس از اقدام
+- ثبت پیشینی این ممیزی در commit ledger=`c64360b05589bcb32ecd2f504890fd845e661a7c` انجام شد.
+- راه مستقلِ بدون دسترسی به Groq Console و بدون درخواست از API برای خواندن سهمیه باقی‌مانده حساب پیدا نشد. مستندات رسمی فقط دو راه را مستند می‌کنند: مشاهدهٔ مقدار دقیق در Groq Console → Limits/Usage، یا خواندن هدرهای remaining از پاسخ API؛ روش دوم مستلزم ارسال درخواست به provider است و نمی‌تواند پیش از احراز هزینه اجرا شود.
+- سقف پایه منتشرشده برای Groq Free / openai/gpt-oss-120b برابر 8K TPM و 200K TPD است؛ این فقط سقف پایه عمومی است، نه مقدار باقی‌مانده حساب و نه تأیید رایگان‌بودن یا صفر بودن هزینه اجراهای قبلی.
+- Pullfrog Free هزینهٔ مدل را پوشش نمی‌دهد؛ بنابراین «رایگان بودن Pullfrog» به معنی رایگان بودن inference نیست.
+- نتیجه: هیچ راه امن و مستقل برای اثبات current remaining quota و prior-run cost از اتصال فعلی وجود ندارد. PR #125 و #126 باز/Draft/mergeable و ادغام‌نشده باقی ماندند. هیچ provider call، API inference، dispatch، retry، secret read، billing، Console/permission change، PAPER یا معامله انجام نشد.
+- اقدام بعدی ایمن: نگه‌داشتن Pullfrog در حالت دستی/read-only و غیرفعال ماندن هر trigger خودکار؛ تا زمانی که Usage/Limits یا شواهد رسمی هزینه و quota قابل‌دسترسی شود، هیچ مدل‌اجرا انجام نشود. تکمیل عملیاتی Pullfrog هنوز PASS نیست.
+- وضعیت نهایی: QUOTA_AUDIT_RECORDED; ACCOUNT_REMAINING_QUOTA_UNKNOWN; PRIOR_RUN_COST_UNKNOWN; PULLFROG_NOT_ACCEPTED; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-DOC-CONSISTENCY — پیش از اقدام
+- هدف: رفع ناسازگاری در اسناد شاخه PR #125؛ STATE و G12 هنوز سقف 14,000 chars را به‌عنوان وضعیت جاری توصیف می‌کنند، در حالی که PR #126 پیشنهاد 4,500 chars دارد. همچنین وضعیت CI دو PR باید با runهای دقیق ثبت شود.
+- محدوده: فقط docs/STATE.md، PROJECT_PLAN.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ هیچ تغییر Workflow، کد اجرایی، secret، billing، Console، permission، PAPER یا trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی در PROJECT_CONTROL بخش 0 و درخواست جاری مالک برای تکمیل کار و ثبت اقدامات؛ بدون merge به main.
+- پنج سند کامل از main همین مرحله بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL.md=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN.md=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE.md=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN.md=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK.md=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 head پیش از اقدام=4d2207ff7ba726a520b629beb6dab106c08c0e28؛ CI run 51777899529 completed/success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. این‌ها فقط CI هستند، نه اجرای مدل.
+- طرح اصلاح: در STATE/G12 سقف 14,000 را به‌عنوان وضعیت main نگه داریم و PR #126 با 4,500 را صرفاً تغییر پیشنهادی/منتظر merge بنویسیم؛ هزینه و سهمیه Groq نامعلوم بماند؛ اقدام بعدی صرفاً حل blocker مشاهده‌پذیری و عدم provider call تا روشن‌شدن آن باشد.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_CI_PASS; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-DOC-CONSISTENCY — نتیجه پس از اقدام
+- ثبت پیشینی در commit=`ccceb3e429b325f886d7776513a6d79ae11e5807` انجام شد.
+- docs/STATE.md اصلاح شد: main همچنان سقف 14,000 chars دارد؛ PR #126 با سقف پیشنهادی 4,500 chars تا زمان merge صرفاً پیشنهاد است؛ ممیزی quota و نامعلوم‌بودن هزینه اجراهای قبلی ثبت شد.
+- PROJECT_PLAN.md بخش G12 با وضعیت واقعی PR #125/#126، CIهای موفق و مانع هزینه/quota همگام شد.
+- docs/CURRENT_TASK.md وضعیت و اقدام بعدی را دقیق کرد: هیچ provider/API request یا dispatch تا روشن‌شدن هزینه قبلی و quota انجام نشود.
+- commitهای سندی: STATE=`832c724aee0d8bee6bf585bbe8230a3bbdfc721c`؛ PROJECT_PLAN=`3f7762e282ba52bee2c750b0225dcdacc1c6ff0f`؛ CURRENT_TASK=`9fbc5cf77550ef823d35fc84bfa35ab420ea7811`.
+- CI قبلی روی head پیش از این اصلاحات موفق بود (PR #125 run 51777899529)، اما تغییرات سندی جدید باید روی head نهایی دوباره CI شوند. PR #125 همچنان Draft و merge نشده است.
+- هیچ کد اجرایی، Workflow، secret، billing، Console، permission، provider call، dispatch، PAPER یا معامله تغییر/اجرا نشد. هیچ merge به main انجام نشد.
+- وضعیت: DOCS_SYNCED_ON_PR125_BRANCH; WAITING_FOR_FINAL_CI; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-CI-HEAD-SYNC — پیش از اقدام
+- هدف: همگام‌سازی اسناد PR #125 با اجرای CI جدید روی head فعلی و رفع شناسه/head قدیمی CI.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/secret/Console/permission/billing/provider/PAPER/trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی طبق PROJECT_CONTROL بخش 0؛ بدون merge به main و بدون provider call/dispatch.
+- پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 فعلی head=59c4fb53218488e32bada80d8367bae136535d46؛ CI run 51778539780 completed/success روی همین head؛ job unit-tests و مراحل compile/tests همگی success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. هیچ‌یک به معنی موفقیت اجرای مدل نیست.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_EXACT_HEAD_CI_PASS; PR126_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-CI-HEAD-SYNC — نتیجه پس از اقدام
+- head پیش از اقدام PR #125 برابر 59c4fb53218488e32bada80d8367bae136535d46 بود و CI run 51778539780 روی همین head completed/success ثبت شد؛ job unit-tests و مراحل compile و test همگی موفق بودند.
+- PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md به‌روزرسانی شدند تا head/CI دقیق را ثبت کنند و تصریح شود CI موفق معادل اجرای موفق Pullfrog/model نیست.
+- commitهای سندی: PROJECT_PLAN=54df4b9e3b3e088e681e8f2badb583b7afcd89ea؛ STATE=afa66e0788287e81fa07ed065d0494b083bfc406؛ CURRENT_TASK=8727fb01fad26768cacd3e7309fd5943e370cc67؛ ثبت پیشینی ledger=2036eeb8547233096f21546e234bce085959771c.
+- بازخوانی پس از نوشتن انجام شد؛ هر سه متن جدید در شاخه موجود است. PR #125 هنوز Draft/open/unmerged است. هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: DOCS_AND_LEDGER_SYNCED; PR125_EXACT_HEAD_CI_PASS; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — پیش از اقدام
+- هدف: همگام‌سازی اسناد PR #125 با head و CI نهایی PR #126 پس از افزودن آزمون prompt واقعی.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/secret/Console/permission/billing/provider/PAPER/trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی طبق PROJECT_CONTROL بخش 0؛ بدون merge به main و بدون provider call/dispatch.
+- پنج سند کامل main بازخوانی شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 head=6ee57a27c913ce1fda4ed140091e0c3ec983ce05؛ CI run 51779047862 success. PR #126 head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66؛ CI run 51779162015 success؛ تست real-document prompt budget نیز در این CI اجرا شد.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_CI_PASS; PR126_LIVE_CONTEXT_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — نتیجه پس از اقدام
+- PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md با وضعیت نهایی CI همگام شدند: PR #125 head پیش از این sync=6ee57a27c913ce1fda4ed140091e0c3ec983ce05، CI run 51779047862 success؛ PR #126 head=6c524e2d76b49a4543e9513e4c7c35515d0d6b66، CI run 51779162015 success، شامل آزمون prompt واقعی.
+- commitهای سندی: PROJECT_PLAN=6f269e195fd51b980a805327793bb79b558059c3؛ STATE=435ef53552e2f09d4ec1d91b3a2628afefc94e41؛ CURRENT_TASK=477d09d323a2fa0363a3bea40cac07be1975d5bb؛ ledger pre-action=919baaddcbb2c8ff2a1a633f032e7e69beb8a7b8.
+- بازخوانی متون جدید تأیید کرد شناسه‌های head و CI ثبت شده‌اند. CI موفق معادل اجرای مدل نیست. PR #125 همچنان Draft/open/unmerged و CI جدید روی head نهایی این sync باید اجرا شود.
+- هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
+- وضعیت: PR125_DOCS_SYNCED; PR126_LIVE_CONTEXT_CI_PASS; WAITING_FOR_PR125_FINAL_CI; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-PR126-CI-SYNC — CI نتیجه
+- CI run 51779368515 روی head اسناد PR #125 برابر 3428c03dab13024c134af9c189ea26f3ebd3826c با conclusion=success تکمیل شد؛ unit-tests، نصب وابستگی‌ها، دو compile و همه تست‌ها موفق بودند.
+- این CI پس از همگام‌سازی اسناد با وضعیت PR #126 اجرا شد. آخرین تغییر پس از CI صرفاً ثبت نتیجه در ledger است؛ کد و اسناد وضعیت تغییر نکرده‌اند.
+- وضعیت: PR125_DOCS_CI_PASS; PR126_LIVE_CONTEXT_CI_PASS; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-REBASE-RECOVERY — نتیجه پس از اقدام
+- PR #126 با commit=3986247c5e7b6c28d0c00722e5d1012a35f8f0d1 در main ادغام شد و پنج سند اجباری پس از ادغام دوباره خوانده شدند؛ fingerprintها ثابت ماندند.
+- شاخه قدیمی PR #125 پس از ادغام #126 diverged بود و mergeable=false؛ برای جلوگیری از حل تعارض نامطمئن، شاخه جدید docs/pullfrog-state-sync-post-pr126-20261225 از main جاری ساخته شد.
+- محتوای مستندات به‌روزشده PR #125 و اصلاح تست date.today() به شاخه جدید منتقل شد؛ تاریخچه مستقل PR #125 از action_ledger قبلی حفظ و پس از تاریخچه PR #126 ثبت شد.
+- اسناد PROJECT_PLAN.md، docs/STATE.md و docs/CURRENT_TASK.md وضعیت ادغام #126 و مانع هزینه/quota را منعکس می‌کنند؛ تغییر اجرایی/Workflow/secret/permission انجام نشد.
+- commitهای شاخه جدید: PROJECT_PLAN=01185b9411902b54e56fbb30074fc889fe98ce51؛ STATE=19981b9d81d282f5c5133ac2864bd33c5f447666؛ CURRENT_TASK=7adc559dc3d81b3529a4dcd8c1535589627fe0b6؛ test=eb5ee3786ac3cd2dbd985d26cf4228c59a17c6d2.
+- هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission، PAPER یا معامله انجام نشد.
+- وضعیت: PR126_MERGED; PR125_REBASED_TO_NEW_BRANCH; WAITING_FOR_CI; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE.
