@@ -2385,3 +2385,12 @@
 - CI قبلی روی head پیش از این اصلاحات موفق بود (PR #125 run 51777899529)، اما تغییرات سندی جدید باید روی head نهایی دوباره CI شوند. PR #125 همچنان Draft و merge نشده است.
 - هیچ کد اجرایی، Workflow، secret، billing، Console، permission، provider call، dispatch، PAPER یا معامله تغییر/اجرا نشد. هیچ merge به main انجام نشد.
 - وضعیت: DOCS_SYNCED_ON_PR125_BRANCH; WAITING_FOR_FINAL_CI; QUOTA_AND_PRIOR_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
+
+
+### ACT-20261225-PR125-CI-HEAD-SYNC — پیش از اقدام
+- هدف: همگام‌سازی اسناد PR #125 با اجرای CI جدید روی head فعلی و رفع شناسه/head قدیمی CI.
+- محدوده: فقط PROJECT_PLAN.md، docs/STATE.md، docs/CURRENT_TASK.md و action_ledger.md در شاخه docs/pullfrog-current-state-sync-20261225؛ بدون تغییر کد/Workflow/secret/Console/permission/billing/provider/PAPER/trading.
+- مجوز: اختیار مستمر مستندسازی و CI غیرعملیاتی طبق PROJECT_CONTROL بخش 0؛ بدون merge به main و بدون provider call/dispatch.
+- پنج سند کامل main در همین نوبت خوانده شدند؛ fingerprintها: PROJECT_CONTROL=8aedb1c8a5d9782d8305f87a591f95ffb2383fce؛ PROJECT_PLAN=a733cfc53114cf3d166c4b872a02512939cf2815؛ docs/STATE=47ffbb8451cdb574ce424ed9f8ddb2f433844493؛ docs/PLAN=7285983a4a1b8e284c9826a87adf1c8f53b9090b؛ docs/CURRENT_TASK=ed79144d1e4ed0f15816d254af84b957b13fadd5.
+- شواهد: PR #125 فعلی head=59c4fb53218488e32bada80d8367bae136535d46؛ CI run 51778539780 completed/success روی همین head؛ job unit-tests و مراحل compile/tests همگی success. PR #126 head=2912907a7e175257a5160198b3b5891a214b349c؛ CI run 51777102291 completed/success. هیچ‌یک به معنی موفقیت اجرای مدل نیست.
+- وضعیت پیش از اقدام: DOCS_ONLY; PR125_EXACT_HEAD_CI_PASS; PR126_CI_PASS; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
