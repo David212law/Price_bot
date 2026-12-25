@@ -9,7 +9,7 @@ from scripts.pullfrog_context import (
     extract_section,
     write_github_output,
 )
-from scripts.project_control import REQUIRED_PROJECT_DOCUMENTS
+from scripts.project_control import REQUIRED_PROJECT_DOCUMENTS, read_required_project_documents
 
 
 def fixture_documents():
@@ -40,6 +40,13 @@ def fixture_documents():
 
 
 class PullfrogCompactContextTests(unittest.TestCase):
+    def test_current_repository_documents_fit_compact_budget(self):
+        # Exercise the real five-document gate and current checkout, not only fixtures.
+        root = pathlib.Path(__file__).resolve().parents[1]
+        documents = read_required_project_documents(root=root)
+        prompt = build_prompt(documents, "a" * 40)
+        self.assertLessEqual(len(prompt), MAX_PROMPT_CHARS)
+        self.assertEqual(set(documents), set(REQUIRED_PROJECT_DOCUMENTS))
     def test_prompt_contains_five_fingerprints_and_compact_live_context(self):
         docs = fixture_documents()
         prompt = build_prompt(docs, "a" * 40)
