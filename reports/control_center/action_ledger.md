@@ -2777,3 +2777,15 @@ STATE-RECOVERY — پیش از اقدام
 - کنترل‌ها: workflow در main از contents:read و push/shell disabled استفاده می‌کند؛ در log هیچ push یا shell اجرا نشده است. هیچ secret خوانده/تغییر داده نشد.
 - اقدام بعدی: PR #137 را پس از CI موفق و اصلاح مستندات ادغام کن؛ سپس برای بازبینی PR کدنویسی، تا روشن‌شدن هزینه/سهمیه اجرای مدل جدید انجام نده.
 - وضعیت: MODEL_INFERENCE_CONFIRMED; CODE_REVIEW_NOT_YET_CONFIRMED; PROVIDER_COST_AND_QUOTA_UNKNOWN; DOCS_UPDATE_PENDING; NO_NEW_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20261226-PULLFROG-PROVIDER-DEFAULT — ثبت پیشینی اصلاح مسیر پیش‌فرض
+- زمان: 2026-12-26 UTC.
+- هدف: جلوگیری از انتخاب ضمنی Groq در اجرای خودکار Pullfrog که ورودی workflow_dispatch ندارد؛ حفظ انتخاب دستی صریح هر سه provider موجود (Groq، Nabeghe، Z.ai).
+- مجوز: دستور صریح مالک برای انجام اقدامات آماده‌سازی و اصلاح امن Pullfrog در شاخه مستقل؛ بدون merge به main و بدون اجرای مدل/provider.
+- مبنای main: cadd7de7e52c6bfcbfd1966f32bebe0835591f5f؛ شاخه: fix/pullfrog-safe-provider-default-20261226.
+- fingerprint پنج سند از snapshot main: PROJECT_CONTROL=8e4af568a377a9cb1481611d7f7afb9a357fd90a؛ PROJECT_PLAN=81164ad4d8791dd870318f935036d50c858b4cb1؛ docs/STATE=45938672d0838e20c06fd6deaefd3ef4ce267209؛ docs/PLAN=09363bda1c9d8a353e2222713f112627f93c6ca9؛ docs/CURRENT_TASK=01848665828b9b24784bb935412a4ad60f910e27.
+- وضعیت پیش از اقدام: workflow دارای انتخاب دستی Groq/Nabeghe/Z.ai؛ actor pullfrog[bot] در اجرای خودکار بدون inputs.provider به شاخه پیش‌فرض Groq fall-through می‌کند؛ هزینه/quota همه providerها نامعلوم و هرگونه provider call ممنوع تا اثبات سهمیه رایگان.
+- محدوده تغییر: فقط expression انتخاب مدل در workflow، به‌گونه‌ای که Z.ai فقط با انتخاب صریح zai و در غیر این صورت Nabeghe انتخاب شود؛ Groq همچنان فقط با انتخاب دستی صریح groq. هیچ secret، permission، trigger، push، shell، billing یا provider call تغییر/اجرا نمی‌شود.
+- گیت: PR جدید باز نمی‌شود تا trigger خودکار Pullfrog و ریسک مصرف توکن بررسی شود؛ merge به main نیازمند مجوز جداگانه است.
+- وضعیت: PRE_ACTION_RECORDED; BRANCH_CREATED; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
