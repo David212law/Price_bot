@@ -53,7 +53,7 @@ jobs:
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ steps.context.outputs.prompt }}
-          model: ${{ inputs.provider == 'nabeghe' && 'openai-compatible/nabeghe' || inputs.provider == 'zai' && 'openai-compatible/zai' || 'groq/openai/gpt-oss-120b' }}
+          model: ${{ inputs.provider == 'groq' && 'groq/openai/gpt-oss-120b' || inputs.provider == 'zai' && 'openai-compatible/zai' || 'openai-compatible/nabeghe' }}
           push: disabled
           shell: disabled
         env:
