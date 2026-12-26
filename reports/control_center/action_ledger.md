@@ -2789,3 +2789,12 @@ STATE-RECOVERY — پیش از اقدام
 - محدوده تغییر: فقط expression انتخاب مدل در workflow، به‌گونه‌ای که Z.ai فقط با انتخاب صریح zai و در غیر این صورت Nabeghe انتخاب شود؛ Groq همچنان فقط با انتخاب دستی صریح groq. هیچ secret، permission، trigger، push، shell، billing یا provider call تغییر/اجرا نمی‌شود.
 - گیت: PR جدید باز نمی‌شود تا trigger خودکار Pullfrog و ریسک مصرف توکن بررسی شود؛ merge به main نیازمند مجوز جداگانه است.
 - وضعیت: PRE_ACTION_RECORDED; BRANCH_CREATED; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### نتیجه ACT-20261226-PULLFROG-PROVIDER-DEFAULT
+- تغییر workflow در شاخه مستقل ثبت شد؛ commit=b857bab40c300c68df1629304bae51cda54cafdd؛ blob=ebf1dd1f183706e3481726bf6d4bd048099ece4c.
+- read-back مستقیم workflow تأیید کرد: اجرای بدون ورودی provider به Nabeghe می‌رود؛ Groq فقط با انتخاب صریح groq؛ Z.ai فقط با انتخاب صریح zai.
+- سایر اجزا بدون تغییر باقی ماندند: workflow_dispatch، شرط actor، contents:read، id-token:write، push/shell disabled و نگاشت secretها. هیچ secret خوانده یا تغییر داده نشد.
+- دفتر اقدام پیشینی/پسینی ثبت و read-back شد؛ branch=fix/pullfrog-safe-provider-default-20261226؛ ledger blob=4f638e327851eaeed051b031490156ac3541a7bc.
+- هیچ PR جدیدی باز نشد، چون بازشدن PR می‌تواند Pullfrog را خودکار اجرا و توکن مصرف کند؛ هیچ workflow dispatch یا provider call انجام نشد. quota/cost هر سه provider همچنان اثبات‌نشده است.
+- وضعیت: WORKFLOW_DEFAULT_FIXED_ON_BRANCH; READBACK_PASS; PR_NOT_OPENED_PENDING_TRIGGER/COST_GATE; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
