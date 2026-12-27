@@ -2777,3 +2777,31 @@ STATE-RECOVERY — پیش از اقدام
 - کنترل‌ها: workflow در main از contents:read و push/shell disabled استفاده می‌کند؛ در log هیچ push یا shell اجرا نشده است. هیچ secret خوانده/تغییر داده نشد.
 - اقدام بعدی: PR #137 را پس از CI موفق و اصلاح مستندات ادغام کن؛ سپس برای بازبینی PR کدنویسی، تا روشن‌شدن هزینه/سهمیه اجرای مدل جدید انجام نده.
 - وضعیت: MODEL_INFERENCE_CONFIRMED; CODE_REVIEW_NOT_YET_CONFIRMED; PROVIDER_COST_AND_QUOTA_UNKNOWN; DOCS_UPDATE_PENDING; NO_NEW_DISPATCH; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+ 
+
+### ACT-20261227-ARCHIVE-EXTRAS — پاکسازی نهایی و فعال‌سازی Pullfrog
+
+- زمان: 2026-12-27 UTC.
+- هدف: آرشیو اجزای غیرضروری، حذف داده‌های حجیم پس از بکاپ، و ثبت وضعیت نهایی Pullfrog.
+- مجوز: دستور صریح مالک برای آرشیو گزینشی، حفظ هسته ضدفراموشی و حفظ Pullfrog؛ ثبت این رکورد و تکمیل مستندات در شاخه مستقل.
+- مبنای main: `81669d9676575b01539de24b5de1b28ffbc4dd82`. شاخه کاری: `chore/changelog-ledger-2026-12-27`.
+- گیت پنج‌سندی از همان snapshot main؛ fingerprintهای SHA-256 که در Pullfrog run #35 ثبت شده‌اند (محتوای پنج سند در main پس از PR #139 با همان Git blob IDs باقی مانده است):
+  - `PROJECT_CONTROL.md`: chars=152400; sha256=`9cb3722e7ddce5cf3eb6e1daa47a298ea5c87a455d948270c5be0233e51f67e7`.
+  - `PROJECT_PLAN.md`: chars=47959; sha256=`5c8bb90a967f99990a72ef6f231e9f50af3d6d55552a5cab8cc67e879babb5e1`.
+  - `docs/STATE.md`: chars=3827; sha256=`879420853bc58b97718aa782783a3bb93114e07eca204790d2ef124af4a12688`.
+  - `docs/PLAN.md`: chars=4157; sha256=`135946f6e0ba6674cb19424e8e7429c215070735ff6191f1bff6acea1c074a8e`.
+  - `docs/CURRENT_TASK.md`: chars=1847; sha256=`620c196db8461115c412da4508b6a89d4e3ef61165be2935ce23a4e7507e7ec4`.
+- اقدام‌ها:
+  - انتقال ۱۹ فایل از docs و reports به `archive/2026-12-27/`؛ مقایسه GitHub وضعیت شاخه را تأیید کرد.
+  - انتقال `control_center_tests.yml`, `control_center/`, `research/`, `exchanges/`, اسکریپت‌ها و تست‌های اضافی به `archive/2026-12-27/`؛ این مرحله در PR #139 ثبت شده است.
+  - حذف `recovered_data/`, `recovered_strategies/`, `data/` پس از بکاپ بیرونی؛ صحت bundle و پاکسازی محلی طبق گزارش مالک.
+  - حفظ `pullfrog.yml`, هسته ضدفراموشی, `scripts/project_control.py`, `scripts/pullfrog_context.py`, تست‌های مرتبط, `projects/sasan_mehregan_media/`, `reports/control_center/action_ledger.md`.
+  - Merge شدن PR #139؛ merge commit=`81669d9676575b01539de24b5de1b28ffbc4dd82`.
+  - حذف حدود ۱۵۰ شاخه قدیمی remote طبق گزارش مالک، پس از تأیید بکاپ bundle؛ بدون بازنویسی تاریخچه.
+- شواهد Pullfrog:
+  - اجرای دستی #34: run=`52158710818`, actor=`David212law`, conclusion=`success`; context builder پنج سند را با `PULLFROG_CONTEXT_READY` تأیید کرد.
+  - اجرای خودکار PR #139، #35: run=`52162250012`, actor=`pullfrog[bot]`, conclusion=`success`; context builder پنج سند را با `PULLFROG_CONTEXT_READY` تأیید کرد.
+  - هر دو log نشان می‌دهند Groq با HTTP 413 و محدودیت 8,000 TPM (درخواست‌های 13,214 و 13,320) شکست خورد و مرحله Nabeghe با مدل `nabeghe/free` اجرا و موفق شد؛ مرحله Z.ai در هر دو run skipped بود، بنابراین fallback سوم هنوز عملاً آزموده نشده است.
+  - موفقیت job، اجرای inference را تأیید می‌کند؛ موجودی هدیه، هزینه صفر یا quota باقیمانده Nabeghe را اثبات نمی‌کند. هیچ مقدار secret خوانده یا چاپ نشد.
+- محدودیت فعلی: workflow fallback خودکار را دارد، اما اسناد کنترل قدیمی‌تر هنوز در بخش‌هایی Nabeghe پیش‌فرض/انتخاب دستی و توقف تا اثبات quota را ثبت می‌کنند؛ همگام‌سازی اسناد وضعیت و کنترل باید در اقدام جداگانه انجام شود.
+- وضعیت: `ARCHIVE_DONE`; `BACKUP_VERIFIED_PER_OWNER`; `PR139_MERGED`; `REMOTE_BRANCHES_CLEANED_PER_OWNER`; `NO_HISTORY_REWRITE`; `PULLFROG_RUN34_AND_RUN35_SUCCESS`; `GROQ_413`; `NABEGHE_SUCCESS`; `ZAI_NOT_EXERCISED`; `PROVIDER_COST_QUOTA_UNKNOWN`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
