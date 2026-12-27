@@ -1,6 +1,23 @@
 # PRICE_BOT — Changelog
 All significant changes to strategies, thresholds, and architecture.
 
+## [2026-12-27] — Archive cleanup and Pullfrog activation
+
+- Archived remaining legacy components to `archive/2026-12-27/`:
+  - `control_center_tests.yml` (workflow) → `.github/workflows/`
+  - `control_center/`, `research/`, `exchanges/`, extra `scripts/` and `tests/`
+  - root files: `deleted_*.txt`, `strategy_history_inventory.txt`, `requirements-paper.txt`
+  - docs audit/research: `ARCHITECTURE_SIMPLIFICATION_AUDIT.md`, `INDEPENDENT_TOOLS_AUDIT_2026-12-12.md`, `P1_AUDIT_2026-12-11.md`, `groq_model_shadow_benchmark.md`, `paper_market_universe.md`, `regime_ensemble_policy.md`
+  - old reports: `reports/backups/`, `reports/research/`, `reports/trade_reporting_agent/`, and old `reports/control_center/*` (except `action_ledger.md`)
+- Removed huge data dirs after external backup:
+  - `recovered_data/`, `recovered_strategies/`, `data/`
+  - External backup reported by owner: `~/Price_bot_archive/2026-12-27/` (bundle 75M + tar 8.2M + checksums; bundle verification reported successful).
+- Kept active: `.github/workflows/pullfrog.yml`, anti-forgetting docs, `scripts/project_control.py`, `scripts/pullfrog_context.py`, `tests/test_project_control.py`, `tests/test_pullfrog_context.py`, `projects/sasan_mehregan_media/`, `archive/`, `reports/control_center/action_ledger.md`
+- Pullfrog auto fallback configured: Groq → Nabeghe → Z.ai. Runs #34 and #35 completed successfully; logs show Groq returned HTTP 413 (8,000 TPM limit; 13,214 and 13,320 requested), then Nabeghe succeeded. Z.ai was skipped in both runs and its fallback remains untested.
+- PR #139 merged (`81669d967`).
+- Approximately 150 legacy remote branches were reportedly cleaned after backup verification.
+- No git history rewrite.
+
 ## 2026-11-09 — v11.0 → v11.1 (Human-in-the-loop restored)
 - RESTORED: Human-in-the-loop for strategies with Sharpe < 1.0
 - CHANGED: Auto-approve condition from 3 days to 30 days stability
