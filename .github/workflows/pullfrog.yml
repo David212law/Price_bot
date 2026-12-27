@@ -13,11 +13,12 @@ on:
         required: false
         type: string
       provider:
-        description: "Select an already configured provider. Nabeghe free uses only its gift-token pool."
+        description: "auto = Groq → Nabeghe → Z.ai fallback chain. Or pick one explicitly."
         required: false
-        default: nabeghe
+        default: auto
         type: choice
         options:
+          - auto
           - groq
           - nabeghe
           - zai
@@ -34,7 +35,7 @@ jobs:
   read-only:
     if: ${{ github.actor == 'pullfrog[bot]' || inputs.confirmation == 'RUN_READ_ONLY_TEST' || inputs.prompt == 'RUN_READ_ONLY_TEST' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
@@ -49,22 +50,81 @@ jobs:
         id: context
         run: python3 scripts/pullfrog_context.py --github-output "$GITHUB_OUTPUT"
 
-      - name: Run Pullfrog read-only trial
+      # ── 1/3 PRIMARY: GROQ ──────────────────────────────────
+      - name: "Provider 1/3: Groq (primary)"
+        id: prov_groq
+        if: ${{ inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq' }}
+        continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ steps.context.outputs.prompt }}
-          model: ${{ inputs.provider == 'nabeghe' && 'openai-compatible/nabeghe' || inputs.provider == 'zai' && 'openai-compatible/zai' || 'groq/openai/gpt-oss-120b' }}
+          model: groq/openai/gpt-oss-120b
           push: disabled
           shell: disabled
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+
+      # ── 2/3 FALLBACK 1: NABEGHE ────────────────────────────
+      - name: "Provider 2/3: Nabeghe (fallback 1)"
+        id: prov_nabeghe
+        if: ${{ (
+            (inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq')
+            && steps.prov_groq.outcome != 'success'
+          ) || inputs.provider == 'nabeghe' }}
+        continue-on-error: true
+        uses: pullfrog/pullfrog@v0
+        with:
+          prompt: ${{ steps.context.outputs.prompt }}
+          model: openai-compatible/nabeghe
+          push: disabled
+          shell: disabled
+        env:
           OPENAI_COMPATIBLE_NABEGHE_BASE_URL: https://nabegheapi.ir/v1
           OPENAI_COMPATIBLE_NABEGHE_API_KEY: ${{ secrets.NANBEIGE_API_KEY }}
           OPENAI_COMPATIBLE_NABEGHE_MODEL: nabeghe/free
           OPENAI_COMPATIBLE_NABEGHE_CONTEXT: "8192"
           OPENAI_COMPATIBLE_NABEGHE_MAX_OUTPUT: "1024"
+
+      # ── 3/3 FALLBACK 2: Z.AI ───────────────────────────────
+      - name: "Provider 3/3: Z.ai (fallback 2)"
+        id: prov_zai
+        if: ${{ (
+            (inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq')
+            && steps.prov_groq.outcome != 'success'
+            && steps.prov_nabeghe.outcome != 'success'
+          ) || (
+            inputs.provider == 'nabeghe'
+            && steps.prov_nabeghe.outcome != 'success'
+          ) || inputs.provider == 'zai' }}
+        continue-on-error: true
+        uses: pullfrog/pullfrog@v0
+        with:
+          prompt: ${{ steps.context.outputs.prompt }}
+          model: openai-compatible/zai
+          push: disabled
+          shell: disabled
+        env:
           OPENAI_COMPATIBLE_ZAI_BASE_URL: https://api.z.ai/api/paas/v4
           OPENAI_COMPATIBLE_ZAI_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           OPENAI_COMPATIBLE_ZAI_MODEL: glm-4.7-flash
           OPENAI_COMPATIBLE_ZAI_CONTEXT: "131072"
           OPENAI_COMPATIBLE_ZAI_MAX_OUTPUT: "16384"
+
+      # ── FINAL GATE: fail if all attempted providers failed ─
+      - name: "Final gate: fail if no provider succeeded"
+        if: ${{ (
+            steps.prov_groq.outcome != 'success'
+            && steps.prov_nabeghe.outcome != 'success'
+            && steps.prov_zai.outcome != 'success'
+            && (
+              steps.prov_groq.outcome == 'failure'
+              || steps.prov_nabeghe.outcome == 'failure'
+              || steps.prov_zai.outcome == 'failure'
+            )
+          ) }}
+        run: |
+          echo "❌ All attempted providers failed. Check logs above."
+          echo "  Groq outcome:    ${{ steps.prov_groq.outcome }}"
+          echo "  Nabeghe outcome: ${{ steps.prov_nabeghe.outcome }}"
+          echo "  Z.ai outcome:    ${{ steps.prov_zai.outcome }}"
+          exit 1
