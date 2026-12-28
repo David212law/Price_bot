@@ -10,7 +10,7 @@
 - ادغام فقط با مجوز صریح مالک، head ثابت، diff بررسی‌شده و تمام checks سبز؛ هیچ rule/check دور زده نشود.
 - Pullfrog فقط در محدوده review/context؛ push فقط restricted و shell همواره disabled.
 - Providerها: Groq، Nabeghe و Z.ai. رایگان‌بودن اعلام‌شده، سهمیه یا هزینه جاری را اثبات نمی‌کند. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
-- Z.ai در auto fallback فعال نشود؛ فقط انتخاب دستی. هیچ secret/credential خوانده، چاپ یا تغییر داده نشود.
+- زنجیره auto به‌ترتیب Groq → Nabeghe → Z.ai است؛ هر provider فقط پس از شکست provider قبلی اجرا شود. هیچ secret/credential خوانده، چاپ یا تغییر داده نشود.
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan Mehregan Media جدا از Price_bot.
 
 ## 1) مأموریت
@@ -55,7 +55,7 @@
 ## 6) برنامه بازگشت به ابزارمحوری
 - اولویت ابزار آماده/GitHub-native و کم‌کدنویسی؛ تغییر کد فقط برای شکاف اثبات‌شده.
 - T1 ممیزی ابزارهای data/research/regime/validation/portfolio/execution/monitoring؛ T2 بررسی هزینه و مجوز؛ T3 داده عمومی read-only؛ T4 benchmark؛ T5 سبد و ریسک؛ T6 تا T8 فقط PAPER و اعتبارسنجی مستقل.
-- Provider auto fallback فقط Groq سپس Nabeghe؛ Z.ai دستی. Gemini CLI به‌علت نبود API key کنار گذاشته شده است.
+- Provider auto fallback به‌ترتیب Groq → Nabeghe → Z.ai؛ اجرای هر مرحله فقط پس از شکست مرحله قبل. Gemini CLI به‌علت نبود API key کنار گذاشته شده است.
 - Hookdeck خارج از محدوده و Bale آرشیو است. هیچ سرویس پولی یا مسیر پرداخت فعال نشود.
 
 ## 7) قالب اجباری دفتر اقدامات
