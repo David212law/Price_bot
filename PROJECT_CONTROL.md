@@ -43,10 +43,14 @@
 6. تغییر snapshot، شکست check، سند نامعتبر یا ابهام در مجوز یعنی توقف امن.
 
 ## 5. وضعیت کنترل‌شده
-- PR #143 بازیابی مستندات را ادغام کرد؛ اما validator واقعی scripts/project_control.py الزام‌های ساختاری/متنی بیشتری دارد که باید حفظ شوند.
-- PR #144 شامل Guard و تنظیمات push restricted است؛ Guard check برای head فعلی success گزارش شده، اما Pullfrog به‌علت نقض markerهای اسناد main در context gate شکست خورد.
-- تا ادغام PRهای اصلاحی، Guard و push restricted روی main فعال محسوب نمی‌شوند.
-- وضعیت Ruleset فقط با read-back مستقیم معتبر است؛ هیچ bypass یا جعل check مجاز نیست.
+- PR #143 بازیابی مستندات را ادغام کرد؛ PR #145 اصلاح markerهای validator را ادغام کرد.
+- PR #146 در 2026-12-28 با روش squash ادغام شد؛ commit: bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- PR #146 دو فایل workflow را تغییر داد: Guard مسیرهای محافظت‌شده برای PRهای Pullfrog و محدودیت push به restricted و shell به disabled.
+- Ruleset شماره 30702888 روی main فعال است؛ required checks دقیقاً pullfrog و guard هستند. الزام نامعتبر read-only حذف شده است.
+- روی head PR #146 هر دو check یعنی pullfrog و guard موفق شدند. اجرای دستی Pullfrog با run 52328801981 نیز مرحله Groq و سپس Nabeghe را موفق ثبت کرد؛ Z.ai در آن اجرا skipped بود.
+- PR #144 شاخه قدیمی و superseded است؛ به‌دلیل مبنای قدیمی و تعارض اسناد نباید ادغام شود. PR #142 نیز قدیمی است و جایگزین PR #146 محسوب نمی‌شود.
+- موفقیت workflow و provider call، به‌تنهایی اثبات review فنی کد، سهمیه/هزینه صفر یا عملکرد کامل Issue Triage و CI Fixer نیست.
+- وضعیت Ruleset و workflow فقط با read-back مستقیم معتبر است؛ هیچ bypass یا جعل check مجاز نیست.
 
 ## 6) برنامه بازگشت به ابزارمحوری
 - اولویت ابزار آماده/GitHub-native و کم‌کدنویسی؛ تغییر کد فقط برای شکاف اثبات‌شده.
