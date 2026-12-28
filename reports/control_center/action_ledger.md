@@ -2865,3 +2865,34 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - دو نسخه تاریخی با طول اصلی و blob SHAهای اصلی حفظ شدند: PROJECT_CONTROL=153908 chars؛ PROJECT_PLAN=48805 chars.
 - کنترل بودجه فایل‌ها PASS؛ STATE زیر 50 خط؛ CURRENT_TASK یک کار و یک اقدام بعدی دارد.
 - وضعیت: PASSED_WITH_EVIDENCE; READY_FOR_DOCUMENTATION_PR; CI_PENDING.
+
+
+### ACT-20261228-VALIDATOR-REPAIR — پیش‌ثبت اصلاح سازگاری اسناد با validator
+- زمان UTC: 2026-12-28
+- عامل: ChatGPT از طریق GitHub MCP
+- اقدام: بازگرداندن markerها و headingهای اجباری validator واقعی در پنج سند مرجع، بدون حذف تاریخچه.
+- هدف/علت: اجرای Pullfrog روی main پیش از provider stage متوقف شد؛ scripts/project_control.py الزام‌های دقیق‌تری از بودجه طول/خط دارد.
+- مجوز: موافقت صریح مالک در این گفتگو برای برداشتن موقت الزام Pullfrog و اصلاح مانع؛ هیچ تغییر Ruleset از این اتصال قابل انجام نیست.
+- محدوده: شاخه fix/project-control-validator-20261228؛ فقط پنج سند مرجع و action ledger؛ بدون secret، workflow، provider، billing، PAPER، معامله یا دور زدن checks.
+- snapshot مبنا: main c52d3505a596684ce904f20e3b26b10f8e19d578.
+- fingerprintهای Git blob پس از read-back:
+  - PROJECT_CONTROL.md: 9354f73b690dc3d9c0cf4a2c53944368d0cd0264
+  - PROJECT_PLAN.md: f325f2fd773ded1674c7eca8e3375f66185c33f1
+  - docs/STATE.md: 4bd820ca997693d26ad4a15e06042cdc9737adb1
+  - docs/PLAN.md: 564cab1dc83c656cb2e3bb850bb21507b0b2c067
+  - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
+- بودجه: PROJECT_CONTROL=4415 chars؛ PROJECT_PLAN=3337؛ STATE=1708 chars/34 lines؛ PLAN=3143؛ CURRENT_TASK=1660.
+- ریسک/کنترل: فایل‌ها روی شاخه مستقل‌اند؛ ادغام تا read-back، اعتبارسنجی واقعی، checks سبز و بازگردانی required checks متوقف می‌ماند.
+- وضعیت پیش از اقدام: DOCUMENTATION_ONLY; NO_SECRET_ACCESS; NO_PROVIDER_CALL; NO_BILLING; NO_PAPER_OR_TRADE; REQUIRED_CHECKS_NOT_BYPASSED.
+- وضعیت: RUNNING; PENDING_VALIDATOR_EXECUTION_AND_PR_CHECKS.
+
+
+### ACT-20261228-PULLFROG-CONTEXT-HEADING — اصلاح خطای heading در اجرای دستی
+- زمان UTC: 2026-12-28.
+- هدف: رفع توقف Pullfrog پیش از provider stage در اجرای دستی روی شاخه PR145.
+- شاهد: run `52321771010`، job `161818092153`، head `e8b358dbec3a534a5be84bbaa57aab1dedac72a1`؛ checkout شاخه درست موفق بود.
+- علت قطعی: `scripts/pullfrog_context.py` دقیقاً heading برابر `## E — Pullfrog` را در `docs/PLAN.md` لازم دارد؛ سند دارای heading طولانی‌تر `## E — Pullfrog و Guard` بود، بنابراین استخراج policy با خطای found 0 متوقف شد. هر سه provider skipped شدند؛ این run هیچ‌گونه نتیجه‌ای درباره quota یا اعتبار Groq ندارد.
+- اصلاح: فقط heading در `docs/PLAN.md` به مقدار دقیق مورد انتظار تغییر کرد؛ متن سیاست حفظ شد. commit اصلاحی: `194c9b4ab53445a99563d5c3681df34219d275f0`.
+- read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
+- دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
+- وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
