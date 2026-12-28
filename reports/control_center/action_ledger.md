@@ -2852,3 +2852,16 @@ STATE-RECOVERY — پیش از اقدام
 - وضعیت PR #142 و مرز بین checks موفق و فعال‌سازی واقعی روی main صریح شد.
 - fingerprints نهایی پس از read-back در رکورد تکمیلی پس از CI ثبت می‌شوند.
 - وضعیت: DOCUMENTS_UPDATED; PENDING_READBACK_AND_CI.
+
+
+### ACT-20261228-DOC-RECOVERY — تأیید read-back
+- پنج سند از شاخه واحد docs/anti-forgetfulness-recovery-20261228 بازخوانی شدند؛ fingerprintها:
+PROJECT_CONTROL.md=2ec01790798ea58451edb3769e7b068ea6b08f2e
+PROJECT_PLAN.md=bbf69759299e2ea4a70badc755f6139b4eca2ee3
+docs/STATE.md=c9154c789014d74b015b638e97e5663e6ae355f8
+docs/PLAN.md=9287920f5bb45e139bff47eb6ebcfe0dcef9b9c3
+docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
+- اندازه‌ها: PROJECT_CONTROL=4409؛ PROJECT_PLAN=3883؛ STATE=1912 کاراکتر/34 خط؛ PLAN=3102؛ CURRENT_TASK=1322.
+- دو نسخه تاریخی با طول اصلی و blob SHAهای اصلی حفظ شدند: PROJECT_CONTROL=153908 chars؛ PROJECT_PLAN=48805 chars.
+- کنترل بودجه فایل‌ها PASS؛ STATE زیر 50 خط؛ CURRENT_TASK یک کار و یک اقدام بعدی دارد.
+- وضعیت: PASSED_WITH_EVIDENCE; READY_FOR_DOCUMENTATION_PR; CI_PENDING.
