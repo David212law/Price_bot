@@ -8,7 +8,7 @@
 پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ فقط PAPER و فقط سبد رژیم جاری.
 
 ## اولویت جاری مالک
-تکمیل ایمن PR #142 (Guard و Push restricted) پس از بازیابی اسناد و بازبینی مجدد checks روی main تازه.
+تکمیل PR #144 برای Guard و Push restricted؛ PR #142 قدیمی به‌دلیل تغییرات مستنداتی منسوخ، superseded شده است.
 
 ## ضدفراموشی
 - پنج سند کامل از یک snapshot؛ fingerprintها و ledger پیش/پس الزامی.
@@ -18,8 +18,10 @@
 ## مدیر و Pullfrog
 - PR #139 و #140 ادغام شده‌اند؛ run #36 موفق و context پنج‌سندی آماده شد.
 - run #36: Groq با HTTP 413 شکست خورد؛ Nabeghe/free موفق شد؛ Z.ai اجرا نشد. این اجرا review فنی کد را اثبات نمی‌کند.
-- PR #142 روی شاخه feat/guard-and-restricted-push، head=5925fe089d48da3f18fe739690abafa71ce8bb23؛ checks مربوط به Pullfrog و Guard success؛ PR open و هنوز ادغام نشده.
-- PR #142 پیشنهاد می‌کند Guard برای مسیرهای محافظت‌شده فعال شود، push سه مرحله restricted شود، shell disabled بماند و Z.ai از auto fallback حذف شود. تا merge، این موارد روی main فعال محسوب نمی‌شوند.
+- PR #143 بازیابی مستندات ادغام شد؛ merge commit=c52d3505a596684ce904f20e3b26b10f8e19d578؛ پنج سند از main بازخوانی و بودجه‌ها PASS شدند.
+- PR #142 قدیمی superseded شد؛ شاخه آن ۵ commit جلو و ۱ commit عقب از main بود و تغییرات مستنداتی آن نباید روی اسناد بازیابی‌شده بازنویسی شود.
+- PR #144 روی شاخه feat/guard-restricted-main-20261228 تغییرات workflow را از main تازه بازسازی کرده است: Guard برای پنج سند/دفتر/تاریخچه و مسیرهای محافظت‌شده؛ سه مرحله push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai دستی.
+- Ruleset فعال main موقتاً فقط pullfrog را required می‌کند؛ پس از موفقیت checks در PR #144، guard باید دوباره required شود. تا merge، Guard و Push restricted روی main فعال نیستند.
 - بازبینی فنی PR دارای تغییر کد، Issue Triage و CI Fixer هنوز OPEN هستند.
 - مالک رایگان‌بودن Groq/Nabeghe/Z.ai را اعلام کرده؛ موجودی/هزینه جاری از شواهد فعلی قابل اثبات نیست. بدون billing/Router/paid fallback؛ خطای quota/402/429/credential یعنی توقف امن.
 
