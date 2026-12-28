@@ -2885,3 +2885,14 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - ریسک/کنترل: فایل‌ها روی شاخه مستقل‌اند؛ ادغام تا read-back، اعتبارسنجی واقعی، checks سبز و بازگردانی required checks متوقف می‌ماند.
 - وضعیت پیش از اقدام: DOCUMENTATION_ONLY; NO_SECRET_ACCESS; NO_PROVIDER_CALL; NO_BILLING; NO_PAPER_OR_TRADE; REQUIRED_CHECKS_NOT_BYPASSED.
 - وضعیت: RUNNING; PENDING_VALIDATOR_EXECUTION_AND_PR_CHECKS.
+
+
+### ACT-20261228-PULLFROG-CONTEXT-HEADING — اصلاح خطای heading در اجرای دستی
+- زمان UTC: 2026-12-28.
+- هدف: رفع توقف Pullfrog پیش از provider stage در اجرای دستی روی شاخه PR145.
+- شاهد: run `52321771010`، job `161818092153`، head `e8b358dbec3a534a5be84bbaa57aab1dedac72a1`؛ checkout شاخه درست موفق بود.
+- علت قطعی: `scripts/pullfrog_context.py` دقیقاً heading برابر `## E — Pullfrog` را در `docs/PLAN.md` لازم دارد؛ سند دارای heading طولانی‌تر `## E — Pullfrog و Guard` بود، بنابراین استخراج policy با خطای found 0 متوقف شد. هر سه provider skipped شدند؛ این run هیچ‌گونه نتیجه‌ای درباره quota یا اعتبار Groq ندارد.
+- اصلاح: فقط heading در `docs/PLAN.md` به مقدار دقیق مورد انتظار تغییر کرد؛ متن سیاست حفظ شد. commit اصلاحی: `194c9b4ab53445a99563d5c3681df34219d275f0`.
+- read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
+- دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
+- وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
