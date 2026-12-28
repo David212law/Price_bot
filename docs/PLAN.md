@@ -48,10 +48,12 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
 ## E — Pullfrog و Guard
-- PR #142 هنوز open است؛ Guard و Pullfrog checks برای head ثبت‌شده success بوده‌اند.
-- تا merge، Guard و push restricted روی main فعال محسوب نمی‌شوند.
-- push restricted پس از merge؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
-- merge فقط با مجوز صریح، head ثابت، diff بررسی‌شده و تمام checks سبز.
+- PR #143 بازیابی مستندات ادغام شد؛ پنج سند از main واحد بازخوانی و در بودجه تأیید شدند.
+- PR #142 قدیمی superseded شد تا تغییرات مستنداتی قدیمی آن روی main بازیابی‌شده بازنویسی نشود.
+- PR #144 از main تازه ساخته شده و شامل Guard و Pullfrog workflow است؛ Guard پنج سند اجباری، action ledger، docs/history و مسیرهای محافظت‌شده را برای عامل Pullfrog مسدود می‌کند.
+- هر سه provider: push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط انتخاب دستی.
+- Ruleset موقتاً فقط pullfrog را required می‌کند؛ پس از موفقیت checkهای PR #144، guard باید دوباره required شود و هر دو check قبل از merge سبز باشند.
+- تا merge، تغییرات PR #144 روی main فعال محسوب نمی‌شوند.
 
 ## F — ایمنی
 PAPER ONLY؛ بدون secret/credential/account/permission change، خرید، billing، معامله یا دور زدن branch protection. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
