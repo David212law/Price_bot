@@ -2843,3 +2843,12 @@ STATE-RECOVERY — پیش از اقدام
 - ریسک/کنترل: متن کامل دو سند بزرگ قبل از خلاصه‌سازی در docs/history حفظ می‌شود؛ هیچ سابقه‌ای حذف نمی‌شود؛ هر اختلاف حل‌نشده fail-closed.
 - وضعیت پیش از اقدام: APPROVED; DOCUMENTATION-ONLY; NO WORKFLOW/PROVIDER/PAPER/EXCHANGE ACTION.
 - وضعیت: RUNNING.
+
+
+### تکمیل ACT-20261228-DOC-RECOVERY — پس‌ثبت بازیابی ضدفراموشی
+- نسخه کامل PROJECT_CONTROL.md و PROJECT_PLAN.md پیش از خلاصه‌سازی در docs/history نگهداری شد؛ سابقه حذف نشد.
+- خلاصه‌های اجرایی PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md و docs/CURRENT_TASK.md بازنویسی شدند.
+- بودجه نهایی: PROJECT_CONTROL=4409; PROJECT_PLAN=3883; STATE=1912; PLAN=3102; CURRENT_TASK=1322 کاراکتر؛ STATE=34 خط.
+- وضعیت PR #142 و مرز بین checks موفق و فعال‌سازی واقعی روی main صریح شد.
+- fingerprints نهایی پس از read-back در رکورد تکمیلی پس از CI ثبت می‌شوند.
+- وضعیت: DOCUMENTS_UPDATED; PENDING_READBACK_AND_CI.
