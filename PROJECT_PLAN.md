@@ -422,3 +422,12 @@
 - تکمیل Hookdeck به مقصد واقعی اعلان و تأیید تغییرات نیاز دارد؛ هیچ URL یا مقصدی حدس زده نشود.
 - اقدام بعدی: تعیین مقصد و تکمیل مسیر Hookdeck؛ آزمون مدل Pullfrog فقط پس از اثبات سهمیه رایگان. push، shell، approval و auto-merge خاموش بمانند.
 - معیار پذیرش: اجرای واقعی read-only با شواهد پنج سند/fingerprint، هزینه صفر یا مصرف در سهمیه رایگان، log قابل بررسی، و توقف امن در quota/rate-limit. صرف CI سبز یا پیام bot موفقیت مدل محسوب نمی‌شود.
+
+
+## وضعیت اجرایی Pullfrog پس از PR #140 — 2026-12-28
+- PR #140 با squash در main ادغام شد؛ commit=`391fd578ca72f8eea8c3334893e9fe5963fd5e80`. تغییرات آن مستنداتی/rename بود.
+- Pullfrog run #36 (`52269306033`) با actor `pullfrog[bot]` و conclusion=success؛ context builder پنج سند را کامل خواند و `PULLFROG_CONTEXT_READY` ثبت کرد.
+- زنجیره auto در اجرا: Groq با HTTP 413 شکست خورد؛ Nabeghe/free موفق شد؛ Z.ai skipped شد. fallback Groq→Nabeghe اثبات، Z.ai هنوز آزموده نشده.
+- این اجرا inference و وضعیت‌خوانی را اثبات می‌کند، نه بازبینی فنی diff کد؛ بازبینی PR دارای تغییر کد هنوز OPEN است.
+- مالک رایگان‌بودن providerها را تأیید کرده؛ سهمیه باقیمانده از log قابل تعیین نیست. بدون Router، billing، auto-reload یا paid fallback.
+- push/shell disabled؛ contents:read؛ بدون schedule، approval یا auto-merge. Fix CI و Issue Triage هنوز فعال نشده‌اند.

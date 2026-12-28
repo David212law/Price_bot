@@ -61,3 +61,14 @@
 - ورودی prompt دستی حذف شده است تا متن آزاد نتواند brief کنترل‌شده را دور بزند. خروجی اسکریپت فقط به ورودی prompt همان step داده می‌شود؛ این مرحله خودش هیچ provider/model call ندارد.
 - این تغییر فقط اندازه محتوای تحت کنترل پروژه را محدود می‌کند؛ اندازه کامل درخواست داخلی Pullfrog/مدل تضمین‌شده نیست. بنابراین هیچ ادعایی درباره رفع قطعی TPM مطرح نمی‌شود تا یک آزمون مجاز و موفق با شواهد log وجود داشته باشد.
 - اجرای مجدد provider تا بررسی PR/CI، تأیید رایگان‌بودن سهمیه و مجوز صریح جداگانه مالک ممنوع است. در صورت 413/429/quota/billing/هزینه نامعلوم، توقف؛ بدون retry، fallback یا مسیر پولی.
+
+
+## وضعیت نهایی تأییدشده — 2026-12-28 (بر این بخش مقدم بر توضیحات تاریخی بالاست)
+- PR #139 با commit `81669d9676575b01539de24b5de1b28ffbc4dd82` و PR #140 با squash commit `391fd578ca72f8eea8c3334893e9fe5963fd5e80` ادغام شدند.
+- workflow فعلی `.github/workflows/pullfrog.yml` دارای provider=auto با زنجیره Groq → Nabeghe → Z.ai است؛ انتخاب دستی هر provider نیز وجود دارد. مقدار default در workflow برابر auto است، نه Groq یا Nabeghe.
+- Pullfrog run #36 (`52269306033`) برای PR #140 با actor `pullfrog[bot]` و conclusion=success پایان یافت؛ check سبز شد و context builder هر پنج سند را خواند (`PULLFROG_CONTEXT_READY`).
+- Groq با HTTP 413 (8,000 TPM limit؛ درخواست 13,530) شکست خورد؛ Nabeghe با مدل `nabeghe/free` موفق شد؛ Z.ai skipped شد. زنجیره Groq→Nabeghe در این اجرا تأیید شد؛ Z.ai هنوز آزموده نشده است.
+- PR #140 مستنداتی/rename بود؛ run #36 بازبینی فنی diff کدنویسی را اثبات نمی‌کند. Issue labeling و Fix CI هنوز فعال نشده‌اند.
+- مالک رایگان‌بودن Groq، Nabeghe و Z.ai را تأیید کرده است؛ log موجودی سهمیه یا هزینه نهایی حساب را نشان نمی‌دهد. فقط BYOK و سهمیه رایگان؛ هیچ Router، billing، auto-reload یا paid fallback مجاز نیست.
+- push و shell همچنان disabled؛ contents:read؛ بدون schedule، approval یا auto-merge. تا اثبات review واقعی و آزمون prompt-injection، Fix CI/Issue Triage را فعال نکنید و Push را restricted نکنید.
+- آخرین اقدام بعدی: انتخاب یک PR دارای تغییر کدِ کم‌ریسک برای Review واقعی؛ سپس ارزیابی جداگانه Issue Triage و Fix CI.
