@@ -8,7 +8,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - prompt کل: هدف 18,000 و سقف 20,000 توکن.
 - STATE ≤4,000 chars و ≤50 خط؛ این سند ≤4,500 chars؛ CURRENT_TASK ≤5,500 chars و دقیقاً یک کار/یک اقدام بعدی.
 - اسناد بزرگ تاریخی در docs/history محفوظ‌اند؛ اسناد اجرایی باید خلاصه، جاری و بدون تعارض باشند.
-### A2. گیت
+### A2. مطالعه اجباری
 - هر پنج سند کامل خوانده و fingerprint شوند؛ بدون truncate یا حدس.
 - کنترل تاریخ، بودجه، تعارض، مجوز و کار جاری؛ سند نامعتبر یا مجوز نامشخص یعنی fail-closed.
 - تغییر snapshot یعنی توقف امن.
@@ -48,9 +48,9 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
 ## E — Pullfrog و Guard
-- PR #142 هنوز open است؛ Guard و Pullfrog checks برای head ثبت‌شده success بوده‌اند.
+- PR #144 هنوز open است؛ Guard check برای head ثبت‌شده success است و Pullfrog check به‌علت نقص context اسناد main fail شده است.
 - تا merge، Guard و push restricted روی main فعال محسوب نمی‌شوند.
-- push restricted پس از merge؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
+- push restricted؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
 - merge فقط با مجوز صریح، head ثابت، diff بررسی‌شده و تمام checks سبز.
 
 ## F — ایمنی
