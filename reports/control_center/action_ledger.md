@@ -498,7 +498,6 @@
 - tests/test_control_center_orchestration.py: دو regression جدید، موفقیت پس از یک 429 و توقف دقیق پس از سه تلاش/دو sleep را پوشش می‌دهند.
 - وضعیت: کد و تست در branch fix/zai-fallback-429-retry-20261218 ثبت شد؛ PR/CI در انتظار؛ هیچ درخواست زنده/provider یا ابزار معاملاتی در این مرحله اجرا نشد.
 
-
 #### نتیجه CI و پیش از ادغام PR #73
 - PR #73 در وضعیت OPEN و mergeable=true؛ branch fix/zai-fallback-429-retry-20261218؛ head پیش از ثبت: 4d681c91e7f81a18f8b3430feeaeea791f42b69b.
 - CI run 50247072763 / job 154973165682: conclusion=success؛ compile control-center و research modules موفق؛ هفت suite مجموعاً 95 تست را با نتیجه OK اجرا کردند. suite orchestration تعداد 37 تست داشت و هر دو تست جدید retry 429 در log اجرا شدند.
@@ -997,8 +996,7 @@
 
 
 ### ACT-20261218-WORKFLOW-DOC-CONSISTENCY — پیش از اقدام
-- زمان UTC: 2026-12-18T14:46:06.174Z
-- عامل: ChatGPT / GitHub repository connector
+- زمان UTC: 2026-12-18T14:46:06.174Z- عامل: ChatGPT / GitHub repository connector
 - هدف: رفع ناهماهنگی بین فهرست Workflowهای فعال در README و WORKFLOW_CATALOG با موجودی واقعی پنج Workflow در Health Monitor؛ افزودن regression test برای جلوگیری از بازگشت این drift.
 - علت: ممیزی main نشان داد README.md و docs/WORKFLOW_CATALOG.md به‌اشتباه سه Workflow را فعال معرفی می‌کنند و Watchdog را غیرفعال می‌دانند، درحالی‌که scripts/health_monitor.py و tests/test_health_monitor.py موجودی پنج Workflow شامل bale_schedule_watchdog.yml و groq_no_tools_check.yml را الزام می‌کنند.
 - محدوده: شاخه docs/anti-forgetting-evidence-20261218؛ README.md، docs/WORKFLOW_CATALOG.md، tests/test_health_monitor.py، docs/STATE.md، docs/CURRENT_TASK.md و همین دفتر؛ فقط مستندات و regression test. بدون تغییر Workflow اجرایی، کد عملیاتی، Secret، credential، account، provider setting، PAPER، سفارش یا dispatch.
@@ -1497,8 +1495,7 @@
 - وضعیت: RUNNING؛ PR باید open/mergeable باشد و merge با expected_head_sha پس از بازبینی head/diff انجام شود.
 
 
-#### تکمیل ACT-20261219-CI-STATE-DATE-FIX
-- نتیجه: CI run 50485717360 در PR #101 پس از همگام‌سازی تاریخ ثابت تست با STATE موفق شد؛ 116 تست/7 suite PASS و compile هر دو بخش PASS.
+#### تکمیل ACT-20261219-CI-STATE-DATE-FIX- نتیجه: CI run 50485717360 در PR #101 پس از همگام‌سازی تاریخ ثابت تست با STATE موفق شد؛ 116 تست/7 suite PASS و compile هر دو بخش PASS.
 - اصلاح یک‌خطی test_project_control.py در PR #101 ادغام شد؛ انحراف ثبت پیشینی مستقل نیز همان‌طور که رخ داد شفاف نگه داشته شد.
 - وضعیت نهایی: PASSED_WITH_EVIDENCE / CI_PASS / MERGED_WITH_PR101.
 
@@ -1998,7 +1995,6 @@
 - محدوده: squash merge فقط PR #115 با expected head فعلی؛ هیچ merge برای PR #114 یا #108 انجام نمی‌شود.
 - ریسک/کنترل: Pullfrog workflow دستی و confirmation-guarded باقی می‌ماند؛ GitHub App/OAuth نصب نیست، پس عامل فعال نمی‌شود. بدون provider call، secret access، dispatch، billing، PAPER یا معامله.
 
-
 ## ACT-20261222-POST-MERGE-STATE-REFRESH — پیش از اقدام
 - محرک: PR #115 با squash commit `7ac9f833225366e7fbd82197f9bd0c3e6d74e9d3` در main ادغام شد؛ docs/STATE و docs/CURRENT_TASK هنوز آن را باز/ادغام‌نشده نشان می‌دهند.
 - مجوز: دستور صریح مالک برای تکمیل دستیار/Pullfrog بدون درخواست مجوز تکراری، شامل ادغام PR #115 پس از CI موفق.
@@ -2497,7 +2493,6 @@ STATE-RECOVERY — پیش از اقدام
 - هیچ provider call، Pullfrog dispatch، secret read، billing، Console/permission change، PAPER، معامله یا merge به main انجام نشد.
 - وضعیت: PR125_DOCS_SYNCED; PR126_LIVE_CONTEXT_CI_PASS; WAITING_FOR_PR125_FINAL_CI; QUOTA_AND_PRIOR_RUN_COST_UNKNOWN; NO_PROVIDER_CALL; NO_DISPATCH; NO_SECRET/BILLING/CONSOLE/PAPER/TRADE; NO_MAIN_MERGE.
 
-
 ### ACT-20261225-PR125-PR126-CI-SYNC — CI نتیجه
 - CI run 51779368515 روی head اسناد PR #125 برابر 3428c03dab13024c134af9c189ea26f3ebd3826c با conclusion=success تکمیل شد؛ unit-tests، نصب وابستگی‌ها، دو compile و همه تست‌ها موفق بودند.
 - این CI پس از همگام‌سازی اسناد با وضعیت PR #126 اجرا شد. آخرین تغییر پس از CI صرفاً ثبت نتیجه در ledger است؛ کد و اسناد وضعیت تغییر نکرده‌اند.
@@ -2912,3 +2907,13 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - وضعیت پیش از اقدام: APPROVED; DOCS_AND_LEDGER_ONLY; NO_SECRET_ACCESS; NO_PROVIDER_CALL; NO_BILLING; NO_PAPER_OR_TRADE.
 - وضعیت: RUNNING; PENDING_READBACK_AND_CHECKS.
 
+
+### ACT-20261228-ZAI-AUTO-FALLBACK — پیش از اقدام
+- زمان UTC: 2026-12-28T16:45:00Z
+- عامل: ChatGPT به درخواست صریح مالک
+- اقدام: افزودن Z.ai به‌عنوان fallback سوم خودکار در workflow موجود Pullfrog و همگام‌سازی اسناد سیاست
+- هدف/علت: جلوگیری از توقف زنجیره پس از شکست Groq و Nabeghe، با استفاده از provider از قبل تعریف‌شده Z.ai
+- مجوز: درخواست مستقیم مالک در گفتگو برای افزودن Z.ai به مسیر خودکار
+- محدوده: فقط branch docs/post-pr146-state-sync-20261228 و PR #147؛ workflow، context prompt و پنج سند کنترلی؛ بدون اجرای provider، تغییر secret، billing، مجوز یا PAPER
+- ریسک/اثر: اجرای خودکار Z.ai فقط پس از شکست دو provider قبلی؛ سهمیه/هزینه رایگان تضمین نیست؛ توقف امن در quota/402/429/credential/billing
+- وضعیت: RUNNING
