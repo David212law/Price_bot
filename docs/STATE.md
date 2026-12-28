@@ -13,7 +13,7 @@
 - تغییرات PR #146 شامل Guard برای مسیرهای محافظت‌شده در PRهای Pullfrog و workflow محدودشده Pullfrog است؛ push=restricted و shell=disabled.
 - Ruleset شماره 30702888 روی main فعال است؛ required checks دقیقاً pullfrog و guard هستند. read-only از فهرست حذف شد، چون job دستی workflow_dispatch یک check مستقل PR نیست.
 - هر دو check روی PR #146 موفق شدند: Pullfrog و Guard.
-- اجرای دستی Pullfrog run 52328801981: Groq موفق و سپس Nabeghe موفق؛ Z.ai در این اجرا skipped بود. این فقط نتیجه همان run است و تضمین سهمیه یا هزینه صفر نیست.
+- اجرای ثبت‌شده Pullfrog run 52328801981: Groq موفق و سپس Nabeghe موفق؛ Z.ai در آن اجرا skipped بود. تغییر جدید، Z.ai را در مسیر auto به fallback سوم تبدیل می‌کند؛ هنوز اجرای واقعی این مسیر جدید تأیید نشده است.
 - PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ PR #144 به‌دلیل مبنای قدیمی نباید ادغام شود.
 - اجرای Issue Triage، CI Fixer و بازبینی فنی مستقل کد هنوز اثبات نشده است.
 
