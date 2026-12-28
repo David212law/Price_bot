@@ -37,7 +37,7 @@
 - اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
 - Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
 - Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto به‌ترتیب Groq → Nabeghe → Z.ai؛ هر مرحله فقط پس از شکست مرحله قبل. بدون Router/billing/paid fallback/auto-reload.
+- زنجیره auto فعلی main: Groq → Nabeghe. PR #147 پیشنهاد می‌کند Z.ai پس از شکست هر دو fallback سوم باشد؛ بدون Router/billing/paid fallback/auto-reload.
 - خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
 
 ## 6. معیار توقف امن
@@ -46,7 +46,9 @@
 ## 7. وضعیت و تغییر برنامه
 - PR #143 بازیابی مستندات و PR #145 اصلاح validator را ادغام کردند.
 - PR #146 در 2026-12-28 با squash ادغام شد؛ commit نهایی bc88401d03c1235982e5bc65efdf8512f5b216bc.
-- Guard و Pullfrog روی PR #146 موفق شدند؛ Ruleset فعال main دو check با نام‌های pullfrog و guard را required می‌کند.
-- اجرای دستی Pullfrog run 52328801981: Groq موفق، Nabeghe موفق، Z.ai اجرا نشد. این نتیجه فقط همان اجرا را توصیف می‌کند و سهمیه/هزینه آینده را تضمین نمی‌کند.
-- PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ ادغام آن‌ها ممنوع است مگر بررسی مستقل و تصمیم تازه مالک.
-- وضعیت واقعی کد و کیفیت review هنوز باید جداگانه ارزیابی شود؛ Issue Triage و CI Fixer تا ارائه شواهد مستقل OPEN هستند.
+- Ruleset فعال main دو required check با نام‌های pullfrog و guard دارد؛ هر دو روی PR #146 موفق شدند.
+- اجرای دستی Pullfrog run 52328801981: Groq و Nabeghe موفق، Z.ai skipped. این نتیجه سهمیه/هزینه آینده را تضمین نمی‌کند.
+- PR #144 بنا به تأیید مالک بسته شد و ادغام نشده است؛ PR #142 نیز superseded است.
+- PR #147 باز است؛ اجرای دستی run 52334345293 در گیت نهایی شکست خورد، چون هیچ provider موفق گزارش نشد. علت دقیق خطای Groq و Nabeghe و وضعیت اجرای Z.ai هنوز نیازمند بررسی log است؛ موفقیت fallback سوم اثبات نشده است.
+- تغییرات PR #147 تا زمان ادغام روی main فعال نیستند. هیچ ادغام بدون مجوز صریح و checks سبز مجاز نیست.
+- بازبینی فنی مستقل کد، Issue Triage و CI Fixer هنوز اثبات نشده و OPEN می‌مانند.
