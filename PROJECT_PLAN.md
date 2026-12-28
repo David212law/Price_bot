@@ -43,11 +43,12 @@
 - Hookdeck خارج از محدوده؛ Bale آرشیو و غیرفعال.
 
 ## 6. وضعیت مستندشده تا 2026-12-28
-- PR #139 و #140 ادغام شده‌اند؛ Pullfrog run #36 موفق بود و context builder پنج سند را خواند.
-- run #36: Groq با HTTP 413 شکست خورد؛ Nabeghe/free موفق شد؛ Z.ai اجرا نشد. این run بازبینی فنی کد را اثبات نمی‌کند.
-- PR #142: Guard و push restricted پیشنهاد شده؛ checkهای Pullfrog و Guard برای head 5925fe089d48da3f18fe739690abafa71ce8bb23 success گزارش شده‌اند؛ PR هنوز open است و تغییراتش تا merge روی main فعال نیست.
-- بازبینی واقعی یک PR دارای تغییر کد، Issue Triage و CI Fixer هنوز باز هستند.
-- وضعیت اتصال داده و مراحل T1–T8 طبق سوابق کامل تاریخی؛ هر مرحله فقط با شواهد مستقل PASS اعلام شود.
+- PR #143 بازیابی مستندات با merge commit `c52d3505a596684ce904f20e3b26b10f8e19d578` ادغام شد؛ پنج سند از main بازخوانی و بودجه فایل‌ها PASS شد.
+- PR #142 به‌علت عقب‌ماندگی و تغییرات مستنداتی قدیمی superseded شد؛ تغییرات workflow آن در PR #144 از main جدید بازسازی شده‌اند.
+- PR #144: Guard برای محافظت از اسناد کنترل/دفتر/تاریخچه؛ Push restricted برای سه provider؛ shell disabled؛ auto فقط Groq→Nabeghe و Z.ai دستی. PR هنوز باید checks را بگذراند و ادغام نشده است.
+- Ruleset موقتاً فقط pullfrog را required می‌کند؛ پس از موفقیت checks در PR #144، guard باید دوباره required شود و هر دو check قبل از merge سبز باشند.
+- اجرای موفق Pullfrog روی PR #143 ثابت کرد Groq و Nabeghe موفق شدند و Z.ai skipped شد؛ این نتیجه هزینه صفر یا quota باقیمانده را ثابت نمی‌کند.
+- بازبینی واقعی PR دارای تغییر کد، Issue Triage و CI Fixer هنوز باز هستند.
 
 ## 7. وابستگی‌ها و توقف امن
 - ابزار آماده/میزبانی‌شده و قابل استفاده از Android در اولویت است؛ هیچ نصب، خرید یا اتصال حساب بدون مجوز جداگانه.
