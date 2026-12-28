@@ -2829,3 +2829,17 @@ STATE-RECOVERY — پیش از اقدام
 - هدف مستندسازی: همگام‌سازی اختلافات مستندات قدیمی درباره provider پیش‌فرض/زنجیره fallback و ثبت محدودیت اینکه run شماره 36 موفق بود اما PR #140 مستنداتی بود و بازبینی فنی کد را اثبات نمی‌کند.
 - دامنه: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و همین action_ledger.md؛ بدون تغییر workflow، secret، credential، permission، Push/Shell، Fixer Mode، billing، PAPER یا معامله.
 - وضعیت پیش از اقدام: `PR140_MERGED`; `PULLFROG_RUN36_SUCCESS`; `DOCS_SYNC_PENDING`; `NO_CODE_REVIEW_YET`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
+
+
+## ACT-20261228-DOC-RECOVERY — پیش‌ثبت بازیابی ضدفراموشی
+- زمان: 2026-12-28 UTC
+- عامل: ChatGPT؛ عملیات GitHub از طریق اتصال مجاز
+- هدف: رفع تجاوز بودجه و تعارض اسناد مرجع و همگام‌سازی وضعیت واقعی Pullfrog/PR #142.
+- علت: PROJECT_CONTROL.md برابر 153,908 کاراکتر، PROJECT_PLAN.md برابر 48,805 کاراکتر و docs/PLAN.md برابر 4,915 کاراکتر بود؛ CURRENT_TASK و STATE نیز وضعیت Push/Guard را قدیمی نشان می‌دادند.
+- محدوده: فقط مستندسازی در شاخه مستقل docs/anti-forgetfulness-recovery-20261228؛ نگهداری نسخه کامل اسناد پیشین در docs/history؛ بازنویسی خلاصه اسناد مرجع و دفتر اقدامات؛ ساخت PR و CI غیرعملیاتی. هیچ Workflow/provider/PAPER/معامله/secret/credential/permission/billing/تنظیم امنیتی تغییر نمی‌کند.
+- مجوز: دستور صریح مالک در گفتگو برای رفع موانع و تکمیل کار؛ محدود به بازیابی مستندسازی و مراحل کنترل‌شده.
+- snapshot main: e71eaaa86ca957316f6ceccb4c9ca760d0acc2b7
+- fingerprints پیش از اقدام: PROJECT_CONTROL=33c9c866c6f118c4743c83e04fd49d62e6d2d2b3; PROJECT_PLAN=56c360a32902bac13022e7bb7fe2b3247737a7cf; STATE=abb4a853386cb7b9e1b5103066e40b18b122c1df; PLAN=26e5616e3b5d6dd6119eb26dc9b5e9cbaca51b93; CURRENT_TASK=bca8f92b5322f876c63f83497eacc0fc09d2f280
+- ریسک/کنترل: متن کامل دو سند بزرگ قبل از خلاصه‌سازی در docs/history حفظ می‌شود؛ هیچ سابقه‌ای حذف نمی‌شود؛ هر اختلاف حل‌نشده fail-closed.
+- وضعیت پیش از اقدام: APPROVED; DOCUMENTATION-ONLY; NO WORKFLOW/PROVIDER/PAPER/EXCHANGE ACTION.
+- وضعیت: RUNNING.
