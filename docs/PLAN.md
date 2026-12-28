@@ -54,7 +54,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - PR #146 هر دو check را با موفقیت گذراند. اجرای دستی run 52328801981: Groq و Nabeghe موفق، Z.ai skipped.
 - PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ از آن‌ها ادغام یا تغییرات stale بازیابی نشود.
 - مرحله بعد: ارزیابی مستقل بازبینی واقعی کد و سپس بررسی جداگانه Issue Triage و CI Fixer؛ هیچ‌کدام را صرفاً از موفقیت checkها نتیجه‌گیری نکن.
-- push restricted؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
+- push restricted؛ shell disabled؛ زنجیره auto به‌ترتیب Groq → Nabeghe → Z.ai؛ هر مرحله فقط پس از شکست قبلی.
 
 ## F — ایمنی
 PAPER ONLY؛ بدون secret/credential/account/permission change، خرید، billing، معامله یا دور زدن branch protection. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
