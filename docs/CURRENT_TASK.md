@@ -1,15 +1,15 @@
 # کار جاری Price_bot
 
 ## کار جاری
-تکمیل ایمن PR #142 برای Guard و Push محدود؛ Guard باید در Ruleset شاخه main به‌عنوان required status check افزوده شود، سپس Pullfrog check اجرا و PR ادغام شود.
+تکمیل ایمن PR #142 برای Guard و Push محدود؛ پیش از آماده‌سازی/ادغام، Guard باید در Ruleset شاخه main به‌عنوان required status check افزوده شود و Pullfrog check نیز سبز شود.
 
 ## وضعیت
 - شاخه: `feat/guard-and-restricted-push`; PR #142: https://github.com/David212law/Price_bot/pull/142؛ وضعیت Draft و باز.
-- تغییرات روی شاخه: Guard افزوده؛ سه مرحله Pullfrog دارای push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط انتخاب دستی.
-- docs/PLAN.md برابر 3,139 کاراکتر (زیر سقف 4,500)؛ CURRENT_TASK همگام است.
-- Guard run #1 (52312170333) با conclusion=success؛ job و مرحله محافظت مسیرها سبز.
-- Ruleset فعال main (ID 30702888) در حال حاضر فقط check با نام pullfrog را required کرده؛ guard هنوز required نیست.
-- ابزار GitHub متصل امکان خواندن ruleset را دارد، اما امکان ویرایش آن را ندارد؛ به همین دلیل PR عمداً Draft مانده تا Guard قابل دورزدن نباشد.
+- head فعلی: `92dfd381f9906937aa2a81fa19e10d7b35bec6a2`.
+- Guard run #2 (52312416491) روی head فعلی با conclusion=success؛ PR غیر Pullfrog است، پس مسیر skip اجرا شد؛ سناریوی واقعی PR از طرف pullfrog[bot] هنوز آزموده نشده.
+- Ruleset فعال main (ID 30702888) فقط check با نام pullfrog را required کرده؛ guard هنوز required نیست.
+- ابزار GitHub متصل امکان خواندن ruleset را دارد، اما امکان ویرایش آن را ندارد؛ PR عمداً Draft مانده تا Guard قابل دورزدن نباشد.
+- docs/PLAN.md برابر 3,139 کاراکتر؛ هر سه مرحله Pullfrog دارای push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط دستی.
 - هیچ Pullfrog model run، Secret/credential، billing، تنظیم Console، PAPER یا معامله انجام نشده است.
 
 ## اقدام بعدی

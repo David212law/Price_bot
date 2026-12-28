@@ -2852,3 +2852,10 @@ STATE-RECOVERY — پیش از اقدام
 - Ruleset فعال main (ID `30702888`) فقط status check `pullfrog` را لازم می‌داند؛ `guard` هنوز required نیست. اتصال GitHub موجود فقط endpointهای خواندنی ruleset را فراهم می‌کند و ابزار نوشتن/ویرایش ruleset در دسترس نیست.
 - تصمیم ایمنی: PR تا اضافه‌شدن `guard` به required status checks، سپس آماده‌سازی و سبزشدن `pullfrog`، Draft می‌ماند؛ ادغام فعلاً ممنوع تا Guard واقعاً enforce شود.
 - هیچ Pullfrog model run، secret access، billing، تنظیم Console، PAPER یا معامله انجام نشد.
+
+#### بازآزمایی Guard روی آخرین commit
+- پس از ثبت نتیجه میانی، PR #142 بسته و دوباره باز شد تا رویداد `reopened` روی head جدید اجرا شود؛ PR همچنان Draft و باز است.
+- head فعلی: `92dfd381f9906937aa2a81fa19e10d7b35bec6a2`.
+- Guard run #2: `52312416491`؛ job `guard`؛ conclusion=`success`؛ run روی همین head کامل شد.
+- این PR توسط مالک ساخته شده است؛ بنابراین اجرای موفق، مسیر skip برای PR غیر Pullfrog را تأیید می‌کند. مسیر منفیِ PR واقعاً ساخته‌شده توسط `pullfrog[bot]` هنوز در این PR به‌صورت عملی آزموده نشده است؛ منطق آن در کد Guard ایستا بازبینی شد.
+- check اجباری `pullfrog` هنوز روی Draft اجرا نشده و ruleset همچنان فقط `pullfrog` را required می‌کند؛ `guard` باید توسط مدیر مخزن به required checks افزوده شود.
