@@ -13,7 +13,7 @@ on:
         required: false
         type: string
       provider:
-        description: "auto = Groq → Nabeghe. Z.ai runs only when explicitly selected."
+        description: "auto = Groq → Nabeghe → Z.ai, sequential fallback after failure."
         required: false
         default: auto
         type: choice
@@ -85,10 +85,10 @@ jobs:
           OPENAI_COMPATIBLE_NABEGHE_CONTEXT: "8192"
           OPENAI_COMPATIBLE_NABEGHE_MAX_OUTPUT: "1024"
 
-      # ── 3/3 MANUAL ONLY: Z.AI ───────────────────────────────
-      - name: "Provider 3/3: Z.ai (manual only)"
+      # ── 3/3 FALLBACK 2: Z.AI ─────────────────────────────────
+      - name: "Provider 3/3: Z.ai (fallback 2)"
         id: prov_zai
-        if: ${{ inputs.provider == 'zai' }}
+        if: ${{ ((inputs.provider == 'auto' || inputs.provider == '') && steps.prov_groq.outcome != 'success' && steps.prov_nabeghe.outcome != 'success') || inputs.provider == 'zai' }}
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
