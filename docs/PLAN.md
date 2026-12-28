@@ -43,7 +43,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 
 ## D — دستیار و هزینه
 - اولویت: مدیر GitHub کم‌کدنویسی؛ Pullfrog review سپس Issue Triage و CI Fixer.
-- Groq/Nabeghe/Z.ai طبق انتخاب مالک؛ هیچ Router، billing، paid fallback یا auto-reload.
+- مسیر خودکار providerها به‌ترتیب Groq → Nabeghe → Z.ai است؛ هر مرحله فقط پس از شکست مرحله قبل. هیچ Router، billing، paid fallback یا auto-reload.
 - رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
