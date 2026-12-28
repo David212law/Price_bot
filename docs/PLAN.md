@@ -47,7 +47,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
-## E — Pullfrog و Guard
+## E — Pullfrog
 - PR #144 هنوز open است؛ Guard check برای head ثبت‌شده success است و Pullfrog check به‌علت نقص context اسناد main fail شده است.
 - تا merge، Guard و push restricted روی main فعال محسوب نمی‌شوند.
 - push restricted؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
