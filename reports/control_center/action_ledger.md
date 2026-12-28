@@ -2917,3 +2917,17 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - محدوده: فقط branch docs/post-pr146-state-sync-20261228 و PR #147؛ workflow، context prompt و پنج سند کنترلی؛ بدون اجرای provider، تغییر secret، billing، مجوز یا PAPER
 - ریسک/اثر: اجرای خودکار Z.ai فقط پس از شکست دو provider قبلی؛ سهمیه/هزینه رایگان تضمین نیست؛ توقف امن در quota/402/429/credential/billing
 - وضعیت: RUNNING
+
+
+### ACT-20261228-PR144-OBSOLETE-DOCS-SYNC — پیش‌ثبت اصلاح وضعیت اسناد
+- زمان UTC: 2026-12-28 UTC
+- عامل: ChatGPT از طریق اتصال GitHub
+- اقدام: ثبت منسوخ‌شدن PR #144 و همگام‌سازی پنج سند مرجع با وضعیت واقعی PR #146 و PR #147.
+- هدف/علت: PR #146 روی main ادغام شده و PR #147 تغییرات fallback خودکار Z.ai را پیشنهاد می‌کند؛ پنج سند main هنوز PR #144 را کار جاری معرفی می‌کردند.
+- مجوز: تأیید صریح مالک در گفتگو: PR #144 منسوخ و کنارگذاشته شود و اسناد پنج‌گانه بر مبنای وضعیت PR #146 و PR #147 به‌روزرسانی شوند.
+- محدوده: فقط پنج سند مرجع و همین action ledger در شاخه docs/post-pr146-state-sync-20261228؛ بدون تغییر workflow، secret، credential، permission، Ruleset، billing، provider call، PAPER یا معامله.
+- snapshot مبنای main: bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- fingerprintهای Git blob پنج سند از همان snapshot main: PROJECT_CONTROL.md=9354f73b690dc3d9c0cf4a2c53944368d0cd0264؛ PROJECT_PLAN.md=f325f2fd773ded1674c7eca8e3375f66185c33f1؛ docs/STATE.md=4bd820ca997693d26ad4a15e06042cdc9737adb1؛ docs/PLAN.md=1daf9376d77e7c7336cc0c5961c7918e00269ae7؛ docs/CURRENT_TASK.md=299287daabd4a66e9b303b1967226c0e9676d14f.
+- وضعیت پیش از اقدام: PR #144 open و mergeable=false؛ PR #146 merged؛ PR #147 open و head=7d8d171add9cb1737fdb6887018198bdaade8ca9.
+- ریسک/اثر: فقط تغییر مستندات و بستن PR منسوخ؛ هیچ اجرای provider یا تغییر محافظت مخزن انجام نمی‌شود.
+- وضعیت: RUNNING.
