@@ -5,8 +5,8 @@
 
 ## وضعیت
 - شاخه: `feat/guard-and-restricted-push`; PR #142: https://github.com/David212law/Price_bot/pull/142؛ وضعیت Draft و باز.
-- head فعلی: `92dfd381f9906937aa2a81fa19e10d7b35bec6a2`.
-- Guard run #2 (52312416491) روی head فعلی با conclusion=success؛ PR غیر Pullfrog است، پس مسیر skip اجرا شد؛ سناریوی واقعی PR از طرف pullfrog[bot] هنوز آزموده نشده.
+- آخرین تغییر اجرایی Guard روی شاخه آزمایش شد؛ دو run نهایی `52312578076` و `52312579817` با conclusion=success روی head مربوط به تغییرات اجرایی تکمیل شدند. commit بعدی فقط ثبت شواهد است.
+- PR توسط مالک ساخته شده است؛ بنابراین اجراها مسیر non-Pullfrog را skip کردند. آزمون واقعی PR از طرف `pullfrog[bot]` هنوز انجام نشده است.
 - Ruleset فعال main (ID 30702888) فقط check با نام pullfrog را required کرده؛ guard هنوز required نیست.
 - ابزار GitHub متصل امکان خواندن ruleset را دارد، اما امکان ویرایش آن را ندارد؛ PR عمداً Draft مانده تا Guard قابل دورزدن نباشد.
 - docs/PLAN.md برابر 3,139 کاراکتر؛ هر سه مرحله Pullfrog دارای push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط دستی.

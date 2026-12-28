@@ -2859,3 +2859,9 @@ STATE-RECOVERY — پیش از اقدام
 - Guard run #2: `52312416491`؛ job `guard`؛ conclusion=`success`؛ run روی همین head کامل شد.
 - این PR توسط مالک ساخته شده است؛ بنابراین اجرای موفق، مسیر skip برای PR غیر Pullfrog را تأیید می‌کند. مسیر منفیِ PR واقعاً ساخته‌شده توسط `pullfrog[bot]` هنوز در این PR به‌صورت عملی آزموده نشده است؛ منطق آن در کد Guard ایستا بازبینی شد.
 - check اجباری `pullfrog` هنوز روی Draft اجرا نشده و ruleset همچنان فقط `pullfrog` را required می‌کند؛ `guard` باید توسط مدیر مخزن به required checks افزوده شود.
+
+#### نتیجه اجرای نهایی Guard روی آخرین تغییرات اجرایی
+- پس از تغییرات مستنداتی/دفتر، PR #142 دوباره باز شد تا رویداد `reopened` روی آخرین commit اجرایی Guard اجرا شود.
+- روی head `5f3ad71f0c5bf9f35e1174a5d22d910e959b827c` دو اجرای Guard با موفقیت کامل شدند: run `52312578076` و run `52312579817`؛ هر دو conclusion=`success`.
+- هر دو اجرا روی PR مالک انجام شدند و مسیر non-Pullfrog را skip کردند؛ مسیر واقعی author/actor برابر `pullfrog[bot]` هنوز نیازمند آزمون مستقل است.
+- commit بعدی صرفاً برای ثبت همین شواهد در CURRENT_TASK و action_ledger است؛ فایل‌های workflow/Guard تغییر نمی‌کنند.
