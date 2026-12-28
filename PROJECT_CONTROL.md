@@ -42,11 +42,14 @@
 6. تغییر snapshot، شکست check، سند نامعتبر یا ابهام در مجوز یعنی توقف امن.
 
 ## 5. وضعیت Pullfrog و Guard — 2026-12-28
-- PR #142 با عنوان feat(pullfrog): Guard and restricted push روی شاخه feat/guard-and-restricted-push؛ head مورد بررسی: 5925fe089d48da3f18fe739690abafa71ce8bb23.
-- checkهای Pullfrog و Guard برای همین head success گزارش شده‌اند؛ PR هنوز open و mergeable است. تا ادغام، تغییرات آن روی main فعال نیستند.
-- تغییرات پیشنهادی: Guard برای مسیرهای محافظت‌شده؛ push: restricted در سه مرحله؛ shell: disabled بدون تغییر؛ حذف Z.ai از auto fallback.
-- وضعیت branch protection، ruleset و console فقط با read-back مستقیم معتبر اعلام شود.
-- اقدام بعدی پس از بازیابی: PR #142 با main تازه همگام، diff و checks مجدداً بررسی، و فقط با مجوز صریح/شرایط کامل ادغام شود؛ سپس main read-back شود.
+- PR #143 بازیابی مستندات با موفقیت ادغام شد؛ merge commit: `c52d3505a596684ce904f20e3b26b10f8e19d578`. پنج سند از همین snapshot بازخوانی و در بودجه تأیید شدند.
+- PR #142 به‌علت عقب‌ماندگی از main و داشتن تغییرات مستنداتی قدیمی، برای ادغام کنار گذاشته شد؛ تغییرات اجرایی آن در PR جدید #144 بازسازی می‌شوند.
+- PR #144 روی شاخه `feat/guard-restricted-main-20261228` فقط workflowهای Guard و Pullfrog را همراه با همگام‌سازی اسناد/دفتر تغییر می‌دهد.
+- Guard مسیرهای پنج سند اجباری، action ledger، تاریخچه، اسکریپت‌های کنترل، تنظیم Pullfrog، archive و پروژه مستقل Sasan Mehregan Media را برای PRهای Pullfrog محافظت می‌کند.
+- در Pullfrog، هر سه provider مقدار `push: restricted` و `shell: disabled` دارند؛ auto فقط Groq → Nabeghe است؛ Z.ai فقط با انتخاب دستی اجرا می‌شود.
+- Ruleset فعال main (ID `30702888`) در حال حاضر فقط `pullfrog` را required می‌کند؛ مالک موقتاً `guard` را برداشته است تا PR بازیابی مستندات ادغام شود. پس از موفقیت checkهای PR #144، الزام `guard` باید پیش از ادغام دوباره فعال شود.
+- تا ادغام PR #144، Guard و push restricted روی main فعال محسوب نمی‌شوند. ادغام فقط با head ثابت و هر دو check سبز مجاز است.
+- shell همواره disabled؛ بدون secret/credential read/write، billing، paid fallback، PAPER یا معامله واقعی.
 
 ## 6. دفتر اقدامات
 دفتر append-only: reports/control_center/action_ledger.md. هر رکورد شامل زمان، عامل، هدف، علت، محدوده، مجوز، ریسک، snapshot، پنج fingerprint، نتیجه، شواهد، commit/PR/run و اقدام بعدی است. خطا و توقف نیز ثبت می‌شوند.
