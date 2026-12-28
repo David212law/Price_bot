@@ -1331,3 +1331,16 @@
 - نتیجه: PR #48 با تأیید جداگانه مالک و روش squash ادغام شد؛ merge commit `5507a8ddea14e2b9d7361d5dc59d0c7aec4b509d`؛ CI run `49905236319` روی head `df1a6674454c9f8c19eea3651c865ee77c585835` موفق؛ PR merged=true.
 - read-back پس از ادغام: پنج سند مرجع از main دوباره خوانده شدند؛ STATE برابر 50 خط محتوایی است.
 - وضعیت نهایی: MERGED_WITH_CI_AND_READBACK; NO_OPERATIONAL_ACTION.
+
+
+## 13) تکمیل Pullfrog و وضعیت PR #140 — 2026-12-28
+
+این ثبت، وضعیت اجرایی را نسبت به یادداشت‌های قدیمی‌تر بخش 0 و اقدامات تاریخی G12 به‌روزرسانی می‌کند؛ قواعد ایمنی و محدودیت‌های دسترسی همچنان پابرجاست.
+- PR #139 با merge commit `81669d9676575b01539de24b5de1b28ffbc4dd82` و PR #140 با squash merge commit `391fd578ca72f8eea8c3334893e9fe5963fd5e80` به main ادغام شدند.
+- workflow فعلی `.github/workflows/pullfrog.yml` در حالت auto زنجیره Groq → Nabeghe → Z.ai را دارد؛ انتخاب دستی provider نیز تعریف شده است.
+- Pullfrog run #36 (run ID `52269306033`) روی PR #140 با actor رسمی `pullfrog[bot]` و conclusion=success تکمیل شد. context builder پنج سند را با `PULLFROG_CONTEXT_READY` تأیید کرد.
+- در run #36، Groq با HTTP 413 (درخواست 13,530 در برابر سقف 8,000 TPM) شکست خورد؛ Nabeghe با مدل `nabeghe/free` موفق شد؛ Z.ai skipped شد. بنابراین fallback Groq→Nabeghe اثبات شد؛ Z.ai هنوز آزموده نشده است.
+- PR #140 فقط مستندات و rename بود؛ اجرای موفق run #36 بازبینی فنی PR دارای تغییر کد را ثابت نمی‌کند. معیار بازبینی کد همچنان OPEN است.
+- مالک رایگان‌بودن providerها را تأیید کرده است؛ این تأیید جایگزین مشاهده موجودی حساب نیست. هیچ Router، billing، auto-reload یا paid fallback مجاز نیست.
+- push/shell همچنان disabled؛ contents:read؛ بدون schedule، approval، auto-merge، secret/credential/permission change. هیچ PAPER یا معامله واقعی انجام نشده است.
+- اقدام بعدی: انتخاب PR دارای تغییر کدِ کم‌ریسک برای Review واقعی؛ سپس جداگانه ارزیابی Issue Triage و CI Fixer. تا آن زمان Push restricted و Shell خاموش بمانند.
