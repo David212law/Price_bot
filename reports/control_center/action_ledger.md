@@ -2896,3 +2896,19 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+
+### ACT-20261228-PR146-STATE-SYNC — پیش‌ثبت و پس‌ثبت همگام‌سازی وضعیت
+- زمان UTC: 2026-12-28
+- عامل: ChatGPT از طریق اتصال GitHub مجاز
+- اقدام: همگام‌سازی پنج سند ضدفراموشی با نتیجه واقعی ادغام PR #146 و ثبت شواهد در دفتر append-only.
+- هدف/علت: پس از ادغام PR #146، اسناد main هنوز PR #144 را کار جاری معرفی می‌کردند و وضعیت Ruleset/Guard/Pullfrog را نادرست گزارش می‌دادند.
+- مجوز: درخواست صریح مالک «خوب انجامش بده» برای همگام‌سازی اسناد و دفتر اقدامات پس از ادغام.
+- مبنای main: bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- محدوده: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md و همین دفتر؛ شاخه مستقل و PR. بدون تغییر workflow، secret، credential، permission، billing، PAPER یا منطق معاملاتی.
+- شواهد قطعی: PR #146 ادغام‌شده با squash؛ Pullfrog check موفق؛ Guard check موفق؛ Ruleset 30702888 فعال با required checks دقیقاً pullfrog و guard.
+- شواهد اجرای provider: run 52328801981؛ Groq success، Nabeghe success، Z.ai skipped. این run تضمین quota یا هزینه صفر آینده نیست.
+- کنترل ایمنی: PR #144 و PR #142 قدیمی و superseded هستند؛ بدون ادغام. push restricted و shell disabled حفظ شوند.
+- وضعیت پیش از اقدام: APPROVED; DOCS_AND_LEDGER_ONLY; NO_SECRET_ACCESS; NO_PROVIDER_CALL; NO_BILLING; NO_PAPER_OR_TRADE.
+- وضعیت: RUNNING; PENDING_READBACK_AND_CHECKS.
+
