@@ -1,31 +1,23 @@
 # کار جاری Price_bot
 
 ## کار جاری
-اثبات بازبینی واقعی یک PR دارای تغییر کد توسط Pullfrog؛ PR #140 فقط مستنداتی بود و run #36 بازبینی فنی diff کد را ثابت نکرد.
+تکمیل Guard و Push محدود Pullfrog در شاخه `feat/guard-and-restricted-push`؛ سپس اثبات CI/Guard و ادغام امن PR.
 
 ## وضعیت
-- PR #140 با squash ادغام شد؛ merge commit=`391fd578ca72f8eea8c3334893e9fe5963fd5e80`.
-- Pullfrog run #36 (`52269306033`) روی PR #140 با conclusion=success و check سبز اجرا شد.
-- Context builder پنج سند را کامل خواند و `PULLFROG_CONTEXT_READY` ثبت کرد.
-- Groq با HTTP 413 (حد 8,000 TPM؛ درخواست 13,530) شکست خورد؛ fallback Nabeghe با مدل `nabeghe/free` موفق شد؛ Z.ai اجرا نشد.
-- workflow حالت auto با زنجیره Groq → Nabeghe → Z.ai دارد؛ push و shell disabled، contents:read، بدون schedule، Router، paid fallback، approval و auto-merge.
-- مالک رایگان‌بودن Groq، Nabeghe و Z.ai را تأیید کرده؛ هیچ secret خوانده یا تغییر داده نشد. هزینه/موجودی باقیمانده از log قابل تعیین نیست.
-- PR #139 نیز با commit `81669d9676575b01539de24b5de1b28ffbc4dd82` ادغام شده است.
-- هیچ کد معاملاتی، workflow، permission، credential یا تنظیم امنیتی در PR #140 تغییر نکرد.
-
-## محدوده و ایمنی
-- فقط PR review خواندنی و context پنج سند اجباری.
-- در 429، 402، quota exhaustion، billing prompt یا credential error توقف امن؛ بدون مسیر پولی.
-- Fix CI، Issue labeling، Push restricted و Shell همچنان فعال نشده‌اند؛ push/shell disabled باقی بمانند.
-- Hookdeck خارج از محدوده؛ Bale آرشیو و غیرفعال؛ PAPER ONLY.
+- مالک اجرای محدود و اصلاح دو سند مقدماتی را صریحاً مجاز کرده است.
+- main مبنا: `e71eaaa86ca957316f6ceccb4c9ca760d0acc2b7`.
+- مانع بودجه رفع مقدماتی: docs/PLAN.md از 4,915 به 3139 کاراکتر کاهش می‌یابد (حد 4,500).
+- Pullfrog سه مرحله Groq، Nabeghe و Z.ai دارد؛ هدف این تغییر push=restricted در هر سه مرحله و حفظ shell=disabled است.
+- auto chain فقط Groq→Nabeghe؛ Z.ai فقط با انتخاب دستی اجرا شود.
+- Guard روی pull_request (opened/synchronize/reopened) باید PRهای با actor یا author برابر pullfrog[bot] را از تغییر فایل‌های محافظت‌شده منع کند.
+- بدون Secret/credential/billing/permission access یا تغییر؛ بدون PAPER و معامله.
 
 ## اقدام بعدی
-فهرست PRهای باز را بررسی و فقط یک PR دارای تغییر کدِ غیرمعاملاتی و کم‌ریسک را برای آزمون واقعی Review انتخاب کن؛ اگر مورد امنی وجود نداشت، کد تولیدی را صرفاً برای آزمون نساز.
+ساخت PR برای تغییرات Guard، Push محدود، Provider chain و مستندات؛ بررسی CI و Guard؛ ادغام فقط با همه چک‌ها سبز و diff محدود.
 
 ## معیار تکمیل
-1. اجرای Pullfrog واقعی و job موفق: انجام شد (run #36).
-2. context پنج سند کامل: انجام شد (`PULLFROG_CONTEXT_READY`).
-3. fallback Groq→Nabeghe: در run #36 مشاهده شد؛ Z.ai هنوز آزموده نشده.
-4. بازبینی فنی یک PR دارای تغییر کد: OPEN.
-5. Fix CI/Issue Triage و دسترسی Push: هنوز غیرفعال؛ نیازمند دسترسی Console و ارزیابی جداگانه.
-6. هیچ secret، billing، PAPER یا معامله واقعی انجام نشد.
+1. docs/PLAN.md حداکثر 4,500 کاراکتر.
+2. Guard تغییر مسیرهای محافظت‌شده در PRهای Pullfrog را fail کند.
+3. هر سه مرحله push=restricted و shell=disabled.
+4. Z.ai از auto chain خارج و فقط دستی فعال باشد.
+5. CI و Guard سبز، diff بازبینی‌شده، ادغام و read-back از main.
