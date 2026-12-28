@@ -7,11 +7,15 @@
 ## مأموریت
 پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ PAPER ONLY؛ هیچ معامله واقعی مجاز نیست؛ فقط سبد رژیم جاری فعال باشد.
 
-## وضعیت جاری
-- PR #143 بازیابی مستندات را ادغام کرده است.
-- PR #144 باز است؛ Guard check برای head فعلی success است، اما Pullfrog به‌علت markerهای مفقود اسناد main در context gate شکست خورده است.
-- Ruleset main طبق read-back فقط pullfrog را required می‌کند؛ guard فعلاً required نیست. هیچ bypass یا ادغام بدون checks مجاز نیست.
-- Providerها: Groq، Nabeghe و Z.ai؛ auto fallback فقط Groq → Nabeghe؛ Z.ai دستی. سهمیه/هزینه جاری اثبات نشده؛ billing و fallback پولی ممنوع.
+## وضعیت جاری Pullfrog و GitHub
+- PR #143 بازیابی مستندات و PR #145 اصلاح validator ادغام شده‌اند.
+- PR #146 در 2026-12-28 با روش squash ادغام شد؛ commit نهایی: bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- تغییرات PR #146 شامل Guard برای مسیرهای محافظت‌شده در PRهای Pullfrog و workflow محدودشده Pullfrog است؛ push=restricted و shell=disabled.
+- Ruleset شماره 30702888 روی main فعال است؛ required checks دقیقاً pullfrog و guard هستند. read-only از فهرست حذف شد، چون job دستی workflow_dispatch یک check مستقل PR نیست.
+- هر دو check روی PR #146 موفق شدند: Pullfrog و Guard.
+- اجرای دستی Pullfrog run 52328801981: Groq موفق و سپس Nabeghe موفق؛ Z.ai در این اجرا skipped بود. این فقط نتیجه همان run است و تضمین سهمیه یا هزینه صفر نیست.
+- PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ PR #144 به‌دلیل مبنای قدیمی نباید ادغام شود.
+- اجرای Issue Triage، CI Fixer و بازبینی فنی مستقل کد هنوز اثبات نشده است.
 
 ## ضدفراموشی و بودجه
 - پنج سند کامل از یک snapshot واحد خوانده و fingerprint شوند؛ بدون truncate، حدس یا snapshot مخلوط.
