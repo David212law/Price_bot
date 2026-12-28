@@ -9,13 +9,14 @@
 
 ## وضعیت جاری Pullfrog و GitHub
 - PR #143 بازیابی مستندات و PR #145 اصلاح validator ادغام شده‌اند.
-- PR #146 در 2026-12-28 با روش squash ادغام شد؛ commit نهایی: bc88401d03c1235982e5bc65efdf8512f5b216bc.
-- تغییرات PR #146 شامل Guard برای مسیرهای محافظت‌شده در PRهای Pullfrog و workflow محدودشده Pullfrog است؛ push=restricted و shell=disabled.
-- Ruleset شماره 30702888 روی main فعال است؛ required checks دقیقاً pullfrog و guard هستند. read-only از فهرست حذف شد، چون job دستی workflow_dispatch یک check مستقل PR نیست.
-- هر دو check روی PR #146 موفق شدند: Pullfrog و Guard.
-- اجرای ثبت‌شده Pullfrog run 52328801981: Groq موفق و سپس Nabeghe موفق؛ Z.ai در آن اجرا skipped بود. تغییر جدید، Z.ai را در مسیر auto به fallback سوم تبدیل می‌کند؛ هنوز اجرای واقعی این مسیر جدید تأیید نشده است.
-- PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ PR #144 به‌دلیل مبنای قدیمی نباید ادغام شود.
-- اجرای Issue Triage، CI Fixer و بازبینی فنی مستقل کد هنوز اثبات نشده است.
+- PR #146 در 2026-12-28 با squash ادغام شد؛ commit نهایی: bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- Guard مسیرهای محافظت‌شده و workflow محدودشده Pullfrog روی main هستند؛ push=restricted و shell=disabled.
+- Ruleset شماره 30702888 فعال است؛ required checks دقیقاً pullfrog و guard هستند. هر دو check روی PR #146 موفق شدند.
+- اجرای ثبت‌شده Pullfrog run 52328801981: Groq موفق و سپس Nabeghe موفق؛ Z.ai در آن اجرا skipped بود.
+- PR #144 بنا به تأیید مالک بسته شد و ادغام نشده است؛ PR #142 نیز قدیمی و superseded است.
+- PR #147 باز است و تغییر fallback خودکار سوم Z.ai را پیشنهاد می‌کند؛ این تغییر تا ادغام روی main فعال نیست.
+- اجرای دستی PR #147 با run 52334345293 در گیت نهایی «هیچ provider موفق نشد» متوقف شد؛ علت دقیق خطای providerها هنوز از گزارش bot مشخص نیست. اجرای موفق Z.ai اثبات نشده است.
+- بازبینی فنی مستقل کد، Issue Triage و CI Fixer هنوز اثبات نشده‌اند.
 
 ## ضدفراموشی و بودجه
 - پنج سند کامل از یک snapshot واحد خوانده و fingerprint شوند؛ بدون truncate، حدس یا snapshot مخلوط.
