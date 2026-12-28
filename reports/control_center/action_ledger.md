@@ -2865,3 +2865,16 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - دو نسخه تاریخی با طول اصلی و blob SHAهای اصلی حفظ شدند: PROJECT_CONTROL=153908 chars؛ PROJECT_PLAN=48805 chars.
 - کنترل بودجه فایل‌ها PASS؛ STATE زیر 50 خط؛ CURRENT_TASK یک کار و یک اقدام بعدی دارد.
 - وضعیت: PASSED_WITH_EVIDENCE; READY_FOR_DOCUMENTATION_PR; CI_PENDING.
+
+
+### ACT-20261228-GUARD-PR144 — بازسازی کنترل workflow روی main بازیابی‌شده
+- زمان: 2026-12-28 UTC.
+- هدف: بازسازی Guard و Pullfrog workflow روی main جدید، بدون ادغام تغییرات مستنداتی قدیمی PR #142.
+- مجوز: دستور صریح مالک برای ادامه و تکمیل؛ مالک تغییر موقت Ruleset را انجام داد و اجازه ادامه داد.
+- snapshot مبنا: `c52d3505a596684ce904f20e3b26b10f8e19d578`; شاخه: `feat/guard-restricted-main-20261228`.
+- پنج سند کامل از همین snapshot خوانده شدند؛ blob SHAها: PROJECT_CONTROL=`2ec01790798ea58451edb3769e7b068ea6b08f2e`; PROJECT_PLAN=`bbf69759299e2ea4a70badc755f6139b4eca2ee3`; STATE=`c9154c789014d74b015b638e97e5663e6ae355f8`; PLAN=`9287920f5bb45e139bff47eb6ebcfe0dcef9b9c3`; CURRENT_TASK=`f89b9e27557f9383b7410221c7224b5e0df97397`.
+- وضعیت پیش از تغییر: PR #143 merged؛ PR #142 diverged (۵ ahead/۱ behind) و دارای تغییرات مستنداتی قدیمی؛ Ruleset فقط pullfrog را required می‌کند.
+- دامنه: فقط دو workflow، پنج سند مرجع و action ledger؛ بدون secret/credential/permission/billing/Router/PAPER/معامله و بدون force push.
+- طراحی: Guard مسیرهای پنج سند، action ledger، docs/history، archive، پروژه Sasan، اسکریپت‌های کنترل و workflowهای Pullfrog/Guard را برای PRهای Pullfrog محافظت می‌کند؛ Push هر سه provider restricted؛ shell disabled؛ auto فقط Groq→Nabeghe؛ Z.ai دستی.
+- نتیجه فعلی: شاخه ایجاد و workflowها نوشته شدند؛ PR و checkها هنوز در انتظارند. Ruleset guard باید پس از موفقیت checkهای PR #144 دوباره required شود.
+- وضعیت: `PR143_MERGED`; `DOCS_READBACK_PASS`; `PR142_SUPERSEDED`; `PR144_PREPARED`; `NO_SECRET_ACCESS`; `NO_BILLING/PAPER/TRADE`.
