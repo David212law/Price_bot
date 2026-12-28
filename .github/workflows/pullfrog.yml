@@ -13,7 +13,7 @@ on:
         required: false
         type: string
       provider:
-        description: "auto = Groq → Nabeghe → Z.ai fallback chain. Or pick one explicitly."
+        description: "auto = Groq → Nabeghe. Z.ai runs only when explicitly selected."
         required: false
         default: auto
         type: choice
@@ -59,7 +59,7 @@ jobs:
         with:
           prompt: ${{ steps.context.outputs.prompt }}
           model: groq/openai/gpt-oss-120b
-          push: disabled
+          push: restricted
           shell: disabled
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -76,7 +76,7 @@ jobs:
         with:
           prompt: ${{ steps.context.outputs.prompt }}
           model: openai-compatible/nabeghe
-          push: disabled
+          push: restricted
           shell: disabled
         env:
           OPENAI_COMPATIBLE_NABEGHE_BASE_URL: https://nabegheapi.ir/v1
@@ -85,23 +85,16 @@ jobs:
           OPENAI_COMPATIBLE_NABEGHE_CONTEXT: "8192"
           OPENAI_COMPATIBLE_NABEGHE_MAX_OUTPUT: "1024"
 
-      # ── 3/3 FALLBACK 2: Z.AI ───────────────────────────────
-      - name: "Provider 3/3: Z.ai (fallback 2)"
+      # ── 3/3 MANUAL ONLY: Z.AI ───────────────────────────────
+      - name: "Provider 3/3: Z.ai (manual only)"
         id: prov_zai
-        if: ${{ (
-            (inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq')
-            && steps.prov_groq.outcome != 'success'
-            && steps.prov_nabeghe.outcome != 'success'
-          ) || (
-            inputs.provider == 'nabeghe'
-            && steps.prov_nabeghe.outcome != 'success'
-          ) || inputs.provider == 'zai' }}
+        if: ${{ inputs.provider == 'zai' }}
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ steps.context.outputs.prompt }}
           model: openai-compatible/zai
-          push: disabled
+          push: restricted
           shell: disabled
         env:
           OPENAI_COMPATIBLE_ZAI_BASE_URL: https://api.z.ai/api/paas/v4
