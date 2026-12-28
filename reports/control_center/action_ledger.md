@@ -2844,3 +2844,11 @@ STATE-RECOVERY — پیش از اقدام
 - طرح Pullfrog: هر سه مرحله push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط انتخاب دستی. هیچ write مستقیم به main.
 - وضعیت پیش از اجرا: PREPARED; FIVE_DOC_GATE_PASS; OWNER_AUTHORIZATION_PRESENT; NO_SECRET_ACCESS; NO_BILLING; NO_PAPER/TRADE.
 - نتیجه و CI/PR/merge: در ادامه همین اقدام تکمیل می‌شود؛ هیچ موفقیتی پیشاپیش ادعا نشده است.
+
+#### نتیجه میانی ACT-20261228-GUARD-ENABLED
+- شاخه و PR: `feat/guard-and-restricted-push`؛ PR #142 با head اولیه `e9141a4d96abfc5fcaa80e3b58891eb442335d26`، Draft و باز؛ 5 فایل تغییرکرده.
+- Guard run #1: run ID `52312170333`؛ job `guard`؛ conclusion=`success`؛ مرحله Block protected-path changes نیز success شد.
+- در PR #142 فقط check با نام `guard` دیده شد؛ check اجباری `pullfrog` هنوز اجرا/ثبت نشده چون PR در حالت Draft است.
+- Ruleset فعال main (ID `30702888`) فقط status check `pullfrog` را لازم می‌داند؛ `guard` هنوز required نیست. اتصال GitHub موجود فقط endpointهای خواندنی ruleset را فراهم می‌کند و ابزار نوشتن/ویرایش ruleset در دسترس نیست.
+- تصمیم ایمنی: PR تا اضافه‌شدن `guard` به required status checks، سپس آماده‌سازی و سبزشدن `pullfrog`، Draft می‌ماند؛ ادغام فعلاً ممنوع تا Guard واقعاً enforce شود.
+- هیچ Pullfrog model run، secret access، billing، تنظیم Console، PAPER یا معامله انجام نشد.
