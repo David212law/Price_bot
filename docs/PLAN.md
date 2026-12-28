@@ -17,7 +17,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - تغییر مستندات فقط در شاخه مستقل؛ نسخه کامل اسناد حجیم قبل از خلاصه‌سازی حفظ شود.
 ### A4. معیار پذیرش
 1. پنج سند و fingerprint از یک snapshot.
-2. CURRENT_TASK فقط یک کار و یک اقدام بعدی داشته باشد.
+2. CURRENT_TASK فقط یک کار و یک اقدام بعدی دارد.
 3. STATE حداکثر 50 خط.
 4. شکست/timeout/توقف در ledger ثبت شود.
 5. Bale آرشیو و پروژه‌های مستقل جدا بمانند.
@@ -43,18 +43,20 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 
 ## D — دستیار و هزینه
 - اولویت: مدیر GitHub کم‌کدنویسی؛ Pullfrog review سپس Issue Triage و CI Fixer.
-- مسیر خودکار providerها به‌ترتیب Groq → Nabeghe → Z.ai است؛ هر مرحله فقط پس از شکست مرحله قبل. هیچ Router، billing، paid fallback یا auto-reload.
-- رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
+- زنجیره auto فعلی main: Groq → Nabeghe؛ PR #147 پیشنهاد می‌کند Z.ai پس از شکست هر دو fallback سوم باشد.
+- هیچ Router، billing، paid fallback یا auto-reload. رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
 ## E — Pullfrog
 - PR #146 با squash ادغام شد؛ commit نهایی bc88401d03c1235982e5bc65efdf8512f5b216bc.
 - Guard مسیرهای محافظت‌شده را برای PRهای Pullfrog کنترل می‌کند؛ workflow Pullfrog با push restricted و shell disabled تنظیم شده است.
-- Ruleset فعال main دو required check مستقل دارد: pullfrog و guard؛ job با نام read-only داخل workflow_dispatch دستی، check مستقل PR نیست.
+- Ruleset فعال main دو required check مستقل دارد: pullfrog و guard؛ job دستی workflow_dispatch یک check مستقل PR نیست.
 - PR #146 هر دو check را با موفقیت گذراند. اجرای دستی run 52328801981: Groq و Nabeghe موفق، Z.ai skipped.
-- PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ از آن‌ها ادغام یا تغییرات stale بازیابی نشود.
-- مرحله بعد: ارزیابی مستقل بازبینی واقعی کد و سپس بررسی جداگانه Issue Triage و CI Fixer؛ هیچ‌کدام را صرفاً از موفقیت checkها نتیجه‌گیری نکن.
-- push restricted؛ shell disabled؛ زنجیره auto به‌ترتیب Groq → Nabeghe → Z.ai؛ هر مرحله فقط پس از شکست قبلی.
+- PR #144 بنا به تأیید مالک بسته شد و ادغام نشده است؛ PR #142 نیز قدیمی و superseded است.
+- PR #147 باز است و fallback سوم خودکار Z.ai را پیشنهاد می‌کند؛ هنوز روی main فعال نیست.
+- اجرای run 52334345293 در گیت نهایی شکست خورد؛ هیچ provider موفق گزارش نشد و علت دقیق providerها هنوز نیازمند بررسی log است.
+- مرحله بعد: تشخیص read-only علت شکست providerها؛ تا روشن‌شدن علت، اجرای مجدد providerها انجام نشود.
+- push restricted؛ shell disabled؛ هیچ secret، billing، PAPER یا معامله مجاز نیست.
 
 ## F — ایمنی
 PAPER ONLY؛ بدون secret/credential/account/permission change، خرید، billing، معامله یا دور زدن branch protection. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
