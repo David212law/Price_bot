@@ -2818,3 +2818,14 @@ STATE-RECOVERY — پیش از اقدام
 - ریسک/کنترل: Pullfrog روی PR خودکار اجرا می‌شود؛ مالک رایگان‌بودن Nabeghe/Groq/Z.ai را تأیید کرده است. فقط اجرای موجود در providerهای انتخاب‌شده؛ هیچ Router، billing، خرید، پرداخت، auto-reload، secret read/write، permission change، push agent، shell agent، PAPER یا معامله واقعی مجاز نیست. در خطای 402/billing/credential یا quota exhaustion، fallback پولی ممنوع و اجرای متأثر متوقف می‌شود.
 - دامنه: فقط تغییرات مستنداتی/rename موجود در شاخه؛ هیچ تغییر workflow، secret، permission یا منطق معاملاتی.
 - وضعیت پیش از اقدام: `PREPARED`; `FIVE_DOC_GATE_PASS`; `OWNER_AUTHORIZATION_PRESENT`; `NO_PR_YET`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
+ 
+
+### ACT-20261228-POST-PR140-STATE — ثبت نتیجه PR #140 و همگام‌سازی اسناد
+
+- زمان: 2026-12-28 UTC.
+- هدف: ثبت نتیجه PR #140، به‌روزرسانی اسناد وضعیت/کنترل Pullfrog پس از اجرای واقعی، و تعیین اقدام بعدی بدون ادعای بازبینی کدِ اثبات‌نشده.
+- مجوز: دستور جاری مالک برای تکمیل گزارش، ادغام PR و ادامه مراحل مستندسازی/مدیریت پروژه؛ شاخه مستقل و PR.
+- مبنای main: `391fd578ca72f8eea8c3334893e9fe5963fd5e80`. پنج سند از همین snapshot خوانده شدند: PROJECT_CONTROL=`8e4af568a377a9cb1481611d7f7afb9a357fd90a`; PROJECT_PLAN=`81164ad4d8791dd870318f935036d50c858b4cb1`; STATE=`45938672d0838e20c06fd6deaefd3ef4ce267209`; PLAN=`09363bda1c9d8a353e2222713f112627f93c6ca9`; CURRENT_TASK=`01848665828b9b24784bb935412a4ad60f910e27`.
+- هدف مستندسازی: همگام‌سازی اختلافات مستندات قدیمی درباره provider پیش‌فرض/زنجیره fallback و ثبت محدودیت اینکه run شماره 36 موفق بود اما PR #140 مستنداتی بود و بازبینی فنی کد را اثبات نمی‌کند.
+- دامنه: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و همین action_ledger.md؛ بدون تغییر workflow، secret، credential، permission، Push/Shell، Fixer Mode، billing، PAPER یا معامله.
+- وضعیت پیش از اقدام: `PR140_MERGED`; `PULLFROG_RUN36_SUCCESS`; `DOCS_SYNC_PENDING`; `NO_CODE_REVIEW_YET`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
