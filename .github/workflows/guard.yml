@@ -1,0 +1,62 @@
+name: Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  guard:
+    name: guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block protected-path changes from Pullfrog PRs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const author = context.payload.pull_request?.user?.login ?? "";
+            const actor = context.actor ?? "";
+            if (author !== "pullfrog[bot]" && actor !== "pullfrog[bot]") {
+              core.info("Not a Pullfrog-authored/triggered PR; protected-path guard not applicable.");
+              return;
+            }
+
+            const exact = new Set([
+              "PROJECT_CONTROL.md",
+              "PROJECT_PLAN.md",
+              "docs/STATE.md",
+              "docs/PLAN.md",
+              "docs/CURRENT_TASK.md",
+              "reports/control_center/action_ledger.md",
+              "scripts/project_control.py",
+              "scripts/pullfrog_context.py",
+              "AGENTS.md",
+              "docs/PRIME_PROMPT.txt",
+              "docs/AGREEMENT.md",
+              "LICENSE",
+              ".gitignore",
+              ".github/workflows/pullfrog.yml",
+              ".github/workflows/guard.yml"
+            ]);
+            const prefixes = [
+              "archive/",
+              "projects/sasan_mehregan_media/",
+              "docs/history/"
+            ];
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              per_page: 100
+            });
+            const blocked = files
+              .map(file => file.filename)
+              .filter(path => exact.has(path) || prefixes.some(prefix => path.startsWith(prefix)));
+
+            if (blocked.length) {
+              core.setFailed("Pullfrog PR modifies protected paths: " + blocked.join(", "));
+            } else {
+              core.info("Guard passed: no protected paths changed by this Pullfrog PR.");
+            }
