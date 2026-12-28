@@ -2829,3 +2829,18 @@ STATE-RECOVERY — پیش از اقدام
 - هدف مستندسازی: همگام‌سازی اختلافات مستندات قدیمی درباره provider پیش‌فرض/زنجیره fallback و ثبت محدودیت اینکه run شماره 36 موفق بود اما PR #140 مستنداتی بود و بازبینی فنی کد را اثبات نمی‌کند.
 - دامنه: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و همین action_ledger.md؛ بدون تغییر workflow، secret، credential، permission، Push/Shell، Fixer Mode، billing، PAPER یا معامله.
 - وضعیت پیش از اقدام: `PR140_MERGED`; `PULLFROG_RUN36_SUCCESS`; `DOCS_SYNC_PENDING`; `NO_CODE_REVIEW_YET`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
+
+
+### ACT-20261228-GUARD-ENABLED — Guard و Push restricted
+
+- زمان: 2026-12-28 UTC.
+- هدف: فشرده‌سازی docs/PLAN.md به زیر سقف، همگام‌سازی CURRENT_TASK، افزودن Guard برای PRهای Pullfrog، محدودسازی Push و حذف Z.ai از زنجیره خودکار.
+- مجوز: دستور صریح مالک در گفتگو برای اجرای کامل گزارش و نیز اصلاح مقدماتی docs/PLAN.md و docs/CURRENT_TASK.md؛ شامل شاخه، PR و ادغام پس از سبزشدن همه کنترل‌ها.
+- مبنای main: `e71eaaa86ca957316f6ceccb4c9ca760d0acc2b7`; شاخه کاری: `feat/guard-and-restricted-push`.
+- پنج سند کامل از همان snapshot خوانده شدند؛ Git blob SHA: PROJECT_CONTROL=`33c9c866c6f118c4743c83e04fd49d62e6d2d2b3`; PROJECT_PLAN=`56c360a32902bac13022e7bb7fe2b3247737a7cf`; STATE=`abb4a853386cb7b9e1b5103066e40b18b122c1df`; PLAN=`26e5616e3b5d6dd6119eb26dc9b5e9cbaca51b93`; CURRENT_TASK=`bca8f92b5322f876c63f83497eacc0fc09d2f280`.
+- کنترل پیشینی: مجموع پنج سند 212472 کاراکتر (حد 250000)؛ STATE=45 خط/ 2910 کاراکتر؛ PLAN=4915 کاراکتر (سقف 4500؛ اصلاح مقدماتی الزامی)؛ CURRENT_TASK=1934 کاراکتر.
+- محدوده مجاز: فقط docs/PLAN.md، docs/CURRENT_TASK.md، .github/workflows/guard.yml، .github/workflows/pullfrog.yml و همین action_ledger.md. بدون تغییر secret، credential، permission، billing، تنظیم Console، PAPER یا معامله.
+- طرح Guard: فقط PRهای با actor یا author برابر pullfrog[bot]؛ مسیرهای محافظت‌شده مطابق درخواست مالک؛ pull-requests:read؛ بدون shell و بدون secret.
+- طرح Pullfrog: هر سه مرحله push=restricted و shell=disabled؛ auto فقط Groq→Nabeghe؛ Z.ai فقط انتخاب دستی. هیچ write مستقیم به main.
+- وضعیت پیش از اجرا: PREPARED; FIVE_DOC_GATE_PASS; OWNER_AUTHORIZATION_PRESENT; NO_SECRET_ACCESS; NO_BILLING; NO_PAPER/TRADE.
+- نتیجه و CI/PR/merge: در ادامه همین اقدام تکمیل می‌شود؛ هیچ موفقیتی پیشاپیش ادعا نشده است.
