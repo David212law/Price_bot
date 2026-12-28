@@ -9,7 +9,7 @@
 - Ruleset شماره 30702888 فعال است؛ required checks دقیقاً pullfrog و guard هستند.
 - هر دو check روی PR #146 موفق شدند.
 - اجرای دستی Pullfrog run 52328801981: Groq موفق؛ Nabeghe موفق؛ Z.ai skipped.
-- تنظیمات workflow: push restricted و shell disabled؛ auto fallback فقط Groq سپس Nabeghe؛ Z.ai فقط دستی.
+- تنظیمات workflow: push restricted و shell disabled؛ auto fallback به‌ترتیب Groq → Nabeghe → Z.ai؛ اجرای Z.ai پس از شکست دو مرحله قبلی.
 - PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند و نباید ادغام شوند.
 - پنج سند مرجع باید پیش از هر اقدام از یک snapshot واحد main کامل خوانده شوند؛ وضعیت منقضی یا متناقض یعنی fail-closed.
 - هیچ secret/credential، billing، paid fallback، معامله واقعی یا PAPER مجاز نیست.
