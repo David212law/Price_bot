@@ -2829,3 +2829,39 @@ STATE-RECOVERY — پیش از اقدام
 - هدف مستندسازی: همگام‌سازی اختلافات مستندات قدیمی درباره provider پیش‌فرض/زنجیره fallback و ثبت محدودیت اینکه run شماره 36 موفق بود اما PR #140 مستنداتی بود و بازبینی فنی کد را اثبات نمی‌کند.
 - دامنه: فقط PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، docs/PULLFROG_SETUP.md و همین action_ledger.md؛ بدون تغییر workflow، secret، credential، permission، Push/Shell، Fixer Mode، billing، PAPER یا معامله.
 - وضعیت پیش از اقدام: `PR140_MERGED`; `PULLFROG_RUN36_SUCCESS`; `DOCS_SYNC_PENDING`; `NO_CODE_REVIEW_YET`; `NO_SECRET_ACCESS`; `NO_BILLING/TRADE`.
+
+
+## ACT-20261228-DOC-RECOVERY — پیش‌ثبت بازیابی ضدفراموشی
+- زمان: 2026-12-28 UTC
+- عامل: ChatGPT؛ عملیات GitHub از طریق اتصال مجاز
+- هدف: رفع تجاوز بودجه و تعارض اسناد مرجع و همگام‌سازی وضعیت واقعی Pullfrog/PR #142.
+- علت: PROJECT_CONTROL.md برابر 153,908 کاراکتر، PROJECT_PLAN.md برابر 48,805 کاراکتر و docs/PLAN.md برابر 4,915 کاراکتر بود؛ CURRENT_TASK و STATE نیز وضعیت Push/Guard را قدیمی نشان می‌دادند.
+- محدوده: فقط مستندسازی در شاخه مستقل docs/anti-forgetfulness-recovery-20261228؛ نگهداری نسخه کامل اسناد پیشین در docs/history؛ بازنویسی خلاصه اسناد مرجع و دفتر اقدامات؛ ساخت PR و CI غیرعملیاتی. هیچ Workflow/provider/PAPER/معامله/secret/credential/permission/billing/تنظیم امنیتی تغییر نمی‌کند.
+- مجوز: دستور صریح مالک در گفتگو برای رفع موانع و تکمیل کار؛ محدود به بازیابی مستندسازی و مراحل کنترل‌شده.
+- snapshot main: e71eaaa86ca957316f6ceccb4c9ca760d0acc2b7
+- fingerprints پیش از اقدام: PROJECT_CONTROL=33c9c866c6f118c4743c83e04fd49d62e6d2d2b3; PROJECT_PLAN=56c360a32902bac13022e7bb7fe2b3247737a7cf; STATE=abb4a853386cb7b9e1b5103066e40b18b122c1df; PLAN=26e5616e3b5d6dd6119eb26dc9b5e9cbaca51b93; CURRENT_TASK=bca8f92b5322f876c63f83497eacc0fc09d2f280
+- ریسک/کنترل: متن کامل دو سند بزرگ قبل از خلاصه‌سازی در docs/history حفظ می‌شود؛ هیچ سابقه‌ای حذف نمی‌شود؛ هر اختلاف حل‌نشده fail-closed.
+- وضعیت پیش از اقدام: APPROVED; DOCUMENTATION-ONLY; NO WORKFLOW/PROVIDER/PAPER/EXCHANGE ACTION.
+- وضعیت: RUNNING.
+
+
+### تکمیل ACT-20261228-DOC-RECOVERY — پس‌ثبت بازیابی ضدفراموشی
+- نسخه کامل PROJECT_CONTROL.md و PROJECT_PLAN.md پیش از خلاصه‌سازی در docs/history نگهداری شد؛ سابقه حذف نشد.
+- خلاصه‌های اجرایی PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md و docs/CURRENT_TASK.md بازنویسی شدند.
+- بودجه نهایی: PROJECT_CONTROL=4409; PROJECT_PLAN=3883; STATE=1912; PLAN=3102; CURRENT_TASK=1322 کاراکتر؛ STATE=34 خط.
+- وضعیت PR #142 و مرز بین checks موفق و فعال‌سازی واقعی روی main صریح شد.
+- fingerprints نهایی پس از read-back در رکورد تکمیلی پس از CI ثبت می‌شوند.
+- وضعیت: DOCUMENTS_UPDATED; PENDING_READBACK_AND_CI.
+
+
+### ACT-20261228-DOC-RECOVERY — تأیید read-back
+- پنج سند از شاخه واحد docs/anti-forgetfulness-recovery-20261228 بازخوانی شدند؛ fingerprintها:
+PROJECT_CONTROL.md=2ec01790798ea58451edb3769e7b068ea6b08f2e
+PROJECT_PLAN.md=bbf69759299e2ea4a70badc755f6139b4eca2ee3
+docs/STATE.md=c9154c789014d74b015b638e97e5663e6ae355f8
+docs/PLAN.md=9287920f5bb45e139bff47eb6ebcfe0dcef9b9c3
+docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
+- اندازه‌ها: PROJECT_CONTROL=4409؛ PROJECT_PLAN=3883؛ STATE=1912 کاراکتر/34 خط؛ PLAN=3102؛ CURRENT_TASK=1322.
+- دو نسخه تاریخی با طول اصلی و blob SHAهای اصلی حفظ شدند: PROJECT_CONTROL=153908 chars؛ PROJECT_PLAN=48805 chars.
+- کنترل بودجه فایل‌ها PASS؛ STATE زیر 50 خط؛ CURRENT_TASK یک کار و یک اقدام بعدی دارد.
+- وضعیت: PASSED_WITH_EVIDENCE; READY_FOR_DOCUMENTATION_PR; CI_PENDING.

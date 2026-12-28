@@ -1,44 +1,33 @@
 # وضعیت جاری پروژه Price_bot
 
-> آخرین به‌روزرسانی: 2026-12-28 (UTC)
-> اعتبار: تا 2026-12-31؛ پس از آن مسیر بازیابی PROJECT_CONTROL.md و docs/PLAN.md اجرا شود.
-> مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md.
+> آخرین به‌روزرسانی: 2026-12-28 UTC
+> اعتبار: تا 2026-12-31 UTC؛ پس از آن مسیر بازیابی اسناد اجرا شود.
+> مرجع: پنج سند مرجع از یک snapshot؛ fingerprints نهایی در ledger همین اقدام.
 
 ## مأموریت
-پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ هیچ معامله واقعی مجاز نیست؛ فقط PAPER. فقط سبد رژیم جاری فعال باشد.
+پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ فقط PAPER و فقط سبد رژیم جاری.
 
 ## اولویت جاری مالک
-تکمیل مدیر GitHub کم‌کدنویسی: اثبات بازبینی واقعی PR دارای کد، سپس ارزیابی Issue Triage و CI Fixer در Pullfrog. Hookdeck خارج از محدوده است.
+تکمیل ایمن PR #142 (Guard و Push restricted) پس از بازیابی اسناد و بازبینی مجدد checks روی main تازه.
 
 ## ضدفراموشی
-- پیش از هر اقدام، پنج سند مرجع از یک snapshot خوانده و fingerprint شوند.
-- ledger پیش/پس، شاخه مستقل، read-back و ثبت خطا/توقف الزامی است.
-- انقضای STATE فقط از مسیر بازیابی مستند بخش 0 در PROJECT_CONTROL و A5 در docs/PLAN رفع می‌شود.
+- پنج سند کامل از یک snapshot؛ fingerprintها و ledger پیش/پس الزامی.
+- STATE ≤4,000 chars و ≤50 خط؛ docs/PLAN ≤4,500 chars؛ CURRENT_TASK ≤5,500 chars.
+- نسخه‌های کامل اسناد بزرگ پیشین در docs/history محفوظ‌اند؛ خلاصه اجرایی مرجع جاری است.
 
 ## مدیر و Pullfrog
-- PR #139 با merge commit `81669d9676575b01539de24b5de1b28ffbc4dd82` و PR #140 با squash merge commit `391fd578ca72f8eea8c3334893e9fe5963fd5e80` ادغام شدند.
-- Workflow اصلی: `.github/workflows/pullfrog.yml`; actor رسمی `pullfrog[bot]` اجرای خواندنی را dispatch می‌کند؛ اجرای دستی همچنان confirmation دقیق `RUN_READ_ONLY_TEST` می‌خواهد.
-- حالت خودکار provider: Groq → Nabeghe → Z.ai؛ مدل Nabeghe برابر `nabeghe/free`. مالک رایگان‌بودن providerها را تأیید کرده است؛ هیچ Router یا fallback پولی مجاز نیست.
-- اجرای Pullfrog روی PR #140: run #36، run ID `52269306033`, actor `pullfrog[bot]`, conclusion=success؛ check `pullfrog` سبز شد.
-- Context builder پنج سند را با `PULLFROG_CONTEXT_READY` خواند؛ checkout=`81669d9676575b01539de24b5de1b28ffbc4dd82`.
-- در run #36، Groq با HTTP 413 (حد 8,000 TPM؛ درخواست 13,530) شکست خورد؛ Nabeghe با `openai-compatible/nabeghe/free` موفق شد؛ Z.ai skipped شد. لاگ مصرف توکن را ثبت می‌کند؛ هیچ secret خوانده یا چاپ نشد.
-- PR #140 مستنداتی/rename بود؛ خروجی run #36 وضعیت پروژه را بازگو کرد و بازبینی فنی diff کدنویسی را اثبات نمی‌کند. بازبینی یک PR دارای تغییر کد هنوز OPEN است.
-- Push و shell همچنان disabled؛ contents:read؛ بدون schedule، Router، paid fallback، billing، auto-reload، approval یا auto-merge. هیچ تنظیم Console یا Fixer Mode تغییر نکرده است.
-- سهمیه/هزینه باقیمانده از log به‌تنهایی قابل محاسبه نیست؛ مالک رایگان‌بودن Nabeghe و providerها را تأیید کرده است. در خطای 402/billing/credential یا quota exhaustion، توقف امن و بدون پرداخت الزامی است.
+- PR #139 و #140 ادغام شده‌اند؛ run #36 موفق و context پنج‌سندی آماده شد.
+- run #36: Groq با HTTP 413 شکست خورد؛ Nabeghe/free موفق شد؛ Z.ai اجرا نشد. این اجرا review فنی کد را اثبات نمی‌کند.
+- PR #142 روی شاخه feat/guard-and-restricted-push، head=5925fe089d48da3f18fe739690abafa71ce8bb23؛ checks مربوط به Pullfrog و Guard success؛ PR open و هنوز ادغام نشده.
+- PR #142 پیشنهاد می‌کند Guard برای مسیرهای محافظت‌شده فعال شود، push سه مرحله restricted شود، shell disabled بماند و Z.ai از auto fallback حذف شود. تا merge، این موارد روی main فعال محسوب نمی‌شوند.
+- بازبینی فنی PR دارای تغییر کد، Issue Triage و CI Fixer هنوز OPEN هستند.
+- مالک رایگان‌بودن Groq/Nabeghe/Z.ai را اعلام کرده؛ موجودی/هزینه جاری از شواهد فعلی قابل اثبات نیست. بدون billing/Router/paid fallback؛ خطای quota/402/429/credential یعنی توقف امن.
 
-## نظارت GitHub و Hookdeck
-- Hookdeck source `price-bot-ci` موجود است، اما subscription/connection/destination فعال نیست؛ اعلان خودکار هنوز راه‌اندازی نشده.
-- مقصد اعلان یا subscription حدس زده نشود؛ Hookdeck فعلاً خارج از محدوده است.
+## ایمنی
+- PAPER ONLY؛ بدون سفارش واقعی، برداشت، انتقال وجه یا تغییر مجوز حساب.
+- بدون خواندن/چاپ/تغییر secret یا credential؛ بدون خرید، billing، auto-reload یا fallback پولی.
+- Hookdeck خارج از محدوده؛ Bale آرشیو و غیرفعال.
+- هر تغییر main فقط با مجوز صریح و تمام checks سبز.
 
-## قواعد حیاتی
-- PAPER ONLY؛ هیچ سفارش واقعی، برداشت، انتقال وجه یا تغییر مجوز حساب.
-- هیچ secret/credential خوانده یا چاپ نشود.
-- خرید، billing، اشتراک، کارت، auto-reload و fallback پولی ممنوع.
-- CI سبز یا پیام آغازین bot به‌تنهایی اثبات بازبینی فنی کد نیست.
-
-## فایل‌های اجباری برای مطالعه
-1. PROJECT_CONTROL.md
-2. PROJECT_PLAN.md
-3. docs/STATE.md
-4. docs/PLAN.md
-5. docs/CURRENT_TASK.md
+## اسناد اجباری
+PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md.
