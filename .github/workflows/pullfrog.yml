@@ -13,14 +13,14 @@ on:
         required: false
         type: string
       provider:
-        description: "auto = Z.ai -> Groq fallback. Or pick one explicitly."
+        description: "auto = Groq (llama-3.1-8b-instant) -> Z.ai fallback."
         required: false
         default: auto
         type: choice
         options:
           - auto
-          - zai
           - groq
+          - zai
           - nabeghe
       confirmation:
         description: "Type RUN_READ_ONLY_TEST for a manual GitHub Actions run."
@@ -30,6 +30,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: pullfrog-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   read-only:
@@ -50,9 +54,22 @@ jobs:
         id: context
         run: python3 scripts/pullfrog_context.py --github-output "$GITHUB_OUTPUT"
 
-      - name: "Provider 1/2: Z.ai (primary)"
+      - name: "Provider 1/2: Groq (primary)"
+        id: prov_groq
+        if: ${{ inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq' }}
+        continue-on-error: true
+        uses: pullfrog/pullfrog@v0
+        with:
+          prompt: ${{ steps.context.outputs.prompt }}
+          model: groq/llama-3.1-8b-instant
+          push: restricted
+          shell: disabled
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+
+      - name: "Provider 2/2: Z.ai (fallback)"
         id: prov_zai
-        if: ${{ inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'zai' }}
+        if: ${{ (inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'zai') && (inputs.provider == 'zai' || steps.prov_groq.outcome != 'success') }}
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
@@ -66,19 +83,6 @@ jobs:
           OPENAI_COMPATIBLE_ZAI_MODEL: glm-4.7-flash
           OPENAI_COMPATIBLE_ZAI_CONTEXT: "131072"
           OPENAI_COMPATIBLE_ZAI_MAX_OUTPUT: "16384"
-
-      - name: "Provider 2/2: Groq (fallback)"
-        id: prov_groq
-        if: ${{ (inputs.provider == 'auto' || inputs.provider == '' || inputs.provider == 'groq') && (inputs.provider == 'groq' || steps.prov_zai.outcome != 'success') }}
-        continue-on-error: true
-        uses: pullfrog/pullfrog@v0
-        with:
-          prompt: ${{ steps.context.outputs.prompt }}
-          model: groq/llama-3.1-8b-instant
-          push: restricted
-          shell: disabled
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 
       - name: "Provider (manual): Nabeghe"
         id: prov_nabeghe
@@ -99,18 +103,18 @@ jobs:
 
       - name: "Final gate: fail if no provider succeeded"
         if: ${{ (
-            steps.prov_zai.outcome != 'success'
-            && steps.prov_groq.outcome != 'success'
+            steps.prov_groq.outcome != 'success'
+            && steps.prov_zai.outcome != 'success'
             && steps.prov_nabeghe.outcome != 'success'
             && (
-              steps.prov_zai.outcome == 'failure'
-              || steps.prov_groq.outcome == 'failure'
+              steps.prov_groq.outcome == 'failure'
+              || steps.prov_zai.outcome == 'failure'
               || steps.prov_nabeghe.outcome == 'failure'
             )
           ) }}
         run: |
           echo "All attempted providers failed."
-          echo "  Z.ai:    ${{ steps.prov_zai.outcome }}"
           echo "  Groq:    ${{ steps.prov_groq.outcome }}"
+          echo "  Z.ai:    ${{ steps.prov_zai.outcome }}"
           echo "  Nabeghe: ${{ steps.prov_nabeghe.outcome }}"
           exit 1
