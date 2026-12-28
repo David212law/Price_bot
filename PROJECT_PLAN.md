@@ -37,7 +37,7 @@
 - اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
 - Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
 - Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto فقط Groq → Nabeghe؛ Z.ai فقط انتخاب دستی. بدون Router/billing/paid fallback/auto-reload.
+- زنجیره auto به‌ترتیب Groq → Nabeghe → Z.ai؛ هر مرحله فقط پس از شکست مرحله قبل. بدون Router/billing/paid fallback/auto-reload.
 - خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
 
 ## 6. معیار توقف امن
