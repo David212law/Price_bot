@@ -48,10 +48,13 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
 ## E — Pullfrog
-- PR #144 هنوز open است؛ Guard check برای head ثبت‌شده success است و Pullfrog check به‌علت نقص context اسناد main fail شده است.
-- تا merge، Guard و push restricted روی main فعال محسوب نمی‌شوند.
+- PR #146 با squash ادغام شد؛ commit نهایی bc88401d03c1235982e5bc65efdf8512f5b216bc.
+- Guard مسیرهای محافظت‌شده را برای PRهای Pullfrog کنترل می‌کند؛ workflow Pullfrog با push restricted و shell disabled تنظیم شده است.
+- Ruleset فعال main دو required check مستقل دارد: pullfrog و guard؛ job با نام read-only داخل workflow_dispatch دستی، check مستقل PR نیست.
+- PR #146 هر دو check را با موفقیت گذراند. اجرای دستی run 52328801981: Groq و Nabeghe موفق، Z.ai skipped.
+- PR #144 و PR #142 شاخه‌های قدیمی و superseded هستند؛ از آن‌ها ادغام یا تغییرات stale بازیابی نشود.
+- مرحله بعد: ارزیابی مستقل بازبینی واقعی کد و سپس بررسی جداگانه Issue Triage و CI Fixer؛ هیچ‌کدام را صرفاً از موفقیت checkها نتیجه‌گیری نکن.
 - push restricted؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
-- merge فقط با مجوز صریح، head ثابت، diff بررسی‌شده و تمام checks سبز.
 
 ## F — ایمنی
 PAPER ONLY؛ بدون secret/credential/account/permission change، خرید، billing، معامله یا دور زدن branch protection. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
