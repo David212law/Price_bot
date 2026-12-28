@@ -55,7 +55,7 @@
 ## E — Pullfrog
 - GitHub App از قبل متصل است؛ مالک تأیید کرده providerها رایگان‌اند. Hookdeck فعلاً خارج از محدوده است.
 - Workflow فقط workflow_dispatch دارد؛ Pullfrog bot actor مجاز به اجرای job خواندنی است تا check به‌علت نبود confirmation ورودی Skip نشود. اجرای دستی همچنان confirmation دقیق RUN_READ_ONLY_TEST می‌خواهد.
-- پیش‌فرض provider برابر Nabeghe با گروه هدیه nabeghe/free است؛ Groq و Z.ai فقط انتخاب دستی.
+- حالت auto در workflow زنجیره Groq → Nabeghe → Z.ai را اجرا می‌کند؛ اجرای دستی امکان انتخاب provider مشخص را دارد. run #36 نشان داد Groq با 413 (13,530 در برابر 8,000 TPM) شکست خورد، Nabeghe/free موفق شد و Z.ai skipped شد.
 - push و shell disabled؛ contents:read؛ بدون schedule، Router، paid fallback، billing، auto-reload، approval یا auto-merge.
 - فقط context فشرده پنج سند و PR review خواندنی؛ هیچ تغییر کد/فایل/PR توسط عامل مجاز نیست.
 - خطای quota، 429/402، billing یا credential نامعتبر یعنی توقف امن و بدون retry پولی.
@@ -64,3 +64,9 @@
 ## F — ایمنی
 هیچ مرحله‌ای مجوز معامله واقعی، secret/credential/account/permission change، خرید یا merge به main نمی‌دهد. تغییرات در شاخه و PR؛ merge فقط با مجوز صریح مالک و CI موفق. CI سبز به‌تنهایی اثبات عملکرد کامل نیست.
 
+
+### E1 — نتیجه اجرای واقعی PR #140 (2026-12-28)
+- Pullfrog run #36 (52269306033) با actor رسمی pullfrog[bot] و check سبز تکمیل شد؛ context builder پنج سند کامل را خواند و PULLFROG_CONTEXT_READY ثبت کرد.
+- PR #140 مستنداتی و شامل renameها بود؛ run #36 وضعیت جاری را گزارش کرد و بازبینی فنی diff کدنویسی را اثبات نمی‌کند. یک PR دارای تغییر کد هنوز باید review شود.
+- مالک رایگان‌بودن providerها را تأیید کرده است؛ با این حال log فقط اجرای provider و توکن را ثابت می‌کند، نه موجودی سهمیه باقی‌مانده. Router، paid fallback و billing همچنان ممنوع‌اند.
+- push و shell disabled، contents:read، بدون schedule، approval یا auto-merge.
