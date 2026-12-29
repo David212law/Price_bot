@@ -61,11 +61,15 @@ jobs:
         uses: pullfrog/pullfrog@v0
         with:
           prompt: ${{ steps.context.outputs.prompt }}
-          model: groq/llama-3.1-8b-instant
+          model: openai-compatible/groq
           push: restricted
           shell: disabled
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_COMPATIBLE_GROQ_BASE_URL: https://api.groq.com/openai/v1
+          OPENAI_COMPATIBLE_GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_COMPATIBLE_GROQ_MODEL: llama-3.1-8b-instant
+          OPENAI_COMPATIBLE_GROQ_CONTEXT: "32768"
+          OPENAI_COMPATIBLE_GROQ_MAX_OUTPUT: "4096"
 
       - name: "Provider 2/2: Z.ai (fallback)"
         id: prov_zai
