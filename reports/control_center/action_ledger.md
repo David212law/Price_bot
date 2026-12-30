@@ -2918,3 +2918,26 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - ریسک/کنترل: فقط ورودی prompt؛ push restricted و shell disabled باید در هر سه provider حفظ شوند. هر quota/402/429/credential error موجب توقف امن است.
 - وضعیت پیش از اقدام: OWNER_AUTHORIZED; BRANCH_ONLY; FIVE_DOC_GATE_READ; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
 - وضعیت: RUNNING; PENDING_CI_AND_READBACK.
+
+
+### ACT-20261230-PULLFROG-GROQ-COMPOUND — ثبت وضعیت Groq پس از PR #153
+- زمان UTC: 2026-12-30.
+- هدف: ثبت تغییر مدل اصلی Groq و علت تغییر TPM.
+- مجوز: گزارش انتقال و دستور مالک برای همگام‌سازی وضعیت پروژه.
+- شواهد GitHub: PR #153 merged؛ merge commit=461ed4a65af011823e95311cfda2fd26b650af6c؛ patch مدل را از openai/gpt-oss-20b به groq/compound تغییر داده است.
+- گزارش مالک از Pullfrog run #67: موفق در 4m44s، 559,532 توکن، مدل groq/compound؛ خروجی گزارش‌شده ناسازگاری T1 در docs/PLAN.md.
+- تمایز شواهد: کامنت Pullfrog روی PR #153، run GitHub شماره 52610240847 را cancelled اعلام می‌کند. این run را نباید با run #67 گزارش‌شده از پنل Pullfrog یکی دانست.
+- هیچ secret خوانده/چاپ/تغییر داده نشد؛ هیچ billing، paid fallback، PAPER یا معامله انجام نشد.
+- وضعیت: GROQ_COMPOUND_MERGED; OWNER_REPORTED_RUN67_SUCCESS; GITHUB_PR153_RUN_CANCELLED; PROVIDER_QUOTA_NOT_INDEPENDENTLY_VERIFIED.
+
+### ACT-20261230-PULLFROG-PROMPT-FIX — اصلاح مسیر Prompt منشن
+- زمان UTC: 2026-12-30.
+- هدف: عبور متن واقعی منشن از workflow به هر سه provider، بدون جایگزینی compact context برای اجرای دستی read-only.
+- مجوز: دستور صریح مالک برای رفع تعارض اسناد و تکمیل کارهای باقی‌مانده.
+- snapshot مبنا: main=461ed4a65af011823e95311cfda2fd26b650af6c؛ شاخه=fix/pullfrog-prompt-and-doc-sync-20261230.
+- تغییر: هر سه مرحله Groq/Z.ai/Nabeghe از inputs.prompt استفاده می‌کنند مگر خالی یا RUN_READ_ONLY_TEST؛ در غیر این صورت steps.context.outputs.prompt حفظ می‌شود.
+- فایل‌ها: .github/workflows/pullfrog.yml؛ PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md؛ این ledger.
+- شواهد: PR #155؛ head=c027e28e99bae22025162ea07d0bbd078a0ac30c. Guard check=success؛ Pullfrog check هنگام ثبت هنوز in_progress؛ auto-merge squash فعال و مشروط به checks.
+- کنترل‌ها: push restricted و shell disabled حفظ شدند؛ بدون secret/credential read/write، billing، Router، PAPER، معامله یا bypass.
+- وضعیت: PROMPT_PATCHED; DOCS_SYNCED; PR155_OPEN; GUARD_PASS; PULLFROG_CHECK_PENDING; AUTO_MERGE_WAITING_FOR_REQUIRED_CHECKS.
+- اقدام بعدی: read-back نتیجه checks و ادغام خودکار فقط در صورت سبز بودن همه checks؛ سپس تست واقعی Issue #149.
