@@ -2941,3 +2941,13 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - کنترل‌ها: push restricted و shell disabled حفظ شدند؛ بدون secret/credential read/write، billing، Router، PAPER، معامله یا bypass.
 - وضعیت: PROMPT_PATCHED; DOCS_SYNCED; PR155_OPEN; GUARD_PASS; PULLFROG_CHECK_PENDING; AUTO_MERGE_WAITING_FOR_REQUIRED_CHECKS.
 - اقدام بعدی: read-back نتیجه checks و ادغام خودکار فقط در صورت سبز بودن همه checks؛ سپس تست واقعی Issue #149.
+
+
+### ACT-20261230-GROQ-MODEL-RETIREMENT — اصلاح مدل اصلی Groq پس از تأیید deprecation
+- زمان UTC: 2026-12-30.
+- هدف/علت: رفع خطای provider در run 52806508069؛ لاگ GitHub نشان می‌دهد درخواست‌ها با پیام 429 موقتاً overloaded شکست خوردند، اما مدل تنظیم‌شده groq/compound طبق مستندات رسمی Groq در 2026-09-21 decommission شده است.
+- شواهد: run=52806508069؛ job=163457032910؛ commit اجراشده=461ed4a (main). لاگ نشان می‌دهد Groq و Z.ai هر دو 429 داده‌اند؛ متن پاسخ برای Z.ai/مرحله نهایی «The service may be temporarily overloaded, please try again later (429)» است. این متن به‌تنهایی اثبات quota exhaustion نیست.
+- مستند رسمی Groq: groq/compound و compound-mini در 2026-09-21 از سرویس خارج شده‌اند؛ openai/gpt-oss-120b در فهرست مدل‌های پشتیبانی‌شده فعلی است. سابقه پروژه نیز اجرای موفق openai/gpt-oss-120b با Groq را ثبت کرده است.
+- تغییر مجاز: فقط شاخه fix/pullfrog-prompt-and-doc-sync-20261230 و PR #155؛ جایگزینی مدل منسوخ با openai/gpt-oss-120b، حفظ Groq primary، Z.ai fallback، Nabeghe manual only، prompt forwarding، push restricted و shell disabled. بدون secret/credential access، billing، Router، paid fallback، PAPER یا معامله.
+- کنترل: عدم اجرای مجدد خودکار تا پایان CI و بازبینی تنظیمات؛ هر 429 واقعی مجدداً با پیام و کد provider تفکیک شود.
+- وضعیت: PRE_REGISTERED; BRANCH_ONLY; NO_SECRET_ACCESS; NO_BILLING; NO_PAPER_OR_TRADE.
