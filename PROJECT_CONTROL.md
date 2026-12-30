@@ -5,12 +5,12 @@
 
 ## 0. تصمیم و اولویت مالک
 - اولویت: تکمیل مدیر GitHub کم‌کدنویسی و Pullfrog؛ سپس ارزیابی مستقل Issue Triage و CI Fixer.
-- ابزار آماده/GitHub-native مقدم بر کدنویسی اختصاصی است.
+- ابزار آماده/GitHub-native مقدم است.
 - دستور جاری مالک: رفع تعارض اسناد، اصلاح Prompt منشن، ثبت شواهد و تکمیل PR/CI؛ ادغام فقط پس از بررسی diff و همه checks، بدون bypass.
 - Pullfrog: Groq با مدل groq/compound مدل اصلی؛ Z.ai مدل glm-4.7-flash fallback؛ Nabeghe فقط دستی و با سهمیه رایگان فعلاً ناموجود.
 - push فقط restricted و shell همواره disabled؛ این دو کنترل تغییرناپذیرند.
 - هیچ Secret/credential خوانده، چاپ یا تغییر داده نشود. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
-- Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan Mehregan Media جدا از Price_bot.
+- Hookdeck خارج از محدوده؛ Bale آرشیو؛ Sasan جداست.
 
 ## 1) مأموریت
 پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ فقط سبد متناظر با رژیم جاری فعال باشد. سودآوری یا آمادگی live بدون شواهد مستقل ادعا نشود.
@@ -31,7 +31,7 @@
 - PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md.
 - هر پنج سند باید کامل خوانده شوند؛ بدون truncate، حدس یا ترکیب fingerprint از snapshotهای مختلف.
 - بودجه prompt کل: هدف 18,000 و سقف 20,000 توکن. STATE حداکثر 4,000 کاراکتر و 50 خط؛ PLAN حداکثر 4,500؛ CURRENT_TASK حداکثر 5,500 و دقیقاً یک کار جاری/یک اقدام بعدی.
-- نسخه‌های کامل قبلی در docs/history نگهداری می‌شوند و خلاصه اجرایی مرجع جاری است.
+- نسخه‌های کامل در docs/history محفوظ‌اند.
 
 ## 4. مسیر بازیابی و کنترل تغییر
 1. ledger پیشینی، شاخه مستقل، snapshot و پنج fingerprint.
