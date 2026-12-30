@@ -2907,3 +2907,10 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - snapshot main: پنج سند کامل از main خوانده شدند؛ blob SHAها: PROJECT_CONTROL=9354f73b690dc3d9c0cf4a2c53944368d0cd0264؛ PROJECT_PLAN=f325f2fd773ded1674c7eca8e3375f66185c33f1؛ STATE=4bd820ca997693d26ad4a15e06042cdc9737adb1؛ PLAN=1daf9376d77e7c7336cc0c5961c7918e00269ae7؛ CURRENT_TASK=299287daabd4a66e9b303b1967226c0e9676d14f.
 - ریسک/کنترل: prompt فقط از ورودی workflow_dispatch و پس از confirmation gate عبور می‌کند؛ هیچ issue_comment/pull_request trigger یا permission جدیدی اضافه نمی‌شود. shell disabled و push restricted حفظ می‌شوند. هیچ secret خوانده/چاپ/تغییر نمی‌شود؛ billing/paid fallback ممنوع؛ هیچ merge یا تغییر Ruleset انجام نمی‌شود.
 - وضعیت پیش از اقدام: OWNER_APPROVAL_PRESENT; MAIN_READ_ONLY_SNAPSHOT_VERIFIED; BRANCH_CREATED; NO_PROVIDER_RUN; NO_MERGE; NO_SECRET_ACCESS; NO_BILLING/TRADE.
+
+#### تکمیل ACT-20261230-PULLFROG-SCOPE — ساخت PR و ثبت وضعیت
+- زمان UTC: 2026-12-30
+- نتیجه: شاخه مستقل feat/pullfrog-controlled-scope-20261230 ساخته شد؛ پنج سند مرجع، .github/workflows/pullfrog.yml و scripts/pullfrog_context.py اصلاح شدند. prompt دستی به context پنج‌سندی وصل شد؛ طول task به 1200 کاراکتر و prompt به 3500 کاراکتر محدود شد؛ تأیید workflow_dispatch به حساب مالک David212law محدود شد.
+- PR: #154؛ https://github.com/David212law/Price_bot/pull/154؛ head فعلی در زمان ثبت: 3cd3037be139661d02f8ae152209ce253913c8f8 (بعد از این ثبت، همگام‌سازی اسناد PR نیز commit جداگانه دارد).
+- کنترل‌ها: workflow_dispatch تنها trigger؛ push restricted و shell disabled حفظ شدند؛ no approval/merge/secret/permission/Ruleset/billing/paid fallback/provider test/PAPER/trade.
+- وضعیت: PR_OPEN; CI_AND_REVIEW_PENDING; NO_PROVIDER_RUN; NO_MERGE; NO_SECRET_ACCESS; NO_BILLING/TRADE.
