@@ -42,7 +42,7 @@
 
 ## 5. وضعیت کنترل‌شده
 - PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c ادغام شده است.
-- Workflow فعلی prompt ثابت read-only را به هر سه provider می‌دهد؛ این PR مسیر عبور task دستیِ مالک را اصلاح می‌کند.
+- PR #154 باز است؛ اصلاح prompt دستی در workflow/context builder هنوز نیازمند CI و review است.
 - workflow_dispatch تنها trigger موجود باقی می‌ماند؛ issue_comment و pull_request trigger اضافه نمی‌شوند.
 - وضعیت Ruleset/required checks فقط با read-back مستقیم معتبر است؛ هیچ bypass مجاز نیست.
 
