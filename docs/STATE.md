@@ -1,17 +1,20 @@
 # وضعیت جاری پروژه Price_bot
 
-> آخرین به‌روزرسانی: 2026-12-28
-> اعتبار: این وضعیت تا 2026-12-31 معتبر است؛ پس از آن بازبینی و تمدید صریح لازم است.
+> آخرین به‌روزرسانی: 2026-12-30
+> اعتبار: این وضعیت تا 2027-01-02 معتبر است؛ پس از آن بازبینی و تمدید صریح لازم است.
 > مرجع نهایی: PROJECT_CONTROL.md و PROJECT_PLAN.md؛ اسناد اجرایی مکمل: docs/STATE.md، docs/PLAN.md و docs/CURRENT_TASK.md.
 
 ## مأموریت
 پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ PAPER ONLY؛ هیچ معامله واقعی مجاز نیست؛ فقط سبد رژیم جاری فعال باشد.
 
 ## وضعیت جاری
-- PR #143 بازیابی مستندات را ادغام کرده است.
-- PR #144 باز است؛ Guard check برای head فعلی success است، اما Pullfrog به‌علت markerهای مفقود اسناد main در context gate شکست خورده است.
-- Ruleset main طبق read-back فقط pullfrog را required می‌کند؛ guard فعلاً required نیست. هیچ bypass یا ادغام بدون checks مجاز نیست.
-- Providerها: Groq، Nabeghe و Z.ai؛ auto fallback فقط Groq → Nabeghe؛ Z.ai دستی. سهمیه/هزینه جاری اثبات نشده؛ billing و fallback پولی ممنوع.
+- PR #153 در main ادغام شده؛ merge commit: 461ed4a65af011823e95311cfda2fd26b650af6c.
+- مدل اصلی Groq در .github/workflows/pullfrog.yml برابر groq/compound است؛ Z.ai با glm-4.7-flash fallback؛ Nabeghe فقط دستی و طبق گزارش مالک سهمیه رایگانش تمام شده است.
+- گزارش مالک: Pullfrog run #67 موفق در 4m44s، 559,532 توکن، و کشف ناسازگاری مرتبط با T1 در docs/PLAN.md. این آمار از گزارش انتقال مالک است.
+- شواهد GitHub جداگانه: کامنت Pullfrog روی PR #153 اجرای 52610240847 را لغوشده می‌خواند؛ بنابراین آن run موفقیت را تأیید نمی‌کند.
+- Issue #149: کامنت منشن قبلی ثبت شده، اما run 52359489668 در Final gate شکست خورد؛ برچسب‌گذاری موفق هنوز اثبات نشده است.
+- اصلاح Prompt منشن و همگام‌سازی اسناد در شاخه مستقل/PR در جریان است؛ تست نهایی Issue #149 پس از پذیرش اصلاح انجام شود.
+- validator فعلی در scripts/project_control.py وجود رشته T1 را می‌سنجد؛ docs/PLAN.md فعلی T1 را دارد. heading مستقل ## T1 بدون شاهد خطای دقیق اضافه نمی‌شود.
 
 ## ضدفراموشی و بودجه
 - پنج سند کامل از یک snapshot واحد خوانده و fingerprint شوند؛ بدون truncate، حدس یا snapshot مخلوط.
@@ -23,6 +26,7 @@
 - بدون secret/credential read، print یا write؛ بدون خرید، billing، auto-reload یا fallback پولی.
 - خطای quota/402/429/credential یا هزینه نامعلوم یعنی توقف امن.
 - فقط سبد رژیم جاری فعال باشد؛ سبد چنداستراتژی با کنترل ریسک و اعتبارسنجی.
+- push restricted؛ shell disabled؛ هیچ bypass یا تغییر Ruleset در این اقدام انجام نمی‌شود.
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan جداست.
 
 ## فایل‌های اجباری برای مطالعه
