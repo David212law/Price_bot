@@ -1,27 +1,28 @@
 # کار جاری Price_bot
 
 ## کار جاری
-رفع ناسازگاری پنج سند مرجع با validator واقعی scripts/project_control.py، سپس اجرای مجدد گیت Pullfrog و Guard و تکمیل PR #144 فقط با checks سبز و قواعد branch protection برقرار.
+اصلاح مسیر Prompt منشن Pullfrog در هر سه provider، ثبت دقیق تفاوت شواهد run #67 و run لغوشده PR #153، سپس بررسی CI و تکمیل تست کنترل‌شده Issue #149.
 
 ## وضعیت
-- مبنای main: c52d3505a596684ce904f20e3b26b10f8e19d578.
-- PR #144 با head fa6741e453b95c8eb954e389e03c692c2f736ae6 باز است.
-- Guard check برای head فعلی success گزارش شده؛ Pullfrog در context gate به‌علت markerهای مفقود اسناد main شکست خورده و providerها اجرا نشده‌اند.
-- PR #143 ادغام شده؛ نسخه‌های کامل قبلی اسناد در docs/history محفوظند.
-- Ruleset main طبق read-back فقط pullfrog را required می‌کند؛ guard فعلاً required نیست. هیچ الزام اجباری بدون ثبت و بازگردانی کنترل‌شده حذف نشود.
+- مبنای main: 461ed4a65af011823e95311cfda2fd26b650af6c؛ PR #153 ادغام شده است.
+- Groq primary با مدل groq/compound؛ Z.ai fallback با glm-4.7-flash؛ Nabeghe فقط دستی.
+- گزارش مالک از Pullfrog run #67: موفق در 4m44s، 559,532 توکن؛ کشف ناسازگاری مرتبط با T1. کامنت GitHub PR #153 جداگانه run 52610240847 را cancelled ثبت می‌کند.
+- Issue #149 دارای منشن قبلی است؛ run 52359489668 در Final gate شکست خورد و برچسب‌گذاری انجام نشد/اثبات نشده است.
+- کد فعلی validator فقط marker متنی T1 را می‌سنجد و docs/PLAN.md آن را دارد؛ heading مستقل ## T1 بدون log خطای دقیق اضافه نشود.
 - هیچ secret، credential، billing، معامله واقعی یا PAPER مجاز نیست.
 
 ## محدوده و ایمنی
-- فقط شاخه و PR کنترل‌شده؛ بدون force push، تغییر secrets/permissions، خرید یا fallback پولی.
-- shell همواره disabled؛ push فقط restricted پس از پذیرش PR و فعال‌سازی قواعد لازم.
-- Hookdeck خارج از محدوده؛ Bale آرشیو و غیرفعال؛ PAPER ONLY.
+- فقط شاخه مستقل، تغییر محدود workflow/docs، PR و CI؛ بدون force push یا بازنویسی تاریخچه.
+- shell همواره disabled؛ push فقط restricted.
+- Groq primary، Z.ai fallback، Nabeghe manual only؛ هیچ Router یا fallback پولی.
+- بدون secret read/write، permission/ruleset change، bypass یا دست‌کاری billing.
 
 ## اقدام بعدی
-پس از اصلاح اسناد و تأیید read-back، قواعد required checks را فقط در بازه کنترل‌شده و با ثبت ledger به وضعیت کامل برگردان؛ سپس Pullfrog را دوباره اجرا و PR #144 را فقط با هر دو check سبز و head ثابت بررسی کن.
+پس از ثبت پیشینی و fingerprintهای پنج سند، در هر سه provider عبارت ورودی Prompt را به inputs.prompt مشروط کن؛ سپس اسناد و ledger را به‌روزرسانی، read-back و CI را بررسی کن. پس از merge مجاز، منشن آزمایشی Issue #149 را اجرا و نتیجه واقعی label را ثبت کن.
 
 ## معیار تکمیل
-1. پنج سند کامل، هم‌خوان و در بودجه؛ fingerprints از main واحد.
-2. validator واقعی scripts/project_control.py روی پنج سند PASS.
-3. PR #144 بدون تعارض، diff امن و تمام checks سبز.
-4. Guard و Pullfrog هر دو روی main required و با read-back مستقیم تأیید شوند؛ shell disabled باقی بماند.
-5. بازبینی واقعی PR دارای کد، Issue Triage و CI Fixer جداگانه OPEN بمانند تا شواهد مستقل ارائه شود.
+1. هر سه provider ورودی Prompt را از inputs.prompt می‌گیرند، به‌جز RUN_READ_ONLY_TEST/خالی.
+2. پنج سند از snapshot واحد همگام و در بودجه باشند.
+3. validator واقعی و تمام CI checks موفق باشند.
+4. Guard سبز و shell disabled/push restricted حفظ شوند.
+5. آزمون Issue #149 واقعاً label ایجاد کند؛ صرف پاسخ bot کافی نیست.
