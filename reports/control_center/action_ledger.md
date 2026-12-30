@@ -2896,3 +2896,14 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+### ACT-20261230-PULLFROG-SCOPE — پیش‌ثبت گسترش کنترل‌شده محدوده Pullfrog
+- زمان UTC: 2026-12-30
+- عامل: ChatGPT از طریق GitHub MCP
+- اقدام: همگام‌سازی سیاست پنج سند مرجع و اصلاح مسیر prompt در Pullfrog برای کارهای دستیِ تأییدشده؛ سپس ساخت PR برای بررسی.
+- هدف/علت: مالک صریحاً محدوده را به بازبینی PR، برچسب‌گذاری Issue و اصلاح CI گسترش داد. Workflow فعلی prompt ثابت read-only را در هر سه provider تحمیل می‌کند و تنها workflow_dispatch دارد.
+- مجوز: موافقت صریح مالک در این گفتگو با گسترش رسمی محدوده Pullfrog به review، Issue labeling و CI fixing؛ ادغام جدید به main بدون تأیید جداگانه مجاز نیست.
+- محدوده: PROJECT_CONTROL.md، PROJECT_PLAN.md، docs/STATE.md، docs/PLAN.md، docs/CURRENT_TASK.md، .github/workflows/pullfrog.yml و همین ledger؛ فقط شاخه feat/pullfrog-controlled-scope-20261230.
+- snapshot main: پنج سند کامل از main خوانده شدند؛ blob SHAها: PROJECT_CONTROL=9354f73b690dc3d9c0cf4a2c53944368d0cd0264؛ PROJECT_PLAN=f325f2fd773ded1674c7eca8e3375f66185c33f1؛ STATE=4bd820ca997693d26ad4a15e06042cdc9737adb1؛ PLAN=1daf9376d77e7c7336cc0c5961c7918e00269ae7؛ CURRENT_TASK=299287daabd4a66e9b303b1967226c0e9676d14f.
+- ریسک/کنترل: prompt فقط از ورودی workflow_dispatch و پس از confirmation gate عبور می‌کند؛ هیچ issue_comment/pull_request trigger یا permission جدیدی اضافه نمی‌شود. shell disabled و push restricted حفظ می‌شوند. هیچ secret خوانده/چاپ/تغییر نمی‌شود؛ billing/paid fallback ممنوع؛ هیچ merge یا تغییر Ruleset انجام نمی‌شود.
+- وضعیت پیش از اقدام: OWNER_APPROVAL_PRESENT; MAIN_READ_ONLY_SNAPSHOT_VERIFIED; BRANCH_CREATED; NO_PROVIDER_RUN; NO_MERGE; NO_SECRET_ACCESS; NO_BILLING/TRADE.
