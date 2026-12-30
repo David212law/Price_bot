@@ -1,13 +1,13 @@
 # کار جاری Price_bot
 
 ## کار جاری
-تکمیل پذیرش PR #155 پس از پایان Pullfrog check؛ سپس تأیید ادغام خودکار مشروط و آزمون واقعی برچسب‌گذاری Issue #149.
+تکمیل پذیرش PR #155 پس از بررسی checks مربوط به head جدید؛ سپس آزمون کنترل‌شده Issue #149 پس از merge مجاز.
 
 ## وضعیت
 - مبنای main: 461ed4a65af011823e95311cfda2fd26b650af6c؛ PR #153 ادغام شده است.
-- PR #155: شاخه fix/pullfrog-prompt-and-doc-sync-20261230؛ head c027e28e99bae22025162ea07d0bbd078a0ac30c.
+- PR #155: شاخه fix/pullfrog-prompt-and-doc-sync-20261230؛ head 9093853a1de39c5541e4848d7c6783d4eaee5fb4.
 - Prompt هر سه provider به inputs.prompt مشروط شده و پنج سند/ledger همگام شده‌اند.
-- Guard check برای head ثبت‌شده success است؛ Pullfrog check هنوز in_progress است. Auto-merge با روش squash فعال شده و فقط پس از عبور checks می‌تواند merge شود.
+- پس از اصلاح مدل Groq، Guard run شماره 52807565058 برای head جدید queued است؛ وضعیت نهایی Pullfrog check هنوز تأیید نشده. auto-merge فقط پس از عبور همه checks مجاز است.
 - Groq primary openai/gpt-oss-120b؛ Z.ai fallback glm-4.7-flash؛ Nabeghe manual only. مدل groq/compound بازنشسته شده است.
 - گزارش مالک از run #67: موفق در 4m44s و 559,532 توکن؛ PR #153 run 52610240847 در GitHub جداگانه cancelled ثبت شده است.
 - Issue #149: run 52359489668 در Final gate شکست خورد؛ label موفق هنوز اثبات نشده است.
