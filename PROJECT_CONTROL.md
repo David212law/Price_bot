@@ -30,7 +30,7 @@
 ## 3. پنج سند اجباری و بودجه
 - PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md.
 - پنج سند کامل و از snapshot واحد خوانده شوند؛ بدون truncate یا حدس.
-- بودجه prompt کل: هدف 18,000 و سقف 20,000 توکن. STATE حداکثر 4,000 کاراکتر و 50 خط؛ PLAN حداکثر 4,500؛ CURRENT_TASK حداکثر 5,500 و دقیقاً یک کار جاری/یک اقدام بعدی.
+- بودجه: prompt حداکثر 20k توکن؛ STATE حداکثر 4,000 کاراکتر/50 خط؛ PLAN حداکثر 4,500؛ CURRENT_TASK حداکثر 5,500 و یک کار/اقدام بعدی.
 - نسخه‌های کامل در docs/history محفوظ‌اند.
 
 ## 4. مسیر بازیابی و کنترل تغییر
