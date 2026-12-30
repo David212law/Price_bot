@@ -1,7 +1,6 @@
 # دفتر اهداف و برنامه اجرایی Price_bot
 
-> نسخه اجرایی فشرده؛ متن کامل برنامه پیشین در docs/history/PROJECT_PLAN_2026-12-28_PRE_RECOVERY.md محفوظ است.
-> آخرین بازبینی: 2026-12-28 UTC.
+> نسخه اجرایی؛ آخرین بازبینی: 2026-12-30 UTC. نسخه کامل تاریخی در docs/history محفوظ است.
 
 ## 1) مأموریت پروژه
 ساخت سامانه پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ داده معتبر، تشخیص رژیم، کشف و اعتبارسنجی سبد چنداستراتژی و شبیه‌سازی واقع‌گرایانه هزینه/اجرا. سودآوری هدف پژوهشی است، نه تضمین.
@@ -12,7 +11,7 @@
 - نبود سبد واجد شرایط یعنی عدم معامله.
 - PAPER ONLY؛ هیچ live trading، سفارش واقعی، برداشت، انتقال وجه یا تغییر دسترسی حساب.
 - همه نتایج باید قابل بازتولید، دارای timestamp، منبع، فرض و log باشند.
-- ریسک و exposure در سطح portfolio کنترل شود؛ هیچ ادعای سودآوری پایدار یا live-readiness بدون OOS و PAPER طولانی‌مدت مستقل پذیرفته نیست.
+- ریسک و exposure در سطح portfolio کنترل شود؛ ادعای سودآوری پایدار یا live-readiness بدون OOS و PAPER مستقل پذیرفته نیست.
 
 ## 3. اهداف و معیارهای پذیرش
 1. حاکمیت: هر اقدام با برنامه، مجوز، ریسک و دفتر اقدامات تطبیق داشته باشد.
@@ -34,14 +33,14 @@
 - T8: OOS/holdout و پایش بلندمدت؛ بدون شواهد مستقل، live-readiness رد است.
 
 ## 5. مدیر و Pullfrog
-- اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
-- Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
-- Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto فقط Groq → Nabeghe؛ Z.ai فقط انتخاب دستی. بدون Router/billing/paid fallback/auto-reload.
-- خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
+- مالک محدوده Pullfrog را به بازبینی PR، برچسب‌گذاری Issue و اصلاح CI گسترش داده است؛ اجرا فقط با task صریح در workflow_dispatch و تأیید مالک.
+- Pullfrog حق approve/merge PR، تغییر Ruleset، branch protection، secrets، permissions، billing یا account settings ندارد.
+- push: restricted؛ shell: disabled؛ هیچ trigger جدیدی در این تغییر افزوده نمی‌شود.
+- Provider: Groq primary → Z.ai fallback؛ Nabeghe فقط manual. بدون Router/billing/paid fallback/auto-reload.
+- خطای quota، 402/429، credential یا billing یعنی توقف امن؛ سهمیه/هزینه جاری باید با شواهد سنجیده شود.
 
 ## 6. معیار توقف امن
 ابزار آماده/میزبانی‌شده و قابل استفاده از Android در اولویت است؛ هیچ نصب، خرید یا اتصال حساب بدون مجوز جداگانه. داده عمومی/read-only مقدم است؛ هیچ API key حساب صرافی لازم یا مجاز نیست. کمبود مدرک، هزینه نامعلوم، داده stale، quota نامعلوم یا مجوز مبهم یعنی OPEN/STOPPED، نه PASS.
 
 ## 7. وضعیت و تغییر برنامه
-PR #143 بازیابی مستندات را ادغام کرد؛ بررسی validator واقعی نشان داد markerهای اجباری باید عیناً حفظ شوند. PR #144 Guard و push restricted را پیشنهاد می‌کند، اما Pullfrog در context gate به‌علت ناسازگاری اسناد main شکست خورد. این برنامه فقط با تصمیم مالک، دلیل، ریسک و ledger تغییر می‌کند. نسخه کامل تاریخی در docs/history محفوظ است.
+PR #153 در main ادغام شده است. Workflow فعلی prompt ثابت read-only را اعمال می‌کند و prompt دستی را به provider منتقل نمی‌کند. این PR فقط همین شکاف را با حفظ گیت تأیید مالک اصلاح می‌کند؛ هرگونه auto-trigger، approval یا merge در محدوده آن نیست.
