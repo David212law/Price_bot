@@ -2951,3 +2951,15 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - تغییر مجاز: فقط شاخه fix/pullfrog-prompt-and-doc-sync-20261230 و PR #155؛ جایگزینی مدل منسوخ با openai/gpt-oss-120b، حفظ Groq primary، Z.ai fallback، Nabeghe manual only، prompt forwarding، push restricted و shell disabled. بدون secret/credential access، billing، Router، paid fallback، PAPER یا معامله.
 - کنترل: عدم اجرای مجدد خودکار تا پایان CI و بازبینی تنظیمات؛ هر 429 واقعی مجدداً با پیام و کد provider تفکیک شود.
 - وضعیت: PRE_REGISTERED; BRANCH_ONLY; NO_SECRET_ACCESS; NO_BILLING; NO_PAPER_OR_TRADE.
+
+
+### ACT-20261230-GROQ-MODEL-RETIREMENT — پس‌ثبت اصلاح مدل Groq
+- نتیجه: در شاخه PR #155 مقدار OPENAI_COMPATIBLE_GROQ_MODEL از groq/compound به openai/gpt-oss-120b تغییر کرد؛ Groq primary حفظ شد.
+- Z.ai glm-4.7-flash به‌عنوان fallback و Nabeghe به‌صورت manual only باقی ماندند.
+- Prompt forwarding در هر سه provider، push: restricted و shell: disabled حفظ شدند.
+- read-back: workflow در شاخه fix/pullfrog-prompt-and-doc-sync-20261230 مدل openai/gpt-oss-120b را نشان می‌دهد؛ مقدار groq/compound دیگر در workflow وجود ندارد.
+- commit آخر شاخه هنگام ثبت: 9093853a1de39c5541e4848d7c6783d4eaee5fb4؛ PR #155 باز و ادغام‌نشده است.
+- Guard run مربوط به head جدید: 52807565058 در وضعیت queued هنگام read-back؛ نتیجه Pullfrog check هنوز تأیید نشده است.
+- اندازه اسناد read-back: PROJECT_CONTROL=4608 chars؛ PROJECT_PLAN=3795؛ STATE=2306 chars/38 lines؛ PLAN=3861؛ CURRENT_TASK=1798. PLAN زیر 4500، STATE زیر 4000/50 خط، CURRENT_TASK زیر 5500.
+- محدودیت: هیچ provider call جدید، rerun، merge، Issue #149 comment، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: MODEL_UPDATED_IN_PR; READBACK_PASS; CI_PENDING; NO_MERGE.
