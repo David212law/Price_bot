@@ -43,14 +43,15 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 
 ## D — دستیار و هزینه
 - اولویت: مدیر GitHub کم‌کدنویسی؛ Pullfrog review سپس Issue Triage و CI Fixer.
-- Groq/Nabeghe/Z.ai طبق انتخاب مالک؛ هیچ Router، billing، paid fallback یا auto-reload.
-- رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
+- Pullfrog: Z.ai `glm-4.7-flash` primary؛ Groq `llama-3.3-70b-versatile` fallback؛ Nabeghe manual-only.
+- هیچ Router، billing، paid fallback یا auto-reload. رایگان‌بودن اعلام‌شده جایگزین اثبات quota نیست؛ 402/429/quota/credential error یعنی توقف امن.
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
 
 ## E — Pullfrog
-- PR #144 هنوز open است؛ Guard check برای head ثبت‌شده success است و Pullfrog check به‌علت نقص context اسناد main fail شده است.
-- تا merge، Guard و push restricted روی main فعال محسوب نمی‌شوند.
-- push restricted؛ shell disabled؛ Z.ai فقط manual، نه auto fallback.
+- PR #153 merged؛ `groq/compound` در اجرای #67 خطای 404 داد و Z.ai `glm-4.7-flash` inference موفق گزارش شد.
+- ترتیب provider: Z.ai primary → Groq `llama-3.3-70b-versatile` fallback؛ Nabeghe manual-only.
+- `push: restricted` و `shell: disabled` حفظ می‌شوند؛ هیچ workflow permission یا secret تغییر نمی‌کند.
+- Prompt context فعلی عمداً read-only است؛ prompt سفارشی نباید آن را دور بزند. Issue labeling فقط پس از تأیید مسیر مجاز و دسترسی نوشتن محدود ممکن است.
 - merge فقط با مجوز صریح، head ثابت، diff بررسی‌شده و تمام checks سبز.
 
 ## F — ایمنی

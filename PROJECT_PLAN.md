@@ -37,11 +37,11 @@
 - اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
 - Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
 - Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto فقط Groq → Nabeghe؛ Z.ai فقط انتخاب دستی. بدون Router/billing/paid fallback/auto-reload.
+- زنجیره Pullfrog: Z.ai `glm-4.7-flash` primary → Groq `llama-3.3-70b-versatile` fallback؛ Nabeghe فقط manual. بدون Router/billing/paid fallback/auto-reload.
 - خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
 
 ## 6. معیار توقف امن
 ابزار آماده/میزبانی‌شده و قابل استفاده از Android در اولویت است؛ هیچ نصب، خرید یا اتصال حساب بدون مجوز جداگانه. داده عمومی/read-only مقدم است؛ هیچ API key حساب صرافی لازم یا مجاز نیست. کمبود مدرک، هزینه نامعلوم، داده stale، quota نامعلوم یا مجوز مبهم یعنی OPEN/STOPPED، نه PASS.
 
 ## 7. وضعیت و تغییر برنامه
-PR #143 بازیابی مستندات را ادغام کرد؛ بررسی validator واقعی نشان داد markerهای اجباری باید عیناً حفظ شوند. PR #144 Guard و push restricted را پیشنهاد می‌کند، اما Pullfrog در context gate به‌علت ناسازگاری اسناد main شکست خورد. این برنامه فقط با تصمیم مالک، دلیل، ریسک و ledger تغییر می‌کند. نسخه کامل تاریخی در docs/history محفوظ است.
+PR #153 با merge commit `461ed4a65af011823e95311cfda2fd26b650af6c` ادغام شد؛ `groq/compound` در اجرای #67 خطای 404 داد و Z.ai `glm-4.7-flash` موفق گزارش شد. validator فعلی برای PLAN وجود متن `T1` را می‌خواهد، نه heading مستقل `## T1`. Issue labeling تا تأیید محدوده و مجوز نوشتن GitHub جداگانه مجاز نیست. این برنامه فقط با تصمیم مالک، دلیل، ریسک و ledger تغییر می‌کند. نسخه کامل تاریخی در docs/history محفوظ است.

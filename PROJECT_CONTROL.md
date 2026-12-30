@@ -9,8 +9,8 @@
 - دستور جاری مالک، بازیابی مستندات و تکمیل کنترل‌شده PR مرتبط را مجاز می‌کند؛ اقدامات خارج از این محدوده مجوز جداگانه می‌خواهند.
 - ادغام فقط با مجوز صریح مالک، head ثابت، diff بررسی‌شده و تمام checks سبز؛ هیچ rule/check دور زده نشود.
 - Pullfrog فقط در محدوده review/context؛ push فقط restricted و shell همواره disabled.
-- Providerها: Groq، Nabeghe و Z.ai. رایگان‌بودن اعلام‌شده، سهمیه یا هزینه جاری را اثبات نمی‌کند. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
-- Z.ai در auto fallback فعال نشود؛ فقط انتخاب دستی. هیچ secret/credential خوانده، چاپ یا تغییر داده نشود.
+- Providerها: Z.ai، Groq و Nabeghe. Z.ai primary (`glm-4.7-flash`)، Groq fallback (`llama-3.3-70b-versatile`)، Nabeghe manual-only. رایگان‌بودن اعلام‌شده، سهمیه یا هزینه جاری را اثبات نمی‌کند. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
+- Pullfrog auto order: Z.ai `glm-4.7-flash` primary؛ Groq `llama-3.3-70b-versatile` فقط fallback پس از شکست Z.ai؛ Nabeghe فقط انتخاب دستی. خطای 429/overload/quota/credential یعنی توقف امن؛ هیچ پرداخت/Router/paid fallback مجاز نیست. هیچ secret/credential خوانده، چاپ یا تغییر داده نشود.
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan Mehregan Media جدا از Price_bot.
 
 ## 1) مأموریت
@@ -43,9 +43,10 @@
 6. تغییر snapshot، شکست check، سند نامعتبر یا ابهام در مجوز یعنی توقف امن.
 
 ## 5. وضعیت کنترل‌شده
-- PR #143 بازیابی مستندات را ادغام کرد؛ اما validator واقعی scripts/project_control.py الزام‌های ساختاری/متنی بیشتری دارد که باید حفظ شوند.
-- PR #144 شامل Guard و تنظیمات push restricted است؛ Guard check برای head فعلی success گزارش شده، اما Pullfrog به‌علت نقض markerهای اسناد main در context gate شکست خورد.
-- تا ادغام PRهای اصلاحی، Guard و push restricted روی main فعال محسوب نمی‌شوند.
+- PR #153 با merge commit `461ed4a65af011823e95311cfda2fd26b650af6c` ادغام شد؛ مدل `groq/compound` در اجرای گزارش‌شده 404 داد.
+- اجرای #67 طبق گزارش مالک با Z.ai `glm-4.7-flash` موفق شد؛ این شاهد Groq را تأیید نمی‌کند.
+- validator فعلی `docs/PLAN.md` فقط وجود marker متنی `T1` را لازم دارد؛ heading مستقل `## T1` الزام نیست.
+- Pullfrog همچنان در محدوده review/context است؛ Issue labeling تا تعیین مجوز نوشتن محدود و تأییدشده، خارج از مجوز workflow فعلی است.
 - وضعیت Ruleset فقط با read-back مستقیم معتبر است؛ هیچ bypass یا جعل check مجاز نیست.
 
 ## 6) برنامه بازگشت به ابزارمحوری
