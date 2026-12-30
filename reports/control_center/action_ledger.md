@@ -2911,3 +2911,14 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - محدودیت Prompt: prompt ثابت context شامل read-only/no-write است. جایگزینی مستقیم آن با `inputs.prompt` ضدفراموشی و سیاست read-only را دور می‌زند؛ بنابراین prompt سفارشی/Issue labeling در این PR فعال نمی‌شود. Issue #149 هنوز بدون label است؛ مجوز نوشتن معتبر و محدوده triage باید جداگانه ثابت شود.
 - ریسک: مدل Groq با TPM گزارش‌شده 12k ممکن است برای prompt حدود 13.5k با 413 رد شود؛ خطا موجب توقف امن می‌شود، نه provider پولی یا تغییر secret.
 - وضعیت پیش از اقدام: `PREPARED; FIVE_DOC_GATE_PASS; NO_SECRET_ACCESS; NO_PERMISSION_CHANGE; NO_BILLING/PAPER/TRADE`.
+
+
+### ACT-20261230-PULLFROG-PROVIDER-REORDER — پس‌ثبت ساخت PR
+
+- نتیجه read-back: پنج سند از شاخه مستقل بازخوانی شدند؛ PROJECT_CONTROL=4760 chars؛ PROJECT_PLAN=3471؛ STATE=1910 chars/35 lines؛ PLAN=3395؛ CURRENT_TASK=1631 chars/28 lines. سقف STATE/PLAN/CURRENT_TASK رعایت شد.
+- Workflow read-back: Z.ai primary؛ Groq fallback با `llama-3.3-70b-versatile`؛ Nabeghe manual-only؛ `push: restricted` و `shell: disabled` حفظ شدند.
+- PR ساخته‌شده: #156، `https://github.com/David212law/Price_bot/pull/156`؛ شاخه `fix/pullfrog-zai-primary-prompt-20261230`؛ head اولیه `171143efde6cba1f828d29737bdf4aaffdb5c0fa`.
+- Compare: 7 commits ahead، 0 behind؛ 7 فایل تغییر کرده‌اند؛ هیچ force push یا تغییر main انجام نشد.
+- CI هنگام ثبت: Guard run `52812664742` در وضعیت queued؛ Pullfrog run هنوز در فهرست workflow runs این head دیده نشد؛ نتیجه CI نهایی نامعلوم و mergeability تأیید نشده است.
+- Prompt/Issue labeling: عمداً در این PR تغییر نکرد؛ issue #149 هنوز بدون label است. جایگزینی prompt read-only با ورودی دلخواه یا گسترش write permission بدون طراحی/مجوز مستقل انجام نشد.
+- وضعیت: `PR156_OPEN; READBACK_PASS; CI_PENDING; NOT_MERGED; NO_BYPASS; NO_SECRET_ACCESS; NO_PERMISSION_CHANGE; NO_BILLING/PAPER/TRADE`.
