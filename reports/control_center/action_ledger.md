@@ -2914,3 +2914,13 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - PR: #154؛ https://github.com/David212law/Price_bot/pull/154؛ head فعلی در زمان ثبت: 3cd3037be139661d02f8ae152209ce253913c8f8 (بعد از این ثبت، همگام‌سازی اسناد PR نیز commit جداگانه دارد).
 - کنترل‌ها: workflow_dispatch تنها trigger؛ push restricted و shell disabled حفظ شدند؛ no approval/merge/secret/permission/Ruleset/billing/paid fallback/provider test/PAPER/trade.
 - وضعیت: PR_OPEN; CI_AND_REVIEW_PENDING; NO_PROVIDER_RUN; NO_MERGE; NO_SECRET_ACCESS; NO_BILLING/TRADE.
+
+### ACT-20261230-PULLFROG-VALIDATION — پس‌ثبت Guard و ممیزی شاخه‌های قدیمی
+- زمان UTC: 2026-12-30
+- PR #154 در زمان بررسی باز و mergeable=true بود؛ head نهایی بعد از اصلاح نام workflow: 41e78bd5c656b3aa6c6bb8a5e8a271f9c3b10da8.
+- Guard run #21 با run_id=52720376945 روی head قبلی eae7560215d64c1c77819bbceb07d0caf34730e3 موفق شد؛ این نتیجه به head جدید تعمیم داده نمی‌شود. برای head نهایی هنوز run/check تازه در دسترس نبود؛ بنابراین CI نهایی PENDING است.
+- get_commit_combined_status برای head نهایی status خالی برگرداند؛ هیچ Pullfrog app review/provider run یا Issue labeling/CI fixing واقعی در این اقدام اجرا/اثبات نشد.
+- validator محتوایی پنج سند در read-back: تمام markerهای لازم حاضر؛ STATE=36 lines/1787 chars؛ PLAN=3314 chars؛ CURRENT_TASK=1332 chars؛ همه زیر بودجه. اجرای واقعی Python validator هنوز از طریق CI تأیید نشده است.
+- شاخه‌های قدیمی بررسی شدند: fix/groq-model-deprecation-20261229 (main ahead 3, behind 0)، fix/groq-model-compound-20261230 (ahead 1, behind 0)، fix/pullfrog-groq-openai-20261229 (ahead 5, behind 0)، fix/pullfrog-groq-primary-20261228 (ahead 7, behind 0)، fix/pullfrog-providers-20261228 (ahead 9, behind 0). هیچ‌کدام commit اختصاصی عقب‌مانده از main ندارند و از نظر ancestry ادغام‌شده‌اند.
+- محدودیت ابزار: GitHub connector در دسترس این اجرا عملیات delete branch ندارد؛ بنابراین هیچ شاخه‌ای حذف نشد. حذف فقط پس از دسترسی به ابزار حذف امن و read-back مجدد انجام شود.
+- وضعیت: PR154_OPEN; GUARD_INTERMEDIATE_HEAD_SUCCESS; FINAL_HEAD_CHECK_PENDING; OLD_BRANCHES_ANCESTRY_VERIFIED; BRANCH_DELETION_NOT_PERFORMED; NO_PROVIDER_RUN; NO_MERGE; NO_SECRET_ACCESS; NO_BILLING/TRADE.
