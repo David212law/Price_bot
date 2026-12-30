@@ -9,11 +9,11 @@
 
 ## وضعیت جاری
 - PR #153 در main ادغام شده؛ merge commit: 461ed4a65af011823e95311cfda2fd26b650af6c.
-- مدل اصلی Groq در .github/workflows/pullfrog.yml برابر groq/compound است؛ Z.ai با glm-4.7-flash fallback؛ Nabeghe فقط دستی و طبق گزارش مالک سهمیه رایگانش تمام شده است.
+- مدل اصلی Groq در PR #155 به openai/gpt-oss-120b اصلاح می‌شود؛ groq/compound در 2026-09-21 بازنشسته شده بود. Z.ai با glm-4.7-flash fallback؛ Nabeghe فقط دستی.
 - گزارش مالک: Pullfrog run #67 موفق در 4m44s، 559,532 توکن، و کشف ناسازگاری مرتبط با T1 در docs/PLAN.md. این آمار از گزارش انتقال مالک است.
 - شواهد GitHub جداگانه: کامنت Pullfrog روی PR #153 اجرای 52610240847 را لغوشده می‌خواند؛ بنابراین آن run موفقیت را تأیید نمی‌کند.
 - Issue #149: کامنت منشن قبلی ثبت شده، اما run 52359489668 در Final gate شکست خورد؛ برچسب‌گذاری موفق هنوز اثبات نشده است.
-- اصلاح Prompt و اسناد در PR #155 است؛ Guard موفق، Pullfrog check هنوز در حال اجرا و auto-merge پس از checks فعال است. آزمون Issue #149 پس از merge انجام شود.
+- اصلاح Prompt، مدل Groq و اسناد در PR #155 است؛ Guard موفق، Pullfrog check هنوز در حال اجرا و auto-merge پس از checks فعال است. آزمون Issue #149 پس از merge انجام شود.
 - validator فعلی در scripts/project_control.py وجود رشته T1 را می‌سنجد؛ docs/PLAN.md فعلی T1 را دارد. heading مستقل ## T1 بدون شاهد خطای دقیق اضافه نمی‌شود.
 
 ## ضدفراموشی و بودجه
