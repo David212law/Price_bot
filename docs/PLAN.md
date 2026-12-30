@@ -48,7 +48,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 
 ## E — Pullfrog
 - محدوده مورد تأیید: PR review، Issue labeling و CI fixing در workflow_dispatch دستی با تأیید مالک.
-- سه provider باید همان prompt کنترل‌شده‌ای را دریافت کنند که context پنج‌سندی را به task مالک متصل می‌کند.
+- PR #154 باز است؛ سه provider باید همان prompt کنترل‌شده‌ای را دریافت کنند که context پنج‌سندی را به task مالک متصل می‌کند.
 - workflow_dispatch تنها trigger است؛ هیچ issue_comment/pull_request trigger جدیدی اضافه نشود.
 - push restricted؛ shell disabled؛ بدون approve/merge، secret/permission/Ruleset/billing/account changes.
 - Provider: Groq primary، Z.ai fallback، Nabeghe manual؛ خطای quota/402/429/credential یعنی توقف امن.
