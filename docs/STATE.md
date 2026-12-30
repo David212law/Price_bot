@@ -10,8 +10,10 @@
 ## وضعیت جاری
 - PR #153 در main ادغام شده؛ merge commit: 461ed4a65af011823e95311cfda2fd26b650af6c.
 - مدل اصلی Groq در PR #155 به openai/gpt-oss-120b اصلاح می‌شود؛ groq/compound در 2026-09-21 بازنشسته شده بود. Z.ai با glm-4.7-flash fallback؛ Nabeghe فقط دستی.
-- گزارش مالک: Pullfrog run #67 موفق در 4m44s، 559,532 توکن، و کشف ناسازگاری مرتبط با T1 در docs/PLAN.md. این آمار از گزارش انتقال مالک است.
-- شواهد GitHub جداگانه: کامنت Pullfrog روی PR #153 اجرای 52610240847 را لغوشده می‌خواند؛ بنابراین آن run موفقیت را تأیید نمی‌کند.
+- گزارش مالک از run #67: موفقیت کلی در 4m44s و 559,532 توکن؛ لاگ مستقیم GitHub run 52610328281 نشان می‌دهد Groq با groq/compound خطای 404 داده و Z.ai با glm-4.7-flash ادامه را موفق کرده است. بنابراین موفقیت کلی run #67، موفقیت Groq را اثبات نمی‌کند.
+- run #69 (52806508069) نیز برای groq/compound خطای 404 «model does not exist or you do not have access» ثبت کرده؛ Z.ai سپس 429 گرفته است. علت شکست Groq در این دو run، مدل/دسترسی است نه quota.
+- run #34 (52158710818) از Groq با openai/gpt-oss-120b استفاده کرد اما درخواست 13,214 توکنی از TPM limit=8,000 فراتر رفت (413)؛ سپس Nabeghe fallback اجرا شد. در نتیجه مشکل مستقل دیگری، اندازه درخواست/TPM است.
+- run #70 (52807525311) برای Review PR #155 نیز failure شد؛ لاگ شروع job خطای BlobNotFound نشان می‌دهد و به provider/model نرسید.
 - Issue #149: کامنت منشن قبلی ثبت شده، اما run 52359489668 در Final gate شکست خورد؛ برچسب‌گذاری موفق هنوز اثبات نشده است.
 - اصلاح Prompt و جایگزینی مدل Groq بازنشسته با openai/gpt-oss-120b در PR #155 است؛ پس از commit نهایی، Guard run شماره 52807565058 queued شد و وضعیت Pullfrog check هنوز باید بازخوانی شود. آزمون Issue #149 فقط پس از merge مجاز انجام شود.
 - validator فعلی در scripts/project_control.py وجود رشته T1 را می‌سنجد؛ docs/PLAN.md فعلی T1 را دارد. heading مستقل ## T1 بدون شاهد خطای دقیق اضافه نمی‌شود.
