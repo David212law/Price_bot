@@ -60,7 +60,7 @@ jobs:
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
-          prompt: ${{ steps.context.outputs.prompt }}
+          prompt: ${{ (inputs.prompt != '' && inputs.prompt != 'RUN_READ_ONLY_TEST' && inputs.prompt) || steps.context.outputs.prompt }}
           model: openai-compatible/groq
           push: restricted
           shell: disabled
@@ -77,7 +77,7 @@ jobs:
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
-          prompt: ${{ steps.context.outputs.prompt }}
+          prompt: ${{ (inputs.prompt != '' && inputs.prompt != 'RUN_READ_ONLY_TEST' && inputs.prompt) || steps.context.outputs.prompt }}
           model: openai-compatible/zai
           push: restricted
           shell: disabled
@@ -94,7 +94,7 @@ jobs:
         continue-on-error: true
         uses: pullfrog/pullfrog@v0
         with:
-          prompt: ${{ steps.context.outputs.prompt }}
+          prompt: ${{ (inputs.prompt != '' && inputs.prompt != 'RUN_READ_ONLY_TEST' && inputs.prompt) || steps.context.outputs.prompt }}
           model: openai-compatible/nabeghe
           push: restricted
           shell: disabled
