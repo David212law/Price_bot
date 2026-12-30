@@ -1,4 +1,4 @@
-name: Pullfrog Read-only Trial
+name: Pullfrog Controlled Owner Tasks
 run-name: ${{ inputs.name || github.workflow }}
 
 on:
@@ -23,7 +23,7 @@ on:
           - zai
           - nabeghe
       confirmation:
-        description: "Type RUN_READ_ONLY_TEST for a manual GitHub Actions run."
+        description: "Type RUN_READ_ONLY_TEST to confirm an owner-authorized manual run."
         required: false
         default: ""
         type: string
