@@ -6,12 +6,12 @@
 ## وضعیت
 - مبنای main: PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c.
 - مالک محدوده Pullfrog را به PR review، Issue labeling و CI fixing گسترش داده است؛ اجرای task فقط از workflow_dispatch و با تأیید مالک.
-- workflow فعلی prompt ثابت read-only را به سه provider می‌دهد؛ مسیر task دستی هنوز اصلاح نشده است.
+- PR #154 باز است؛ workflow و context builder برای عبور task دستی تغییر کرده‌اند؛ CI و review نهایی هنوز اثبات نشده‌اند.
 - هیچ trigger جدید، permission، secret، Ruleset یا branch protection در این PR تغییر نمی‌کند.
 - shell disabled؛ push restricted؛ بدون approve/merge؛ PAPER ONLY.
 
 ## اقدام بعدی
-اصلاح workflow و context builder برای عبور task دستی پس از تأیید مالک؛ سپس read-back پنج سند، اجرای validator/CI و بررسی شواهد PR. هیچ provider run یا merge تا تأیید جداگانه انجام نشود.
+اجرای validator/CI و بررسی شواهد PR #154؛ رفع هر شکست در همان شاخه و سپس read-back نهایی پنج سند. هیچ provider run یا merge تا تأیید جداگانه انجام نشود. هیچ provider run یا merge تا تأیید جداگانه انجام نشود.
 
 ## معیار تکمیل
 1. پنج سند کامل، هم‌خوان و در بودجه؛ fingerprints از main واحد.
