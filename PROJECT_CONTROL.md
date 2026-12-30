@@ -1,16 +1,15 @@
 # دفتر کنترل و برنامه‌ریزی پروژه Price_bot
 
 > نسخه اجرایی فشرده؛ نسخه کامل پیشین در docs/history/PROJECT_CONTROL_2026-12-28_PRE_RECOVERY.md محفوظ است.
-> آخرین بازبینی: 2026-12-28 UTC.
+> آخرین بازبینی: 2026-12-30 UTC.
 
 ## 0. تصمیم و اولویت مالک
 - اولویت: تکمیل مدیر GitHub کم‌کدنویسی و Pullfrog؛ سپس ارزیابی مستقل Issue Triage و CI Fixer.
 - ابزار آماده/GitHub-native مقدم بر کدنویسی اختصاصی است.
-- دستور جاری مالک، بازیابی مستندات و تکمیل کنترل‌شده PR مرتبط را مجاز می‌کند؛ اقدامات خارج از این محدوده مجوز جداگانه می‌خواهند.
-- ادغام فقط با مجوز صریح مالک، head ثابت، diff بررسی‌شده و تمام checks سبز؛ هیچ rule/check دور زده نشود.
-- Pullfrog فقط در محدوده review/context؛ push فقط restricted و shell همواره disabled.
-- Providerها: Groq، Nabeghe و Z.ai. رایگان‌بودن اعلام‌شده، سهمیه یا هزینه جاری را اثبات نمی‌کند. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
-- Z.ai در auto fallback فعال نشود؛ فقط انتخاب دستی. هیچ secret/credential خوانده، چاپ یا تغییر داده نشود.
+- دستور جاری مالک: رفع تعارض اسناد، اصلاح Prompt منشن Pullfrog، ثبت شواهد و تکمیل PR/CI؛ ادغام فقط پس از بررسی diff و عبور همه checks، بدون bypass.
+- Pullfrog: Groq با مدل groq/compound مدل اصلی؛ Z.ai مدل glm-4.7-flash fallback؛ Nabeghe فقط دستی و با سهمیه رایگان فعلاً ناموجود.
+- push فقط restricted و shell همواره disabled؛ این دو کنترل تغییرناپذیرند.
+- هیچ Secret/credential خوانده، چاپ یا تغییر داده نشود. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan Mehregan Media جدا از Price_bot.
 
 ## 1) مأموریت
@@ -25,7 +24,7 @@
 6. پنج سند کامل از یک snapshot خوانده شوند؛ fingerprintها از همان snapshot باشند. سند مفقود، ناقص، متناقض یا بیش‌ازبودجه یعنی fail-closed.
 7. تغییرات در شاخه مستقل و PR؛ بدون force push یا بازنویسی تاریخچه.
 8. CI سبز یا پیام bot به‌تنهایی اثبات review فنی، inference موفق یا هزینه صفر نیست.
-9. در مسیر بازیابی مستندات، workflow اجرایی، provider call و PAPER اجرا نشود.
+9. تغییر workflow فقط برای اصلاح اثبات‌شده Prompt؛ provider call یا PAPER آزمایشی خارج از این PR ممنوع.
 10. فقط سبد رژیم جاری فعال باشد؛ سبد چنداستراتژی باید تحت کنترل ریسک و اعتبارسنجی باشد.
 
 ## 3. پنج سند اجباری و بودجه
@@ -38,20 +37,23 @@
 1. ledger پیشینی، شاخه مستقل، snapshot و پنج fingerprint.
 2. حفظ نسخه کامل اسناد بزرگ در docs/history؛ خلاصه‌سازی بدون حذف تاریخچه.
 3. رفع تعارض‌ها و همگام‌سازی STATE/CURRENT_TASK؛ read-back و fingerprint نهایی.
-4. ایجاد PR مستنداتی؛ CI غیرعملیاتی و بررسی diff.
+4. ایجاد PR، CI و بررسی diff؛ هیچ required check دور زده نشود.
 5. پس از ادغام مجاز، پنج سند از main دوباره خوانده و ledger تکمیل شود.
 6. تغییر snapshot، شکست check، سند نامعتبر یا ابهام در مجوز یعنی توقف امن.
 
 ## 5. وضعیت کنترل‌شده
-- PR #143 بازیابی مستندات را ادغام کرد؛ اما validator واقعی scripts/project_control.py الزام‌های ساختاری/متنی بیشتری دارد که باید حفظ شوند.
-- PR #144 شامل Guard و تنظیمات push restricted است؛ Guard check برای head فعلی success گزارش شده، اما Pullfrog به‌علت نقض markerهای اسناد main در context gate شکست خورد.
-- تا ادغام PRهای اصلاحی، Guard و push restricted روی main فعال محسوب نمی‌شوند.
-- وضعیت Ruleset فقط با read-back مستقیم معتبر است؛ هیچ bypass یا جعل check مجاز نیست.
+- PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c در main ادغام شد؛ مدل Groq در workflow برابر groq/compound است.
+- گزارش مالک از Pullfrog run #67: اجرای موفق 4m44s و کشف ناسازگاری مرتبط با T1 در docs/PLAN.md؛ این نتیجه به‌عنوان گزارش مالک ثبت می‌شود، نه جایگزین لاگ مستقل GitHub.
+- شواهد GitHub در PR #153: کامنت Pullfrog به اجرای لغوشده run 52610240847 اشاره دارد؛ بنابراین این run به‌تنهایی موفقیت inference را اثبات نمی‌کند.
+- بررسی کد فعلی scripts/project_control.py نشان می‌دهد validator وجود رشته T1 را می‌سنجد، نه regex مستقل ^## T1؛ docs/PLAN.md فعلی رشته T1 را دارد. تا مشاهده log دقیق شکست، heading اضافی تحمیل نشود.
+- Issue #149: کامنت منشن قبلی موجود است، اما run 52359489668 در Final gate شکست خورد؛ برچسب‌گذاری موفق هنوز اثبات نشده است.
+- اصلاح Prompt منشن در PR مستقل انجام می‌شود؛ پس از CI و merge مجاز، آزمون Issue #149 انجام و نتیجه ثبت شود.
+- قواعد محافظ: push restricted؛ shell disabled؛ Groq primary؛ Z.ai fallback؛ Nabeghe manual only. هیچ bypass، secret access، billing، PAPER یا معامله مجاز نیست.
 
 ## 6) برنامه بازگشت به ابزارمحوری
 - اولویت ابزار آماده/GitHub-native و کم‌کدنویسی؛ تغییر کد فقط برای شکاف اثبات‌شده.
 - T1 ممیزی ابزارهای data/research/regime/validation/portfolio/execution/monitoring؛ T2 بررسی هزینه و مجوز؛ T3 داده عمومی read-only؛ T4 benchmark؛ T5 سبد و ریسک؛ T6 تا T8 فقط PAPER و اعتبارسنجی مستقل.
-- Provider auto fallback فقط Groq سپس Nabeghe؛ Z.ai دستی. Gemini CLI به‌علت نبود API key کنار گذاشته شده است.
+- Provider auto fallback: Groq سپس Z.ai؛ Nabeghe فقط دستی. Gemini CLI به‌علت نبود API key کنار گذاشته شده است.
 - Hookdeck خارج از محدوده و Bale آرشیو است. هیچ سرویس پولی یا مسیر پرداخت فعال نشود.
 
 ## 7) قالب اجباری دفتر اقدامات
