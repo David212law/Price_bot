@@ -2896,3 +2896,25 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+
+### ACT-20261230-PULLFROG-PROMPT-DOC-SYNC — پیش‌ثبت اصلاح Prompt و همگام‌سازی ضدفراموشی
+- زمان UTC: 2026-12-30.
+- عامل: ChatGPT از طریق GitHub connector.
+- هدف/علت: رفع ناسازگاری اسناد مرجع با وضعیت پس از PR #153، رساندن متن واقعی منشن به Pullfrog، و ثبت دقیق شواهد T1 و Issue #149.
+- مجوز: دستور صریح مالک در همین گفتگو برای حل تعارض اسناد و انجام کارهای باقی‌مانده؛ PR مستقل و بررسی همه checks پیش از merge.
+- snapshot مبنا: main=461ed4a65af011823e95311cfda2fd26b650af6c.
+- fingerprintهای پنج سند پیش از تغییر (Git blob SHA):
+  - PROJECT_CONTROL.md: 9354f73b690dc3d9c0cf4a2c53944368d0cd0264
+  - PROJECT_PLAN.md: f325f2fd773ded1674c7eca8e3375f66185c33f1
+  - docs/STATE.md: 4bd820ca997693d26ad4a15e06042cdc9737adb1
+  - docs/PLAN.md: 1daf9376d77e7c7336cc0c5961c7918e00269ae7
+  - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
+- شواهد مستقل: PR #153 merged؛ merge commit=461ed4a65af011823e95311cfda2fd26b650af6c؛ patch فقط مدل Groq را به groq/compound تغییر داده است.
+- گزارش مالک: Pullfrog run #67 موفق در 4m44s، مدل groq/compound، 559,532 توکن و کشف مسئله مرتبط با T1 در docs/PLAN.md. این گزارش به‌عنوان evidence supplied by owner نگهداری می‌شود.
+- شواهد GitHub جداگانه: PR #153 comment شماره 8199342910 می‌گوید run 52610240847 cancelled؛ Issue #149 comment شماره 8160366202 نشان می‌دهد run 52359489668 در Final gate با exit code 1 شکست خورد. بنابراین موفقیت run #67 و نتیجه runهای GitHub مذکور نباید یکی فرض شوند.
+- تشخیص validator: scripts/project_control.py در main، marker متنی "T1" را در docs/PLAN.md می‌سنجد؛ سند موجود آن را دارد. heading مستقل ## T1 تا دریافت log دقیق خطا اضافه نمی‌شود.
+- محدوده تغییر: .github/workflows/pullfrog.yml، پنج سند مرجع و همین دفتر؛ بدون secret/credential read/write، billing، Router، permission/ruleset change، PAPER، سفارش یا معامله.
+- ریسک/کنترل: فقط ورودی prompt؛ push restricted و shell disabled باید در هر سه provider حفظ شوند. هر quota/402/429/credential error موجب توقف امن است.
+- وضعیت پیش از اقدام: OWNER_AUTHORIZED; BRANCH_ONLY; FIVE_DOC_GATE_READ; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+- وضعیت: RUNNING; PENDING_CI_AND_READBACK.
