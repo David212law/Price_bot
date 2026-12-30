@@ -7,9 +7,9 @@
 - مبنای main: 461ed4a65af011823e95311cfda2fd26b650af6c؛ PR #153 ادغام شده است.
 - PR #155: شاخه fix/pullfrog-prompt-and-doc-sync-20261230؛ head هر بار از metadata زنده PR خوانده شود.
 - Prompt هر سه provider به inputs.prompt مشروط شده و پنج سند/ledger همگام شده‌اند.
-- پس از اصلاح مدل Groq، Guard run شماره 52807565058 برای head جدید queued است؛ وضعیت نهایی Pullfrog check هنوز تأیید نشده. auto-merge فقط پس از عبور همه checks مجاز است.
-- Groq primary openai/gpt-oss-120b؛ Z.ai fallback glm-4.7-flash؛ Nabeghe manual only. مدل groq/compound بازنشسته شده است.
-- گزارش مالک از run #67: موفق در 4m44s و 559,532 توکن؛ PR #153 run 52610240847 در GitHub جداگانه cancelled ثبت شده است.
+- Guard برای head فعلی PR #155 در run #31 (52807719874) موفق است؛ اما Pullfrog Review run #70 (52807525311) با BlobNotFound شکست خورد. هیچ provider test تازه‌ای انجام نشده.
+- Groq primary openai/gpt-oss-120b؛ Z.ai fallback glm-4.7-flash؛ Nabeghe manual only. groq/compound بازنشسته و درخواست‌هایش 404 می‌گیرند. مدل جایگزین باید با بودجه TPM واقعی (در سابقه: 8,000 TPM) سازگار باشد.
+- run #67 در کل موفق بود، اما Groq/compound در آن 404 داد و Z.ai پاسخ را تکمیل کرد؛ پس موفقیت کلی، موفقیت Groq نیست. run #69 نیز Groq/compound=404 و Z.ai=429. run #34 با Groq openai/gpt-oss-120b به‌علت 13,214>8,000 TPM خطای 413 داشت و Nabeghe fallback شد.
 - Issue #149: run 52359489668 در Final gate شکست خورد؛ label موفق هنوز اثبات نشده است.
 - Validator فعلی marker متنی T1 را می‌سنجد و docs/PLAN.md آن را دارد؛ heading مستقل ## T1 بدون log دقیق اضافه نمی‌شود.
 - بدون secret/credential access، billing، Router، PAPER یا معامله.
