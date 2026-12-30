@@ -43,7 +43,7 @@ PROJECT_CONTROL.md و PROJECT_PLAN.md مرجع تصمیم و هدف‌اند؛ S
 
 ## D — دستیار و هزینه
 - اولویت: Pullfrog برای PR review و Issue triage؛ CI Fixer فقط با Guard و محدودیت‌های ثبت‌شده.
-- Groq groq/compound مدل اصلی؛ Z.ai glm-4.7-flash fallback؛ Nabeghe فقط دستی.
+- Groq openai/gpt-oss-120b مدل اصلی؛ Z.ai glm-4.7-flash fallback؛ Nabeghe فقط دستی. groq/compound در 2026-09-21 بازنشسته شد.
 - هیچ Router، billing، paid fallback یا auto-reload؛ 402/429/quota/credential error یعنی توقف امن.
 - سهمیه و هزینه جاری از نام پلن/مدل قابل استنتاج نیست؛ فقط log معتبر ملاک است.
 - Gemini CLI به‌علت نبود API key کنار گذاشته شده؛ Hookdeck خارج از محدوده.
