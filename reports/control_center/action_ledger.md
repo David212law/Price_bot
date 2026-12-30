@@ -2896,3 +2896,82 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+
+### ACT-20261230-PULLFROG-PROMPT-DOC-SYNC — پیش‌ثبت اصلاح Prompt و همگام‌سازی ضدفراموشی
+- زمان UTC: 2026-12-30.
+- عامل: ChatGPT از طریق GitHub connector.
+- هدف/علت: رفع ناسازگاری اسناد مرجع با وضعیت پس از PR #153، رساندن متن واقعی منشن به Pullfrog، و ثبت دقیق شواهد T1 و Issue #149.
+- مجوز: دستور صریح مالک در همین گفتگو برای حل تعارض اسناد و انجام کارهای باقی‌مانده؛ PR مستقل و بررسی همه checks پیش از merge.
+- snapshot مبنا: main=461ed4a65af011823e95311cfda2fd26b650af6c.
+- fingerprintهای پنج سند پیش از تغییر (Git blob SHA):
+  - PROJECT_CONTROL.md: 9354f73b690dc3d9c0cf4a2c53944368d0cd0264
+  - PROJECT_PLAN.md: f325f2fd773ded1674c7eca8e3375f66185c33f1
+  - docs/STATE.md: 4bd820ca997693d26ad4a15e06042cdc9737adb1
+  - docs/PLAN.md: 1daf9376d77e7c7336cc0c5961c7918e00269ae7
+  - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
+- شواهد مستقل: PR #153 merged؛ merge commit=461ed4a65af011823e95311cfda2fd26b650af6c؛ patch فقط مدل Groq را به groq/compound تغییر داده است.
+- گزارش مالک: Pullfrog run #67 موفق در 4m44s، مدل groq/compound، 559,532 توکن و کشف مسئله مرتبط با T1 در docs/PLAN.md. این گزارش به‌عنوان evidence supplied by owner نگهداری می‌شود.
+- شواهد GitHub جداگانه: PR #153 comment شماره 8199342910 می‌گوید run 52610240847 cancelled؛ Issue #149 comment شماره 8160366202 نشان می‌دهد run 52359489668 در Final gate با exit code 1 شکست خورد. بنابراین موفقیت run #67 و نتیجه runهای GitHub مذکور نباید یکی فرض شوند.
+- تشخیص validator: scripts/project_control.py در main، marker متنی "T1" را در docs/PLAN.md می‌سنجد؛ سند موجود آن را دارد. heading مستقل ## T1 تا دریافت log دقیق خطا اضافه نمی‌شود.
+- محدوده تغییر: .github/workflows/pullfrog.yml، پنج سند مرجع و همین دفتر؛ بدون secret/credential read/write، billing، Router، permission/ruleset change، PAPER، سفارش یا معامله.
+- ریسک/کنترل: فقط ورودی prompt؛ push restricted و shell disabled باید در هر سه provider حفظ شوند. هر quota/402/429/credential error موجب توقف امن است.
+- وضعیت پیش از اقدام: OWNER_AUTHORIZED; BRANCH_ONLY; FIVE_DOC_GATE_READ; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+- وضعیت: RUNNING; PENDING_CI_AND_READBACK.
+
+
+### ACT-20261230-PULLFROG-GROQ-COMPOUND — ثبت وضعیت Groq پس از PR #153
+- زمان UTC: 2026-12-30.
+- هدف: ثبت تغییر مدل اصلی Groq و علت تغییر TPM.
+- مجوز: گزارش انتقال و دستور مالک برای همگام‌سازی وضعیت پروژه.
+- شواهد GitHub: PR #153 merged؛ merge commit=461ed4a65af011823e95311cfda2fd26b650af6c؛ patch مدل را از openai/gpt-oss-20b به groq/compound تغییر داده است.
+- گزارش مالک از Pullfrog run #67: موفق در 4m44s، 559,532 توکن، مدل groq/compound؛ خروجی گزارش‌شده ناسازگاری T1 در docs/PLAN.md.
+- تمایز شواهد: کامنت Pullfrog روی PR #153، run GitHub شماره 52610240847 را cancelled اعلام می‌کند. این run را نباید با run #67 گزارش‌شده از پنل Pullfrog یکی دانست.
+- هیچ secret خوانده/چاپ/تغییر داده نشد؛ هیچ billing، paid fallback، PAPER یا معامله انجام نشد.
+- وضعیت: GROQ_COMPOUND_MERGED; OWNER_REPORTED_RUN67_SUCCESS; GITHUB_PR153_RUN_CANCELLED; PROVIDER_QUOTA_NOT_INDEPENDENTLY_VERIFIED.
+
+### ACT-20261230-PULLFROG-PROMPT-FIX — اصلاح مسیر Prompt منشن
+- زمان UTC: 2026-12-30.
+- هدف: عبور متن واقعی منشن از workflow به هر سه provider، بدون جایگزینی compact context برای اجرای دستی read-only.
+- مجوز: دستور صریح مالک برای رفع تعارض اسناد و تکمیل کارهای باقی‌مانده.
+- snapshot مبنا: main=461ed4a65af011823e95311cfda2fd26b650af6c؛ شاخه=fix/pullfrog-prompt-and-doc-sync-20261230.
+- تغییر: هر سه مرحله Groq/Z.ai/Nabeghe از inputs.prompt استفاده می‌کنند مگر خالی یا RUN_READ_ONLY_TEST؛ در غیر این صورت steps.context.outputs.prompt حفظ می‌شود.
+- فایل‌ها: .github/workflows/pullfrog.yml؛ PROJECT_CONTROL.md؛ PROJECT_PLAN.md؛ docs/STATE.md؛ docs/PLAN.md؛ docs/CURRENT_TASK.md؛ این ledger.
+- شواهد: PR #155؛ head=c027e28e99bae22025162ea07d0bbd078a0ac30c. Guard check=success؛ Pullfrog check هنگام ثبت هنوز in_progress؛ auto-merge squash فعال و مشروط به checks.
+- کنترل‌ها: push restricted و shell disabled حفظ شدند؛ بدون secret/credential read/write، billing، Router، PAPER، معامله یا bypass.
+- وضعیت: PROMPT_PATCHED; DOCS_SYNCED; PR155_OPEN; GUARD_PASS; PULLFROG_CHECK_PENDING; AUTO_MERGE_WAITING_FOR_REQUIRED_CHECKS.
+- اقدام بعدی: read-back نتیجه checks و ادغام خودکار فقط در صورت سبز بودن همه checks؛ سپس تست واقعی Issue #149.
+
+
+### ACT-20261230-GROQ-MODEL-RETIREMENT — اصلاح مدل اصلی Groq پس از تأیید deprecation
+- زمان UTC: 2026-12-30.
+- هدف/علت: رفع خطای provider در run 52806508069؛ لاگ GitHub نشان می‌دهد درخواست‌ها با پیام 429 موقتاً overloaded شکست خوردند، اما مدل تنظیم‌شده groq/compound طبق مستندات رسمی Groq در 2026-09-21 decommission شده است.
+- شواهد: run=52806508069؛ job=163457032910؛ commit اجراشده=461ed4a (main). لاگ نشان می‌دهد Groq و Z.ai هر دو 429 داده‌اند؛ متن پاسخ برای Z.ai/مرحله نهایی «The service may be temporarily overloaded, please try again later (429)» است. این متن به‌تنهایی اثبات quota exhaustion نیست.
+- مستند رسمی Groq: groq/compound و compound-mini در 2026-09-21 از سرویس خارج شده‌اند؛ openai/gpt-oss-120b در فهرست مدل‌های پشتیبانی‌شده فعلی است. سابقه پروژه نیز اجرای موفق openai/gpt-oss-120b با Groq را ثبت کرده است.
+- تغییر مجاز: فقط شاخه fix/pullfrog-prompt-and-doc-sync-20261230 و PR #155؛ جایگزینی مدل منسوخ با openai/gpt-oss-120b، حفظ Groq primary، Z.ai fallback، Nabeghe manual only، prompt forwarding، push restricted و shell disabled. بدون secret/credential access، billing، Router، paid fallback، PAPER یا معامله.
+- کنترل: عدم اجرای مجدد خودکار تا پایان CI و بازبینی تنظیمات؛ هر 429 واقعی مجدداً با پیام و کد provider تفکیک شود.
+- وضعیت: PRE_REGISTERED; BRANCH_ONLY; NO_SECRET_ACCESS; NO_BILLING; NO_PAPER_OR_TRADE.
+
+
+### ACT-20261230-GROQ-MODEL-RETIREMENT — پس‌ثبت اصلاح مدل Groq
+- نتیجه: در شاخه PR #155 مقدار OPENAI_COMPATIBLE_GROQ_MODEL از groq/compound به openai/gpt-oss-120b تغییر کرد؛ Groq primary حفظ شد.
+- Z.ai glm-4.7-flash به‌عنوان fallback و Nabeghe به‌صورت manual only باقی ماندند.
+- Prompt forwarding در هر سه provider، push: restricted و shell: disabled حفظ شدند.
+- read-back: workflow در شاخه fix/pullfrog-prompt-and-doc-sync-20261230 مدل openai/gpt-oss-120b را نشان می‌دهد؛ مقدار groq/compound دیگر در workflow وجود ندارد.
+- commit آخر شاخه هنگام ثبت: 9093853a1de39c5541e4848d7c6783d4eaee5fb4؛ PR #155 باز و ادغام‌نشده است.
+- Guard run مربوط به head جدید: 52807565058 در وضعیت queued هنگام read-back؛ نتیجه Pullfrog check هنوز تأیید نشده است.
+- اندازه اسناد read-back: PROJECT_CONTROL=4608 chars؛ PROJECT_PLAN=3795؛ STATE=2306 chars/38 lines؛ PLAN=3861؛ CURRENT_TASK=1798. PLAN زیر 4500، STATE زیر 4000/50 خط، CURRENT_TASK زیر 5500.
+- محدودیت: هیچ provider call جدید، rerun، merge، Issue #149 comment، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
+- وضعیت: MODEL_UPDATED_IN_PR; READBACK_PASS; CI_PENDING; NO_MERGE.
+
+
+### ACT-20261230-GROQ-HISTORICAL-RUN-ROOT-CAUSE — تطبیق اجرای موفق کلی با نتیجه واقعی provider
+- مبنای بررسی: main snapshot 461ed4a65af011823e95311cfda2fd26b650af6c؛ پنج سند اجباری از همین ref خوانده شدند.
+- Run #67 / 52610328281 (2026-12-29): job کلی success، اما لاگ provider صریحاً می‌گوید groq/compound در 404 موجود نیست/دسترسی ندارد؛ سپس Z.ai glm-4.7-flash اجرا شد و Pullfrog task را تکمیل کرد. بنابراین run success معادل Groq success نیست.
+- Run #69 / 52806508069 (2026-12-30): groq/compound همان 404؛ Z.ai سپس 429؛ final gate شکست خورد.
+- Run #34 / 52158710818 (2026-12-27): Groq model openai/gpt-oss-120b (workflow alias groq/openai/gpt-oss-120b) پاسخ 413 داد: Requested 13214 tokens > TPM limit 8000؛ Nabeghe fallback اجرا شد. این یک مانع مستقل از retirement مدل Compound است.
+- نتیجه تفکیکی: (1) groq/compound: retired/404؛ (2) مدل جایگزین gpt-oss-120b: باید context/request size زیر TPM واقعی تنظیم شود؛ (3) Z.ai: 429 overload/rate-limit پیام داده، نه شاهد اتمام quota؛ (4) Run #70 / 52807525311 برای Review PR #155 به‌علت BlobNotFound در job failure شد و به provider/model نرسید.
+- مستند رسمی Groq: groq/compound و compound-mini در 2026-09-21 decommission شده‌اند؛ https://console.groq.com/docs/deprecations و https://console.groq.com/docs/compound/systems/compound
+- هیچ secret/key خوانده یا تغییر داده نشد؛ هیچ provider retry، workflow dispatch جدید، billing، merge، issue comment، PAPER یا معامله انجام نشد.
+- اقدام بعدی پیشنهادی: حفظ openai/gpt-oss-120b به‌عنوان مدل Groq؛ اصلاح کنترل‌شده اندازه ورودی/context و حداکثر خروجی با توجه به سقف 8,000 TPM ثبت‌شده، سپس فقط پس از بررسی diff/Guard، یک تست read-only با مجوز کنترل‌شده. هرگز بازگرداندن groq/compound.
+- وضعیت: ROOT_CAUSE_CONFIRMED; NO_PROVIDER_RETRY; NO_MERGE.

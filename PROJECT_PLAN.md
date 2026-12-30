@@ -1,7 +1,7 @@
 # دفتر اهداف و برنامه اجرایی Price_bot
 
 > نسخه اجرایی فشرده؛ متن کامل برنامه پیشین در docs/history/PROJECT_PLAN_2026-12-28_PRE_RECOVERY.md محفوظ است.
-> آخرین بازبینی: 2026-12-28 UTC.
+> آخرین بازبینی: 2026-12-30 UTC.
 
 ## 1) مأموریت پروژه
 ساخت سامانه پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ داده معتبر، تشخیص رژیم، کشف و اعتبارسنجی سبد چنداستراتژی و شبیه‌سازی واقع‌گرایانه هزینه/اجرا. سودآوری هدف پژوهشی است، نه تضمین.
@@ -34,14 +34,14 @@
 - T8: OOS/holdout و پایش بلندمدت؛ بدون شواهد مستقل، live-readiness رد است.
 
 ## 5. مدیر و Pullfrog
-- اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
-- Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
-- Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto فقط Groq → Nabeghe؛ Z.ai فقط انتخاب دستی. بدون Router/billing/paid fallback/auto-reload.
-- خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
+- اولویت جاری: Pullfrog برای PR review و Issue triage؛ CI Fixer فقط در محدوده محافظت‌شده و با شواهد مستقل.
+- مدل اصلی Groq: openai/gpt-oss-120b؛ Z.ai glm-4.7-flash fallback؛ Nabeghe فقط دستی و سهمیه رایگان فعلاً تمام‌شده طبق گزارش مالک. groq/compound در 2026-09-21 بازنشسته شده است.
+- Prompt منشن باید متن درخواست واقعی را به provider برساند؛ Prompt ثابت read-only فقط برای اجرای دستی/PR context fallback است.
+- push فقط restricted؛ shell همیشه disabled؛ auto-merge فقط با Guard و همه checks سبز و مجوز معتبر.
+- هیچ Router، billing، paid fallback یا auto-reload. خطای quota، 402/429، credential یا billing یعنی توقف امن.
 
 ## 6. معیار توقف امن
 ابزار آماده/میزبانی‌شده و قابل استفاده از Android در اولویت است؛ هیچ نصب، خرید یا اتصال حساب بدون مجوز جداگانه. داده عمومی/read-only مقدم است؛ هیچ API key حساب صرافی لازم یا مجاز نیست. کمبود مدرک، هزینه نامعلوم، داده stale، quota نامعلوم یا مجوز مبهم یعنی OPEN/STOPPED، نه PASS.
 
 ## 7. وضعیت و تغییر برنامه
-PR #143 بازیابی مستندات را ادغام کرد؛ بررسی validator واقعی نشان داد markerهای اجباری باید عیناً حفظ شوند. PR #144 Guard و push restricted را پیشنهاد می‌کند، اما Pullfrog در context gate به‌علت ناسازگاری اسناد main شکست خورد. این برنامه فقط با تصمیم مالک، دلیل، ریسک و ledger تغییر می‌کند. نسخه کامل تاریخی در docs/history محفوظ است.
+PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c مدل Groq را در آن زمان به groq/compound تغییر داد؛ این مدل در 2026-09-21 بازنشسته شد و اکنون با openai/gpt-oss-120b جایگزین می‌شود. گزارش مالک از Pullfrog run #67 موفقیت و کشف ناسازگاری T1 را اعلام می‌کند؛ بااین‌حال کامنت GitHub روی PR #153 به run لغوشده 52610240847 اشاره دارد، پس این دو شاهد جدا نگه داشته می‌شوند. کد validator فعلی وجود رشته T1 را می‌سنجد و docs/PLAN.md آن را دارد؛ heading مستقل ## T1 بدون log خطای دقیق لازم نیست. منشن Issue #149 قبلاً به Final gate failure در run 52359489668 رسیده و برچسب‌گذاری موفق هنوز اثبات نشده است. نسخه کامل تاریخی در docs/history محفوظ است.
