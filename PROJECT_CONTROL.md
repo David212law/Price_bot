@@ -7,7 +7,7 @@
 - اولویت: تکمیل مدیر GitHub کم‌کدنویسی و Pullfrog؛ سپس ارزیابی مستقل Issue Triage و CI Fixer.
 - ابزار آماده/GitHub-native مقدم است.
 - دستور جاری مالک: رفع تعارض اسناد، اصلاح Prompt منشن، ثبت شواهد و تکمیل PR/CI؛ ادغام فقط پس از بررسی diff و همه checks، بدون bypass.
-- Pullfrog: Groq با مدل groq/compound مدل اصلی؛ Z.ai مدل glm-4.7-flash fallback؛ Nabeghe فقط دستی و با سهمیه رایگان فعلاً ناموجود.
+- Pullfrog: Groq با مدل openai/gpt-oss-120b مدل اصلی؛ Z.ai مدل glm-4.7-flash fallback؛ Nabeghe فقط دستی و با سهمیه رایگان فعلاً ناموجود. مدل groq/compound در 2026-09-21 از سرویس Groq خارج شده است.
 - push فقط restricted و shell همواره disabled؛ این دو کنترل تغییرناپذیرند.
 - هیچ Secret/credential خوانده، چاپ یا تغییر داده نشود. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ Sasan جداست.
@@ -42,7 +42,7 @@
 6. تغییر snapshot، شکست check، سند نامعتبر یا ابهام در مجوز یعنی توقف امن.
 
 ## 5. وضعیت کنترل‌شده
-- PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c در main ادغام شد؛ مدل Groq در workflow برابر groq/compound است.
+- PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c در main ادغام شد؛ مدل قبلی groq/compound در workflow منسوخ شده بود؛ PR #155 آن را با openai/gpt-oss-120b جایگزین می‌کند.
 - گزارش مالک از run #67: موفق در 4m44s و کشف مسئله T1؛ مستقل از لاگ GitHub ثبت شود.
 - کامنت PR #153، run 52610240847 را cancelled می‌خواند؛ این run موفقیت inference را ثابت نمی‌کند.
 - validator فعلی marker متنی T1 را می‌سنجد، نه ^## T1؛ docs/PLAN.md آن را دارد. بدون log دقیق، heading اضافی لازم نیست.
