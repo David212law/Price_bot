@@ -2963,3 +2963,15 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - اندازه اسناد read-back: PROJECT_CONTROL=4608 chars؛ PROJECT_PLAN=3795؛ STATE=2306 chars/38 lines؛ PLAN=3861؛ CURRENT_TASK=1798. PLAN زیر 4500، STATE زیر 4000/50 خط، CURRENT_TASK زیر 5500.
 - محدودیت: هیچ provider call جدید، rerun، merge، Issue #149 comment، secret read/write، billing، Router، PAPER یا معامله انجام نشد.
 - وضعیت: MODEL_UPDATED_IN_PR; READBACK_PASS; CI_PENDING; NO_MERGE.
+
+
+### ACT-20261230-GROQ-HISTORICAL-RUN-ROOT-CAUSE — تطبیق اجرای موفق کلی با نتیجه واقعی provider
+- مبنای بررسی: main snapshot 461ed4a65af011823e95311cfda2fd26b650af6c؛ پنج سند اجباری از همین ref خوانده شدند.
+- Run #67 / 52610328281 (2026-12-29): job کلی success، اما لاگ provider صریحاً می‌گوید groq/compound در 404 موجود نیست/دسترسی ندارد؛ سپس Z.ai glm-4.7-flash اجرا شد و Pullfrog task را تکمیل کرد. بنابراین run success معادل Groq success نیست.
+- Run #69 / 52806508069 (2026-12-30): groq/compound همان 404؛ Z.ai سپس 429؛ final gate شکست خورد.
+- Run #34 / 52158710818 (2026-12-27): Groq model openai/gpt-oss-120b (workflow alias groq/openai/gpt-oss-120b) پاسخ 413 داد: Requested 13214 tokens > TPM limit 8000؛ Nabeghe fallback اجرا شد. این یک مانع مستقل از retirement مدل Compound است.
+- نتیجه تفکیکی: (1) groq/compound: retired/404؛ (2) مدل جایگزین gpt-oss-120b: باید context/request size زیر TPM واقعی تنظیم شود؛ (3) Z.ai: 429 overload/rate-limit پیام داده، نه شاهد اتمام quota؛ (4) Run #70 / 52807525311 برای Review PR #155 به‌علت BlobNotFound در job failure شد و به provider/model نرسید.
+- مستند رسمی Groq: groq/compound و compound-mini در 2026-09-21 decommission شده‌اند؛ https://console.groq.com/docs/deprecations و https://console.groq.com/docs/compound/systems/compound
+- هیچ secret/key خوانده یا تغییر داده نشد؛ هیچ provider retry، workflow dispatch جدید، billing، merge، issue comment، PAPER یا معامله انجام نشد.
+- اقدام بعدی پیشنهادی: حفظ openai/gpt-oss-120b به‌عنوان مدل Groq؛ اصلاح کنترل‌شده اندازه ورودی/context و حداکثر خروجی با توجه به سقف 8,000 TPM ثبت‌شده، سپس فقط پس از بررسی diff/Guard، یک تست read-only با مجوز کنترل‌شده. هرگز بازگرداندن groq/compound.
+- وضعیت: ROOT_CAUSE_CONFIRMED; NO_PROVIDER_RETRY; NO_MERGE.
