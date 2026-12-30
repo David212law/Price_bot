@@ -9,7 +9,8 @@
 
 ## وضعیت جاری
 - PR #153 در main ادغام شده؛ merge commit: 461ed4a65af011823e95311cfda2fd26b650af6c.
-- Pullfrog workflow فعلی فقط workflow_dispatch دارد و سه provider آن prompt ثابت read-only می‌گیرند.
+- PR #154 باز است؛ اصلاح workflow و context builder برای عبور task دستیِ مالک در انتظار CI و review است.
+- Pullfrog workflow فعلی فقط workflow_dispatch دارد؛ هیچ trigger جدیدی اضافه نشده است.
 - محدوده مورد تأیید مالک: بازبینی PR، برچسب‌گذاری Issue و اصلاح CI، فقط با task دستی و تأیید مالک.
 - Provider: Groq primary، Z.ai fallback، Nabeghe manual؛ سهمیه/هزینه جاری اثبات نشده؛ billing و fallback پولی ممنوع.
 - push restricted و shell disabled باید حفظ شوند؛ هیچ merge یا approval خودکار مجاز نیست.
