@@ -5,7 +5,7 @@
 
 ## وضعیت
 - مبنای main: 461ed4a65af011823e95311cfda2fd26b650af6c؛ PR #153 ادغام شده است.
-- PR #155: شاخه fix/pullfrog-prompt-and-doc-sync-20261230؛ head 9093853a1de39c5541e4848d7c6783d4eaee5fb4.
+- PR #155: شاخه fix/pullfrog-prompt-and-doc-sync-20261230؛ head هر بار از metadata زنده PR خوانده شود.
 - Prompt هر سه provider به inputs.prompt مشروط شده و پنج سند/ledger همگام شده‌اند.
 - پس از اصلاح مدل Groq، Guard run شماره 52807565058 برای head جدید queued است؛ وضعیت نهایی Pullfrog check هنوز تأیید نشده. auto-merge فقط پس از عبور همه checks مجاز است.
 - Groq primary openai/gpt-oss-120b؛ Z.ai fallback glm-4.7-flash؛ Nabeghe manual only. مدل groq/compound بازنشسته شده است.
