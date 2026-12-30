@@ -6,7 +6,7 @@
 ## 0. تصمیم و اولویت مالک
 - اولویت: تکمیل مدیر GitHub کم‌کدنویسی و Pullfrog؛ سپس ارزیابی مستقل Issue Triage و CI Fixer.
 - ابزار آماده/GitHub-native مقدم بر کدنویسی اختصاصی است.
-- دستور جاری مالک: رفع تعارض اسناد، اصلاح Prompt منشن Pullfrog، ثبت شواهد و تکمیل PR/CI؛ ادغام فقط پس از بررسی diff و عبور همه checks، بدون bypass.
+- دستور جاری مالک: رفع تعارض اسناد، اصلاح Prompt منشن، ثبت شواهد و تکمیل PR/CI؛ ادغام فقط پس از بررسی diff و همه checks، بدون bypass.
 - Pullfrog: Groq با مدل groq/compound مدل اصلی؛ Z.ai مدل glm-4.7-flash fallback؛ Nabeghe فقط دستی و با سهمیه رایگان فعلاً ناموجود.
 - push فقط restricted و shell همواره disabled؛ این دو کنترل تغییرناپذیرند.
 - هیچ Secret/credential خوانده، چاپ یا تغییر داده نشود. Router، paid fallback، billing، خرید، اشتراک و auto-reload ممنوع؛ خطای 402/429/quota/credential یعنی توقف امن.
@@ -43,10 +43,10 @@
 
 ## 5. وضعیت کنترل‌شده
 - PR #153 با merge commit 461ed4a65af011823e95311cfda2fd26b650af6c در main ادغام شد؛ مدل Groq در workflow برابر groq/compound است.
-- گزارش مالک از Pullfrog run #67: اجرای موفق 4m44s و کشف ناسازگاری مرتبط با T1 در docs/PLAN.md؛ این نتیجه به‌عنوان گزارش مالک ثبت می‌شود، نه جایگزین لاگ مستقل GitHub.
-- شواهد GitHub در PR #153: کامنت Pullfrog به اجرای لغوشده run 52610240847 اشاره دارد؛ بنابراین این run به‌تنهایی موفقیت inference را اثبات نمی‌کند.
-- بررسی کد فعلی scripts/project_control.py نشان می‌دهد validator وجود رشته T1 را می‌سنجد، نه regex مستقل ^## T1؛ docs/PLAN.md فعلی رشته T1 را دارد. تا مشاهده log دقیق شکست، heading اضافی تحمیل نشود.
-- Issue #149: کامنت منشن قبلی موجود است، اما run 52359489668 در Final gate شکست خورد؛ برچسب‌گذاری موفق هنوز اثبات نشده است.
+- گزارش مالک از run #67: موفق در 4m44s و کشف مسئله T1؛ مستقل از لاگ GitHub ثبت شود.
+- کامنت PR #153، run 52610240847 را cancelled می‌خواند؛ این run موفقیت inference را ثابت نمی‌کند.
+- validator فعلی marker متنی T1 را می‌سنجد، نه ^## T1؛ docs/PLAN.md آن را دارد. بدون log دقیق، heading اضافی لازم نیست.
+- Issue #149: run 52359489668 در Final gate شکست خورد؛ label موفق اثبات نشده است.
 - اصلاح Prompt منشن در PR مستقل انجام می‌شود؛ پس از CI و merge مجاز، آزمون Issue #149 انجام و نتیجه ثبت شود.
 - قواعد محافظ: push restricted؛ shell disabled؛ Groq primary؛ Z.ai fallback؛ Nabeghe manual only. هیچ bypass، secret access، billing، PAPER یا معامله مجاز نیست.
 
