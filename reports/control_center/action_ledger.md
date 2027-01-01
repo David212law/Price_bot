@@ -2896,3 +2896,48 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+
+### ACT-20270101-PULLFROG-RECOVERY — پیش‌ثبت بازیابی اسناد و اصلاح Pullfrog
+- زمان UTC: 2027-01-01
+- عامل: ChatGPT از طریق اتصال مجاز GitHub
+- هدف/علت: اصلاح تاریخ اعتبار منقضی STATE، همگام‌سازی CURRENT_TASK با main پس از ادغام PR #153، ثبت علت خطای Groq compound/404 و موفقیت Z.ai در اجرای #67، سپس اصلاح ترتیب provider و عبور prompt صریح mention.
+- مجوز: دستور صریح و تکرارشده مالک در همین گفتگو برای اصلاح اسناد و تکمیل کار طبق گزارش انتقال 2026-12-31؛ بدون درخواست تأیید تکراری.
+- محدوده: شاخه مستقل fix/pullfrog-provider-order-prompt-20270101؛ ابتدا پنج سند و ledger؛ پس از بازیابی موفق، تغییر محدود workflow/prompt و تست غیرتجاری. بدون secret read/write، billing، خرید، paid fallback، تغییر permission، force push، shell، PAPER یا معامله.
+- snapshot مبنا: 461ed4a65af011823e95311cfda2fd26b650af6c
+- fingerprints Git blob از همان snapshot:
+  - PROJECT_CONTROL.md: 9354f73b690dc3d9c0cf4a2c53944368d0cd0264
+  - PROJECT_PLAN.md: f325f2fd773ded1674c7eca8e3375f66185c33f1
+  - docs/STATE.md: 4bd820ca997693d26ad4a15e06042cdc9737adb1
+  - docs/PLAN.md: 1daf9376d77e7c7336cc0c5961c7918e00269ae7
+  - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
+- ریسک/کنترل: در مسیر بازیابی هیچ workflow اجرایی یا provider فراخوانی نمی‌شود؛ فقط CI غیرعملیاتی. ترتیب provider پیشنهادی گزارش باید با شواهد واقعی محدود شود: Z.ai primary، Groq fallback؛ Nabeghe manual only؛ quota/cost نامعلوم یعنی توقف امن. خطای provider موجب پرداخت یا fallback پولی نمی‌شود.
+- وضعیت: PRE-REGISTERED; DOCUMENTATION_RECOVERY_FIRST; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### پس‌ثبت بازیابی اسناد — ACT-20270101-PULLFROG-RECOVERY
+- زمان UTC: 2027-01-01
+- read-back از snapshot واحد شاخه با commit فعلی 0d00bfe125888f236a8afe872512f41c6ed6546b انجام شد.
+- fingerprints Git blob نهایی: PROJECT_CONTROL.md=55a2fd4016154f87427ff549c458e68f79baa2f3؛ PROJECT_PLAN.md=5bd4ef6f43d21d2893a64891aa6c97db10ed4700؛ docs/STATE.md=f85ef0cf6c73bd7e79be728fe15954e3e4f4e3b7؛ docs/PLAN.md=4f8f654bad19147e9bd2ede48ab0ee7d7ca92142؛ docs/CURRENT_TASK.md=10bd2796dfa03ed775aa3c428c18a11f57ffefe2.
+- اندازه‌ها: PROJECT_CONTROL=4632؛ PROJECT_PLAN=3419؛ STATE=2149 chars/36 lines؛ PLAN=3459؛ CURRENT_TASK=1793. Markerهای validator بررسی‌شده حاضرند؛ STATE داخل 50 خط و PLAN/CURRENT_TASK داخل بودجه‌اند؛ CURRENT_TASK دقیقاً یک بخش کار جاری و یک اقدام بعدی دارد.
+- وضعیت: DOCUMENTS_RECOVERED_ON_BRANCH; VALIDATOR_MARKERS_STATIC_CHECK_PASS; WORKFLOW_REPAIR_NEXT; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20270101-PULLFROG-PROVIDER-PROMPT — اصلاح ترتیب provider و عبور prompt
+- زمان UTC: 2027-01-01
+- عامل: ChatGPT از طریق اتصال مجاز GitHub
+- مبنا: snapshot اولیه main 461ed4a65af011823e95311cfda2fd26b650af6c؛ شاخه fix/pullfrog-provider-order-prompt-20270101.
+- اقدام: Z.ai به primary و Groq به fallback تبدیل شد؛ Nabeghe فقط manual باقی ماند؛ Groq model به llama-3.3-70b-versatile تغییر کرد؛ هر سه provider از expression یکسان برای عبور prompt صریح و fallback به context استفاده می‌کنند.
+- هدف/علت: اجرای #67 گزارشاً با Z.ai موفق و با Groq/groq-compound 404 ناموفق بود؛ ورودی صریح mention در workflow قبلی نادیده گرفته می‌شد.
+- مجوز: دستور صریح مالک در همین گفتگو برای اجرای گزارش انتقال 2026-12-31.
+- کنترل: push restricted و shell disabled حفظ شدند؛ permissions، secrets، concurrency و billing تغییر نکردند؛ هیچ secret خوانده یا چاپ نشد. Groq TPM گزارش‌شده از prompt قبلی کمتر است؛ fallback آن هنوز نیازمند آزمون و ممکن است با 413 شکست بخورد؛ هیچ موفقیتی پیشاپیش ادعا نمی‌شود.
+- وضعیت: WORKFLOW_UPDATED_ON_BRANCH; READBACK_AND_CI_PENDING; NO_PROVIDER_CALL; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20270101-PULLFROG-BOOTSTRAP-BLOCK — ثبت بن‌بست check اجباری Pullfrog
+- زمان UTC: 2027-01-01
+- هدف/علت: تشخیص شکست check در PR #157 پس از بازیابی اسناد در شاخه.
+- شاهد: PR #157 head=3e4506dafe842192429106bb30528a68ac233f03؛ Guard run=53150028192 conclusion=success؛ Pullfrog run=53150032023 conclusion=failure. لاگ Pullfrog نشان داد checkout روی main commit=461ed4a65af011823e95311cfda2fd26b650af6c انجام شد و scripts/project_control.py به دلیل expiry=2026-12-31 متوقف شد؛ هر سه provider skipped شدند.
+- علت ریشه‌ای: مستندات Pullfrog تصریح می‌کند dispatchها روی default branch اجرا می‌شوند؛ بنابراین check اجباری Pullfrog از اسناد قدیمی main استفاده می‌کند، نه اسناد اصلاح‌شده PR #157. Ruleset فعال 30702888 هر دو context برابر pullfrog و guard را required کرده و bypass admin را تعریف می‌کند؛ سیاست پروژه دور زدن check را ممنوع می‌کند.
+- وضعیت: BLOCKED_BY_REQUIRED_CHECK_BOOTSTRAP_CYCLE; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE; NO_BYPASS.
+- اقدام بعدی: یافتن مسیر رسمی برای معتبر کردن check Pullfrog روی default branch بدون حذف/دور زدن required check؛ تا آن زمان PR #157 ادغام نشود و Issue #149 تست provider اجرا نشود.
