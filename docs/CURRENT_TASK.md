@@ -17,7 +17,7 @@
 - Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan جداست.
 
 ## اقدام بعدی
-اصلاحات مستنداتی و workflow را در همین شاخه تکمیل کن، validator و CI غیرعملیاتی را اجرا/بررسی کن، PR بساز؛ پس از checks سبز و merge مجاز، workflow را برای Issue #149 با prompt «لطفاً این Issue را برچسب‌گذاری کن.» آزمایش کن و نتیجه واقعی label را بررسی کن.
+مسیر رسمی رفع بن‌بست required check را پیدا کن: Pullfrog app فقط workflow را روی default branch اجرا می‌کند، درحالی‌که pullfrog و guard هر دو required هستند و main هنوز STATE منقضی دارد. بدون bypass یا حذف check، راهی برای عبور Pullfrog از گیت اسناد main و ثبت status موفق پیدا کن؛ سپس PR #157 را با head ثابت و هر دو check سبز بررسی کن. تا آن زمان Issue #149 را برای provider اجرا نکن.
 
 ## معیار تکمیل
 1. پنج سند از snapshot واحد، تاریخ معتبر، markerهای validator و بودجه رعایت شوند.
