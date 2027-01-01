@@ -2921,3 +2921,14 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - fingerprints Git blob نهایی: PROJECT_CONTROL.md=55a2fd4016154f87427ff549c458e68f79baa2f3؛ PROJECT_PLAN.md=5bd4ef6f43d21d2893a64891aa6c97db10ed4700؛ docs/STATE.md=f85ef0cf6c73bd7e79be728fe15954e3e4f4e3b7؛ docs/PLAN.md=4f8f654bad19147e9bd2ede48ab0ee7d7ca92142؛ docs/CURRENT_TASK.md=10bd2796dfa03ed775aa3c428c18a11f57ffefe2.
 - اندازه‌ها: PROJECT_CONTROL=4632؛ PROJECT_PLAN=3419؛ STATE=2149 chars/36 lines؛ PLAN=3459؛ CURRENT_TASK=1793. Markerهای validator بررسی‌شده حاضرند؛ STATE داخل 50 خط و PLAN/CURRENT_TASK داخل بودجه‌اند؛ CURRENT_TASK دقیقاً یک بخش کار جاری و یک اقدام بعدی دارد.
 - وضعیت: DOCUMENTS_RECOVERED_ON_BRANCH; VALIDATOR_MARKERS_STATIC_CHECK_PASS; WORKFLOW_REPAIR_NEXT; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20270101-PULLFROG-PROVIDER-PROMPT — اصلاح ترتیب provider و عبور prompt
+- زمان UTC: 2027-01-01
+- عامل: ChatGPT از طریق اتصال مجاز GitHub
+- مبنا: snapshot اولیه main 461ed4a65af011823e95311cfda2fd26b650af6c؛ شاخه fix/pullfrog-provider-order-prompt-20270101.
+- اقدام: Z.ai به primary و Groq به fallback تبدیل شد؛ Nabeghe فقط manual باقی ماند؛ Groq model به llama-3.3-70b-versatile تغییر کرد؛ هر سه provider از expression یکسان برای عبور prompt صریح و fallback به context استفاده می‌کنند.
+- هدف/علت: اجرای #67 گزارشاً با Z.ai موفق و با Groq/groq-compound 404 ناموفق بود؛ ورودی صریح mention در workflow قبلی نادیده گرفته می‌شد.
+- مجوز: دستور صریح مالک در همین گفتگو برای اجرای گزارش انتقال 2026-12-31.
+- کنترل: push restricted و shell disabled حفظ شدند؛ permissions، secrets، concurrency و billing تغییر نکردند؛ هیچ secret خوانده یا چاپ نشد. Groq TPM گزارش‌شده از prompt قبلی کمتر است؛ fallback آن هنوز نیازمند آزمون و ممکن است با 413 شکست بخورد؛ هیچ موفقیتی پیشاپیش ادعا نمی‌شود.
+- وضعیت: WORKFLOW_UPDATED_ON_BRANCH; READBACK_AND_CI_PENDING; NO_PROVIDER_CALL; NO_BILLING/PAPER/TRADE.
