@@ -2896,3 +2896,20 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - read-back: `docs/PLAN.md` در شاخه کاری دارای دقیقاً یک `## E — Pullfrog` است؛ blob `1daf9376d77e7c7336cc0c5961c7918e00269ae7`.
 - دامنه/ایمنی: فقط مستندات در شاخه PR؛ بدون provider call، secret، workflow، Ruleset، merge، PAPER یا معامله.
 - وضعیت: HEADING_REPAIRED; PULLFROG_RERUN_PENDING; PROVIDER_NOT_INVOKED_IN_FAILED_RUN.
+
+
+### ACT-20270101-PULLFROG-RECOVERY — پیش‌ثبت بازیابی اسناد و اصلاح Pullfrog
+- زمان UTC: 2027-01-01
+- عامل: ChatGPT از طریق اتصال مجاز GitHub
+- هدف/علت: اصلاح تاریخ اعتبار منقضی STATE، همگام‌سازی CURRENT_TASK با main پس از ادغام PR #153، ثبت علت خطای Groq compound/404 و موفقیت Z.ai در اجرای #67، سپس اصلاح ترتیب provider و عبور prompt صریح mention.
+- مجوز: دستور صریح و تکرارشده مالک در همین گفتگو برای اصلاح اسناد و تکمیل کار طبق گزارش انتقال 2026-12-31؛ بدون درخواست تأیید تکراری.
+- محدوده: شاخه مستقل fix/pullfrog-provider-order-prompt-20270101؛ ابتدا پنج سند و ledger؛ پس از بازیابی موفق، تغییر محدود workflow/prompt و تست غیرتجاری. بدون secret read/write، billing، خرید، paid fallback، تغییر permission، force push، shell، PAPER یا معامله.
+- snapshot مبنا: 461ed4a65af011823e95311cfda2fd26b650af6c
+- fingerprints Git blob از همان snapshot:
+  - PROJECT_CONTROL.md: 9354f73b690dc3d9c0cf4a2c53944368d0cd0264
+  - PROJECT_PLAN.md: f325f2fd773ded1674c7eca8e3375f66185c33f1
+  - docs/STATE.md: 4bd820ca997693d26ad4a15e06042cdc9737adb1
+  - docs/PLAN.md: 1daf9376d77e7c7336cc0c5961c7918e00269ae7
+  - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
+- ریسک/کنترل: در مسیر بازیابی هیچ workflow اجرایی یا provider فراخوانی نمی‌شود؛ فقط CI غیرعملیاتی. ترتیب provider پیشنهادی گزارش باید با شواهد واقعی محدود شود: Z.ai primary، Groq fallback؛ Nabeghe manual only؛ quota/cost نامعلوم یعنی توقف امن. خطای provider موجب پرداخت یا fallback پولی نمی‌شود.
+- وضعیت: PRE-REGISTERED; DOCUMENTATION_RECOVERY_FIRST; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
