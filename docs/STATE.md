@@ -13,7 +13,8 @@
 - ترتیب هدف provider: Z.ai primary؛ Groq fallback؛ Nabeghe manual only. مدل Groq به llama-3.3-70b-versatile تغییر هدف داده شده؛ به علت prompt حدود 13.5k token و TPM گزارش‌شده 12k، تا کنترل اندازه ورودی نباید موفقیت آن فرض شود.
 - اصلاح انتقال prompt صریح mention و ترتیب provider در شاخه fix/pullfrog-provider-order-prompt-20270101 در حال انجام است؛ هنوز روی main فعال نیست.
 - Issue #149 برای آزمون mention/label باز است؛ آزمون نهایی پس از PR و CI انجام می‌شود.
-- PR #146 Guard و Pullfrog را ادغام کرده است؛ قواعد branch protection و checkهای الزامی باید با read-back جاری تأیید شوند، نه از روی پیام bot.
+- PR #146 Guard و Pullfrog را ادغام کرده است؛ Ruleset فعال 30702888 هر دو check برابر pullfrog و guard را required می‌کند.
+- PR #157: Guard success؛ Pullfrog failure چون Pullfrog app workflow را روی default branch قدیمی اجرا کرده و STATE منقضی را خوانده است؛ هیچ provider اجرا نشده است. PR تا حل مسیر رسمی bootstrap ادغام نمی‌شود.
 
 ## ضدفراموشی و بودجه
 - پنج سند کامل از یک snapshot واحد خوانده و fingerprint شوند؛ بدون truncate، حدس یا snapshot مخلوط.
