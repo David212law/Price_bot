@@ -2932,3 +2932,12 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
 - مجوز: دستور صریح مالک در همین گفتگو برای اجرای گزارش انتقال 2026-12-31.
 - کنترل: push restricted و shell disabled حفظ شدند؛ permissions، secrets، concurrency و billing تغییر نکردند؛ هیچ secret خوانده یا چاپ نشد. Groq TPM گزارش‌شده از prompt قبلی کمتر است؛ fallback آن هنوز نیازمند آزمون و ممکن است با 413 شکست بخورد؛ هیچ موفقیتی پیشاپیش ادعا نمی‌شود.
 - وضعیت: WORKFLOW_UPDATED_ON_BRANCH; READBACK_AND_CI_PENDING; NO_PROVIDER_CALL; NO_BILLING/PAPER/TRADE.
+
+
+### ACT-20270101-PULLFROG-BOOTSTRAP-BLOCK — ثبت بن‌بست check اجباری Pullfrog
+- زمان UTC: 2027-01-01
+- هدف/علت: تشخیص شکست check در PR #157 پس از بازیابی اسناد در شاخه.
+- شاهد: PR #157 head=3e4506dafe842192429106bb30528a68ac233f03؛ Guard run=53150028192 conclusion=success؛ Pullfrog run=53150032023 conclusion=failure. لاگ Pullfrog نشان داد checkout روی main commit=461ed4a65af011823e95311cfda2fd26b650af6c انجام شد و scripts/project_control.py به دلیل expiry=2026-12-31 متوقف شد؛ هر سه provider skipped شدند.
+- علت ریشه‌ای: مستندات Pullfrog تصریح می‌کند dispatchها روی default branch اجرا می‌شوند؛ بنابراین check اجباری Pullfrog از اسناد قدیمی main استفاده می‌کند، نه اسناد اصلاح‌شده PR #157. Ruleset فعال 30702888 هر دو context برابر pullfrog و guard را required کرده و bypass admin را تعریف می‌کند؛ سیاست پروژه دور زدن check را ممنوع می‌کند.
+- وضعیت: BLOCKED_BY_REQUIRED_CHECK_BOOTSTRAP_CYCLE; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE; NO_BYPASS.
+- اقدام بعدی: یافتن مسیر رسمی برای معتبر کردن check Pullfrog روی default branch بدون حذف/دور زدن required check؛ تا آن زمان PR #157 ادغام نشود و Issue #149 تست provider اجرا نشود.
