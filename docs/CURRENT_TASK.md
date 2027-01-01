@@ -1,27 +1,27 @@
 # کار جاری Price_bot
 
 ## کار جاری
-رفع ناسازگاری پنج سند مرجع با validator واقعی scripts/project_control.py، سپس اجرای مجدد گیت Pullfrog و Guard و تکمیل PR #144 فقط با checks سبز و قواعد branch protection برقرار.
+تکمیل اصلاح Pullfrog پس از بازیابی اسناد: Z.ai به‌عنوان provider اصلی، Groq به‌عنوان fallback با مدل معتبر، Nabeghe دستی، و عبور prompt صریح mention به providerها؛ سپس آزمون کنترل‌شده Issue #149.
 
 ## وضعیت
-- مبنای main: c52d3505a596684ce904f20e3b26b10f8e19d578.
-- PR #144 با head fa6741e453b95c8eb954e389e03c692c2f736ae6 باز است.
-- Guard check برای head فعلی success گزارش شده؛ Pullfrog در context gate به‌علت markerهای مفقود اسناد main شکست خورده و providerها اجرا نشده‌اند.
-- PR #143 ادغام شده؛ نسخه‌های کامل قبلی اسناد در docs/history محفوظند.
-- Ruleset main طبق read-back فقط pullfrog را required می‌کند؛ guard فعلاً required نیست. هیچ الزام اجباری بدون ثبت و بازگردانی کنترل‌شده حذف نشود.
-- هیچ secret، credential، billing، معامله واقعی یا PAPER مجاز نیست.
+- مبنای main: 461ed4a65af011823e95311cfda2fd26b650af6c؛ PR #153 ادغام شده است.
+- اجرای #67 روی PR #153 success گزارش شده؛ Z.ai با glm-4.7-flash موفق بوده و Groq با groq/compound خطای 404 داده است.
+- مدل Groq هدف llama-3.3-70b-versatile است؛ چون prompt گزارش‌شده حدود 13.5k token و TPM مدل حدود 12k است، موفقیت آن بدون کاهش/کنترل prompt تضمین نیست.
+- Provider quota/cost فعلی اثبات نشده؛ هیچ billing، paid fallback یا auto-reload مجاز نیست.
+- Guard و Pullfrog check در PR #146 ادغام شده‌اند؛ وضعیت required checks باید با read-back مستقیم حفظ شود.
+- push restricted؛ shell disabled؛ PAPER ONLY؛ بدون secret read/write یا تغییر permission.
 
 ## محدوده و ایمنی
-- فقط شاخه و PR کنترل‌شده؛ بدون force push، تغییر secrets/permissions، خرید یا fallback پولی.
-- shell همواره disabled؛ push فقط restricted پس از پذیرش PR و فعال‌سازی قواعد لازم.
-- Hookdeck خارج از محدوده؛ Bale آرشیو و غیرفعال؛ PAPER ONLY.
+- فقط شاخه مستقل و PR؛ بدون force push، secret/credential، خرید، billing، پرداخت یا fallback پولی.
+- خطای 402/429/quota/credential یا هزینه نامعلوم یعنی توقف امن.
+- Hookdeck خارج از محدوده؛ Bale آرشیو؛ پروژه Sasan جداست.
 
 ## اقدام بعدی
-پس از اصلاح اسناد و تأیید read-back، قواعد required checks را فقط در بازه کنترل‌شده و با ثبت ledger به وضعیت کامل برگردان؛ سپس Pullfrog را دوباره اجرا و PR #144 را فقط با هر دو check سبز و head ثابت بررسی کن.
+اصلاحات مستنداتی و workflow را در همین شاخه تکمیل کن، validator و CI غیرعملیاتی را اجرا/بررسی کن، PR بساز؛ پس از checks سبز و merge مجاز، workflow را برای Issue #149 با prompt «لطفاً این Issue را برچسب‌گذاری کن.» آزمایش کن و نتیجه واقعی label را بررسی کن.
 
 ## معیار تکمیل
-1. پنج سند کامل، هم‌خوان و در بودجه؛ fingerprints از main واحد.
-2. validator واقعی scripts/project_control.py روی پنج سند PASS.
-3. PR #144 بدون تعارض، diff امن و تمام checks سبز.
-4. Guard و Pullfrog هر دو روی main required و با read-back مستقیم تأیید شوند؛ shell disabled باقی بماند.
-5. بازبینی واقعی PR دارای کد، Issue Triage و CI Fixer جداگانه OPEN بمانند تا شواهد مستقل ارائه شود.
+1. پنج سند از snapshot واحد، تاریخ معتبر، markerهای validator و بودجه رعایت شوند.
+2. prompt mention در هر provider به‌درستی عبور کند؛ fallback chain مطابق تصمیم ثبت‌شده باشد.
+3. PR checks سبز و head ثابت؛ بدون دور زدن قواعد.
+4. آزمون Issue #149 فقط در صورت عبور گیت‌ها و بدون هزینه/secret افشا شود؛ label واقعی با read-back تأیید شود.
+5. no secret access, no billing, no PAPER, no trade.
