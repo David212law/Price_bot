@@ -1,7 +1,7 @@
 # دفتر اهداف و برنامه اجرایی Price_bot
 
-> نسخه اجرایی فشرده؛ متن کامل برنامه پیشین در docs/history/PROJECT_PLAN_2026-12-28_PRE_RECOVERY.md محفوظ است.
-> آخرین بازبینی: 2026-12-28 UTC.
+> نسخه اجرایی؛ متن کامل برنامه پیشین در docs/history محفوظ است.
+> آخرین بازبینی: 2027-01-01 UTC.
 
 ## 1) مأموریت پروژه
 ساخت سامانه پژوهش و PAPER قابل ممیزی برای Aster، Hyperliquid، KuCoin و Wallex؛ داده معتبر، تشخیص رژیم، کشف و اعتبارسنجی سبد چنداستراتژی و شبیه‌سازی واقع‌گرایانه هزینه/اجرا. سودآوری هدف پژوهشی است، نه تضمین.
@@ -14,7 +14,7 @@
 - همه نتایج باید قابل بازتولید، دارای timestamp، منبع، فرض و log باشند.
 - ریسک و exposure در سطح portfolio کنترل شود؛ هیچ ادعای سودآوری پایدار یا live-readiness بدون OOS و PAPER طولانی‌مدت مستقل پذیرفته نیست.
 
-## 3. اهداف و معیارهای پذیرش
+## 3) اهداف و معیارهای پذیرش
 1. حاکمیت: هر اقدام با برنامه، مجوز، ریسک و دفتر اقدامات تطبیق داشته باشد.
 2. داده: پوشش جداگانه چهار venue و spot/perpetual؛ freshness، schema، gaps، duplicates و outliers ثبت شوند.
 3. رژیم: bullish/bearish/ranging با hysteresis/cooldown و کنترل انتقال.
@@ -23,7 +23,7 @@
 6. اجرا: PAPER event-driven با fee، spread، slippage، funding، liquidity، impact، partial fills، rejects و latency.
 7. گزارش: نتایج جداگانه venue/market/regime با baseline و عدم‌قطعیت.
 
-## 4. نقشه راه
+## 4) نقشه راه
 - T1: ممیزی ابزارهای مستقل برای data/research/regime/validation/portfolio/execution/monitoring.
 - T2: بررسی پلن، مجوز و هزینه؛ خرید پیش‌فرض ممنوع.
 - T3: اتصال عمومی read-only چهار venue؛ freshness/schema/gaps و cross-check.
@@ -33,15 +33,16 @@
 - T7: چرخه PAPER جداگانه برای هر venue و market type.
 - T8: OOS/holdout و پایش بلندمدت؛ بدون شواهد مستقل، live-readiness رد است.
 
-## 5. مدیر و Pullfrog
-- اولویت جاری: مدیر GitHub کم‌کدنویسی برای PR review، سپس Issue triage و CI Fixer در ارزیابی‌های مستقل.
-- Pullfrog فقط در محدوده review/context؛ Guard باید مسیرهای محافظت‌شده را برای عامل مسدود کند.
-- Push در صورت تأیید PR فقط restricted؛ shell همیشه disabled.
-- زنجیره auto فقط Groq → Nabeghe؛ Z.ai فقط انتخاب دستی. بدون Router/billing/paid fallback/auto-reload.
+## 5) مدیر و Pullfrog
+- اولویت جاری: تکمیل Pullfrog در حالت review/context و سپس ارزیابی مستقل Issue triage و CI Fixer.
+- Pullfrog فقط در محدوده review/context؛ push در صورت مجازبودن فقط restricted و shell همیشه disabled.
+- زنجیره provider: Z.ai primary (glm-4.7-flash)، Groq fallback (llama-3.3-70b-versatile)، Nabeghe manual only.
+- اجرای #67 از Z.ai موفق بود؛ Groq با groq/compound خطای 404 داد. خطای مدل به‌تنهایی اثبات پایان سهمیه نیست.
+- prompt ورودی صریح mention باید به provider منتقل شود؛ در غیر این صورت prompt فشرده context استفاده شود.
 - خطای quota، 402/429، credential یا billing یعنی توقف امن. رایگان‌بودن اعلام‌شده، موجودی واقعی سهمیه را ثابت نمی‌کند.
 
-## 6. معیار توقف امن
+## 6) معیار توقف امن
 ابزار آماده/میزبانی‌شده و قابل استفاده از Android در اولویت است؛ هیچ نصب، خرید یا اتصال حساب بدون مجوز جداگانه. داده عمومی/read-only مقدم است؛ هیچ API key حساب صرافی لازم یا مجاز نیست. کمبود مدرک، هزینه نامعلوم، داده stale، quota نامعلوم یا مجوز مبهم یعنی OPEN/STOPPED، نه PASS.
 
-## 7. وضعیت و تغییر برنامه
-PR #143 بازیابی مستندات را ادغام کرد؛ بررسی validator واقعی نشان داد markerهای اجباری باید عیناً حفظ شوند. PR #144 Guard و push restricted را پیشنهاد می‌کند، اما Pullfrog در context gate به‌علت ناسازگاری اسناد main شکست خورد. این برنامه فقط با تصمیم مالک، دلیل، ریسک و ledger تغییر می‌کند. نسخه کامل تاریخی در docs/history محفوظ است.
+## 7) وضعیت و تغییر برنامه
+PR #153 در snapshot مبنا ادغام شده است. اجرای Pullfrog #67 ظاهراً موفق بود؛ شواهد گزارش انتقال نشان می‌دهد Z.ai خروجی را تولید کرده و Groq با مدل نامعتبر/غیرقابل‌دسترسی groq/compound شکست خورده است. اصلاح workflow و prompt در شاخه مستقل و PR انجام می‌شود. نسخه کامل تاریخی در docs/history محفوظ است.
