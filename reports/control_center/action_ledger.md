@@ -2913,3 +2913,11 @@ docs/CURRENT_TASK.md=f89b9e27557f9383b7410221c7224b5e0df97397
   - docs/CURRENT_TASK.md: 299287daabd4a66e9b303b1967226c0e9676d14f
 - ریسک/کنترل: در مسیر بازیابی هیچ workflow اجرایی یا provider فراخوانی نمی‌شود؛ فقط CI غیرعملیاتی. ترتیب provider پیشنهادی گزارش باید با شواهد واقعی محدود شود: Z.ai primary، Groq fallback؛ Nabeghe manual only؛ quota/cost نامعلوم یعنی توقف امن. خطای provider موجب پرداخت یا fallback پولی نمی‌شود.
 - وضعیت: PRE-REGISTERED; DOCUMENTATION_RECOVERY_FIRST; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
+
+
+#### پس‌ثبت بازیابی اسناد — ACT-20270101-PULLFROG-RECOVERY
+- زمان UTC: 2027-01-01
+- read-back از snapshot واحد شاخه با commit فعلی 0d00bfe125888f236a8afe872512f41c6ed6546b انجام شد.
+- fingerprints Git blob نهایی: PROJECT_CONTROL.md=55a2fd4016154f87427ff549c458e68f79baa2f3؛ PROJECT_PLAN.md=5bd4ef6f43d21d2893a64891aa6c97db10ed4700؛ docs/STATE.md=f85ef0cf6c73bd7e79be728fe15954e3e4f4e3b7؛ docs/PLAN.md=4f8f654bad19147e9bd2ede48ab0ee7d7ca92142؛ docs/CURRENT_TASK.md=10bd2796dfa03ed775aa3c428c18a11f57ffefe2.
+- اندازه‌ها: PROJECT_CONTROL=4632؛ PROJECT_PLAN=3419؛ STATE=2149 chars/36 lines؛ PLAN=3459؛ CURRENT_TASK=1793. Markerهای validator بررسی‌شده حاضرند؛ STATE داخل 50 خط و PLAN/CURRENT_TASK داخل بودجه‌اند؛ CURRENT_TASK دقیقاً یک بخش کار جاری و یک اقدام بعدی دارد.
+- وضعیت: DOCUMENTS_RECOVERED_ON_BRANCH; VALIDATOR_MARKERS_STATIC_CHECK_PASS; WORKFLOW_REPAIR_NEXT; NO_PROVIDER_CALL; NO_SECRET_ACCESS; NO_BILLING/PAPER/TRADE.
